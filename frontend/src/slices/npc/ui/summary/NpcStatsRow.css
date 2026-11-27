@@ -89,6 +89,8 @@
  * Proposal: move them to NpcSummaryCard.css with an import in NpcSummaryCard.jsx.
  */
 .npc-detail {
+    /* Full width of the grid item; the item content aligns its children to the start. */
+    align-self: stretch;
     position: relative;
     padding: 1.5rem 1.5rem 2rem;
     display: flex;

@@ -3,7 +3,6 @@ package ch.Elodin.RealmQuill.slices.world.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.TenantId;
 
-import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,9 +32,6 @@ public class Location {
     @ManyToOne
     @JoinColumn(name = "campaign_ID")
     private Campaign campaign;
-    @ManyToOne
-    @JoinColumn(name = "questlocation")
-    private Quest questlocation;
 
     @Column (name = "location_map")
     private String locationMap;

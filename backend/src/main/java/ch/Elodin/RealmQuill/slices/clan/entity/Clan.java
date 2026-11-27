@@ -47,10 +47,15 @@ public class Clan implements NoteOwner {
     @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
     @Setter(AccessLevel.NONE)
     private String clanNotes;
+    // Back references, not part of any JSON answer: loading them after the transaction fails
+    // (GET /api/reputations serialises the clan of each entry).
+    @JsonIgnore
     @OneToMany(mappedBy = "sourceClan")
     private List<ReputationConflict> reputationConflictsAsSource;
+    @JsonIgnore
     @OneToMany(mappedBy = "targetClan")
     private List<ReputationConflict> reputationConflictsAsTarget;
+    @JsonIgnore
     @OneToMany(mappedBy = "clan", fetch = FetchType.LAZY)
     private List<Reputation> reputations;
     @ManyToOne

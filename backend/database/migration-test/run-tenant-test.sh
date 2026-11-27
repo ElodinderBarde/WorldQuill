@@ -59,10 +59,16 @@ check "B2 aendert fremde Dorf-Notiz nicht" "404" "$(status -X PUT -H "$A2" -H "$
 check "B2 findet fremde Notizen nicht" "0" "$(curl -s -H "$A2" "$B/api/notes/search?q=Test" | json 'len(d)')"
 check "B2 liest fremde Notiz nicht" "404" "$(status -H "$A2" $B/api/notes/1)"
 
+check "B2 sieht fremde Ruf-Eintraege nicht" "0" "$(curl -s -H "$A2" $B/api/reputations | json 'len(d)')"
+check "B2 sieht fremde Shop-Beziehungen nicht" "0" "$(curl -s -H "$A2" $B/api/shop-relations | json 'len(d)')"
+check "B2 sieht fremde Stats nicht" "0" "$(curl -s -H "$A2" $B/api/stats | json 'len(d)')"
+check "B1 liest seine Ruf-Eintraege" "200" "$(status -H "$A1" $B/api/reputations)"
+check "B1 liest seine Shop-Items" "200" "$(status -H "$A1" $B/api/shop-items/by-shop/1)"
+B1_CITIES_BEFORE="$(curl -s -H "$A1" $B/api/cities | json 'len(d)')"
 check "B2 legt Kampagne an" "200" "$(status -X POST -H "$A2" -H "$J" -d '{"campaignName":"Zweite Welt","appUserId":1}' $B/api/campaigns)"
 check "B2 legt gleichnamige Stadt an" "200" "$(status -X POST -H "$A2" -H "$J" -d '{"cityName":"Teststadt","citymap":""}' $B/api/cities)"
 check "B2 sieht eigene Kampagne" "Zweite Welt" "$(curl -s -H "$A2" $B/api/campaigns | json "d[0]['campaignName']")"
 check "B1 sieht fremde Kampagne nicht" "1" "$(curl -s -H "$A1" $B/api/campaigns | json 'len(d)')"
-check "B1 sieht fremde Stadt nicht" "1" "$(curl -s -H "$A1" $B/api/cities | json 'len(d)')"
+check "B1 sieht fremde Stadt nicht" "$B1_CITIES_BEFORE" "$(curl -s -H "$A1" $B/api/cities | json 'len(d)')"
 
 echo "Fehler: $ERRORS (Log: $LOG)"

@@ -105,6 +105,8 @@ END //
 -- The entities use IDENTITY ids, but some primary keys have no AUTO_INCREMENT, so inserts fail.
 -- MySQL does not allow changing a referenced column, so the referencing foreign keys are
 -- dropped and created again with the same rules.
+-- A row with id 0 would be renumbered by MySQL and collide with an existing id; JPA also treats
+-- id 0 as "new". Such a row gets the next free id first, together with all rows that point to it.
 DROP PROCEDURE IF EXISTS rq_add_auto_increment //
 CREATE PROCEDURE rq_add_auto_increment(IN p_table VARCHAR(64), IN p_column VARCHAR(64))
 BEGIN
@@ -146,6 +148,43 @@ BEGIN
             DEALLOCATE PREPARE rq_statement;
         END LOOP;
         CLOSE references_cursor;
+
+        SET @rq_sql = CONCAT('SELECT COUNT(*) INTO @rq_zero_rows FROM `', p_table, '` WHERE `', p_column, '` = 0');
+        PREPARE rq_statement FROM @rq_sql;
+        EXECUTE rq_statement;
+        DEALLOCATE PREPARE rq_statement;
+        IF @rq_zero_rows > 0 THEN
+            SET @rq_sql = CONCAT('SELECT COALESCE(MAX(`', p_column, '`), 0) + 1 INTO @rq_new_id FROM `', p_table, '`');
+            PREPARE rq_statement FROM @rq_sql;
+            EXECUTE rq_statement;
+            DEALLOCATE PREPARE rq_statement;
+
+            -- Without checks: a column can have a second foreign key to another column of the same table
+            -- (quest.questlocation -> location.questlocation); V6 removes that key afterwards.
+            SET @rq_fk_checks = @@SESSION.foreign_key_checks;
+            SET SESSION foreign_key_checks = 0;
+            SET v_done = 0;
+            OPEN references_cursor;
+            renumber_loop: LOOP
+                FETCH references_cursor INTO v_table, v_constraint, v_column, v_update_rule, v_delete_rule;
+                IF v_done = 1 THEN
+                    LEAVE renumber_loop;
+                END IF;
+                SET @rq_sql = CONCAT('UPDATE `', v_table, '` SET `', v_column, '` = ', @rq_new_id,
+                                     ' WHERE `', v_column, '` = 0');
+                PREPARE rq_statement FROM @rq_sql;
+                EXECUTE rq_statement;
+                DEALLOCATE PREPARE rq_statement;
+            END LOOP;
+            CLOSE references_cursor;
+
+            SET @rq_sql = CONCAT('UPDATE `', p_table, '` SET `', p_column, '` = ', @rq_new_id,
+                                 ' WHERE `', p_column, '` = 0');
+            PREPARE rq_statement FROM @rq_sql;
+            EXECUTE rq_statement;
+            DEALLOCATE PREPARE rq_statement;
+            SET SESSION foreign_key_checks = @rq_fk_checks;
+        END IF;
 
         SET @rq_sql = CONCAT('ALTER TABLE `', p_table, '` MODIFY `', p_column, '` INT NOT NULL AUTO_INCREMENT');
         PREPARE rq_statement FROM @rq_sql;
@@ -212,6 +251,17 @@ CALL rq_drop_duplicate_foreign_keys();
 
 -- 4. Missing AUTO_INCREMENT for entities with IDENTITY ids.
 CALL rq_add_auto_increment('campaign', 'campaign_Id');
+-- A first run of this script stopped at city (id 0) after it had dropped location -> city.
+-- Without this key the renumbering would miss location.city_id, so it is created again first.
+SET @rq_sql = (SELECT IF(COUNT(*) = 0,
+        'ALTER TABLE location ADD CONSTRAINT fk_location_city FOREIGN KEY (city_id) REFERENCES city (city_ID)',
+        'DO 0')
+    FROM information_schema.KEY_COLUMN_USAGE
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'location' AND COLUMN_NAME = 'city_id'
+      AND REFERENCED_TABLE_NAME = 'city');
+PREPARE rq_statement FROM @rq_sql;
+EXECUTE rq_statement;
+DEALLOCATE PREPARE rq_statement;
 CALL rq_add_auto_increment('city', 'city_ID');
 CALL rq_add_auto_increment('village', 'village_ID');
 CALL rq_add_auto_increment('location', 'id');

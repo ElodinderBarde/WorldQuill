@@ -16,22 +16,38 @@ import static org.mockito.Mockito.when;
 
 class LookupInteractorTest {
 
+    private static final int CHOSEN_INDEX = 2;
+
+    /**
+     * Fixed "random" index. A Mockito mock of the JDK interface RandomGenerator fails on newer JDKs
+     * (Byte Buddy cannot instrument it), a small fake works everywhere.
+     */
+    private static final class FixedIndexGenerator implements RandomGenerator {
+
+        @Override
+        public long nextLong() {
+            return CHOSEN_INDEX;
+        }
+
+        @Override
+        public int nextInt(int bound) {
+            return CHOSEN_INDEX;
+        }
+    }
+
     private EntityGateway<String, Integer> gateway;
-    private RandomGenerator randomGenerator;
     private LookupInteractor<String, Integer> lookupInteractor;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
         gateway = mock(EntityGateway.class);
-        randomGenerator = mock(RandomGenerator.class);
-        lookupInteractor = new LookupInteractor<>(gateway, new RandomSelector(randomGenerator));
+        lookupInteractor = new LookupInteractor<>(gateway, new RandomSelector(new FixedIndexGenerator()));
     }
 
     @Test
     void findRandom_picksTheEntryAtTheRandomIndex() {
         when(gateway.findAll()).thenReturn(List.of("rot", "blau", "grün"));
-        when(randomGenerator.nextInt(3)).thenReturn(2);
 
         assertEquals(Optional.of("grün"), lookupInteractor.findRandom());
     }

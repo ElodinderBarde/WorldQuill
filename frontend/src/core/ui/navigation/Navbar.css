@@ -2,11 +2,13 @@
     display: flex;
     align-items: flex-start;
     padding: 1rem;
-    position: fixed;
+    /* sticky instead of fixed: the page starts below the title bar, also when the bar gets higher
+       (wrapped links on a narrow window); no fixed offset in the page CSS is needed. */
+    position: sticky;
     top: 0;
-    left: 0;
     background-color: var(--rq-nav-bg-color);
     border-bottom: 1px solid var(--rq-border-color);
+    box-sizing: border-box;
     width: 100%;
     z-index: 1000;
 }

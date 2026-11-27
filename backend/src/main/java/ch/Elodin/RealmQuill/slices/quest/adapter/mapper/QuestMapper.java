@@ -43,6 +43,6 @@ public class QuestMapper {
         if (location.getVillage() != null) {
             return location.getVillage().getName();
         }
-        return location.getQuestlocation() == null ? location.getLocationName() : null;
+        return location.getLocationName();
     }
 }

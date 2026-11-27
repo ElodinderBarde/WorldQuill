@@ -10,8 +10,8 @@ INSERT INTO app_users (id, username, email, password, role) VALUES (1, 'Elodin',
 INSERT INTO campaign (campaign_Id, campaign_name, user_id, app_user_id) VALUES (1, 'Testwelt', 1, NULL);
 INSERT INTO city (city_ID, city_name, citymap, notes) VALUES (1, 'Teststadt', '', 'Stadtnotiz');
 INSERT INTO village (village_ID, village_name, notes) VALUES (1, 'Testdorf', 'Dorfnotiz');
-INSERT INTO location (id, city_id, campaign_id) VALUES (1, 1, 1);
-INSERT INTO location (id, village_id, campaign_id) VALUES (2, 1, 1);
+INSERT INTO location (id, city_id, campaign_id, questlocation) VALUES (1, 1, 1, 1);
+INSERT INTO location (id, village_id, campaign_id, questlocation) VALUES (2, 1, 1, 2);
 INSERT INTO npc_clan (id, clan_name, location_id, member_count, notes, campaign_id) VALUES (1, 'Testclan', 1, 0, 'Clannotiz', 1);
 INSERT INTO shop (shop_ID, name, location_ID, notes, campaign_id) VALUES (1, 'Testshop', 1, 'Shopnotiz', 1);
 INSERT INTO quest (quest_ID, questname, notes, campaign_id) VALUES (1, 'Testquest', NULL, 1);
@@ -39,5 +39,30 @@ INSERT INTO worldnotes_note (id, title, content, folder_id, user_id, category_id
  (3, 'Alrik Xander (Clan: Testclan)', 'Mitglied von Testclan, als null', 9, 1, 1, NOW(6), NOW(6), 0),
  (4, 'Idee', 'Freie Notiz', 10, 1, 1, NOW(6), NOW(6), 0),
  (5, 'Willkommen in NotesHandler', 'Willkommen', 1, 1, 1, NOW(6), NOW(6), 0);
+
+-- Rows with id 0 (exist in the real data): V2 must renumber them before AUTO_INCREMENT.
+INSERT INTO city (city_ID, city_name, citymap, notes) VALUES (0, 'Nullstadt', '', 'Notiz Nullstadt');
+INSERT INTO location (id, city_id, campaign_id, questlocation) VALUES (0, 0, 1, 0);
+-- Quest on location 0 (old "second number" of the location, fixed by V6).
+INSERT INTO quest (quest_ID, questname, questlocation, campaign_id) VALUES (2, 'Nullquest', 0, 1);
+INSERT INTO shop (shop_ID, name, location_ID, notes, campaign_id) VALUES (2, 'Nullshop', 0, NULL, 1);
+
+-- Rows that point into the void or need the owner of their parent (V7).
+-- As in the real database: npc_clan.location_id and reputation.location_id have no foreign key there.
+SET @rq_sql = (SELECT CONCAT('ALTER TABLE npc_clan ', GROUP_CONCAT(CONCAT('DROP FOREIGN KEY `', CONSTRAINT_NAME, '`')))
+    FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'npc_clan'
+      AND COLUMN_NAME = 'location_id' AND REFERENCED_TABLE_NAME IS NOT NULL);
+PREPARE rq_statement FROM @rq_sql; EXECUTE rq_statement; DEALLOCATE PREPARE rq_statement;
+SET @rq_sql = (SELECT CONCAT('ALTER TABLE reputation ', GROUP_CONCAT(CONCAT('DROP FOREIGN KEY `', CONSTRAINT_NAME, '`')))
+    FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reputation'
+      AND COLUMN_NAME = 'location_id' AND REFERENCED_TABLE_NAME IS NOT NULL);
+PREPARE rq_statement FROM @rq_sql; EXECUTE rq_statement; DEALLOCATE PREPARE rq_statement;
+INSERT INTO npc_clan (id, clan_name, location_id, campaign_id) VALUES (2, 'Verlorener Clan', 999, 1);
+INSERT INTO reputation (id, amount, fk_clan_id, location_id, faction) VALUES (1, 10, 1, 999, 'Gilde');
+INSERT INTO shop_relations (shop_relations_ID, shop_ID) VALUES (1, 999);
+INSERT INTO shop_relations (shop_relations_ID, shop_ID) VALUES (2, 1);
+INSERT INTO items (id, item_name, price) VALUES (1, 'Testschwert', 10);
+INSERT INTO shop_items (shop_ID, itemID, quantity) VALUES (1, 1, 3);
+INSERT INTO npc_stats (npc_id, strength, dexterity, constitution, intelligence, wisdom, charisma) VALUES (1, 12, 11, 10, 9, 8, 13);
 
 SET FOREIGN_KEY_CHECKS=1;
