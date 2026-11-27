@@ -74,9 +74,15 @@ coverage/
 npc-images/
 public/npc-images/
 frontend/public/npc-images/
-public/Maps/*
-public/Maps/ *.clip
-public/*.png
-public/*.jpg
-public/*.jpeg
-public/npc-images/*.png
+frontend/public/*.png
+frontend/public/*.jpg
+frontend/public/*.jpeg
+frontend/public/npc-images/*.png
+
+# =========================
+# CityMaps pictures
+# =========================
+
+
+frontend/public/Maps/*
+frontend/public/Maps/ *.clip
