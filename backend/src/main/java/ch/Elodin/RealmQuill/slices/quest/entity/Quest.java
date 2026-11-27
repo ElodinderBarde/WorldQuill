@@ -1,5 +1,10 @@
 package ch.Elodin.RealmQuill.slices.quest.entity;
 
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import org.hibernate.annotations.Formula;
+import lombok.AccessLevel;
+import lombok.Setter;
+
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 
@@ -17,7 +22,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "quest")
-public class Quest {
+public class Quest implements NoteOwner {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,8 +59,12 @@ public class Quest {
 	@JoinColumn(name="questlocation")
 	private Location questlocation;
 	
-	@Column(name = "notes")
-	private String notes;
+    @Column(name = "note_id")
+    private Long noteId;
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
+    private String notes;
 
 	@Column(name = "is_active")
 	private boolean active;
@@ -73,5 +82,14 @@ public class Quest {
 	@JoinColumn(name = "campaign_ID")
 	private Campaign campaign;
 
-	}
+	
+    @Override
+    public void setNoteText(String noteText) {
+        this.notes = noteText;
+    }
 
+    @Override
+    public String noteTitle() {
+        return QuestName != null ? QuestName : "Quest";
+    }
+}

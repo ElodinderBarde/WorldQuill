@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
@@ -49,13 +50,16 @@ public class NpcWriteInteractor {
     private final StatsGateway statsGateway;
     private final ClanGateway clanGateway;
     private final EntityGatewayCatalog catalog;
+    private final EntityNoteUpdater noteUpdater;
 
     public NpcWriteInteractor(NpcGateway npcGateway, StatsGateway statsGateway, ClanGateway clanGateway,
-                              EntityGatewayCatalog catalog) {
+                              EntityGatewayCatalog catalog,
+                              EntityNoteUpdater noteUpdater) {
         this.npcGateway = npcGateway;
         this.statsGateway = statsGateway;
         this.clanGateway = clanGateway;
         this.catalog = catalog;
+        this.noteUpdater = noteUpdater;
     }
 
     @Transactional
@@ -84,7 +88,6 @@ public class NpcWriteInteractor {
         npc.setGender(required(Gender.class, request.getGenderId()));
         npc.setRace(required(Race.class, request.getRaceId()));
         npc.setLevel(required(Level.class, request.getLevelId()));
-        npc.setNotes(request.getNotes());
         npc.setSymbol(request.getSymbol());
         npc.setClan_position(request.getClan_position());
         npc.setPersonality(optional(Personality.class, request.getPersonalityId()));
@@ -109,11 +112,12 @@ public class NpcWriteInteractor {
         npc.setPicture(optional(Picture.class, request.getPictureId()));
         npc.setClan(optional(Clan.class, request.getClanId()));
         npc.setShop_relations_ID(optional(ShopRelations.class, request.getShopRelationsId()));
+        noteUpdater.write(npc, request.getNotes());
         npcGateway.save(npc);
     }
 
     public void updateNotes(int id, String notes) {
-        npcGateway.modify(id, npc -> npc.setNotes(notes));
+        npcGateway.modify(id, npc -> noteUpdater.write(npc, notes));
     }
 
     public void updateClanPosition(int id, String clanPosition) {
@@ -138,7 +142,7 @@ public class NpcWriteInteractor {
         npc.setRace(race);
         npc.setGender(gender);
         npc.setLevel(level);
-        npc.setNotes(request.getNotes());
+        noteUpdater.write(npc, request.getNotes());
         npc.setNpc_age(request.getNpc_age());
         npc.setSymbol(request.getSymbol());
     }

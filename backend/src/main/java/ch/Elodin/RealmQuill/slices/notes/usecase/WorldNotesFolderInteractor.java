@@ -112,7 +112,7 @@ public class WorldNotesFolderInteractor {
     public <R> R getFolderTree(BiFunction<List<WorldNotesFolder>, List<WorldNotesNote>, R> presenter) {
         final AppUser user = currentUserGateway.currentUser();
         bootstrapInteractor.ensureRootFolder(user);
-        return presenter.apply(folderGateway.findAllByUser(user), noteGateway.findByUserId(user.getId()));
+        return presenter.apply(folderGateway.findAllByUser(user), noteGateway.findFreeNotesByUserId(user.getId()));
     }
 
     private WorldNotesFolder newParentOf(WorldNotesFolder folder, Long parentId, AppUser user) {

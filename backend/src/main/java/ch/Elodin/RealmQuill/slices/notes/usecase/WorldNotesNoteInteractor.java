@@ -82,7 +82,7 @@ public class WorldNotesNoteInteractor {
     }
 
     public List<WorldNotesNote> getAllNotes() {
-        return noteGateway.findByUserId(currentUserGateway.currentUser().getId());
+        return noteGateway.findFreeNotesByUserId(currentUserGateway.currentUser().getId());
     }
 
     public void delete(Long id) {

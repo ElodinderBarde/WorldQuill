@@ -24,8 +24,12 @@ public class WorldNotesNote extends BaseEntity {
     @Column(nullable = false)
     private String title;
 
-    @Column(columnDefinition = "TEXT")
-    private String content = "Hier könnte Ihre Not";
+    @Column(columnDefinition = "MEDIUMTEXT")
+    private String content = "";
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private NoteKind kind = NoteKind.FREE;
 
     // User
     @JsonIgnore

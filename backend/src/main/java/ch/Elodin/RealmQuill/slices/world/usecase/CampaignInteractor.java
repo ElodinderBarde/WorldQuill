@@ -12,13 +12,10 @@ import java.util.Optional;
 public class CampaignInteractor {
 
     private final CampaignGateway campaignGateway;
-    private final CampaignStructureInitializer structureInitializer;
     private final CurrentUserGateway currentUserGateway;
 
-    public CampaignInteractor(CampaignGateway campaignGateway, CampaignStructureInitializer structureInitializer,
-                              CurrentUserGateway currentUserGateway) {
+    public CampaignInteractor(CampaignGateway campaignGateway, CurrentUserGateway currentUserGateway) {
         this.campaignGateway = campaignGateway;
-        this.structureInitializer = structureInitializer;
         this.currentUserGateway = currentUserGateway;
     }
 
@@ -34,7 +31,6 @@ public class CampaignInteractor {
     public Campaign create(Campaign campaign) {
         campaign.setAppUserId(currentUserGateway.currentUser().getId());
         final Campaign saved = campaignGateway.save(campaign);
-        structureInitializer.initializeStructure(saved);
         return saved;
     }
 

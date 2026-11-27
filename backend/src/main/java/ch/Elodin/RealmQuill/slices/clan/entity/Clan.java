@@ -1,5 +1,10 @@
 package ch.Elodin.RealmQuill.slices.clan.entity;
 
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import org.hibernate.annotations.Formula;
+import lombok.AccessLevel;
+import lombok.Setter;
+
 import ch.Elodin.RealmQuill.slices.reputation.entity.Reputation;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationConflict;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
@@ -11,7 +16,7 @@ import java.util.List;
 
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "npc_clan")
-public class Clan {
+public class Clan implements NoteOwner {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int id;
@@ -27,7 +32,11 @@ public class Clan {
     @Column(name = "is_family_clan", columnDefinition = "ENUM('Y','N')")
     @Enumerated(EnumType.STRING)
     private Familienclan isFamilyClan;
-    @Column(name = "notes")
+    @Column(name = "note_id")
+    private Long noteId;
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
     private String clanNotes;
     @OneToMany(mappedBy = "sourceClan")
     private List<ReputationConflict> reputationConflictsAsSource;
@@ -38,4 +47,14 @@ public class Clan {
     @ManyToOne
     @JoinColumn(name = "campaign_id")
     private Campaign campaign;
+
+    @Override
+    public void setNoteText(String noteText) {
+        this.clanNotes = noteText;
+    }
+
+    @Override
+    public String noteTitle() {
+        return clan != null ? clan : "Clan " + id;
+    }
 }

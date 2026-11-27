@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.notes.framework.persistence;
 
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
 import ch.Elodin.RealmQuill.slices.notes.entity.WorldNotesFolder;
+import ch.Elodin.RealmQuill.slices.notes.entity.NoteKind;
 import ch.Elodin.RealmQuill.slices.notes.entity.WorldNotesNote;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,7 +16,7 @@ public interface WorldNotesNoteRepository extends JpaRepository<WorldNotesNote, 
 
 
 
-        List<WorldNotesNote> findByUserId(Long userId);
+        List<WorldNotesNote> findByUserIdAndKind(Long userId, NoteKind kind);
         Optional<WorldNotesNote> findByIdAndUser(Long id, AppUser user);
 
         Optional<WorldNotesNote> findByIdAndUserId(Long id, Long userId);
@@ -24,7 +25,7 @@ public interface WorldNotesNoteRepository extends JpaRepository<WorldNotesNote, 
 
         List<WorldNotesNote> findAllByUser(AppUser user);
 
-        Optional<WorldNotesNote> findByTitleAndUser(String title, AppUser user);
+        Optional<WorldNotesNote> findFirstByTitleAndUserOrderByIdAsc(String title, AppUser user);
 
         List<WorldNotesNote> findByFolderIdAndUserId(Long folderId, Long userId);
 

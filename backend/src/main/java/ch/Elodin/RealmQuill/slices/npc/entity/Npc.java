@@ -1,5 +1,10 @@
 package ch.Elodin.RealmQuill.slices.npc.entity;
 
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import org.hibernate.annotations.Formula;
+import lombok.AccessLevel;
+import lombok.Setter;
+
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.family.entity.Family;
 import ch.Elodin.RealmQuill.slices.family.entity.FamilyRelation;
@@ -37,7 +42,7 @@ import java.util.List;
 
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "npc")
-public class Npc {
+public class Npc implements NoteOwner {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int npc_ID;
@@ -96,7 +101,11 @@ public class Npc {
     private Trousers trousers;
     @ManyToOne @JoinColumn(name = "level_id")
     private Level level;
-    @Column(name = "notes")
+    @Column(name = "note_id")
+    private Long noteId;
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
     private String notes;
     @ManyToOne @JoinColumn(name = "armor_id")
     private Armor armor_ID;
@@ -109,8 +118,29 @@ public class Npc {
     private Beardstyle beardstyle;
     @ManyToOne @JoinColumn(name = "campaign_id")
     private Campaign campaign;
-    @Column(name = "worldnote_id")
-    private Long worldnoteId;
     @OneToMany(mappedBy = "sourceNpc", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FamilyRelation> familyRelations = new ArrayList<>();
+
+    @Override
+    public void setNoteText(String noteText) {
+        this.notes = noteText;
+    }
+
+    /** First and last name; the parts that exist, or "NPC <id>". */
+    public String displayName() {
+        final String first = firstname != null ? firstname.getFirstname() : null;
+        final String last = lastname != null ? lastname.getLastname() : null;
+        if (first != null && last != null) {
+            return first + " " + last;
+        }
+        if (first != null || last != null) {
+            return first != null ? first : last;
+        }
+        return "NPC " + npc_ID;
+    }
+
+    @Override
+    public String noteTitle() {
+        return displayName();
+    }
 }

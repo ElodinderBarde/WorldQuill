@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.quest.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.quest.entity.EnumQuest;
 import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
@@ -18,10 +19,13 @@ public class QuestInteractor {
 
     private final QuestGateway questGateway;
     private final EntityGatewayCatalog gatewayCatalog;
+    private final EntityNoteUpdater noteUpdater;
 
-    public QuestInteractor(QuestGateway questGateway, EntityGatewayCatalog gatewayCatalog) {
+    public QuestInteractor(QuestGateway questGateway, EntityGatewayCatalog gatewayCatalog,
+                           EntityNoteUpdater noteUpdater) {
         this.questGateway = questGateway;
         this.gatewayCatalog = gatewayCatalog;
+        this.noteUpdater = noteUpdater;
     }
 
     public List<Quest> getAll() {
@@ -41,7 +45,6 @@ public class QuestInteractor {
         quest.setPrice_item(request.getPriceItem());
         quest.setActive(request.isActive());
         quest.setStatus(EnumQuest.fromString(request.getStatus()));
-        quest.setNotes(request.getNotes());
         final int campaignId = request.getCampaignId() != null ? request.getCampaignId() : DEFAULT_CAMPAIGN_ID;
         quest.setCampaign(gatewayCatalog.findById(Campaign.class, campaignId).orElse(null));
         if (request.getQuestlocationId() > 0) {
@@ -50,11 +53,12 @@ public class QuestInteractor {
         if (request.getPreviousQuestId() != null) {
             quest.setPreviousQuest(questGateway.findById(request.getPreviousQuestId()).orElse(null));
         }
+        noteUpdater.write(quest, request.getNotes());
         return questGateway.save(quest);
     }
 
     public void updateNotes(int id, String notes) {
-        questGateway.modify(id, quest -> quest.setNotes(notes));
+        questGateway.modify(id, quest -> noteUpdater.write(quest, notes));
     }
 
     public void complete(int id) {

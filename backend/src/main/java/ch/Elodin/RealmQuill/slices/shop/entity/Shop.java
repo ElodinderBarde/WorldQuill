@@ -1,5 +1,10 @@
 package ch.Elodin.RealmQuill.slices.shop.entity;
 
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import org.hibernate.annotations.Formula;
+import lombok.AccessLevel;
+import lombok.Setter;
+
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import jakarta.persistence.*;
@@ -7,7 +12,7 @@ import lombok.*;
 
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "shop")
-public class Shop {
+public class Shop implements NoteOwner {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "shop_ID")
     private int shopId;
@@ -19,9 +24,23 @@ public class Shop {
     @ManyToOne
     @JoinColumn(name = "location_ID")
     private Location location;
-    @Column(name = "notes")
+    @Column(name = "note_id")
+    private Long noteId;
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
     private String notes;
     @ManyToOne
     @JoinColumn(name = "campaign_ID")
     private Campaign campaign;
+
+    @Override
+    public void setNoteText(String noteText) {
+        this.notes = noteText;
+    }
+
+    @Override
+    public String noteTitle() {
+        return name != null ? name : "Shop " + shopId;
+    }
 }

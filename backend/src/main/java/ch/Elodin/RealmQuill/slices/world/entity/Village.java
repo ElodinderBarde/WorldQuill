@@ -1,10 +1,15 @@
 package ch.Elodin.RealmQuill.slices.world.entity;
+
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import org.hibernate.annotations.Formula;
+import lombok.AccessLevel;
+import lombok.Setter;
 import jakarta.persistence.*;
 import lombok.*;
 
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "village")
-public class Village {
+public class Village implements NoteOwner {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "village_ID")
     private int id;
@@ -12,6 +17,20 @@ public class Village {
     private String name;
     @Column(name = "villagemap")
     private String villagemap;
-    @Column(name = "notes")
+    @Column(name = "note_id")
+    private Long noteId;
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
     private String notes;
+
+    @Override
+    public void setNoteText(String noteText) {
+        this.notes = noteText;
+    }
+
+    @Override
+    public String noteTitle() {
+        return name != null ? name : "Dorf " + id;
+    }
 }

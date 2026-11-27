@@ -41,5 +41,5 @@ public class NpcReadDTO {
     private EnumSymbol symbol;
     // Neu nach DB-Migration
     private Integer campaignId;
-    private Long worldnoteId;
+    private Long noteId;
 }

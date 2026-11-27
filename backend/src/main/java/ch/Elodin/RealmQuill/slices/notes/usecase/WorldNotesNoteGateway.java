@@ -10,7 +10,8 @@ import java.util.Optional;
 
 public interface WorldNotesNoteGateway extends EntityGateway<WorldNotesNote, Long> {
 
-    List<WorldNotesNote> findByUserId(Long userId);
+    /** Notes of the folder tree; notes of entities (kind ENTITY) are not included. */
+    List<WorldNotesNote> findFreeNotesByUserId(Long userId);
 
     Optional<WorldNotesNote> findByIdAndUser(Long id, AppUser user);
 
@@ -20,5 +21,6 @@ public interface WorldNotesNoteGateway extends EntityGateway<WorldNotesNote, Lon
 
     List<WorldNotesNote> findAllByUser(AppUser user);
 
+    /** First note with this title (titles are not unique, e.g. an NPC and a free note with the same name). */
     Optional<WorldNotesNote> findByTitleAndUser(String title, AppUser user);
 }

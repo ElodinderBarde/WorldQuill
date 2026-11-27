@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.notes.adapter.persistence;
 import ch.Elodin.RealmQuill.core.adapter.persistence.JpaEntityGateway;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
 import ch.Elodin.RealmQuill.slices.notes.entity.WorldNotesFolder;
+import ch.Elodin.RealmQuill.slices.notes.entity.NoteKind;
 import ch.Elodin.RealmQuill.slices.notes.entity.WorldNotesNote;
 import ch.Elodin.RealmQuill.slices.notes.framework.persistence.WorldNotesNoteRepository;
 import ch.Elodin.RealmQuill.slices.notes.usecase.WorldNotesNoteGateway;
@@ -24,8 +25,8 @@ public class JpaWorldNotesNoteGateway extends JpaEntityGateway<WorldNotesNote, L
     }
 
     @Override
-    public List<WorldNotesNote> findByUserId(Long userId) {
-        return repository.findByUserId(userId);
+    public List<WorldNotesNote> findFreeNotesByUserId(Long userId) {
+        return repository.findByUserIdAndKind(userId, NoteKind.FREE);
     }
 
     @Override
@@ -50,6 +51,6 @@ public class JpaWorldNotesNoteGateway extends JpaEntityGateway<WorldNotesNote, L
 
     @Override
     public Optional<WorldNotesNote> findByTitleAndUser(String title, AppUser user) {
-        return repository.findByTitleAndUser(title, user);
+        return repository.findFirstByTitleAndUserOrderByIdAsc(title, user);
     }
 }

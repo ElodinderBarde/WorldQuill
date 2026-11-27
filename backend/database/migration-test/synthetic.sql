@@ -1,5 +1,12 @@
--- Synthetic test rows (no real data). Loaded after the schema; covers campaign without owner, city, village, clan, shop.
+-- Synthetic test rows (no real data). Loaded after the schema.
+-- Covers: campaign without owner (V3), missing AUTO_INCREMENT (V2), entity notes and the copies of the
+-- old start sync (V4): edited copy, identical copy, clan member note, entity without copy, free folder.
 SET FOREIGN_KEY_CHECKS=0;
+-- The old insert trigger rejects every NPC with clan (wrong column names); V2 removes it anyway.
+DROP TRIGGER IF EXISTS npc_after_insert;
+
+INSERT INTO app_users (id, username, email, password, role) VALUES (1, 'Elodin', 'Elodin@local', 'klartext', 'ADMIN');
+
 INSERT INTO campaign (campaign_Id, campaign_name, user_id, app_user_id) VALUES (1, 'Testwelt', 1, NULL);
 INSERT INTO city (city_ID, city_name, citymap, notes) VALUES (1, 'Teststadt', '', 'Stadtnotiz');
 INSERT INTO village (village_ID, village_name, notes) VALUES (1, 'Testdorf', 'Dorfnotiz');
@@ -7,4 +14,30 @@ INSERT INTO location (id, city_id, campaign_id) VALUES (1, 1, 1);
 INSERT INTO location (id, village_id, campaign_id) VALUES (2, 1, 1);
 INSERT INTO npc_clan (id, clan_name, location_id, member_count, notes, campaign_id) VALUES (1, 'Testclan', 1, 0, 'Clannotiz', 1);
 INSERT INTO shop (shop_ID, name, location_ID, notes, campaign_id) VALUES (1, 'Testshop', 1, 'Shopnotiz', 1);
+INSERT INTO quest (quest_ID, questname, notes, campaign_id) VALUES (1, 'Testquest', NULL, 1);
+INSERT INTO npc_first_name (id, first_name) VALUES (1, 'Alrik');
+INSERT INTO npc_last_name (id, last_name) VALUES (1, 'Xander');
+INSERT INTO npc (id, first_name_id, last_name_id, clan_id, campaign_id, notes) VALUES (1, 1, 1, 1, 1, 'NPC-Notiz');
+
+-- Folder structure of the old start sync
+INSERT INTO worldnotes_category (id, name, user_id, created_at, updated_at, version) VALUES (1, 'Allgemein', 1, NOW(6), NOW(6), 0);
+INSERT INTO worldnotes_folder (id, name, parent_id, user_id, category_id, created_at, updated_at, version) VALUES
+ (1, 'Dein Hauptordner', NULL, 1, 1, NOW(6), NOW(6), 0),
+ (2, 'Testwelt', 1, 1, 1, NOW(6), NOW(6), 0),
+ (3, 'Ortschaften', 2, 1, 1, NOW(6), NOW(6), 0),
+ (4, 'Städte', 3, 1, 1, NOW(6), NOW(6), 0),
+ (5, 'Teststadt', 4, 1, 1, NOW(6), NOW(6), 0),
+ (6, 'Clans', 2, 1, 1, NOW(6), NOW(6), 0),
+ (7, 'Testclan', 6, 1, 1, NOW(6), NOW(6), 0),
+ (8, 'Mitglieder', 7, 1, 1, NOW(6), NOW(6), 0),
+ (9, 'Alrik Xander', 8, 1, 1, NOW(6), NOW(6), 0),
+ (10, 'Meine Ideen', 1, 1, 1, NOW(6), NOW(6), 0),
+ (11, 'Weltnotizen', 2, 1, 1, NOW(6), NOW(6), 0);
+INSERT INTO worldnotes_note (id, title, content, folder_id, user_id, category_id, created_at, updated_at, version) VALUES
+ (1, 'Teststadt', 'Stadtnotiz bearbeitet', 5, 1, 1, NOW(6), NOW(6), 0),
+ (2, 'Testclan', 'Clannotiz', 7, 1, 1, NOW(6), NOW(6), 0),
+ (3, 'Alrik Xander (Clan: Testclan)', 'Mitglied von Testclan, als null', 9, 1, 1, NOW(6), NOW(6), 0),
+ (4, 'Idee', 'Freie Notiz', 10, 1, 1, NOW(6), NOW(6), 0),
+ (5, 'Willkommen in NotesHandler', 'Willkommen', 1, 1, 1, NOW(6), NOW(6), 0);
+
 SET FOREIGN_KEY_CHECKS=1;

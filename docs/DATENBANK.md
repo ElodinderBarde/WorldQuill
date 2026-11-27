@@ -9,6 +9,7 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 - Version 1 ist die bestehende Datenbank (Stand `backend/database/dnd_2.sql` bzw. `worldquill.sql`).
   Flyway uebernimmt sie beim ersten Start als Baseline und aendert nichts an ihr.
 - Eine Migration nach dem Einspielen nie mehr aendern. Korrekturen kommen als neue Migration.
+- V4 baut Spalten um und ist nach einem Abbruch nicht wiederholbar: dann die Datenbank aus dem Backup zuruecksetzen.
 - MySQL kann DDL nicht zurueckrollen. Die Migrationen pruefen darum jeden Schritt (Tabelle/Spalte/Index vorhanden?)
   und koennen nach einem Abbruch erneut laufen: `flyway repair` (bzw. den fehlgeschlagenen Eintrag in
   `flyway_schema_history` loeschen) und das Backend neu starten.
@@ -23,6 +24,13 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 1 | Baseline: bestehendes Schema |
 | 2 | Aufraeumen: defekte NPC-Trigger entfernt (verwendeten nicht vorhandene Spalten, jedes Speichern eines NPC mit Clan schlug fehl); `npc_clan.member_count` entfernt (wird gezaehlt); 22 ungenutzte Tabellen nach `zz_archiv_*` umbenannt; doppelte Fremdschluessel entfernt (84 -> 70); `AUTO_INCREMENT` fuer `campaign`, `city`, `village`, `location`; `latin1`-Tabellen auf `utf8mb4` |
 | 3 | Jede Kampagne hat einen Besitzer (`campaign.app_user_id NOT NULL`); Kampagnen ohne Besitzer gehoeren dem Default-User; Altspalte `campaign.user_id` entfernt |
+| 4 | Notizen als einzige Quelle: `note_id` (FK auf `worldnotes_note`) fuer `shop`, `quest`, `npc_clan`, `city`, `village`, `npc` (vorher `worldnote_id`); die Spalten `notes` sind entfernt. Die Kopien des alten Start-Syncs (gleicher Titel, gleichnamiger Ordner) werden zur Notiz der Entitaet; unterscheiden sich Kopie und Spalte, enthaelt die Notiz beide Texte (Kopie, Trennlinie, Spalte). `worldnotes_note.kind` = `FREE` (Ordnerbaum) oder `ENTITY` (World-Ansicht). Generierte Clan-Mitglieder-Notizen und leere Sync-Ordner entfernt. Sicherung: `zz_archiv_entity_notes`, `zz_archiv_synced_notes` |
+
+## Notizen von Entitaeten
+
+Shop, NPC, Quest, Clan, Stadt und Dorf haben je hoechstens eine Notiz (`note_id`). Die Entity liest den Text
+read-only ueber `@Formula`; geschrieben wird nur ueber `EntityNoteUpdater` (Kern) -> `EntityNoteWriter`
+(implementiert vom Notes-Slice). Die JSON-Felder (`notes`, `clanNotes`) sind unveraendert.
 
 ## Archivierte Tabellen (`zz_archiv_*`)
 

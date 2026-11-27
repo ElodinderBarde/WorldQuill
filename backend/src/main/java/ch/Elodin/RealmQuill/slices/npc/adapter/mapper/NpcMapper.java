@@ -83,7 +83,7 @@ public class NpcMapper {
         dto.setNotes(npc.getNotes());
         dto.setSymbol(npc.getSymbol());
         dto.setCampaignId(valueOf(npc.getCampaign(), Campaign::getId));
-        dto.setWorldnoteId(npc.getWorldnoteId());
+        dto.setNoteId(npc.getNoteId());
         if (profile.stats() != null) {
             dto.setStats(toStatsDTO(profile.stats()));
         }
