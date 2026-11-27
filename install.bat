@@ -45,7 +45,8 @@ set "APP_PW=123456"
 set "DB_NAME=worldquill"
 
 REM --- SQL-Pfad ---
-set "SQL_PATH=%BASE_DIR%backend\database\dnd1.sql"
+REM dnd_2.sql enthaelt Struktur und Spieldaten; Flyway migriert sie beim ersten Start des Backends.
+set "SQL_PATH=%BASE_DIR%backend\database\dnd_2.sql"
 
 REM --- ZIP-Kontrolle (nur Hinweis) ---
 if not exist "%BASE_DIR%backend" (

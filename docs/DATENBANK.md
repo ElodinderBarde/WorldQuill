@@ -63,5 +63,9 @@ das Backend startet, und kein Endpunkt hat einen Serverfehler.
 
 ## Neue Installation
 
-Eine leere Datenbank zuerst mit dem Schema-Dump anlegen (`backend/database/dnd_3.sql`, folgt), danach
-das Backend starten. Flyway setzt die Historie fort.
+- Mit Spieldaten (Normalfall): `install.bat` spielt `backend/database/dnd_2.sql` ein; Flyway migriert beim ersten
+  Start des Backends auf den aktuellen Stand (V2 bis V5).
+- Nur Struktur: `backend/database/dnd_3.sql` in eine leere Datenbank einspielen und das Backend starten. Die Datei
+  enthaelt das Schema nach V5 und die Flyway-Historie; Flyway fuehrt darum keine Migration aus. Die Kataloge
+  (NPC-Attribute, Rassen, Items, Monster) sind leer.
+- `dnd1.sql` ist veraltet und passt nicht zu den Migrationen.
