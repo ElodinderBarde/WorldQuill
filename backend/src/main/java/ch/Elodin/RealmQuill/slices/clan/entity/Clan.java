@@ -6,6 +6,7 @@ import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Formula;
 import java.util.List;
 
 @Getter @Setter @NoArgsConstructor
@@ -16,10 +17,12 @@ public class Clan {
     private int id;
     @Column(name = "clan_name", unique = true)
     private String clan;
-    @ManyToOne(fetch = FetchType.LAZY)
+    // Loaded with the clan: the mappers read it after the transaction (open-in-view is off).
+    @ManyToOne
     @JoinColumn(name = "location_ID")
     private Location location;
-    @Column(name = "member_count")
+    // Counted when read; the stored column and its triggers were removed (migration V2).
+    @Formula("(SELECT COUNT(*) FROM npc n WHERE n.clan_id = id)")
     private Integer memberCount;
     @Column(name = "is_family_clan", columnDefinition = "ENUM('Y','N')")
     @Enumerated(EnumType.STRING)

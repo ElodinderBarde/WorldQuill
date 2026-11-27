@@ -1,0 +1,46 @@
+# Datenbank
+
+MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabellen.
+
+## Schemaaenderungen mit Flyway
+
+- Jede Aenderung ist eine Datei `backend/src/main/resources/db/migration/V<n>__<beschreibung>.sql`.
+- Das Backend fuehrt neue Migrationen beim Start aus. Die Historie steht in der Tabelle `flyway_schema_history`.
+- Version 1 ist die bestehende Datenbank (Stand `backend/database/dnd_2.sql` bzw. `worldquill.sql`).
+  Flyway uebernimmt sie beim ersten Start als Baseline und aendert nichts an ihr.
+- Eine Migration nach dem Einspielen nie mehr aendern. Korrekturen kommen als neue Migration.
+- MySQL kann DDL nicht zurueckrollen. Die Migrationen pruefen darum jeden Schritt (Tabelle/Spalte/Index vorhanden?)
+  und koennen nach einem Abbruch erneut laufen: `flyway repair` (bzw. den fehlgeschlagenen Eintrag in
+  `flyway_schema_history` loeschen) und das Backend neu starten.
+
+**Vor dem ersten Start mit einer neuen Migration: Datenbank sichern**, zum Beispiel
+`mysqldump -u <user> -p worldquill > worldquill_backup.sql`.
+
+## Migrationen
+
+| Version | Inhalt |
+|---|---|
+| 1 | Baseline: bestehendes Schema |
+| 2 | Aufraeumen: defekte NPC-Trigger entfernt (verwendeten nicht vorhandene Spalten, jedes Speichern eines NPC mit Clan schlug fehl); `npc_clan.member_count` entfernt (wird gezaehlt); 22 ungenutzte Tabellen nach `zz_archiv_*` umbenannt; doppelte Fremdschluessel entfernt (84 -> 70); `AUTO_INCREMENT` fuer `campaign`, `city`, `village`, `location`; `latin1`-Tabellen auf `utf8mb4` |
+| 3 | Jede Kampagne hat einen Besitzer (`campaign.app_user_id NOT NULL`); Kampagnen ohne Besitzer gehoeren dem Default-User; Altspalte `campaign.user_id` entfernt |
+
+## Archivierte Tabellen (`zz_archiv_*`)
+
+Keine Entity verwendet diese Tabellen. Die Daten bleiben erhalten, bis eine spaetere Migration sie loescht:
+`user` (alte Benutzertabelle mit `passkey`), aeltere Duplikate der NPC-Nachschlagetabellen (`npc_beardstyle`,
+`npc_betonung`, `npc_dislikes`, `npc_family`, `npc_firstname`, `npc_haircolor`, `npc_ideals`, `npc_jackets`,
+`npc_kleidungsqualität`, `npc_lastname`, `npc_likes`, `npc_other_description`, `npc_talkingstyle`, `npc_trousers`),
+`npc_armorclass`, die alten Ruf-Tabellen (`ruf`, `ruf_konflikte`, `player_ruf`; ersetzt durch `reputation`,
+`reputation_conflict`), `regierungsform` (ersetzt durch `government_type`), `employee_audit`, `map_markers`.
+
+## Migrationen testen (ohne echte Daten)
+
+`backend/database/migration-test/run-migration-test.sh [dump]` (Git Bash, Docker Desktop muss laufen):
+liest nur die Struktur aus dem Dump, legt synthetische Testzeilen an, startet das Backend gegen einen
+MySQL-8.4-Container und ruft alle GET-Endpunkte auf. Ergebnis "OK" heisst: Migrationen laufen durch,
+das Backend startet, und kein Endpunkt hat einen Serverfehler.
+
+## Neue Installation
+
+Eine leere Datenbank zuerst mit dem Schema-Dump anlegen (`backend/database/dnd_3.sql`, folgt), danach
+das Backend starten. Flyway setzt die Historie fort.

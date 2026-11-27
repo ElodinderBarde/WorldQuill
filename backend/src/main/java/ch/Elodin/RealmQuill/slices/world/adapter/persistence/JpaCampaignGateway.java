@@ -20,7 +20,7 @@ public class JpaCampaignGateway extends JpaEntityGateway<Campaign, Integer> impl
     }
 
     @Override
-    public List<Campaign> findByUserId(int userId) {
-        return repository.findByUserId(userId);
+    public List<Campaign> findByOwner(Long appUserId) {
+        return repository.findByAppUserId(appUserId);
     }
 }

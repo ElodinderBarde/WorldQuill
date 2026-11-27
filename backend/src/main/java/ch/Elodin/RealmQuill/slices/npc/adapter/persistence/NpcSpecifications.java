@@ -4,6 +4,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -40,8 +41,20 @@ final class NpcSpecifications {
             addSymbol(predicates, root, cb, filter.getSymbol());
             addLocation(predicates, root, cb, filter.getLocationId());
             addCampaign(predicates, root, cb, filter.getCampaignId());
+            orderById(root, query, cb);
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    /**
+     * Stable order, so rows do not repeat or go missing between pages. It is set here and not with
+     * Spring Data Sort, because Sort reads the underscore in npc_ID as a property path.
+     * The count query of a page has a Long result and needs no order.
+     */
+    private static void orderById(Root<Npc> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+        if (query.getResultType() != Long.class && query.getResultType() != long.class) {
+            query.orderBy(cb.asc(root.get("npc_ID")));
+        }
     }
 
     private static void addSearch(List<Predicate> predicates, Root<Npc> root, CriteriaBuilder cb, String search) {

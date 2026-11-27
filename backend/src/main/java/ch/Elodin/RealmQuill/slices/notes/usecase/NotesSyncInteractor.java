@@ -64,7 +64,7 @@ public class NotesSyncInteractor implements CampaignStructureInitializer {
     public void fullSync(AppUser user) {
         final WorldNotesCategory category = structureBuilder.getOrCreateCategory(user);
         final WorldNotesFolder mainFolder = mainFolder(user, category);
-        for (final Campaign campaign : campaignGateway.findByUserId(user.getId().intValue())) {
+        for (final Campaign campaign : campaignGateway.findByOwner(user.getId())) {
             syncCampaign(campaign, user, mainFolder, category);
         }
     }

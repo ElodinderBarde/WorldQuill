@@ -11,9 +11,7 @@ public class Campaign {
     @Column(name = "campaign_name")
     private String campaignName;
 
-    @Column (name = "user_id")
-    private int userId;
-
-    @Column(name = "app_user_id")
+    // Owner of the campaign (= world). Required since migration V3.
+    @Column(name = "app_user_id", nullable = false)
     private Long appUserId;
 }

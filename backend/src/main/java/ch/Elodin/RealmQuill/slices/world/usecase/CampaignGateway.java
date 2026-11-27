@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface CampaignGateway extends EntityGateway<Campaign, Integer> {
 
-    List<Campaign> findByUserId(int userId);
+    List<Campaign> findByOwner(Long appUserId);
 }

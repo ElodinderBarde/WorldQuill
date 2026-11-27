@@ -17,9 +17,6 @@ import java.util.List;
 @Component
 public class JpaNpcGateway extends JpaEntityGateway<Npc, Integer> implements NpcGateway {
 
-    // Stable order: without it, rows can repeat or go missing between pages.
-    private static final Sort LIST_ORDER = Sort.by("npc_ID");
-
     private final NpcRepository repository;
 
     public JpaNpcGateway(NpcRepository repository) {
@@ -49,7 +46,7 @@ public class JpaNpcGateway extends JpaEntityGateway<Npc, Integer> implements Npc
 
     @Override
     public PageResult<Npc> findPage(NpcFilterRequest filter, PageQuery page) {
-        return toPageResult(repository.findAll(NpcSpecifications.matching(filter), pageable(page, LIST_ORDER)));
+        return toPageResult(repository.findAll(NpcSpecifications.matching(filter), pageable(page, Sort.unsorted())));
     }
 
     @Override
