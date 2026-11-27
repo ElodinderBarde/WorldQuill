@@ -9,12 +9,12 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             label: 'Status',
             className: 'text-center',
             render: (quest) => (isQuestCompleted(quest) ? (
-                <p onDoubleClick={() => onReopen(quest)} className="text-gray-500 cursor-pointer" title="Doppelklick zum Reaktivieren">
+                <p onDoubleClick={() => onReopen(quest)} className="text-muted-foreground cursor-pointer" title="Doppelklick zum Reaktivieren">
                     Abgeschlossen
                 </p>
             ) : (
                 <button type="button" onClick={() => onComplete(quest)}
-                    className="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">
+                    className="bg-primary text-primary-foreground px-2 py-1 rounded hover:opacity-90">
                     Abschließen
                 </button>
             )),
@@ -24,7 +24,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             label: 'Aktiv',
             className: 'text-center',
             render: (quest) => (isQuestCompleted(quest) ? (
-                <span className="text-gray-400">–</span>
+                <span className="text-muted-foreground">–</span>
             ) : (
                 <input type="checkbox" checked={quest.active} onChange={() => onToggleActive(quest)}
                     disabled={!canActivateQuest(quest, quests)} />
@@ -41,7 +41,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             label: 'Notizen',
             className: 'text-center',
             render: (quest) => (
-                <button type="button" className="text-blue-600 underline" onClick={() => onOpenNotes(quest)}>Notizen</button>
+                <button type="button" className="text-primary underline" onClick={() => onOpenNotes(quest)}>Notizen</button>
             ),
         },
         { key: 'location', label: 'Ort', render: (quest) => getQuestLocation(quest) || '-' },
@@ -54,7 +54,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             getRowKey={(quest) => quest.questID}
             emptyText={null}
             className="p-4"
-            tableClassName="w-full border-collapse border border-gray-300"
+            tableClassName="w-full border-collapse border border-border"
             rowClassName=""
         />
     );

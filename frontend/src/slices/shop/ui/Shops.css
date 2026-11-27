@@ -22,10 +22,10 @@
 }
 
 .form-input2 {
-  background-color: #1a1a1a;
-  color: white;
-  border: 1px solid #555;
-  border-radius: 4px;
+  background-color: var(--rq-input-bg-color);
+  color: var(--rq-input-text-color);
+  border: 1px solid var(--rq-input-border-color);
+  border-radius: var(--rq-radius);
   font-size: 0.9rem;
   padding: 0.4rem 0.6rem;
   min-height: 100px;
@@ -35,10 +35,10 @@
 
 .form-input,
 .form-select {
-  background-color: #1a1a1a;
-  color: white;
-  border: 1px solid #555;
-  border-radius: 4px;
+  background-color: var(--rq-input-bg-color);
+  color: var(--rq-input-text-color);
+  border: 1px solid var(--rq-input-border-color);
+  border-radius: var(--rq-radius);
   font-size: 0.9rem;
   padding: 0.4rem 0.6rem;
   width: 100%;
@@ -46,10 +46,10 @@
 }
 
 .form-button {
-  background-color: #000;
-  color: white;
+  background-color: var(--rq-button-bg-color);
+  color: var(--rq-button-text-color);
   padding: 0.5rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--rq-radius);
   font-weight: bold;
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -57,31 +57,7 @@
 }
 
 .form-button:hover {
-  background-color: #333;
-}
-
-.grid-stack {
-  margin-top: 80px;
-}
-
-.grid-content {
-  background-color: #eaeaea;
-  border: 1px solid #ccc;
-  padding: 10px;
-  height: 100%;
-}
-
-.grid-stack-item-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 10px;
-  height: 100%;
-  background-color: #202020;
-  border: 1px solid #555;
-  border-radius: 8px;
-  color: #f0f0f0;
+  background-color: var(--rq-button-hover-bg-color);
 }
 
 .form-row {
@@ -90,9 +66,4 @@
   gap: 1rem;
   width: 100%;
   justify-content: space-between;
-}
-
-option {
-  background-color: black;
-  color: white;
 }

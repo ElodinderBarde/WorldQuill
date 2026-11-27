@@ -4,9 +4,9 @@ import { useShopInventory } from '../../usecase/useShopInventory.js';
 import AddItemsModal from './AddItemsModal.jsx';
 import AddPresetItemsModal from './AddPresetItemsModal.jsx';
 
-const EVEN_ROW_COLOR = '#222';
-const ODD_ROW_COLOR = '#111';
-const SELECTED_OUTLINE = '2px solid #888';
+const EVEN_ROW_COLOR = 'var(--rq-surface-color)';
+const ODD_ROW_COLOR = 'color-mix(in srgb, var(--rq-surface-color) 50%, var(--rq-page-bg-color))';
+const SELECTED_OUTLINE = '2px solid var(--rq-accent-color)';
 
 const COLUMNS = [
     { key: 'name', label: 'Name', render: (shopItem) => shopItem.item?.name || 'Unbekannt' },

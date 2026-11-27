@@ -1,15 +1,10 @@
 
-.grid-stack {
-    position: relative;
-}
-
-
 .quest-filter-container {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
     padding: 1rem;
-    border-radius: 8px;
+    border-radius: var(--rq-radius);
     margin-bottom: 1rem;
 }
 
@@ -23,22 +18,22 @@
 .modal-portal-overlay {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: color-mix(in srgb, var(--rq-page-bg-color) 60%, transparent);
     z-index: 99999;
 
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 0.5rem;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--rq-shadow);
     width: 100%;
 
 }
 
 .modal-portal-overlay textarea {
     font-size: 1rem;
-    background-color: #444444;
-    color: #ffffff;
+    background-color: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
     width: 80%;
     min-width: 1800px;
     height: 50%;

@@ -6,7 +6,7 @@ export default function ShopInventorySelect({ shopId, refreshKey, onSelectItem }
     const { inStock, loading } = useShopItems(shopId, refreshKey);
 
     if (!shopId) {
-        return <p style={{ padding: '0.5rem', color: '#888' }}>Bitte zuerst einen Shop auswählen.</p>;
+        return <p style={{ padding: '0.5rem', color: 'var(--rq-text-muted-color)' }}>Bitte zuerst einen Shop auswählen.</p>;
     }
     if (loading) return <p style={{ padding: '0.5rem' }}>Lade Items…</p>;
     if (inStock.length === 0) {

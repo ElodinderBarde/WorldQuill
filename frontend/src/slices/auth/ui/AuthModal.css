@@ -1,22 +1,14 @@
-/* Hintergrundüberlagerung */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.55);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 999;
-}
+/* The overlay (.modal-overlay) is defined once in core/ui/image/ImageWithZoom.css. */
 
-/* Das Modal selbst */
+/* Das Modal selbst (default content class of core/ui/modal/Modal.jsx) */
 .modal-content {
-    background: darkcyan;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
     padding: 2rem;
-    border-radius: 10px;
+    border-radius: var(--rq-radius);
     width: 350px;
     position: relative;
-    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--rq-shadow);
 }
 
 /* Close-Button (rechts oben) */
@@ -25,6 +17,7 @@
     right: 12px;
     top: 12px;
     background: transparent;
+    color: inherit;
     border: none;
     font-size: 1.3rem;
     cursor: pointer;
@@ -44,21 +37,22 @@
 .input-group input {
     width: 100%;
     padding: 7px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
+    border-radius: var(--rq-radius);
+    border: 1px solid var(--rq-input-border-color);
 }
 
-button[type="submit"] {
+/* Scoped to the modal: the former global button[type="submit"] rule changed every form of the app. */
+.modal-content button[type="submit"] {
     margin-top: 1rem;
     width: 100%;
     padding: 10px;
     border: none;
-    background: #333;
-    color: white;
-    border-radius: 6px;
+    background: var(--rq-button-bg-color);
+    color: var(--rq-button-text-color);
+    border-radius: var(--rq-radius);
     cursor: pointer;
 }
 
-button[type="submit"]:hover {
-    background: #444;
+.modal-content button[type="submit"]:hover {
+    background: var(--rq-button-hover-bg-color);
 }

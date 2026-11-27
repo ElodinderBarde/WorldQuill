@@ -68,7 +68,7 @@ function NpcPortrait({ src }) {
         <div style={styles.portrait}>
             {src
                 ? <img src={src} alt="NPC Portrait" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 8 }} />
-                : <span style={{ fontSize: 12, color: "var(--color-text-tertiary)" }}>Kein Bild</span>
+                : <span style={{ fontSize: 12, color: "var(--rq-text-muted-color)" }}>Kein Bild</span>
             }
         </div>
     );
@@ -117,10 +117,10 @@ const styles = {
         display: "flex", flexDirection: "column", gap: 12,
         padding: "1rem", height: "100%", overflowY: "auto",
         scrollbarWidth: "none", msOverflowStyle: "none",
-        fontSize: 14, color: "var(--color-text-primary)",
+        fontSize: 14, color: "var(--rq-text-color)",
     },
     empty: {
-        padding: "1rem", color: "var(--color-text-tertiary)", fontSize: 13,
+        padding: "1rem", color: "var(--rq-text-muted-color)", fontSize: 13,
     },
     header: {
         display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12,
@@ -130,42 +130,42 @@ const styles = {
         display: "flex", flexDirection: "column", alignItems: "center", gap: 8, flexShrink: 0,
     },
     name: { fontSize: 26, fontWeight: 500, margin: "0 0 6px" },
-    meta: { fontSize: 14, margin: 0, color: "var(--color-text-secondary)" },
+    meta: { fontSize: 14, margin: 0, color: "var(--rq-text-muted-color)" },
     portrait: {
         width: 120, height: 140, borderRadius: 8,
-        border: "0.5px solid var(--color-border-tertiary)",
-        background: "var(--color-background-secondary)",
+        border: "0.5px solid var(--rq-border-color)",
+        background: "var(--rq-surface-color)",
         display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden",
     },
     regenBtn: {
         width: 120, fontSize: 13,
-        background: "var(--color-background-info)",
-        color: "var(--color-text-info)",
-        borderColor: "var(--color-border-info)",
+        background: "color-mix(in srgb, var(--rq-accent-color) 20%, transparent)",
+        color: "var(--rq-accent-color)",
+        borderColor: "var(--rq-accent-color)",
     },
-    section: { borderTop: "0.5px solid var(--color-border-tertiary)", paddingTop: 8 },
+    section: { borderTop: "0.5px solid var(--rq-border-color)", paddingTop: 8 },
     twoCol: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 },
     field: { margin: "2px 0", lineHeight: 1.6 },
     fieldLabel: { fontWeight: 500 },
     statsTable: {
         width: "100%", borderCollapse: "collapse", fontSize: 13,
-        border: "0.5px solid var(--color-border-tertiary)",
+        border: "0.5px solid var(--rq-border-color)",
     },
     statTh: {
         padding: "5px 10px", fontWeight: 500, textAlign: "left",
-        border: "0.5px solid var(--color-border-tertiary)",
-        background: "var(--color-background-secondary)",
-        color: "var(--color-text-secondary)", width: "15%",
+        border: "0.5px solid var(--rq-border-color)",
+        background: "var(--rq-table-header-bg-color)",
+        color: "var(--rq-text-muted-color)", width: "15%",
     },
     statTd: {
         padding: "5px 10px",
-        border: "0.5px solid var(--color-border-tertiary)",
+        border: "0.5px solid var(--rq-border-color)",
         width: "35%",
     },
     saveBtn: {
         width: "100%", marginTop: 4,
-        background: "var(--color-background-success)",
-        color: "var(--color-text-success)",
-        borderColor: "var(--color-border-success)",
+        background: "color-mix(in srgb, var(--rq-success-color) 20%, transparent)",
+        color: "var(--rq-success-color)",
+        borderColor: "var(--rq-success-color)",
     },
 };

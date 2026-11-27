@@ -4,7 +4,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0,0,0,0.8);
+    background: color-mix(in srgb, var(--rq-page-bg-color) 80%, transparent);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -14,8 +14,9 @@
 .pdf-modal-content {
     width: 80%;
     height: 80%;
-    background: #1a1a1a;
-    border-radius: 8px;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border-radius: var(--rq-radius);
     padding: 1rem;
     overflow: auto;
 }

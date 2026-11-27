@@ -71,7 +71,7 @@ export default function ShopsPage() {
                 {selected ? (
                     <ShopNotes shop={selected} />
                 ) : (
-                    <div style={{ padding: '1rem', fontSize: '1.1rem', textAlign: 'center', width: '100%', color: '#ccc' }}>
+                    <div style={{ padding: '1rem', fontSize: '1.1rem', textAlign: 'center', width: '100%', color: 'var(--rq-text-muted-color)' }}>
                         Wähle einen Shop, um Notizen zu bearbeiten.
                     </div>
                 )}

@@ -1,0 +1,12 @@
+/* Default overlay of Modal and NotesModal (it was defined three times before). */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--rq-overlay-bg-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}

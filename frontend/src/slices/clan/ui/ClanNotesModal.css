@@ -1,35 +1,24 @@
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 2000;
-}
-
+/* Classes of core/ui/notes/NotesModal.jsx. The overlay (.modal-overlay) is defined in core/ui/image/ImageWithZoom.css. */
 .modal-container {
-    background: #1f1f1f;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
     padding: 20px;
     width: 80%;
     height: 80%;
     display: flex;
     flex-direction: column;
-    border-radius: 12px;
+    border-radius: var(--rq-radius);
 }
 
 .modal-textarea {
     flex: 1;
     width: 100%;
-    background: #111;
-    color: #fff;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
     font-size: 18px;
     padding: 15px;
-    border-radius: 10px;
-    border: 1px solid #444;
+    border-radius: var(--rq-radius);
+    border: 1px solid var(--rq-input-border-color);
     resize: none;
 }
 
@@ -37,21 +26,21 @@
     display: flex;
     justify-content: flex-end;
     margin-top: 15px;
-    gap: 15px;
+    gap: 10px;
 }
 
 .modal-btn {
     padding: 10px 20px;
     font-size: 16px;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: var(--rq-radius);
 }
 
 .modal-btn.cancel {
-    background: #444;
+    background: var(--rq-button-bg-color);
 }
 
 .modal-btn.save {
-    background: #2fa34f;
-    color: white;
+    background: var(--rq-success-color);
+    color: var(--rq-button-text-color);
 }

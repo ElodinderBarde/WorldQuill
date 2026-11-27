@@ -93,3 +93,15 @@ Umgesetzte Ergaenzungen:
 - Frontend-Kern: `usePagedResource`, `useDebouncedValue`, `usePersistedState`, `LoadMoreTrigger`,
   `TreeView` (generischer Baum), `MarkdownEditor` (mit Wiki-Links `[[Titel]]`).
 
+
+## Theme (zentrale Farben und Hintergrund)
+
+- `frontend/src/core/ui/theme/theme.css`: alle Design-Tokens als CSS-Variablen `--rq-*`. Komponenten-CSS verwendet
+  nur diese Variablen, nie feste Farben (feste Werte stehen nur in theme.css und themeTokens.js).
+- `themeTokens.js`: einstellbare Tokens mit Typ, Standardwert und Gruppe sowie Vorlagen. Das Einstellungsfenster
+  baut sich daraus auf; eine neue Einstellung = ein Eintrag hier + Standardwert in theme.css.
+- `themeStore.js`: setzt die Variablen auf `<html>`, speichert Abweichungen im Browser (localStorage), Export/Import JSON.
+- `ThemeProvider` / `useTheme`: in comproot um die ganze App (auch Login-Seite).
+- Bedienung: Zahnrad in der Navbar -> "Themes" -> Seitenleiste, Aenderungen wirken sofort.
+- Globale Element-Styles nur in `core/ui/styles/index.css`, die Gridstack-Regel nur in `core/ui/styles/main.css`;
+  shadcn-Variablen sind auf die rq-Tokens abgebildet.

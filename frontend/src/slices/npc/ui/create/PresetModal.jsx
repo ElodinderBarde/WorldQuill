@@ -35,7 +35,7 @@ export default function PresetModal({ field, entries, selectedRaceId, selectedGe
                 onChange={(event) => setSearch(event.target.value)}
                 style={{ width: '100%', marginBottom: '1rem' }}
             />
-            <div style={{ overflowY: 'auto', border: '1px solid #444' }}>
+            <div style={{ overflowY: 'auto', border: '1px solid var(--rq-border-color)' }}>
                 <EntityList
                     rows={rows}
                     columns={tableColumns}

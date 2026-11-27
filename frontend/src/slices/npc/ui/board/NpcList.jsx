@@ -1,7 +1,5 @@
 import EntityList from '@/core/ui/list/EntityList.jsx';
 
-const SELECTED_ROW_COLOR = 'gray';
-
 const NPC_COLUMNS = [
     { key: 'firstname', label: 'Vorname' },
     { key: 'lastname', label: 'Nachname' },
@@ -29,7 +27,6 @@ export default function NpcList({ npcs, totalItems, hasMore, loadingMore, onLoad
                 onSelect={onSelect}
                 onDoubleClick={onDoubleClick}
                 isSelected={(npc) => selectedNpc?.npcId === npc.npcId}
-                getRowStyle={(npc, index, selected) => ({ backgroundColor: selected ? SELECTED_ROW_COLOR : 'transparent' })}
                 emptyText={null}
                 className="table-scroll"
                 tableClassName="npc-table"

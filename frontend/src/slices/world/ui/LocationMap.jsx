@@ -5,7 +5,7 @@ export default function LocationMap({ selectedLocation }) {
     const imagePath = toLocationMapPath(selectedLocation);
 
     if (!imagePath) {
-        return <div style={{ textAlign: 'center', color: '#aaa' }}>Keine Karte verfügbar</div>;
+        return <div style={{ textAlign: 'center', color: 'var(--rq-text-muted-color)' }}>Keine Karte verfügbar</div>;
     }
 
     return (

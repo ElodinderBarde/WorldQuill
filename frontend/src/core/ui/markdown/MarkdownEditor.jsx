@@ -22,7 +22,7 @@ export default function MarkdownEditor({ value, onChange, onWikiLink, readOnly }
                         className="wiki-link"
                         onClick={() => onWikiLink?.(title)}
                         style={{
-                            color: "#4da6ff",
+                            color: "var(--rq-accent-color)",
                             cursor: "pointer",
                             textDecoration: "underline"
                         }}
@@ -61,7 +61,7 @@ export default function MarkdownEditor({ value, onChange, onWikiLink, readOnly }
                 style={{
                     width: "50%",
                     padding: "1rem",
-                    borderLeft: "1px solid #ccc",
+                    borderLeft: "1px solid var(--rq-border-color)",
                     overflowY: "auto"
                 }}
             >

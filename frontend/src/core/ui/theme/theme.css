@@ -1,0 +1,66 @@
+/*
+ * Central theme: every color, background and border of the frontend comes from these variables.
+ * The defaults here are the "Standard" theme. ThemeProvider overwrites the variables on <html> at runtime
+ * (settings dialog: gear in the navigation). Component CSS uses only var(--rq-...), never fixed colors.
+ * The keys must match core/ui/theme/themeTokens.js.
+ */
+:root {
+    /* Text and font */
+    --rq-font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+    --rq-text-color: #f0f0f0;
+    --rq-text-muted-color: #a8a8a8;
+    --rq-accent-color: #646cff;
+    --rq-accent-text-color: #ffffff;
+    --rq-danger-color: #e5484d;
+    --rq-success-color: #30a46c;
+
+    /* Page background: color, optional image (url(...) or none) */
+    --rq-page-bg-color: #242424;
+    --rq-page-bg-image: none;
+    --rq-page-bg-size: cover;
+    --rq-page-bg-position: center;
+    --rq-page-bg-repeat: no-repeat;
+    --rq-page-bg-attachment: fixed;
+
+    /* Surfaces: panels, modals, dropdowns, cards */
+    --rq-surface-color: #2c2c2c;
+    --rq-surface-text-color: var(--rq-text-color);
+    --rq-border-color: #555555;
+    --rq-radius: 8px;
+    --rq-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    /* Dark layer behind modals; stays dark also in light themes, so the dialog stands out. */
+    --rq-overlay-bg-color: rgba(0, 0, 0, 0.6);
+    /* light or dark: scrollbars and native controls (date picker, select list) follow the theme. */
+    --rq-color-scheme: dark;
+
+    /* Grid (gridstack) */
+    --rq-grid-bg-color: transparent;
+    --rq-grid-item-bg-color: #202020;
+    --rq-grid-item-opacity: 0.9;
+    --rq-grid-item-outline-color: #555555;
+    --rq-grid-item-outline-width: 1px;
+    --rq-grid-item-text-color: var(--rq-text-color);
+    /* Background of a grid item with its opacity; only the background is transparent, not the text. */
+    --rq-grid-item-bg: color-mix(in srgb, var(--rq-grid-item-bg-color) calc(var(--rq-grid-item-opacity) * 100%), transparent);
+
+    /* Buttons */
+    --rq-button-bg-color: #1a1a1a;
+    --rq-button-text-color: #f0f0f0;
+    --rq-button-border-color: var(--rq-border-color);
+    --rq-button-hover-bg-color: color-mix(in srgb, var(--rq-button-bg-color) 80%, var(--rq-accent-color));
+
+    /* Form fields */
+    --rq-input-bg-color: #1e1e1e;
+    --rq-input-text-color: var(--rq-text-color);
+    --rq-input-border-color: var(--rq-border-color);
+
+    /* Navigation */
+    --rq-nav-bg-color: color-mix(in srgb, var(--rq-surface-color) 85%, transparent);
+    --rq-nav-link-bg-color: var(--rq-button-bg-color);
+    --rq-nav-link-text-color: var(--rq-button-text-color);
+
+    /* Tables and lists */
+    --rq-table-header-bg-color: color-mix(in srgb, var(--rq-surface-color) 70%, var(--rq-accent-color));
+    --rq-row-hover-bg-color: color-mix(in srgb, var(--rq-surface-color) 85%, var(--rq-accent-color));
+    --rq-row-selected-bg-color: color-mix(in srgb, var(--rq-surface-color) 60%, var(--rq-accent-color));
+}

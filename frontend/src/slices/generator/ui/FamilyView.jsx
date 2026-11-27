@@ -19,7 +19,7 @@ export default function FamilyView({ familyData, treeImageUrl, onRegenerate, onS
             >
                 {Object.entries(familyData).map(([gruppe, mitglieder]) => (
                     <div key={gruppe} style={{ marginBottom: 14 }}>
-                        <p style={{ fontSize: 12, color: "var(--color-text-secondary)", margin: "0 0 6px" }}>
+                        <p style={{ fontSize: 12, color: "var(--rq-text-muted-color)", margin: "0 0 6px" }}>
                             {gruppe}
                         </p>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -33,7 +33,7 @@ export default function FamilyView({ familyData, treeImageUrl, onRegenerate, onS
                             {mitglieder.map((m, i) => (
                                 <tr key={i}>
                                     <td style={tdStyle}>{m.name}</td>
-                                    <td style={{ ...tdStyle, color: "var(--color-text-secondary)" }}>{m.alter}</td>
+                                    <td style={{ ...tdStyle, color: "var(--rq-text-muted-color)" }}>{m.alter}</td>
                                 </tr>
                             ))}
                             </tbody>
@@ -59,13 +59,13 @@ const thStyle = {
     fontWeight: 500,
     textAlign: "left",
     padding: "5px 8px",
-    borderBottom: "0.5px solid var(--color-border-tertiary)",
-    color: "var(--color-text-secondary)",
+    borderBottom: "0.5px solid var(--rq-border-color)",
+    color: "var(--rq-text-muted-color)",
     fontSize: 13,
 };
 
 const tdStyle = {
     padding: "5px 8px",
-    borderBottom: "0.5px solid var(--color-border-tertiary)",
+    borderBottom: "0.5px solid var(--rq-border-color)",
     fontSize: 13,
 };

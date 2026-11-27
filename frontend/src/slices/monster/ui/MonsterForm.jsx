@@ -1,7 +1,7 @@
 import { useMonsterForm } from '../usecase/useMonsterForm.js';
 
-const SUCCESS_COLOR = '#6fcf97';
-const ERROR_COLOR = '#eb5757';
+const SUCCESS_COLOR = 'var(--rq-success-color)';
+const ERROR_COLOR = 'var(--rq-danger-color)';
 const CHECKBOX_STYLE = { width: 'auto', marginLeft: '8px' };
 
 export default function MonsterForm({ books, onCreated }) {

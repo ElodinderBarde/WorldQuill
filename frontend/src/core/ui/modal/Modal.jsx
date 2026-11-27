@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { CLOSE_ON } from './closeOn.js';
+import './Modal.css';
 
 /**
  * Generic modal. The caller renders it only while it is open.

@@ -1,23 +1,16 @@
+/*
+ * Global element styles. This is the only file with styles for plain elements.
+ * Colors, font and radius come only from core/ui/theme/theme.css (var(--rq-...)).
+ */
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--rq-font-family);
   line-height: 1.5;
   font-weight: 400;
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color-scheme: var(--rq-color-scheme);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
 }
 
 body {
@@ -27,6 +20,23 @@ body {
   align-items: stretch;
   width: 100%;
   min-height: 100vh;
+  font-family: var(--rq-font-family);
+  color: var(--rq-text-color);
+  background-color: var(--rq-page-bg-color);
+  background-image: var(--rq-page-bg-image);
+  background-size: var(--rq-page-bg-size);
+  background-position: var(--rq-page-bg-position);
+  background-repeat: var(--rq-page-bg-repeat);
+  background-attachment: var(--rq-page-bg-attachment);
+}
+
+a {
+  font-weight: 500;
+  color: var(--rq-accent-color);
+  text-decoration: inherit;
+}
+a:hover {
+  color: color-mix(in srgb, var(--rq-accent-color) 80%, var(--rq-text-color));
 }
 
 h1 {
@@ -35,33 +45,41 @@ h1 {
 }
 
 button {
-  border-radius: 8px;
-  border: 1px solid transparent;
+  border-radius: var(--rq-radius);
+  border: 1px solid var(--rq-button-border-color);
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
+  color: var(--rq-button-text-color);
+  background-color: var(--rq-button-bg-color);
   cursor: pointer;
-  transition: border-color 0.25s;
+  transition: border-color 0.25s, background-color 0.25s;
 }
 button:hover {
-  border-color: #646cff;
+  border-color: var(--rq-accent-color);
+  background-color: var(--rq-button-hover-bg-color);
 }
 button:focus,
 button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color; 
+  outline: 2px solid var(--rq-accent-color);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: var(--rq-input-text-color);
+  background-color: var(--rq-input-bg-color);
+  border: 1px solid var(--rq-input-border-color);
+}
+
+option {
+  color: var(--rq-input-text-color);
+  background-color: var(--rq-input-bg-color);
+}
+
+th,
+td {
+  border-color: var(--rq-border-color);
 }

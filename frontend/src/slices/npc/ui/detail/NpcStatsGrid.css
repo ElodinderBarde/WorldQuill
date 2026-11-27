@@ -2,29 +2,30 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    background-color: #1c1c1c;
+    background-color: var(--rq-surface-color);
     padding: 1rem;
-    border-radius: 10px;
-    color: #f0f0f0;
+    border-radius: var(--rq-radius);
+    color: var(--rq-surface-text-color);
 }
 
-.stat-cell {
+.stats-grid .stat-cell {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: #2a2a2a;
+    background: color-mix(in srgb, var(--rq-surface-color) 90%, var(--rq-text-color));
     padding: 10px;
-    border-radius: 8px;
-    border: 1px solid #444;
+    border-radius: var(--rq-radius);
+    border: 1px solid var(--rq-border-color);
 }
 
-.stat-label {
+/* Scoped: NpcStatsRow uses the same class names with other sizes. */
+.stats-grid .stat-label {
     font-weight: bold;
     margin-bottom: 5px;
     font-size: 0.9rem;
-    color: #ccc;
+    color: var(--rq-text-muted-color);
 }
 
-.stat-value {
+.stats-grid .stat-value {
     font-size: 1.1rem;
 }

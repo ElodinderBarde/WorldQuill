@@ -5,57 +5,51 @@
     overflow: hidden;
 }
 
-.npc-table {
+/* Scoped to the clan page: .npc-table is also used by NpcList and NpcSummaryCard. */
+.mitglieder-container .npc-table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
 }
 
-.npc-table tbody {
+.mitglieder-container .npc-table tbody {
     display: block;
     overflow-y: auto;
     overflow-x: hidden;
 }
 
-.npc-table thead {
+.mitglieder-container .npc-table thead {
     display: table;
     width: 100%;
     table-layout: fixed;
 }
 
-.npc-table tbody tr {
+.mitglieder-container .npc-table tbody tr {
     display: table;
     width: 100%;
     table-layout: fixed;
 }
 
-.npc-table tbody::-webkit-scrollbar {
+.mitglieder-container .npc-table tbody::-webkit-scrollbar {
     width: 8px;
 }
 
-.npc-table tbody::-webkit-scrollbar-thumb {
-    background-color: #666;
+.mitglieder-container .npc-table tbody::-webkit-scrollbar-thumb {
+    background-color: var(--rq-border-color);
     border-radius: 4px;
 }
 
-.npc-table tbody::-webkit-scrollbar-thumb:hover {
-    background-color: #888;
+.mitglieder-container .npc-table tbody::-webkit-scrollbar-thumb:hover {
+    background-color: var(--rq-text-muted-color);
 }
 
-
-
-.modal-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-}
 .npc-modal-backdrop {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.6);
+    background: color-mix(in srgb, var(--rq-page-bg-color) 60%, transparent);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -63,9 +57,10 @@
 }
 
 .npc-modal {
-    background: #1e1e1e;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
     padding: 20px;
-    border-radius: 8px;
+    border-radius: var(--rq-radius);
     width: 80%;
     max-width: 90vw;
     height: 80%;
@@ -76,5 +71,6 @@
     z-index: 2100;
 }
 
-.btn-save { background: #4caf50; padding: 6px 12px; }
-.btn-cancel { background: #d9534f; padding: 6px 12px; }
+/* Also used by NoteEditor (slices/notes). */
+.btn-save { background: var(--rq-success-color); padding: 6px 12px; }
+.btn-cancel { background: var(--rq-danger-color); padding: 6px 12px; }

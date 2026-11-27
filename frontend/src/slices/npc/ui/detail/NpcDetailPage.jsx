@@ -20,7 +20,7 @@ export default function NpcDetailPage() {
 
     return (
         <div ref={gridRef} className="grid-stack" style={{ minHeight: '800px' }}>
-            <GridItem x="0" y="0" w="2" h="2" contentStyle={{ ...CENTERED, color: 'white' }}>
+            <GridItem x="0" y="0" w="2" h="2" contentStyle={CENTERED}>
                 <div>
                     {npc ? <h3>{npc.firstname} {npc.lastname}</h3> : <p>npc nicht gefunden</p>}
                     {npc && <p>{npc.gender}</p>}

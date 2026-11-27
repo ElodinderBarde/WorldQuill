@@ -25,8 +25,8 @@ function QuestNotesModal({ quest, onClose }) {
             contentClassName="min-w-[600px] h-[400px] p-2 border rounded resize-none"
             textareaClassName="w-full h-64 p-2 border rounded resize-none"
             buttonRowClassName="flex justify-between mt-4"
-            saveButtonClassName="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-            cancelButtonClassName="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-600"
+            saveButtonClassName="bg-primary text-primary-foreground px-4 py-2 rounded hover:opacity-90"
+            cancelButtonClassName="bg-secondary text-secondary-foreground px-4 py-2 rounded hover:opacity-90"
         />
     );
 }

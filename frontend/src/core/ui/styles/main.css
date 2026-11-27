@@ -6,16 +6,33 @@
 
 @tailwind utilities;
 
+/*
+ * The only gridstack rule of the app. Colors come from the theme (core/ui/theme/theme.css).
+ * The layout values applied to every page before: page CSS files (NpcDetailPage, Shops, NpcStatsRow)
+ * defined them globally. They are collected here so that no page CSS changes the grid of another page.
+ */
 .grid-stack {
-    background: #e5e7eb;
+    background: var(--rq-grid-bg-color);
+    width: 100%;
+    height: 100vh;
+    margin-top: 80px;
+    padding: 1rem;
 }
 
 .grid-stack-item-content {
-    background: #f3f4f6;
-    border: 1px solid #9ca3af;
-    padding: 6px;
+    background: var(--rq-grid-item-bg);
+    border: var(--rq-grid-item-outline-width) solid var(--rq-grid-item-outline-color);
+    border-radius: var(--rq-radius);
+    color: var(--rq-grid-item-text-color);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 10px;
     box-sizing: border-box;
-    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
 }
 
 @theme inline {
@@ -59,175 +76,47 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* shadcn variables follow the rq theme. The theme replaces the former light and .dark values. */
 :root {
-    --radius: 0.625rem;
-    --background: oklch(0.435 0.02 17.955);
-    --foreground: oklch(0.13 0.028 261.692);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.13 0.028 261.692);
-    --popover: oklch(0.482 0 89.876);
-    --popover-foreground: oklch(0.13 0.028 261.692);
-    --primary: oklch(0.21 0.034 264.665);
-    --primary-foreground: oklch(0.985 0.002 247.839);
-    --secondary: oklch(0.967 0.003 264.542);
-    --secondary-foreground: oklch(0.21 0.034 264.665);
-    --muted: oklch(0.967 0.003 264.542);
-    --muted-foreground: oklch(0.173 0 89.876);
-    --accent: oklch(0.967 0.003 264.542);
-    --accent-foreground: oklch(0.21 0.034 264.665);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.928 0.006 264.531);
-    --input: oklch(0.928 0.006 264.531);
-    --ring: oklch(0.707 0.022 261.325);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --sidebar: oklch(0.985 0.002 247.839);
-    --sidebar-foreground: oklch(0.13 0.028 261.692);
-    --sidebar-primary: oklch(0.21 0.034 264.665);
-    --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
-    --sidebar-accent: oklch(0.967 0.003 264.542);
-    --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
-    --sidebar-border: oklch(0.928 0.006 264.531);
-    --sidebar-ring: oklch(0.707 0.022 261.325);
-}
-
-.dark {
-    --background: oklch(0.462 0.247 263.53);
-    --foreground: oklch(0.985 0.002 247.839);
-    --card: oklch(0.21 0.034 264.665);
-    --card-foreground: oklch(0.985 0.002 247.839);
-    --popover: oklch(0.21 0.034 264.665);
-    --popover-foreground: oklch(0.985 0.002 247.839);
-    --primary: oklch(0.928 0.006 264.531);
-    --primary-foreground: oklch(0.21 0.034 264.665);
-    --secondary: oklch(0.278 0.033 256.848);
-    --secondary-foreground: oklch(0.985 0.002 247.839);
-    --muted: oklch(0.278 0.033 256.848);
-    --muted-foreground: oklch(0.707 0.022 261.325);
-    --accent: oklch(0.278 0.033 256.848);
-    --accent-foreground: oklch(0.985 0.002 247.839);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.551 0.027 264.364);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.21 0.034 264.665);
-    --sidebar-foreground: oklch(0.985 0.002 247.839);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
-    --sidebar-accent: oklch(0.278 0.033 256.848);
-    --sidebar-accent-foreground: oklch(0.985 0.002 247.839);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.551 0.027 264.364);
+    --radius: var(--rq-radius);
+    --background: var(--rq-page-bg-color);
+    --foreground: var(--rq-text-color);
+    --card: var(--rq-surface-color);
+    --card-foreground: var(--rq-surface-text-color);
+    --popover: var(--rq-surface-color);
+    --popover-foreground: var(--rq-surface-text-color);
+    --primary: var(--rq-accent-color);
+    --primary-foreground: var(--rq-accent-text-color);
+    --secondary: var(--rq-button-bg-color);
+    --secondary-foreground: var(--rq-button-text-color);
+    --muted: color-mix(in srgb, var(--rq-surface-color) 85%, var(--rq-text-color));
+    --muted-foreground: var(--rq-text-muted-color);
+    --accent: var(--rq-row-hover-bg-color);
+    --accent-foreground: var(--rq-text-color);
+    --destructive: var(--rq-danger-color);
+    --border: var(--rq-border-color);
+    --input: var(--rq-input-border-color);
+    --ring: var(--rq-accent-color);
+    --chart-1: var(--rq-accent-color);
+    --chart-2: var(--rq-success-color);
+    --chart-3: var(--rq-danger-color);
+    --chart-4: var(--rq-text-muted-color);
+    --chart-5: var(--rq-border-color);
+    --sidebar: var(--rq-surface-color);
+    --sidebar-foreground: var(--rq-surface-text-color);
+    --sidebar-primary: var(--rq-accent-color);
+    --sidebar-primary-foreground: var(--rq-accent-text-color);
+    --sidebar-accent: var(--rq-row-hover-bg-color);
+    --sidebar-accent-foreground: var(--rq-text-color);
+    --sidebar-border: var(--rq-border-color);
+    --sidebar-ring: var(--rq-accent-color);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply bg-background text-foreground;
-    }
-}
-.npc-stats-row {
-    display: flex;
-    flex-direction: row;     /* explizit */
-    align-items: stretch;
-    gap: 0.5rem;
-
-    width: 100%;
-    height: 100%;
-
-    white-space: nowrap;     /* verhindert Umbruch */
-}
-
-
-
-
-.flag-backgound
-{
-    position: absolute;
-    top: 8px;
-    right: 8px;
-
-}
-.flag-container {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-}
-
-.flag-symbol {
-    top: 35%;
-    left: 50%;
-    transform: translateX(-50%);
-}
-.npc-detail {
-    position: relative;
-    padding: 1.5rem 1.5rem 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-    font-size: 0.95rem;
-    line-height: 1.4;
-}
-
-
-.npc-text-block {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-}
-.npc-section-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin-top: 1.5rem;
-    margin-bottom: 0.4rem;
-}
-.npc-meta {
-    font-style: italic;
-    opacity: 0.85;
-}
-.npc-header {
-    position: relative;
-    margin-bottom: 3.5rem;
-    padding-right: 100px; /* Platz für Flag */
-}
-
-.npc-name {
-    font-size: 1.8rem;
-    font-weight: 700;
-    margin: 0;
-}
-
-.flag-container {
-    position: absolute;
-    top: 0;
-    right: 0;
-}
-.npc-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.npc-table th {
-    text-align: left;
-    width: 35%;
-    font-weight: 600;
-    padding: 0.35rem 0.5rem;
-}
-
-.npc-table td {
-    padding: 0.35rem 0.5rem;
-}
-
-.npc-table tr {
-    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
 }

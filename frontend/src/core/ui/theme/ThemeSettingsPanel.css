@@ -1,0 +1,61 @@
+.theme-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 2000;
+    width: min(22rem, 100vw);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1rem;
+    box-sizing: border-box;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border-left: 1px solid var(--rq-border-color);
+    box-shadow: var(--rq-shadow);
+}
+
+.theme-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.theme-panel h2,
+.theme-panel h3 {
+    margin: 0.5rem 0;
+}
+
+.theme-field {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.theme-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.theme-image {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.theme-presets,
+.theme-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.theme-warning {
+    color: var(--rq-danger-color);
+}
+
+.theme-message {
+    color: var(--rq-text-muted-color);
+}

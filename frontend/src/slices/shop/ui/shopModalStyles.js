@@ -6,7 +6,7 @@ export const OVERLAY_STYLE = {
     left: 0,
     width: '100vw',
     height: '100vh',
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'color-mix(in srgb, var(--rq-page-bg-color) 70%, transparent)',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -14,7 +14,8 @@ export const OVERLAY_STYLE = {
 };
 
 export const CONTENT_STYLE = {
-    backgroundColor: '#1e1e1e',
+    backgroundColor: 'var(--rq-surface-color)',
+    color: 'var(--rq-surface-text-color)',
     padding: '2rem',
     borderRadius: '8px',
     width: '90%',
@@ -28,7 +29,7 @@ export const CLOSE_BUTTON_STYLE = {
     top: '1rem',
     right: '1rem',
     background: 'transparent',
-    color: 'white',
+    color: 'inherit',
     border: 'none',
     fontSize: '1.5rem',
     cursor: 'pointer',
@@ -37,8 +38,8 @@ export const CLOSE_BUTTON_STYLE = {
 export const WIDE_BUTTON_STYLE = {
     width: '100%',
     padding: '0.75rem',
-    backgroundColor: '#333',
-    color: 'white',
+    backgroundColor: 'var(--rq-button-bg-color)',
+    color: 'var(--rq-button-text-color)',
     border: 'none',
     cursor: 'pointer',
 };

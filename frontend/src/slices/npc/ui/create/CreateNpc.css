@@ -3,7 +3,7 @@
     grid-template-columns: 1fr 1fr 1fr;
     gap: 40px;
     padding: 30px;
-    font-family: sans-serif;
+    font-family: var(--rq-font-family);
     box-sizing: border-box;
     max-width: 1400px;
     margin: auto;
@@ -16,11 +16,6 @@
     flex-direction: column;
     gap: 15px;
 }
-
-.right-column{
-    background: transparent;
-}
-
 
 .field-row {
     display: flex;
@@ -41,9 +36,9 @@
     flex: 1;
     padding: 5px;
     font-size: 14px;
-    font-family: sans-serif;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    font-family: var(--rq-font-family);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
     min-height: 26px;
 }
 
@@ -51,38 +46,39 @@
     padding: 4px 10px;
     font-size: 14px;
     cursor: pointer;
-    border: 1px solid #888;
-    border-radius: 4px;
+    border: 1px solid var(--rq-button-border-color);
+    border-radius: var(--rq-radius);
 }
 
 .field-row button:hover {
-    background: #eee;
+    background: var(--rq-button-hover-bg-color);
 }
 
-.stats-grid {
+/* Scoped to the create page: NpcStatsGrid (detail page) uses the same class names. */
+.npc-options-grid .stats-grid {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 10px;
 }
 
-.stat-cell {
+.npc-options-grid .stat-cell {
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 8px;
-    border: 1px solid #444;
-    border-radius: 6px;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
     min-width: 70px;
     flex: 1;
 }
 
-.stat-cell label {
+.npc-options-grid .stat-cell label {
     font-weight: bold;
     margin-bottom: 5px;
 }
 
-.stat-cell input {
+.npc-options-grid .stat-cell input {
     text-align: center;
     width: 50px;
 }
@@ -92,10 +88,10 @@
     width: 100%;
     min-width: 200px;
     padding: 8px;
-    font-family: sans-serif;
+    font-family: var(--rq-font-family);
     font-size: 14px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
+    border-radius: var(--rq-radius);
+    border: 1px solid var(--rq-input-border-color);
     resize: vertical;
 }
 
@@ -109,8 +105,9 @@ width: 30px
     min-height: 700px;
     min-width: 600px;
     overflow-y: auto;
-    border: 1px solid #444;
-    background-color: #000000;
+    border: 1px solid var(--rq-border-color);
+    background-color: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
 }
 
 

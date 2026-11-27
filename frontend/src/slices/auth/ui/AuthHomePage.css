@@ -1,6 +1,5 @@
+/* Colors and background come from body (core/ui/styles/index.css). */
 .home-page {
     min-height: 100vh;
-    background-color: darkcyan;
     padding: 2rem;
-    color: white;
 }

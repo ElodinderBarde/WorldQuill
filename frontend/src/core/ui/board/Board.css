@@ -22,14 +22,14 @@
 }
 
 .board-cell {
-    background-color: #202020;
-    border: 1px solid #444;
-    border-radius: 8px;
+    background-color: var(--rq-surface-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
     padding: 10px;
     box-sizing: border-box;
     overflow: auto;
     min-width: 0;
-    color: #f0f0f0;
+    color: var(--rq-surface-text-color);
 }
 
 .board-cell-form {
@@ -91,19 +91,19 @@
 .board-table thead th {
     position: sticky;
     top: 0;
-    background: #1f1f1f;
+    background: var(--rq-table-header-bg-color);
     z-index: 10;
 }
 
 .board-table th,
 .board-table td {
-    border: 1px solid #555;
+    border: 1px solid var(--rq-border-color);
     padding: 8px;
     text-align: left;
 }
 
 .board-row:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--rq-row-hover-bg-color);
     cursor: pointer;
 }
 
@@ -111,9 +111,9 @@
    FILTER
 ========================= */
 .board-filter {
-    background: #1a1a1a;
+    background: var(--rq-surface-color);
     padding: 10px;
-    border-radius: 6px;
+    border-radius: var(--rq-radius);
     height: 100%;
     box-sizing: border-box;
 }
@@ -126,17 +126,17 @@
     display: block;
     margin-bottom: 4px;
     font-size: 0.85rem;
-    color: #ccc;
+    color: var(--rq-text-muted-color);
 }
 
 .board-filter select,
 .board-filter input {
     width: 100%;
     margin-bottom: 8px;
-    background: #2a2a2a;
-    color: #f0f0f0;
-    border: 1px solid #555;
-    border-radius: 4px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
     padding: 0.3rem 0.5rem;
 }
 
@@ -152,56 +152,55 @@
     display: block;
     margin-bottom: 4px;
     font-size: 0.85rem;
-    color: #ccc;
+    color: var(--rq-text-muted-color);
 }
 
 .board-form input,
 .board-form select {
     width: 100%;
     margin-bottom: 8px;
-    background: #2a2a2a;
-    color: #f0f0f0;
-    border: 1px solid #555;
-    border-radius: 4px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
     padding: 0.3rem 0.5rem;
     box-sizing: border-box;
 }
 
 .board-form button[type="submit"] {
     width: 100%;
-    background: #333;
-    color: #f0f0f0;
-    border: 1px solid #666;
-    border-radius: 4px;
+    background: var(--rq-button-bg-color);
+    color: var(--rq-button-text-color);
+    border: 1px solid var(--rq-button-border-color);
+    border-radius: var(--rq-radius);
     padding: 0.4rem;
     cursor: pointer;
 }
 
 .board-form button[type="submit"]:hover {
-    background: #444;
+    background: var(--rq-button-hover-bg-color);
 }
 
 /* =========================
    DETAIL CONTENT
 ========================= */
 .board-detail {
-    color: #f0f0f0;
+    color: var(--rq-surface-text-color);
 }
 
 .board-detail h1 {
     font-size: 30px;
     padding-bottom: 15px;
-    color: #f0f0f0;
 }
 
 /* =========================
    TEXTAREA
 ========================= */
 .beschreibungTB {
-    background-color: #1a1a1a;
-    color: white;
-    border: 1px solid #555;
-    border-radius: 4px;
+    background-color: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
     font-size: 0.9rem;
     padding: 0.4rem 0.6rem;
     resize: none;
@@ -221,11 +220,11 @@
 
 .board-state-text {
     font-size: 1rem;
-    color: #aaa;
+    color: var(--rq-text-muted-color);
     opacity: 0.8;
 }
 
 .board-state-error {
-    color: #eb5757;
+    color: var(--rq-danger-color);
     opacity: 1;
 }

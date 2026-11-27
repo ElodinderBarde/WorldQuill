@@ -1,15 +1,19 @@
 .npc-stats-row {
     display: flex;
+    flex-direction: row;
     align-items: stretch;
-    gap: 0.5rem;
+    gap: 1rem;
     width: 100%;
+    height: 100%;
     box-sizing: border-box;
+    white-space: nowrap;
 }
 
 /* === Stat Box === */
 .stat-box {
-    background: #5e5e5e;
-    border: 1px solid #000000;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
     padding: 0.4rem 0.6rem;
     min-width: 55px;
 
@@ -21,84 +25,48 @@
     font-size: 0.75rem;
 }
 
-.stat-label {
+/* Scoped: NpcStatsGrid uses the same class names with other sizes. */
+.npc-stats-row .stat-label {
     font-weight: bold;
     font-size: 0.7rem;
 }
 
-.stat-value {
+.npc-stats-row .stat-value {
     font-size: 0.9rem;
     font-weight: bold;
 }
 
 .stat-mod {
     font-size: 0.7rem;
-    opacity: 0.8;
-}
-.stat-mod {
-    font-size: 0.7rem;
     font-weight: 600;
+    opacity: 0.8;
 }
 
 .mod-pos {
-    background-color: #6fcf97;   /* grün */
+    background-color: var(--rq-success-color);
 }
 
 .mod-neg {
-   background-color:  #eb5757;   /* rot */
+    background-color: var(--rq-danger-color);
 }
 
 .mod-zero {
-    background-color: #bdbdbd;   /* neutral */
+    background-color: var(--rq-text-muted-color);
 }
 
 /* === AC Box === */
 .stat-box.ac {
-    background: #5e5e5e;
     min-width: 60px;
 }
 
-/* === Klasse Box === */
+/* === Klasse Box (also used by NpcStatsGrid) === */
 .class-box {
-    margin-left: auto;   /* ← DAS ist der Schlüssel */
+    margin-left: auto;   /* pushes the box to the right end of the row */
 
-    background-color: #1f1f1f;
-    border: 1px solid #555;
-    border-radius: 4px;
-
-    padding: 0.4rem 0.75rem;
-    min-height: 48px;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    font-size: 0.75rem;
-    white-space: nowrap;
-}
-
-.grid-stack-item-content {
-    overflow: hidden;
-    display: flex;
-}
-
-.npc-stats-row {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-    width: 100%;
-    height: 100%;
-    white-space: nowrap;
-}
-
-
-/* === Klasse Box === */
-.clan-box {
-    margin-left: auto;   /* ← DAS ist der Schlüssel */
-
-    background-color: #1f1f1f;
-    border: 1px solid #555;
-    border-radius: 4px;
+    background-color: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
 
     padding: 0.4rem 0.75rem;
     min-height: 48px;
@@ -110,9 +78,67 @@
     font-size: 0.75rem;
     white-space: nowrap;
 }
-
 
 .stat-box,
 .class-box {
     flex-shrink: 0;
+}
+
+/*
+ * NpcSummaryCard (same folder) has no CSS file of its own; its rules were in core/ui/styles/main.css.
+ * Proposal: move them to NpcSummaryCard.css with an import in NpcSummaryCard.jsx.
+ */
+.npc-detail {
+    position: relative;
+    padding: 1.5rem 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.npc-text-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.npc-section-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.npc-meta {
+    font-style: italic;
+    opacity: 0.85;
+}
+
+.npc-header {
+    position: relative;
+    margin-bottom: 3.5rem;
+    padding-right: 100px; /* Platz für Flag */
+}
+
+.npc-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.npc-table th {
+    text-align: left;
+    width: 35%;
+    font-weight: 600;
+    padding: 0.35rem 0.5rem;
+}
+
+.npc-table td {
+    padding: 0.35rem 0.5rem;
+}
+
+.npc-table tr {
+    border-bottom: 1px solid var(--rq-border-color);
 }

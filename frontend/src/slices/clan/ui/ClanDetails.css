@@ -31,32 +31,34 @@
 
 .details-btn {
     padding: 0.4rem 0.8rem;
-    background: #444;
-    color: #fff;
-    border: 1px solid #555;
-    border-radius: 4px;
+    background: var(--rq-button-bg-color);
+    color: var(--rq-button-text-color);
+    border: 1px solid var(--rq-button-border-color);
+    border-radius: var(--rq-radius);
     cursor: pointer;
 }
 
 .details-btn:hover {
-    background: #555;
+    background: var(--rq-button-hover-bg-color);
 }
 
 /* Rechte Seite (Notizen) */
 .details-right {
-    background: #1b1b1b;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
     padding: 1rem;
-    border-radius: 8px;
-    border: 1px solid #444;
+    border-radius: var(--rq-radius);
+    border: 1px solid var(--rq-border-color);
 }
 
 .details-notes-box {
     margin-top: 0.2rem;
     margin-right: 1rem;
-    background: #222;
-    border: 1px solid #333;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
     padding: 0.5rem;
-        border-radius: 4px;
+    border-radius: var(--rq-radius);
     min-height: 6rem;
     max-height: 7rem;
     overflow-y: auto;

@@ -22,7 +22,7 @@ const HOME_GRID_OPTIONS = { column: 100, cellHeight: 100, margin: 4, disableResi
 const FLAG_SIZE = 80;
 
 function SelectedShopItem({ shopItem, onDecrement }) {
-    if (!shopItem) return <span style={{ color: '#777' }}>Kein Item ausgewählt</span>;
+    if (!shopItem) return <span style={{ color: 'var(--rq-text-muted-color)' }}>Kein Item ausgewählt</span>;
 
     return (
         <>
