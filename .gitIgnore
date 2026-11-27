@@ -77,3 +77,6 @@ frontend/public/npc-images/
 public/Maps/*
 public/Maps/ *.clip
 public/*.png
+public/*.jpg
+public/*.jpeg
+public/npc-images/*.png
