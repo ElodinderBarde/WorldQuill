@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.npc.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.hibernate.annotations.TenantId;
+
 import ch.Elodin.RealmQuill.core.entity.NoteOwner;
 import org.hibernate.annotations.Formula;
 import lombok.AccessLevel;
@@ -43,6 +46,12 @@ import java.util.List;
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "npc")
 public class Npc implements NoteOwner {
+
+    // Owner (app_users.id). Hibernate fills it on insert and restricts every query to the current user.
+    @TenantId
+    @JsonIgnore
+    @Column(name = "owner_id", nullable = false, updatable = false)
+    private Long ownerId;
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int npc_ID;

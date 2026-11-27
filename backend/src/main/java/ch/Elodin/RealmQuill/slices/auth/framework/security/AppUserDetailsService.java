@@ -26,10 +26,7 @@ public class AppUserDetailsService implements UserDetailsService {
                         ))
                 );
 
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getUsername())
-                .password(user.getPassword())
-                .roles(user.getRole().name())
-                .build();
+        // AppUser implements UserDetails; as principal it gives the tenant resolver the user id.
+        return user;
     }
 }

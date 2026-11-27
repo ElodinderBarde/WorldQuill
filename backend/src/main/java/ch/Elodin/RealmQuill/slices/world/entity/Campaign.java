@@ -1,4 +1,6 @@
 package ch.Elodin.RealmQuill.slices.world.entity;
+
+import org.hibernate.annotations.TenantId;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,7 +13,8 @@ public class Campaign {
     @Column(name = "campaign_name")
     private String campaignName;
 
-    // Owner of the campaign (= world). Required since migration V3.
-    @Column(name = "app_user_id", nullable = false)
+    // Owner of the campaign (= world), required since V3. Tenant id like owner_id of the other world tables.
+    @TenantId
+    @Column(name = "app_user_id", nullable = false, updatable = false)
     private Long appUserId;
 }

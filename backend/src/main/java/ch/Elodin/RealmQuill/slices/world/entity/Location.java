@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.world.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.hibernate.annotations.TenantId;
+
 import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import jakarta.persistence.*;
 import lombok.*;
@@ -7,6 +10,12 @@ import lombok.*;
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "location")
 public class Location {
+
+    // Owner (app_users.id). Hibernate fills it on insert and restricts every query to the current user.
+    @TenantId
+    @JsonIgnore
+    @Column(name = "owner_id", nullable = false, updatable = false)
+    private Long ownerId;
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int id;

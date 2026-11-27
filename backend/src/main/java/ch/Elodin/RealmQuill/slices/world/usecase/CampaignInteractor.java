@@ -29,6 +29,7 @@ public class CampaignInteractor {
 
     /** The new campaign always belongs to the current user, whatever the request says. */
     public Campaign create(Campaign campaign) {
+        campaign.setId(0);
         campaign.setAppUserId(currentUserGateway.currentUser().getId());
         final Campaign saved = campaignGateway.save(campaign);
         return saved;

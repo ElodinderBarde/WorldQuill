@@ -25,6 +25,19 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 2 | Aufraeumen: defekte NPC-Trigger entfernt (verwendeten nicht vorhandene Spalten, jedes Speichern eines NPC mit Clan schlug fehl); `npc_clan.member_count` entfernt (wird gezaehlt); 22 ungenutzte Tabellen nach `zz_archiv_*` umbenannt; doppelte Fremdschluessel entfernt (84 -> 70); `AUTO_INCREMENT` fuer `campaign`, `city`, `village`, `location`; `latin1`-Tabellen auf `utf8mb4` |
 | 3 | Jede Kampagne hat einen Besitzer (`campaign.app_user_id NOT NULL`); Kampagnen ohne Besitzer gehoeren dem Default-User; Altspalte `campaign.user_id` entfernt |
 | 4 | Notizen als einzige Quelle: `note_id` (FK auf `worldnotes_note`) fuer `shop`, `quest`, `npc_clan`, `city`, `village`, `npc` (vorher `worldnote_id`); die Spalten `notes` sind entfernt. Die Kopien des alten Start-Syncs (gleicher Titel, gleichnamiger Ordner) werden zur Notiz der Entitaet; unterscheiden sich Kopie und Spalte, enthaelt die Notiz beide Texte (Kopie, Trennlinie, Spalte). `worldnotes_note.kind` = `FREE` (Ordnerbaum) oder `ENTITY` (World-Ansicht). Generierte Clan-Mitglieder-Notizen und leere Sync-Ordner entfernt. Sicherung: `zz_archiv_entity_notes`, `zz_archiv_synced_notes` |
+| 5 | Jeder Benutzer sieht nur seine Welt: `owner_id` (FK auf `app_users`) fuer `location`, `city`, `village`, `shop`, `npc_clan`, `quest`, `npc`, gefuellt aus dem Besitzer der Kampagne (sonst ueber Ort, Clan oder Shop, sonst Default-User). Namen sind je Besitzer eindeutig statt global (`city_name`, `village_name`, NPC-Vor-/Nachname) |
+
+## Mandantentrennung (jeder Benutzer seine Welt)
+
+Hibernate-Mandant (`@TenantId`) = Benutzer-ID. Die Spalte `owner_id` (bei `campaign`: `app_user_id`) ist die
+Mandantenspalte: Hibernate ergaenzt jede Abfrage und jedes Laden ueber die ID um `owner_id = <Benutzer>` und setzt
+sie beim Anlegen. Der Resolver ist `core/framework/persistence/OwnerTenantResolver`:
+angemeldet -> eigene ID; Login aus -> Default-User; Login an ohne Benutzer -> nichts sichtbar;
+ausserhalb eines Requests (Start) -> keine Einschraenkung. Kataloge (Items, Monster, NPC-Attribute) sind gemeinsam.
+Native SQL (z. B. `@Formula`) wird nicht gefiltert; dort nur Daten verwenden, die schon zur gefilterten Zeile gehoeren.
+
+Test: `backend/database/migration-test/run-tenant-test.sh` (nach `run-migration-test.sh`) prueft mit zwei Benutzern
+und eingeschaltetem Login 22 Faelle (Lesen, Aendern, Suchen, Anlegen).
 
 ## Notizen von Entitaeten
 
