@@ -6,11 +6,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,6 +48,31 @@ public class GlobalExceptionHandler {
         errors.forEach((field, error) -> message.append(field).append(" - ").append(error).append("; "));
 
         return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message.toString(), request);
+    }
+
+    /** Client errors that Spring raises before the controller runs; without this they became 500. */
+    @ExceptionHandler({
+            MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class,
+            HttpMessageNotReadableException.class})
+    public ResponseEntity<ErrorResponseDTO> handleBadRequest(Exception ex, WebRequest request) {
+        return error(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Ungueltige Anfrage: " + ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUnknownPath(NoResourceFoundException ex, WebRequest request) {
+        return error(HttpStatus.NOT_FOUND, "NOT_FOUND", "Unbekannter Pfad", request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleWrongMethod(HttpRequestMethodNotSupportedException ex,
+                                                              WebRequest request) {
+        return error(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleNotLoggedIn(AuthenticationException ex, WebRequest request) {
+        return error(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Anmeldung erforderlich", request);
     }
 
     @ExceptionHandler(Exception.class)

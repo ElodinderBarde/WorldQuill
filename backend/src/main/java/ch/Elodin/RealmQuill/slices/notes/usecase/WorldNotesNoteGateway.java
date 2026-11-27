@@ -23,4 +23,10 @@ public interface WorldNotesNoteGateway extends EntityGateway<WorldNotesNote, Lon
 
     /** First note with this title (titles are not unique, e.g. an NPC and a free note with the same name). */
     Optional<WorldNotesNote> findByTitleAndUser(String title, AppUser user);
+
+    /** Notes of the user that link to the note with [[title]]. */
+    List<WorldNotesNote> findBacklinks(Long userId, Long noteId, String title);
+
+    /** At most maxResults notes whose title or text contains the text. */
+    List<WorldNotesNote> search(Long userId, String text, int maxResults);
 }

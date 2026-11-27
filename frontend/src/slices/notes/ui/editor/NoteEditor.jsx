@@ -1,5 +1,5 @@
 import { useNoteEditor } from '../../usecase/useNoteEditor.js';
-import MarkdownEditor from './MarkdownEditor.jsx';
+import MarkdownEditor from '@/core/ui/markdown/MarkdownEditor.jsx';
 
 export default function NoteEditor({ note, refreshNotes, openWikiLink }) {
     const editor = useNoteEditor(note, refreshNotes);

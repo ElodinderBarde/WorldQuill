@@ -1,0 +1,92 @@
+import { useCallback, useEffect, useState } from 'react';
+import { getNote, getNoteByTitle, updateNote } from '@/slices/notes/framework/api/notesGateway.js';
+import { getBacklinks, saveEntityNote } from '../framework/api/worldGateway.js';
+
+const EMPTY_SELECTION = null;
+
+/**
+ * Note that is open in the World view.
+ * selection: { title, noteId, entity } — entity { type, id } is set for notes of tree entries;
+ * a free note (from the search or a wiki link) has no entity.
+ * An entity without note gets one with the first save.
+ */
+export function useWorldNote(onEntityNoteCreated) {
+    const [selection, setSelection] = useState(EMPTY_SELECTION);
+    const [content, setContent] = useState('');
+    const [savedContent, setSavedContent] = useState('');
+    const [backlinks, setBacklinks] = useState([]);
+    const [message, setMessage] = useState('');
+
+    const noteId = selection?.noteId ?? null;
+
+    useEffect(() => {
+        let active = true;
+        setMessage('');
+        if (!noteId) {
+            setContent('');
+            setSavedContent('');
+            setBacklinks([]);
+            return undefined;
+        }
+        Promise.all([getNote(noteId), getBacklinks(noteId)])
+            .then(([note, links]) => {
+                if (!active) return;
+                setContent(note.content ?? '');
+                setSavedContent(note.content ?? '');
+                setBacklinks(links);
+            })
+            .catch((err) => {
+                console.error(err);
+                if (active) setMessage('Notiz konnte nicht geladen werden.');
+            });
+        return () => { active = false; };
+    }, [noteId]);
+
+    const openEntity = useCallback((node) => {
+        setSelection({ title: node.name, noteId: node.noteId ?? null, entity: { type: node.type, id: node.id } });
+    }, []);
+
+    const openNote = useCallback((hit) => {
+        setSelection({ title: hit.title, noteId: hit.id, entity: null });
+    }, []);
+
+    const openWikiLink = useCallback(async (title) => {
+        try {
+            const note = await getNoteByTitle(title);
+            setSelection({ title: note.title, noteId: note.id, entity: null });
+        } catch {
+            setMessage(`Keine Notiz mit dem Titel "${title}" gefunden.`);
+        }
+    }, []);
+
+    const save = useCallback(async () => {
+        if (!selection) return;
+        try {
+            if (selection.noteId) {
+                await updateNote(selection.noteId, selection.title, content);
+            } else {
+                const { noteId: newNoteId } = await saveEntityNote(selection.entity.type, selection.entity.id, content);
+                setSelection((current) => ({ ...current, noteId: newNoteId }));
+                onEntityNoteCreated?.();
+            }
+            setSavedContent(content);
+            setMessage('Gespeichert.');
+        } catch (err) {
+            console.error(err);
+            setMessage('Speichern fehlgeschlagen.');
+        }
+    }, [selection, content, onEntityNoteCreated]);
+
+    return {
+        selection,
+        content,
+        setContent,
+        isDirty: content !== savedContent,
+        backlinks,
+        message,
+        openEntity,
+        openNote,
+        openWikiLink,
+        save,
+    };
+}

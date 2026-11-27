@@ -7,7 +7,7 @@ import {
     updateShopItemQuantity,
 } from '@/slices/shop/framework/api/shopGateway.js';
 import { toShopTypesAtLocation, toShopsAtLocationOfType } from '../adapter/homeConverter.js';
-import { usePersistedState } from './usePersistedState.js';
+import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 
 export const NPC_VIEW_MODE = { EMPLOYEE: 'EMPLOYEE', CUSTOMER: 'CUSTOMER' };
 

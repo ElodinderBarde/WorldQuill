@@ -82,3 +82,14 @@ Umgesetzte Ergaenzungen:
 - Kern-UI: `NotesEditor`, `NotesModal`, `FilterPanel` (Feldkonfiguration), `EntityList`, `DetailPanel`, `Modal`, `SelectList`, `BoardLayout`, `BoardForm`, `GridItem`/`useGridStack`, `ImageWithZoom`, `Navbar`.
 - `apiClient` wirft `ApiError`; die Auth-Slice registriert die Token-Quelle ueber `configureApiAuth`.
 - Basis-URL: `.env.example`. Leerer Wert = Aufrufe ueber den Vite-Proxy.
+
+## Ergaenzungen (Schritte 3 bis 6)
+
+- Backend-Kern: `PageQuery`/`PageResult` (Paging), `NoteOwner` + `EntityNoteWriter` + `EntityNoteUpdater`
+  (Notizen von Entitaeten, implementiert vom Notes-Slice), erweiterter `GlobalExceptionHandler`.
+- Datenbank: Flyway (`db/migration`), siehe `docs/DATENBANK.md`.
+- World-Slice: Lesemodell `WorldTreeGateway` (JPQL-Projektionen), `WorldTreeInteractor` (Baum, reine Logik),
+  `WorldNoteInteractor` (Notiz einer beliebigen Entitaet). Notes-Slice: `NoteSearchInteractor` (Suche, Rueckverweise).
+- Frontend-Kern: `usePagedResource`, `useDebouncedValue`, `usePersistedState`, `LoadMoreTrigger`,
+  `TreeView` (generischer Baum), `MarkdownEditor` (mit Wiki-Links `[[Titel]]`).
+

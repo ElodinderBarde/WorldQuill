@@ -29,6 +29,18 @@ Das Frontend laedt die naechste Seite beim Scrollen (`usePagedResource`, `LoadMo
 |---|---|
 | `GET /api/npcs` | search, race, npcClass (`__NONE__` = ohne Klasse), subclass, clan, clanPosition, hasPicture, hasShop, symbol, locationId, campaignId |
 
+## World-Ansicht und Notizsuche (neu)
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/world/campaigns/{campaignId}/tree` | Baum der Kampagne: `{ type, id, name, noteId, children }`; type = GROUP, CAMPAIGN, CITY, VILLAGE, SHOP, CLAN, QUEST, NPC |
+| `PUT /api/world/{type}/{id}/note` | Notiz einer Entitaet anlegen oder aendern (type = city, village, shop, clan, quest, npc); Body `{ "notes": "..." }`, Antwort `{ "noteId": ... }` |
+| `GET /api/notes/search?q=` | Alle Notizen des Benutzers (frei und von Entitaeten), deren Titel oder Text `q` enthaelt (ab 2 Zeichen, max. 50) |
+| `GET /api/notes/{id}/backlinks` | Notizen, die mit `[[Titel]]` auf diese Notiz verweisen |
+
+Fehlerstatus: fehlende oder ungueltige Parameter und unlesbares JSON -> 400, unbekannter Pfad -> 404,
+falsche Methode -> 405, nicht angemeldet -> 401.
+
 ## Zuordnung alt -> neu
 
 Spalte "FE": x = vom Frontend verwendet. "-" = im Frontend nicht verwendet, im Backend bewusst behalten.
