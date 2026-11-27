@@ -4,7 +4,7 @@ RufKonflikte erst als Objekt eingebaut.
 
 aktuell gibt join doppelte informationen zurück, deshalb ASSERT fehler. 
 
-db evl neu aufbauen.
+
 
 
 prüfen ob aus diesem Grund generate nicht funktioniert
