@@ -19,7 +19,6 @@ export default function QuestCreateForm() {
         <div className="quest-create-container">
             <h3>Neue Quest erstellen:</h3>
 
-            <TextField label="Questreihenname:" name="questReihenName" quest={quest} onChange={handleChange} />
             <TextField label="Questname:" name="questname" quest={quest} onChange={handleChange} />
 
             <div className="form-group">
@@ -53,12 +52,12 @@ export default function QuestCreateForm() {
                 </select>
             </div>
 
-            <TextField label="Item:" name="price_item" quest={quest} onChange={handleChange} />
-            <TextField label="Gold:" name="price_gold" quest={quest} onChange={handleChange} type="number" />
+            <TextField label="Item:" name="priceItem" quest={quest} onChange={handleChange} />
+            <TextField label="Gold:" name="priceGold" quest={quest} onChange={handleChange} type="number" />
 
             <div className="form-group">
                 <label>Aktiv:</label>
-                <input type="checkbox" name="is_active" checked={quest.is_active} onChange={handleChange} />
+                <input type="checkbox" name="active" checked={quest.active} onChange={handleChange} />
             </div>
 
             <div className="form-group">

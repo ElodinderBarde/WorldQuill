@@ -123,7 +123,7 @@ function RoleRadio({ label, value, form, onChange }) {
 function AppearanceAndPlaceColumn({ npcCreate }) {
     const { form, lookups, availableShopTypes, availableShops, handleChange, submit, preset } = npcCreate;
     const locationOptions = lookups.locations.map((location) => ({
-        key: location.id,
+        key: location.locationId,
         value: location.locationId,
         label: location.cityName || location.villageName,
     }));

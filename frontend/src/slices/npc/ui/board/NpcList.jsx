@@ -16,12 +16,12 @@ const NPC_COLUMNS = [
     { key: 'symbol', label: 'Symbol', render: (npc) => npc.symbol ?? '🧍‍♂️' },
 ];
 
-export default function NpcList({ npcs, selectedNpc, onSelect, onDoubleClick }) {
+export default function NpcList({ npcs, totalItems, hasMore, loadingMore, onLoadMore, selectedNpc, onSelect, onDoubleClick }) {
     if (!Array.isArray(npcs)) return <div>Fehler: Keine gültigen Daten</div>;
 
     return (
         <div className="npc-list">
-            <h3>NPC-Liste</h3>
+            <h3>NPC-Liste ({npcs.length} von {totalItems})</h3>
             <EntityList
                 rows={npcs}
                 columns={NPC_COLUMNS}
@@ -34,6 +34,9 @@ export default function NpcList({ npcs, selectedNpc, onSelect, onDoubleClick }) 
                 className="table-scroll"
                 tableClassName="npc-table"
                 rowClassName="npc-row"
+                onLoadMore={onLoadMore}
+                hasMore={hasMore}
+                loadingMore={loadingMore}
             />
         </div>
     );

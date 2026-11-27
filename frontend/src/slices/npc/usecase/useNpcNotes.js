@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useNotesDraft } from '@/core/adapter/hooks/useNotesDraft.js';
 import { updateNpcNotes } from '../framework/api/npcGateway.js';
 
-/** Notes of one NPC; saving writes PUT /api/npcs/{npcId}. */
+/** Notes of one NPC; saving writes PUT /api/npcs/{npcId}/notes. */
 export function useNpcNotes(npc) {
     const npcId = npc?.npcId;
     const savedNotes = npc?.notes ?? '';

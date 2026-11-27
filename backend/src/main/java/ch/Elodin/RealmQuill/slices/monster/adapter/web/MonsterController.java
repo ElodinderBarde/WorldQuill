@@ -22,9 +22,13 @@ public class MonsterController {
         this.monsterMapper = monsterMapper;
     }
 
+    /** Without name: all monsters. With name: search by name. */
     @GetMapping
-    public List<MonsterDTO> getAll() {
-        return monsterMapper.toDTOList(monsterInteractor.getAll());
+    public List<MonsterDTO> getMonsters(@RequestParam(required = false) String name) {
+        if (name == null) {
+            return monsterMapper.toDTOList(monsterInteractor.getAll());
+        }
+        return monsterMapper.toDTOList(monsterInteractor.searchByName(name));
     }
 
     @GetMapping("/keywords")
@@ -40,11 +44,6 @@ public class MonsterController {
     @GetMapping("/books")
     public List<String> getBooks() {
         return monsterInteractor.getBooks();
-    }
-
-    @GetMapping("/search")
-    public List<MonsterDTO> search(@RequestParam String name) {
-        return monsterMapper.toDTOList(monsterInteractor.searchByName(name));
     }
 
     @GetMapping("/by-keyword/{keyword}")

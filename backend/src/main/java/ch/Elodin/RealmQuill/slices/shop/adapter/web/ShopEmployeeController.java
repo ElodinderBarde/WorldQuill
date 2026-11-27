@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/ShopEmployee")
+@RequestMapping("/api/shop-employees")
 public class ShopEmployeeController extends LookupController<ShopEmployee, Integer> {
 
     public ShopEmployeeController(LookupInteractorFactory lookups) {

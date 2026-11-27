@@ -17,7 +17,7 @@ export default function ShopCreateForm({ cities, shopTypes }) {
                     <label>Stadt:</label>
                     <select className="form-select" value={form.cityId} onChange={(event) => setField('cityId', event.target.value)}>
                         <option value="">Stadt wählen</option>
-                        {cities.map((city) => <option key={city.id} value={city.id}>{city.city_name}</option>)}
+                        {cities.map((city) => <option key={city.id} value={city.id}>{city.cityName}</option>)}
                     </select>
                 </div>
 

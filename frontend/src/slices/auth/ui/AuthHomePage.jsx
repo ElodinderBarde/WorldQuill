@@ -5,7 +5,7 @@ import './AuthHomePage.css';
 
 const DIALOG = { NONE: null, LOGIN: 'login', REGISTER: 'register' };
 
-/** Welcome page of the notes with login and registration. Not used by any route yet. */
+/** Login page (route /login) with login and registration. */
 export default function AuthHomePage() {
     const [dialog, setDialog] = useState(DIALOG.NONE);
     const close = () => setDialog(DIALOG.NONE);
@@ -13,8 +13,8 @@ export default function AuthHomePage() {
     return (
         <div className="home-page">
             <main>
-                <h1>Willkommen beim NotesHandler</h1>
-                <p>Bitte logge dich ein, um deine Notizen zu bearbeiten</p>
+                <h1>Willkommen</h1>
+                <p>Bitte melde dich an.</p>
 
                 <button type="button" className="login-button" onClick={() => setDialog(DIALOG.LOGIN)}>Zum Login</button>
                 <button type="button" onClick={() => setDialog(DIALOG.REGISTER)}>Registrieren</button>

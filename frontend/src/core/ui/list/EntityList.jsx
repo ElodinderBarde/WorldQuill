@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import LoadMoreTrigger from './LoadMoreTrigger.jsx';
 
 const defaultRowKey = (row, index) => row?.id ?? index;
 
@@ -12,6 +13,7 @@ function renderCell(column, row, index) {
  *
  * column: { key, label, render?: (row, index) => node, className? }
  * renderExpandedRow: optional second row under the row whose key equals expandedRowKey.
+ * onLoadMore: with hasMore, the list loads the next page when the user scrolls to its end.
  */
 export default function EntityList({
     rows = [],
@@ -27,6 +29,9 @@ export default function EntityList({
     className = 'board-table-container',
     tableClassName = 'board-table',
     rowClassName = 'board-row',
+    onLoadMore,
+    hasMore = false,
+    loadingMore = false,
 }) {
     const safeRows = Array.isArray(rows) ? rows : [];
 
@@ -71,6 +76,9 @@ export default function EntityList({
                             </Fragment>
                         );
                     })}
+                    {onLoadMore && hasMore && (
+                        <LoadMoreTrigger as="tr" colSpan={columns.length} onVisible={onLoadMore} loading={loadingMore} />
+                    )}
                 </tbody>
             </table>
         </div>

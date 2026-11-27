@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/npc-class")
+@RequestMapping("/api/npc-classes")
 public class NpcClassController extends LookupController<NpcClass, Integer> {
 
     public NpcClassController(LookupInteractorFactory lookups) {

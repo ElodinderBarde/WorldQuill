@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/shopItems")
+@RequestMapping("/api/shop-items")
 public class ShopItemController {
 
     private final ShopItemInteractor shopItemInteractor;
@@ -23,12 +23,12 @@ public class ShopItemController {
         this.shopItemMapper = shopItemMapper;
     }
 
-    @GetMapping("/shop/{shopId}")
+    @GetMapping("/by-shop/{shopId}")
     public ResponseEntity<List<ShopItemDTO>> getItemsByShopId(@PathVariable("shopId") Integer shopId) {
         return ResponseEntity.ok(shopItemMapper.toDTOList(shopItemInteractor.getItemsByShopId(shopId)));
     }
 
-    @PostMapping("/addItems")
+    @PostMapping
     public ResponseEntity<?> addItemsToShop(@RequestBody List<ShopItemDTO> itemsToAdd) {
         try {
             return ResponseEntity.ok(shopItemMapper.toDTOList(shopItemInteractor.addItemsToShop(itemsToAdd)));

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/background")
+@RequestMapping("/api/backgrounds")
 public class BackgroundController extends LookupController<Background, Integer> {
 
     public BackgroundController(LookupInteractorFactory lookups) {

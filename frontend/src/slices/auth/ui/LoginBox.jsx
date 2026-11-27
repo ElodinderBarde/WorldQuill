@@ -1,16 +1,18 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
 import { useLoginForm } from '../usecase/useLoginForm.js';
+import { DEFAULT_PATH_AFTER_LOGIN } from '../comproot/authPaths.js';
 import './AuthModal.css';
-
-const AFTER_LOGIN_PATH = '/notes';
 
 export default function LoginBox({ onClose }) {
     const navigate = useNavigate();
+    const location = useLocation();
+    // ProtectedRoute stores the page the user wanted to open.
+    const targetPath = location.state?.from?.pathname ?? DEFAULT_PATH_AFTER_LOGIN;
     const form = useLoginForm(() => {
         onClose();
-        navigate(AFTER_LOGIN_PATH);
+        navigate(targetPath, { replace: true });
     });
 
     return (

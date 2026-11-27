@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../usecase/authContext.js';
 import { isAuthenticated, loginUser, logoutUser } from '../usecase/authService.js';
+import { useAuthConfig } from '../usecase/useAuthConfig.js';
 import { getAuthToken } from '../framework/authTokenStore.js';
+import { onUnauthorized } from '../framework/authEvents.js';
 
 function initialUser() {
     return isAuthenticated() ? { token: getAuthToken() } : null;
@@ -9,9 +11,13 @@ function initialUser() {
 
 export default function AuthProvider({ children }) {
     const [user, setUser] = useState(initialUser);
+    const { loginRequired } = useAuthConfig();
+
+    useEffect(() => onUnauthorized(() => setUser(null)), []);
 
     const value = useMemo(() => ({
         user,
+        loginRequired,
         login: async (usernameOrEmail, password) => {
             const data = await loginUser(usernameOrEmail, password);
             setUser({ username: data.username, token: data.token });
@@ -20,7 +26,7 @@ export default function AuthProvider({ children }) {
             logoutUser();
             setUser(null);
         },
-    }), [user]);
+    }), [user, loginRequired]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -12,7 +12,7 @@ export default function ItemList({ items, onSelect, onDoubleClick }) {
         <EntityList
             rows={items}
             columns={ITEM_COLUMNS}
-            getRowKey={(item, index) => item?.itemId ?? index}
+            getRowKey={(item, index) => item?.id ?? index}
             onSelect={onSelect}
             onDoubleClick={onDoubleClick}
             emptyText={null}

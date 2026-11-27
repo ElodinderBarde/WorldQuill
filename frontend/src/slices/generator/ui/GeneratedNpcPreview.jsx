@@ -26,8 +26,8 @@ export default function GeneratedNpcPreview({ npc, imageUrl, onRegenerate, onSav
 
             <Section>
                 <Field label="Hintergrund" value={npc.background} />
-                <Field label="Klasse"      value={npc.klasse    ?? "Unbekannt"} />
-                <Field label="Subklasse"   value={npc.subklasse ?? "Unbekannt"} />
+                <Field label="Klasse"      value={npc.npcClass ?? "Unbekannt"} />
+                <Field label="Subklasse"   value={npc.subclass ?? "Unbekannt"} />
             </Section>
 
             <Section>
@@ -88,16 +88,18 @@ function Field({ label, value }) {
 }
 
 function StatsTable({ npc }) {
+    // NpcReadDTO: ability scores in stats (StatsDTO), armor class in armor.
     const stats = [
-        ["ATK", npc.atk], ["CON", npc.con],
-        ["WIS", npc.wis], ["CHA", npc.cha],
-        ["INT", npc.int], ["AC",  npc.ac ],
+        ["STR", npc.stats?.strength], ["DEX", npc.stats?.dexterity],
+        ["CON", npc.stats?.constitution], ["INT", npc.stats?.intelligence],
+        ["WIS", npc.stats?.wisdom], ["CHA", npc.stats?.charisma],
+        ["AC", npc.armor], ["Level", npc.level],
     ];
 
     return (
         <table style={styles.statsTable}>
             <tbody>
-            {[0, 2, 4].map(i => (
+            {[0, 2, 4, 6].map(i => (
                 <tr key={i}>
                     <th style={styles.statTh}>{stats[i][0]}</th>
                     <td style={styles.statTd}>{stats[i][1] ?? "—"}</td>

@@ -4,7 +4,7 @@ import { useShops } from '@/slices/shop/usecase/useShops.js';
 import {
     getShopCustomers,
     getShopEmployees,
-    updateShopItemQuantityHyphenPath,
+    updateShopItemQuantity,
 } from '@/slices/shop/framework/api/shopGateway.js';
 import { toShopTypesAtLocation, toShopsAtLocationOfType } from '../adapter/homeConverter.js';
 import { usePersistedState } from './usePersistedState.js';
@@ -27,8 +27,8 @@ export function useHomeSelection() {
     const [location, setLocation] = usePersistedState('selectedLocation');
     const [shopType, setShopType] = usePersistedState('selectedShopType');
     const [shopId, setShopId] = usePersistedState('selectedShopId');
-    // Known inconsistency kept from the original page: the NPC is saved as "selectedNpc" but loaded from "selectedNpcId".
-    const [npc, setNpc] = usePersistedState('selectedNpcId', 'selectedNpc');
+    // The stored value is the whole NPC object (NpcReadDTO), not only its id.
+    const [npc, setNpc] = usePersistedState('selectedNpc');
 
     const [viewMode, setViewMode] = useState(NPC_VIEW_MODE.EMPLOYEE);
     const [selectedShopItem, setSelectedShopItem] = useState(null);
@@ -77,7 +77,7 @@ export function useHomeSelection() {
 
         const newQuantity = shopItem.quantity - 1;
         try {
-            await updateShopItemQuantityHyphenPath(shopItem.shopItemId, newQuantity);
+            await updateShopItemQuantity(shopItem.shopItemId, newQuantity);
             setShopItemsVersion((current) => current + 1);
             setSelectedShopItem(newQuantity <= 0 ? null : { ...shopItem, quantity: newQuantity });
         } catch (err) {

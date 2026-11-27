@@ -13,13 +13,13 @@ export default function MonsterForm({ books, onCreated }) {
             <input name="name" value={form.name} onChange={handleChange} />
 
             <label>Herausforderungsgrad</label>
-            <input type="number" step="0.1" name="challengeLvl" value={form.challengeLvl} onChange={handleChange} />
+            <input type="number" step="0.1" name="challengeRating" value={form.challengeRating} onChange={handleChange} />
 
             <label>Schlagwort</label>
-            <input name="schlagwort" value={form.schlagwort} onChange={handleChange} />
+            <input name="keyword" value={form.keyword} onChange={handleChange} />
 
             <label>Buch</label>
-            <select name="book" value={form.book} onChange={handleChange}>
+            <select name="sourceBook" value={form.sourceBook} onChange={handleChange}>
                 <option value="">-- Quelle wählen --</option>
                 {books.map((book) => <option key={book} value={book}>{book}</option>)}
             </select>
@@ -33,11 +33,11 @@ export default function MonsterForm({ books, onCreated }) {
 
             <label>
                 Shiftable
-                <input type="checkbox" name="shiftable" checked={form.shiftable === 1} onChange={handleChange} style={CHECKBOX_STYLE} />
+                <input type="checkbox" name="isShiftable" checked={form.isShiftable === 1} onChange={handleChange} style={CHECKBOX_STYLE} />
             </label>
             <label>
                 Favorit
-                <input type="checkbox" name="favorit" checked={form.favorit === 1} onChange={handleChange} style={CHECKBOX_STYLE} />
+                <input type="checkbox" name="isFavorite" checked={form.isFavorite === 1} onChange={handleChange} style={CHECKBOX_STYLE} />
             </label>
 
             <label>Beschreibung</label>

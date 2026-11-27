@@ -15,3 +15,6 @@ export const register = (username, email, password) =>
 export const checkUsername = (username) => apiClient.get(`${AUTH_PATH}/check-username/${username}`, options);
 
 export const checkEmail = (email) => apiClient.get(`${AUTH_PATH}/check-email/${email}`, options);
+
+/** @returns {Promise<{ enabled: boolean }>} login switch of the backend */
+export const getAuthConfig = () => apiClient.get(`${AUTH_PATH}/config`, { ...options, auth: false });

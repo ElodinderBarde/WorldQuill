@@ -207,6 +207,8 @@
 				<version>3.1.2</version>
 				<configuration>
 					<argLine>--enable-preview</argLine>
+					<!-- Tests mit echter Datenbank nur auf Anfrage: mvn test -DexcludedGroups= -Dgroups=integration -->
+					<excludedGroups>integration</excludedGroups>
 				</configuration>
 			</plugin>
 		</plugins>

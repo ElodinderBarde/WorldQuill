@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { sortedText } from '@/core/usecase/sorting.js';
 import { getLocationCities } from '@/slices/world/framework/api/locationGateway.js';
 import {
-    getClanNames,
     getClanPositionNames,
     getClassNames,
     getRaceNames,
     getSubclassNamesByClass,
 } from '../framework/api/npcGateway.js';
+import { getClanNames } from '@/slices/clan/framework/api/clanGateway.js';
 
 const EMPTY_OPTIONS = { races: [], classes: [], clans: [], clanPositions: [] };
 const EMPTY_LIST = [];

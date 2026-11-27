@@ -28,8 +28,8 @@ export default function AddItemsModal({ shopId, onClose }) {
         },
         { key: 'name', label: 'Name' },
         { key: 'price', label: 'Preis', render: (item) => `${item.price}g` },
-        { key: 'typ', label: 'Typ' },
-        { key: 'seltenheit', label: 'Seltenheit' },
+        { key: 'itemType', label: 'Typ' },
+        { key: 'rarity', label: 'Seltenheit' },
         {
             key: 'quantity',
             label: 'Menge',
@@ -64,7 +64,7 @@ export default function AddItemsModal({ shopId, onClose }) {
                     }}
                     expandedRowKey={expandedKey}
                     renderExpandedRow={(item) => (
-                        <><strong>Beschreibung:</strong> {item.beschreibung || 'Keine Beschreibung vorhanden.'}</>
+                        <><strong>Beschreibung:</strong> {item.description || 'Keine Beschreibung vorhanden.'}</>
                     )}
                     emptyText={null}
                 />

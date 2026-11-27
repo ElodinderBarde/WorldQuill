@@ -1,12 +1,14 @@
 import { apiClient } from '@/core/framework/http/apiClient.js';
 
-const CLAN_PATH = '/api/clan';
+const CLANS_PATH = '/api/clans';
 
-export const getClans = () => apiClient.get(CLAN_PATH);
+export const getClans = () => apiClient.get(CLANS_PATH);
 
-export const getClanById = (clanId) => apiClient.get(`${CLAN_PATH}/${clanId}`);
+export const getClanById = (clanId) => apiClient.get(`${CLANS_PATH}/${clanId}`);
+
+export const getClanNames = () => apiClient.get(`${CLANS_PATH}/names`);
 
 // The backend returns the notes as plain text, not as JSON.
-export const getClanNotes = (clanId) => apiClient.get(`${CLAN_PATH}/GetClanNotes/${clanId}`, { responseType: 'text' });
+export const getClanNotes = (clanId) => apiClient.get(`${CLANS_PATH}/${clanId}/notes`, { responseType: 'text' });
 
-export const saveClanNotes = (clanId, notes) => apiClient.put(`${CLAN_PATH}/updateNotes/${clanId}`, { clanNotes: notes });
+export const saveClanNotes = (clanId, notes) => apiClient.put(`${CLANS_PATH}/${clanId}/notes`, { notes });

@@ -17,8 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+// Links of a note are a sub-resource of the note (/api/notes/{noteId}/links); one link is /api/links/{id}.
 @RestController
-@RequestMapping("/api/links")
+@RequestMapping("/api")
 public class WorldNotesLinkController {
 
     private final WorldNotesLinkInteractor linkInteractor;
@@ -29,22 +30,22 @@ public class WorldNotesLinkController {
         this.mapper = mapper;
     }
 
-    @GetMapping("/note/{noteId}")
+    @GetMapping("/notes/{noteId}/links")
     public ResponseEntity<List<LinkReadDTO>> getAllForNote(@PathVariable Long noteId) {
         return ResponseEntity.ok(mapper.toReadDTOs(linkInteractor.getLinksForNote(noteId)));
     }
 
-    @PostMapping("/note/{noteId}")
+    @PostMapping("/notes/{noteId}/links")
     public ResponseEntity<LinkReadDTO> create(@PathVariable Long noteId, @RequestBody LinkWriteDTO dto) {
         return ResponseEntity.ok(mapper.toReadDTO(linkInteractor.createLink(noteId, dto)));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/links/{id}")
     public ResponseEntity<LinkReadDTO> update(@PathVariable Long id, @RequestBody LinkWriteDTO dto) {
         return ResponseEntity.ok(mapper.toReadDTO(linkInteractor.updateLink(id, dto)));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/links/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         linkInteractor.deleteLink(id);
         return ResponseEntity.noContent().build();

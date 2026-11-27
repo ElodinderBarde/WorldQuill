@@ -23,7 +23,8 @@ public class QuestMapper {
         dto.setNotes(quest.getNotes());
         dto.setActive(quest.isActive());
         dto.setPreviousQuestId(quest.getPreviousQuest() != null ? quest.getPreviousQuest().getQuestID() : 0);
-        dto.setCampaignId(quest.getCampaign().getId());
+        // A quest without campaign is possible (QuestInteractor.create); 0 = no campaign.
+        dto.setCampaignId(quest.getCampaign() != null ? quest.getCampaign().getId() : 0);
         dto.setLocationName(locationName(quest.getQuestlocation()));
         return dto;
     }

@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.auth.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -33,6 +34,8 @@ public class AppUser implements UserDetails {
     @Column(nullable = false, length = 101, unique = true)
     private String email;
 
+    // Holds the BCrypt hash. Never part of a JSON response.
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
 

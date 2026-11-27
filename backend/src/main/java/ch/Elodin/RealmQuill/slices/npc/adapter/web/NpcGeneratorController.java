@@ -27,13 +27,13 @@ public class NpcGeneratorController {
     }
 
     // Reloads the saved NPC, so the response does not touch lazy relations of the generated object.
-    @PostMapping("/generate")
+    @PostMapping("/npcs")
     public ResponseEntity<NpcReadDTO> generateAndSave() {
         final Npc saved = generatorInteractor.generateAndSave();
         return ResponseEntity.ok(npcMapper.toReadDTO(npcQueryInteractor.getById(saved.getNpc_ID())));
     }
 
-    @PostMapping("/preview")
+    @PostMapping("/previews")
     public ResponseEntity<NpcReadDTO> preview(@RequestBody NpcPreviewRequest request) {
         final Npc npc = generatorInteractor.generatePreviewNpc(request);
         return ResponseEntity.ok(npcMapper.toReadDTO(new NpcProfile(npc, null)));

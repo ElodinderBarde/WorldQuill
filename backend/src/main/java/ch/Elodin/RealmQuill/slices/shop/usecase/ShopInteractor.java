@@ -38,6 +38,10 @@ public class ShopInteractor {
         return shopGateway.findByLocationId(locationId);
     }
 
+    public Shop updateNotes(int id, String notes) {
+        return shopGateway.modify(id, shop -> shop.setNotes(notes));
+    }
+
     /** Returns the deleted shop, or empty when it did not exist. */
     public Optional<Shop> delete(Integer id) {
         final Optional<Shop> shop = shopGateway.findById(id);

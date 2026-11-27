@@ -9,7 +9,7 @@ Dieses Projekt uebernimmt die Struktur sinngemaess fuer Java/Spring (Backend) un
 
 - `backend/` ist eine eigenstaendige Spring-Boot-Anwendung. Sie liefert nur die REST-API unter `/api/...`.
 - `frontend/` ist eine eigenstaendige Vite/React-Anwendung. Sie spricht das Backend nur ueber HTTP an.
-- Die einzige Kopplung ist der HTTP-Vertrag (Pfade und JSON). Das Refactoring aendert diesen Vertrag nicht.
+- Die einzige Kopplung ist der HTTP-Vertrag (Pfade und JSON). Konvention und Pfadliste: `docs/API.md`. Backend und Frontend aendern den Vertrag nur gemeinsam.
 - Im Frontend ruft nur `core/framework/http/apiClient.js` `fetch` auf. Die Basis-URL kommt aus `VITE_API_BASE_URL`.
 - Im Backend steht die erlaubte Frontend-Adresse (CORS) nur in der Konfiguration, nicht in den Controllern.
 

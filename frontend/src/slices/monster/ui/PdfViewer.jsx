@@ -13,7 +13,7 @@ export default function PdfViewer({ monster, onClose }) {
             closeButtonClassName="pdf-close-btn"
         >
             <div style={{ color: 'white' }}>
-                <h2>{monster.book}</h2>
+                <h2>{monster.sourceBook}</h2>
                 <p>Seiten: {toSourcePages(monster).filter(Boolean).join(', ')}</p>
             </div>
         </Modal>

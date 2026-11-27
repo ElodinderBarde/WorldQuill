@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/Picture")
+@RequestMapping("/api/pictures")
 public class PictureController extends LookupController<Picture, Integer> {
 
     public PictureController(LookupInteractorFactory lookups) {

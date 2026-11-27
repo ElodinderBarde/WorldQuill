@@ -11,9 +11,9 @@ const SELECTED_OUTLINE = '2px solid #888';
 const COLUMNS = [
     { key: 'name', label: 'Name', render: (shopItem) => shopItem.item?.name || 'Unbekannt' },
     { key: 'price', label: 'Preis', render: (shopItem) => `${shopItem.item?.price ?? '?'}g` },
-    { key: 'typ', label: 'Typ', render: (shopItem) => shopItem.item?.typ || '-' },
-    { key: 'seltenheit', label: 'Seltenheit', render: (shopItem) => shopItem.item?.seltenheit || '-' },
-    { key: 'quantity', label: 'Menge', render: (shopItem) => shopItem.menge ?? shopItem.quantity ?? '-' },
+    { key: 'itemType', label: 'Typ', render: (shopItem) => shopItem.item?.itemType || '-' },
+    { key: 'rarity', label: 'Seltenheit', render: (shopItem) => shopItem.item?.rarity || '-' },
+    { key: 'quantity', label: 'Menge', render: (shopItem) => shopItem.quantity ?? '-' },
 ];
 
 const MODAL = { NONE: null, ADD: 'add', PRESET: 'preset' };
@@ -50,7 +50,7 @@ export default function ShopItemsPanel({ shopId }) {
                         })}
                         expandedRowKey={inventory.selectedShopItemId}
                         renderExpandedRow={(shopItem) => (
-                            <><strong>Beschreibung:</strong> {shopItem.item?.beschreibung || 'Keine Beschreibung vorhanden.'}</>
+                            <><strong>Beschreibung:</strong> {shopItem.item?.description || 'Keine Beschreibung vorhanden.'}</>
                         )}
                     />
                 )}

@@ -24,8 +24,8 @@ export default function ShopInventorySelect({ shopId, refreshKey, onSelectItem }
                     <br />
                     <small>
                         {shopItem.item?.price ?? '?'}g ·
-                        {shopItem.item?.seltenheit ?? '-'} ·
-                        Menge: {shopItem.menge ?? shopItem.quantity}
+                        {shopItem.item?.rarity ?? '-'} ·
+                        Menge: {shopItem.quantity}
                     </small>
                 </span>
             )}

@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.shop.adapter.web;
 
+import ch.Elodin.RealmQuill.core.usecase.model.request.NotesUpdateDTO;
 import ch.Elodin.RealmQuill.slices.npc.adapter.mapper.NpcMapper;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcQueryInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcReadDTO;
@@ -40,12 +41,12 @@ public class ShopController {
         return ResponseEntity.of(shopInteractor.findById(id).map(shopMapper::toDTO));
     }
 
-    @GetMapping("/byCampaign/{campaignId}")
+    @GetMapping("/by-campaign/{campaignId}")
     public List<ShopDTO> getByCampaign(@PathVariable int campaignId) {
         return shopMapper.toDTOList(shopInteractor.getByCampaign(campaignId));
     }
 
-    @GetMapping("/byLocation/{locationId}")
+    @GetMapping("/by-location/{locationId}")
     public List<ShopDTO> getByLocation(@PathVariable int locationId) {
         return shopMapper.toDTOList(shopInteractor.getByLocation(locationId));
     }
@@ -55,6 +56,11 @@ public class ShopController {
         return shopInteractor.delete(id)
                 .map(deleted -> ResponseEntity.ok().build())
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}/notes")
+    public ShopDTO updateNotes(@PathVariable int id, @RequestBody NotesUpdateDTO dto) {
+        return shopMapper.toDTO(shopInteractor.updateNotes(id, dto.notes()));
     }
 
     @GetMapping("/{shopId}/customers")
@@ -70,7 +76,7 @@ public class ShopController {
     @PostMapping
     public ResponseEntity<ShopDTO> createShop(@RequestBody ShopDTO dto) {
         try {
-            return ResponseEntity.ok(shopMapper.toCreatedDTO(shopInteractor.create(dto)));
+            return ResponseEntity.ok(shopMapper.toDTO(shopInteractor.create(dto)));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(null);
         }

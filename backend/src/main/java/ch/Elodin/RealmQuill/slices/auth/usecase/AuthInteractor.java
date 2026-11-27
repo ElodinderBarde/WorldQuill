@@ -25,11 +25,14 @@ public class AuthInteractor {
     private final AppUserGateway userGateway;
     private final PasswordEncoder passwordEncoder;
     private final TokenIssuer tokenIssuer;
+    private final NewUserInitializer newUserInitializer;
 
-    public AuthInteractor(AppUserGateway userGateway, PasswordEncoder passwordEncoder, TokenIssuer tokenIssuer) {
+    public AuthInteractor(AppUserGateway userGateway, PasswordEncoder passwordEncoder, TokenIssuer tokenIssuer,
+                          NewUserInitializer newUserInitializer) {
         this.userGateway = userGateway;
         this.passwordEncoder = passwordEncoder;
         this.tokenIssuer = tokenIssuer;
+        this.newUserInitializer = newUserInitializer;
     }
 
     /** Empty when the user does not exist or the password is wrong. */
@@ -52,7 +55,9 @@ public class AuthInteractor {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(RoleEnum.USER)
                 .build();
-        return userGateway.save(newUser);
+        final AppUser savedUser = userGateway.save(newUser);
+        newUserInitializer.initializeFor(savedUser);
+        return savedUser;
     }
 
     public boolean isUsernameAvailable(String username) {

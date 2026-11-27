@@ -11,7 +11,7 @@ export const createFolder = (name, parentId) => apiClient.post('/api/folders', {
 
 export const renameFolder = (folderId, name) => apiClient.patch(`/api/folders/${folderId}`, { name }, options);
 
-export const moveFolder = (folderId, parentId) => apiClient.patch(`/api/folders/${folderId}/move`, { parentId }, options);
+export const moveFolder = (folderId, parentId) => apiClient.patch(`/api/folders/${folderId}/parent`, { parentId }, options);
 
 export const deleteFolder = (folderId) => apiClient.delete(`/api/folders/${folderId}`, options);
 
@@ -25,6 +25,6 @@ export const updateNote = (noteId, title, content) => apiClient.put(`/api/notes/
 
 export const renameNote = (noteId, title) => apiClient.patch(`/api/notes/${noteId}`, { title }, options);
 
-export const moveNote = (noteId, folderId) => apiClient.patch(`/api/notes/${noteId}/move`, { folderId }, options);
+export const moveNote = (noteId, folderId) => apiClient.patch(`/api/notes/${noteId}/folder`, { folderId }, options);
 
 export const deleteNote = (noteId) => apiClient.delete(`/api/notes/${noteId}`, options);

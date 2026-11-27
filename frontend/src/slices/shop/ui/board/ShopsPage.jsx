@@ -11,18 +11,16 @@ import { useShops } from '../../usecase/useShops.js';
 import { useShopLookups } from '../../usecase/useShopLookups.js';
 import { useShopBoardNotes } from '../../usecase/useShopNotes.js';
 import { EMPTY_SHOP_FILTERS, filterShops } from '../../usecase/shopFilter.js';
-import { shopCityName, shopId, shopTypeName, toCityOptions, toShopTypeOptions } from '../../adapter/shopConverter.js';
+import { toCityOptions, toShopTypeOptions } from '../../adapter/shopConverter.js';
 import ShopCreateForm from './ShopCreateForm.jsx';
 import '../Shops.css';
 
 function ShopLabel({ shop }) {
-    const typeName = shopTypeName(shop);
-    const cityName = shopCityName(shop);
     return (
         <>
             <strong>{shop.name}</strong>
-            {typeName && ` (${typeName})`}
-            {cityName && ` - ${cityName}`}
+            {shop.shopTypeName && ` (${shop.shopTypeName})`}
+            {shop.cityName && ` - ${shop.cityName}`}
         </>
     );
 }
@@ -57,10 +55,10 @@ export default function ShopsPage() {
             <GridItem x="6" y="0" w="6" h="8" contentStyle={{ flexDirection: 'column', alignItems: 'flex-start', overflowY: 'auto' }}>
                 <SelectList
                     items={filtered}
-                    activeId={selected ? shopId(selected) : null}
+                    activeId={selected ? selected.id : null}
                     onSelect={select}
-                    onDoubleClick={(shop) => shopId(shop) && navigate(`/shops/${shopId(shop)}`)}
-                    getId={shopId}
+                    onDoubleClick={(shop) => navigate(`/shops/${shop.id}`)}
+                    getId={(shop) => shop.id}
                     getLabel={(shop) => <ShopLabel shop={shop} />}
                 />
             </GridItem>

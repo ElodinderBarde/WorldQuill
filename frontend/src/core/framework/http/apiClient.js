@@ -1,6 +1,6 @@
 // Single HTTP access point of the frontend. No other module calls fetch.
 // Slice gateways (slices/*/framework/api) call the functions of apiClient with the
-// backend path (for example '/api/shops'). The backend contract is not changed here.
+// backend path (for example '/api/shops'). The paths are listed in docs/API.md.
 
 const DEFAULT_BASE_URL = 'http://localhost:8081';
 const HTTP_NO_CONTENT = 204;
@@ -82,10 +82,11 @@ function createTimeoutSignal(timeoutMs) {
  *   body: request body, sent as JSON
  *   query: object, sent as query string (undefined values are skipped)
  *   responseType: 'json' (default) or 'text'
- *   auth: true sends the bearer token of the registered auth source
+ *   auth: sends the bearer token of the registered auth source (default true; the backend decides
+ *         with its login switch whether the token is required)
  *   timeoutMs: aborts the request after this time
  */
-async function request(method, path, { body, query, responseType = 'json', auth = false, timeoutMs } = {}) {
+async function request(method, path, { body, query, responseType = 'json', auth = true, timeoutMs } = {}) {
     const hasBody = body !== undefined;
     const timeout = createTimeoutSignal(timeoutMs);
 

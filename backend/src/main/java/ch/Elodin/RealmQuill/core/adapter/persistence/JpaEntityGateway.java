@@ -1,7 +1,13 @@
 package ch.Elodin.RealmQuill.core.adapter.persistence;
 
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
+import ch.Elodin.RealmQuill.core.usecase.model.request.PageQuery;
+import ch.Elodin.RealmQuill.core.usecase.model.response.PageResult;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -46,5 +52,14 @@ public class JpaEntityGateway<T, ID> implements EntityGateway<T, ID> {
     @Override
     public String entityName() {
         return entityName;
+    }
+
+    /** Translates the framework-free page request of the use case into Spring Data. */
+    protected static Pageable pageable(PageQuery query, Sort sort) {
+        return PageRequest.of(query.page(), query.size(), sort);
+    }
+
+    protected static <E> PageResult<E> toPageResult(Page<E> page) {
+        return new PageResult<>(page.getContent(), page.getNumber(), page.getSize(), page.getTotalElements());
     }
 }

@@ -32,7 +32,7 @@ public class LocationController {
         return locationInteractor.getCityLocations().stream().map(locationMapper::toCityDTO).toList();
     }
 
-    @GetMapping("/byCampaign/{campaignId}")
+    @GetMapping("/by-campaign/{campaignId}")
     public List<LocationDTO> getByCampaign(@PathVariable("campaignId") int campaignId) {
         return locationMapper.toLocationDTOs(locationInteractor.getByCampaign(campaignId));
     }

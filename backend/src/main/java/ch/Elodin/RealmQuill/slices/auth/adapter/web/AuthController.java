@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.auth.adapter.web;
 
+import ch.Elodin.RealmQuill.core.usecase.security.AuthenticationMode;
 import ch.Elodin.RealmQuill.slices.auth.adapter.mapper.RegisterResponseMapper;
 import ch.Elodin.RealmQuill.slices.auth.usecase.AuthInteractor;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.LoginRequestDTO;
@@ -26,10 +27,19 @@ public class AuthController {
 
     private final AuthInteractor authInteractor;
     private final RegisterResponseMapper registerResponseMapper;
+    private final AuthenticationMode authenticationMode;
 
-    public AuthController(AuthInteractor authInteractor, RegisterResponseMapper registerResponseMapper) {
+    public AuthController(AuthInteractor authInteractor, RegisterResponseMapper registerResponseMapper,
+                          AuthenticationMode authenticationMode) {
         this.authInteractor = authInteractor;
         this.registerResponseMapper = registerResponseMapper;
+        this.authenticationMode = authenticationMode;
+    }
+
+    /** The frontend asks this before it shows the login, so the switch exists only in the backend. */
+    @GetMapping("/config")
+    public Map<String, Boolean> config() {
+        return Map.of("enabled", authenticationMode.isEnforced());
     }
 
     @PostMapping("/login")

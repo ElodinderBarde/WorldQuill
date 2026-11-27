@@ -8,6 +8,8 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.StatsGateway;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -23,5 +25,10 @@ public class JpaStatsGateway extends JpaEntityGateway<Stats, Integer> implements
     @Override
     public Optional<Stats> findByNpc(Npc npc) {
         return repository.findByNpc(npc);
+    }
+
+    @Override
+    public List<Stats> findByNpcs(Collection<Npc> npcs) {
+        return npcs.isEmpty() ? List.of() : repository.findByNpcIn(npcs);
     }
 }

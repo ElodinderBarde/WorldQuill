@@ -1,5 +1,5 @@
 /**
- * Request body of POST /api/npc-generator/preview from the generator options.
+ * Request body of POST /api/npc-generator/previews from the generator options.
  * Open point (as before): first and last name are text in the form, the backend expects ids.
  */
 export function toGeneratorRequest(options) {

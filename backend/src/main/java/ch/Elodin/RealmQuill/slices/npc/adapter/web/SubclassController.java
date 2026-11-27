@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/Subclass")
+@RequestMapping("/api/subclasses")
 public class SubclassController extends LookupController<Subclass, Integer> {
 
     private final NpcQueryInteractor npcQueryInteractor;
@@ -22,10 +22,14 @@ public class SubclassController extends LookupController<Subclass, Integer> {
         this.npcQueryInteractor = npcQueryInteractor;
     }
 
-    // Existing contract: the class name comes from the query parameter, the path segment is ignored.
-    @GetMapping("/names/byClass/{npcClass}")
-    public List<SubclassDTO> getSubclassNamesByClass(@RequestParam String npcClass) {
-        return npcQueryInteractor.getSubclassesByClassname(npcClass).stream()
+    @GetMapping("/by-class/{classId}")
+    public List<Subclass> getSubclassesByClassId(@PathVariable int classId) {
+        return npcQueryInteractor.getSubclassesByClassId(classId);
+    }
+
+    @GetMapping("/by-class-name/{className}")
+    public List<SubclassDTO> getSubclassesByClassName(@PathVariable String className) {
+        return npcQueryInteractor.getSubclassesByClassname(className).stream()
                 .map(subclass -> new SubclassDTO(subclass.getId(), subclass.getSubclassname()))
                 .toList();
     }

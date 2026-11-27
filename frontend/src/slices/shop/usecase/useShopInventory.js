@@ -17,7 +17,7 @@ export function useShopInventory(shopId) {
         if (!selectedItem) return;
 
         const newQuantity = Math.max(shopItemQuantity(selectedItem) + delta, 0);
-        setShopItems(shopItems.map((item) => (item === selectedItem ? { ...item, menge: newQuantity } : item)));
+        setShopItems(shopItems.map((item) => (item === selectedItem ? { ...item, quantity: newQuantity } : item)));
         updateShopItemQuantity(selectedItem.shopItemId, newQuantity)
             .catch((err) => console.error('Fehler beim Speichern der Menge:', err));
     };

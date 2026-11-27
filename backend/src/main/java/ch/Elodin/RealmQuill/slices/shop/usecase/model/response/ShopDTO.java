@@ -13,16 +13,4 @@ public class ShopDTO {
     private String notes;
     // Neu nach DB-Migration
     private Integer campaignId;
-
-    public ShopDTO(int shopId, String name, int shopTypeId, String shopTypeName, int locationId,String locationName,  String cityName, int i, String notes) {
-        this.id = shopId;
-        this.name = name;
-        this.shopTypeId = shopTypeId;
-        this.shopTypeName = shopTypeName;
-        this.locationId = locationId;
-        this.locationName = locationName;
-        this.cityName = cityName;
-        this.notes = notes;
-        this.campaignId = i;
-    }
 }

@@ -1,26 +1,23 @@
 import { useCallback, useState } from 'react';
-import { useResource } from '@/core/adapter/hooks/useResource.js';
+import { usePagedResource } from '@/core/adapter/hooks/usePagedResource.js';
+import { useDebouncedValue } from '@/core/adapter/hooks/useDebouncedValue.js';
 import { useSelection } from '@/core/adapter/hooks/useSelection.js';
-import { filterNpcs } from '../framework/api/npcGateway.js';
+import { getNpcPage } from '../framework/api/npcGateway.js';
 import { EMPTY_NPC_FILTERS, parseNpcFilterValue } from './npcFilterRules.js';
 
-// The first request has no filter parameters at all; the backend treats missing and empty parameters differently.
-const INITIAL_QUERY = {};
-const EMPTY_LIST = [];
-
+/** NPC list with filters. The backend filters; the list loads further pages while scrolling. */
 export function useNpcBoard() {
     const [filters, setFilters] = useState(EMPTY_NPC_FILTERS);
-    const [query, setQuery] = useState(INITIAL_QUERY);
+    // Typing in the search field must not send one request per key.
+    const query = useDebouncedValue(filters);
     const { selected, select } = useSelection();
 
-    const load = useCallback(() => filterNpcs(query), [query]);
-    const { data: npcs } = useResource(load, EMPTY_LIST);
+    const loadPage = useCallback((page) => getNpcPage(query, page), [query]);
+    const { items: npcs, totalItems, hasNext, loading, loadMore } = usePagedResource(loadPage);
 
     const changeFilter = useCallback((name, rawValue) => {
-        const updated = { ...filters, [name]: parseNpcFilterValue(name, rawValue) };
-        setFilters(updated);
-        setQuery(updated);
-    }, [filters]);
+        setFilters((current) => ({ ...current, [name]: parseNpcFilterValue(name, rawValue) }));
+    }, []);
 
-    return { npcs, filters, changeFilter, selected, select };
+    return { npcs, totalItems, hasNext, loading, loadMore, filters, changeFilter, selected, select };
 }

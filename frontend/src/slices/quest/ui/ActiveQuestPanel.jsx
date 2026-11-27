@@ -22,13 +22,13 @@ export default function ActiveQuestPanel({ quests, activeQuest, onSelectQuest })
             </div>
 
             <div className="quest-content">
-                <p className="quest-title">{activeQuest.QuestName}</p>
+                <p className="quest-title">{activeQuest.questName}</p>
                 <h3>Beschreibung:</h3>
                 <p>{activeQuest.description}</p>
                 <div className="quest-meta">
                     <div>Ort: {activeQuest.locationName}</div>
                     <div>Gruppe: {activeQuest.group ?? '–'}</div>
-                    <div>Gegenstände: {activeQuest.price_item ?? '–'}</div>
+                    <div>Gegenstände: {activeQuest.priceItem ?? '–'}</div>
                 </div>
             </div>
         </div>

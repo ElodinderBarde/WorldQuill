@@ -69,7 +69,7 @@ public class WorldNotesFolderController {
         return ResponseEntity.ok(folderInteractor.renameFolder(id, dto, mapper::toReadDTO));
     }
 
-    @PatchMapping("/{id}/move")
+    @PatchMapping("/{id}/parent")
     public ResponseEntity<FolderReadDTO> move(@PathVariable Long id, @RequestBody FolderMoveDTO dto) {
         return ResponseEntity.ok(folderInteractor.moveFolder(id, dto, mapper::toReadDTO));
     }

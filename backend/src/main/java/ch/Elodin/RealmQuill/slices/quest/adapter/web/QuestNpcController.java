@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/questnpc")
+@RequestMapping("/api/quest-npcs")
 public class QuestNpcController {
 
     private final QuestNpcInteractor questNpcInteractor;

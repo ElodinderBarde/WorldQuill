@@ -8,8 +8,8 @@ const MONSTER_SORTS = {
     'alpha-desc': (left, right) => compareText(right.name, left.name),
     'hg-asc': (left, right) => left.challengeRating - right.challengeRating,
     'hg-desc': (left, right) => right.challengeRating - left.challengeRating,
-    favoriten: (left, right) => right.favorit - left.favorit,
-    shiftable: (left, right) => right.shiftable - left.shiftable,
+    favoriten: (left, right) => (right.isFavorite ?? 0) - (left.isFavorite ?? 0),
+    shiftable: (left, right) => (right.isShiftable ?? 0) - (left.isShiftable ?? 0),
 };
 
 export function filterMonsters(monsters, { source_book, challenge_rating, keyword, sort }) {

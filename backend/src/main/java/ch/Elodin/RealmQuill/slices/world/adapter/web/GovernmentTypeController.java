@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/government-type")
+@RequestMapping("/api/government-types")
 public class GovernmentTypeController extends LookupController<GovernmentType, Integer> {
 
     public GovernmentTypeController(LookupInteractorFactory lookups) {

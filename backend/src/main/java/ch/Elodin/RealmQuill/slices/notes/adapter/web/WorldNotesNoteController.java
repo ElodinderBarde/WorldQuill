@@ -43,7 +43,7 @@ public class WorldNotesNoteController {
         return ResponseEntity.ok(mapper.toReadDTO(noteInteractor.updateNote(id, dto)));
     }
 
-    @GetMapping("/all")
+    @GetMapping
     public ResponseEntity<List<NoteListDTO>> getAll() {
         return ResponseEntity.ok(mapper.toListDTOs(noteInteractor.getAllNotes()));
     }
@@ -53,7 +53,7 @@ public class WorldNotesNoteController {
         return ResponseEntity.ok(noteInteractor.getById(id, mapper::toReadDTO));
     }
 
-    @GetMapping("/folder/{folderId}")
+    @GetMapping("/by-folder/{folderId}")
     public ResponseEntity<List<NoteListDTO>> getAllInFolder(@PathVariable Long folderId) {
         return ResponseEntity.ok(mapper.toListDTOs(noteInteractor.getAllInFolder(folderId)));
     }
@@ -69,7 +69,7 @@ public class WorldNotesNoteController {
         return ResponseEntity.ok(noteInteractor.renameNote(id, dto, mapper::toNoteRenameDTO));
     }
 
-    @PatchMapping("/{id}/move")
+    @PatchMapping("/{id}/folder")
     public ResponseEntity<NoteMoveDTO> move(@PathVariable Long id, @RequestBody NoteMoveDTO dto) {
         return ResponseEntity.ok(noteInteractor.moveNote(id, dto, mapper::toNoteMoveDTO));
     }

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/reputation")
+@RequestMapping("/api/reputations")
 public class ReputationController extends LookupController<Reputation, Integer> {
 
     public ReputationController(LookupInteractorFactory lookups) {

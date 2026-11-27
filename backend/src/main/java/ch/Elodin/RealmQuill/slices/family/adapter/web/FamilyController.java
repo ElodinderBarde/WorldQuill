@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/family")
+@RequestMapping("/api/families")
 public class FamilyController extends LookupController<Family, Integer> {
 
     public FamilyController(LookupInteractorFactory lookups) {

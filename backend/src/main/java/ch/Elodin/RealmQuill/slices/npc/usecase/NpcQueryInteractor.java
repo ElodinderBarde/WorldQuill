@@ -1,8 +1,10 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
-import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
+import ch.Elodin.RealmQuill.core.usecase.model.request.PageQuery;
+import ch.Elodin.RealmQuill.core.usecase.model.response.PageResult;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
+import ch.Elodin.RealmQuill.slices.npc.entity.Stats;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Race;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
@@ -12,8 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class NpcQueryInteractor {
@@ -22,23 +25,19 @@ public class NpcQueryInteractor {
     private final StatsGateway statsGateway;
     private final SubclassGateway subclassGateway;
     private final EntityGatewayCatalog gatewayCatalog;
-    private final NpcFilterMatcher filterMatcher;
 
     public NpcQueryInteractor(NpcGateway npcGateway, StatsGateway statsGateway, SubclassGateway subclassGateway,
-                              EntityGatewayCatalog gatewayCatalog, NpcFilterMatcher filterMatcher) {
+                              EntityGatewayCatalog gatewayCatalog) {
         this.npcGateway = npcGateway;
         this.statsGateway = statsGateway;
         this.subclassGateway = subclassGateway;
         this.gatewayCatalog = gatewayCatalog;
-        this.filterMatcher = filterMatcher;
     }
 
-    public List<NpcProfile> getAll() {
-        return profiles(npcGateway.findAll());
-    }
-
-    public List<NpcProfile> getFiltered(NpcFilterRequest filter) {
-        return profiles(npcGateway.findAll().stream().filter(npc -> filterMatcher.matches(npc, filter)).toList());
+    public PageResult<NpcProfile> getPage(NpcFilterRequest filter, PageQuery page) {
+        final PageResult<Npc> npcs = npcGateway.findPage(filter, page);
+        final Map<Integer, Stats> statsByNpcId = statsByNpcId(npcs.items());
+        return npcs.map(npc -> new NpcProfile(npc, statsByNpcId.get(npc.getNpc_ID())));
     }
 
     public NpcProfile getById(int id) {
@@ -84,25 +83,18 @@ public class NpcQueryInteractor {
         return subclassGateway.findByClassId(classId);
     }
 
-    public List<String> getClanNames() {
-        return distinctNames(gatewayCatalog.<Clan, Integer>gatewayFor(Clan.class).findAll(), Clan::getClan);
-    }
-
     public List<String> getClanPositionNames() {
-        return nonEmptyNames(Npc::getClan_position);
+        return npcGateway.findClanPositionNames();
     }
 
     public List<String> getClassNames() {
-        return nonEmptyNames(npc -> npc.getNpcClass() != null ? npc.getNpcClass().getClassname() : null);
+        return npcGateway.findUsedClassNames();
     }
 
-    private List<String> nonEmptyNames(Function<Npc, String> name) {
-        return npcGateway.findAll().stream()
-                .map(name)
-                .filter(Objects::nonNull)
-                .filter(value -> !value.isEmpty())
-                .distinct()
-                .toList();
+    private Map<Integer, Stats> statsByNpcId(List<Npc> npcs) {
+        return statsGateway.findByNpcs(npcs).stream()
+                .collect(Collectors.toMap(stats -> stats.getNpc().getNpc_ID(), Function.identity(),
+                        (first, duplicate) -> first));
     }
 
     private <T> List<String> distinctNames(List<T> values, Function<T, String> name) {

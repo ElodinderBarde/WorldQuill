@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/reputation-conflict")
+@RequestMapping("/api/reputation-conflicts")
 public class ReputationConflictController extends LookupController<ReputationConflict, ReputationConflictKey> {
 
     public ReputationConflictController(LookupInteractorFactory lookups) {

@@ -1,7 +1,9 @@
 package ch.Elodin.RealmQuill.slices.npc.adapter.web;
 
+import ch.Elodin.RealmQuill.core.usecase.model.request.NotesUpdateDTO;
+import ch.Elodin.RealmQuill.core.usecase.model.request.PageQuery;
+import ch.Elodin.RealmQuill.core.usecase.model.response.PageResult;
 import ch.Elodin.RealmQuill.slices.npc.adapter.mapper.NpcMapper;
-import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcQueryInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcWriteInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
@@ -32,14 +34,15 @@ public class NpcController {
         this.npcMapper = npcMapper;
     }
 
-    @GetMapping("/dto")
-    public List<NpcReadDTO> getAllAsDTO() {
-        return npcMapper.toReadDTOs(npcQueryInteractor.getAll());
-    }
-
-    @GetMapping("/dto/filter")
-    public List<NpcReadDTO> getFilteredNpcs(NpcFilterRequest filter) {
-        return npcMapper.toReadDTOs(npcQueryInteractor.getFiltered(filter));
+    /**
+     * One page of the NPC list. The query parameters of NpcFilterRequest are filters;
+     * page (from 0) and size (default 50, max 200) select the page.
+     */
+    @GetMapping
+    public PageResult<NpcReadDTO> getNpcs(NpcFilterRequest filter,
+                                          @RequestParam(required = false) Integer page,
+                                          @RequestParam(required = false) Integer size) {
+        return npcQueryInteractor.getPage(filter, PageQuery.of(page, size)).map(npcMapper::toReadDTO);
     }
 
     @GetMapping("/{id}")
@@ -47,12 +50,12 @@ public class NpcController {
         return npcMapper.toReadDTO(npcQueryInteractor.getById(id));
     }
 
-    @GetMapping("/byClan/{clanId}")
+    @GetMapping("/by-clan/{clanId}")
     public List<NpcReadDTO> getNpcByClanId(@PathVariable int clanId) {
         return npcMapper.toReadDTOs(npcQueryInteractor.getByClan(clanId));
     }
 
-    @GetMapping("/byCampaign/{campaignId}")
+    @GetMapping("/by-campaign/{campaignId}")
     public List<NpcReadDTO> getNpcByCampaignId(@PathVariable int campaignId) {
         return npcMapper.toReadDTOs(npcQueryInteractor.getByCampaign(campaignId));
     }
@@ -62,27 +65,16 @@ public class NpcController {
         return npcQueryInteractor.getRaceNames();
     }
 
+    /** Without npcClass: all subclass names. With npcClass: only the subclasses of this class. */
     @GetMapping("/subclasses/names")
-    public List<String> getAllSubclassNames() {
-        return npcQueryInteractor.getSubclassNames();
-    }
-
-    @GetMapping("/subclasses/names/byClass")
-    public List<String> getSubclassNamesByClass(@RequestParam(required = false) String npcClass) {
+    public List<String> getSubclassNames(@RequestParam(required = false) String npcClass) {
+        if (npcClass == null || npcClass.isBlank()) {
+            return npcQueryInteractor.getSubclassNames();
+        }
         return npcQueryInteractor.getSubclassNamesByClass(npcClass);
     }
 
-    @GetMapping("/subclasses/byClass/{classId}")
-    public List<Subclass> getSubclassesByClassId(@PathVariable int classId) {
-        return npcQueryInteractor.getSubclassesByClassId(classId);
-    }
-
-    @GetMapping("/clans/names")
-    public List<String> getAllClanNames() {
-        return npcQueryInteractor.getClanNames();
-    }
-
-    @GetMapping("/clanpositions/names")
+    @GetMapping("/clan-positions/names")
     public List<String> getAllClanPositionNames() {
         return npcQueryInteractor.getClanPositionNames();
     }
@@ -104,18 +96,26 @@ public class NpcController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateNpcNotes(@PathVariable int id, @RequestBody NpcReadDTO dto) {
-        npcWriteInteractor.updateNotes(id, dto.getNotes());
+    public ResponseEntity<?> updateNpc(@PathVariable int id, @RequestBody NpcWriteDTO dto) {
+        npcWriteInteractor.updateNpc(id, dto);
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/updateClanPosition/{id}")
+    @PutMapping("/{id}/notes")
+    public ResponseEntity<?> updateNpcNotes(@PathVariable int id, @RequestBody NotesUpdateDTO dto) {
+        npcWriteInteractor.updateNotes(id, dto.notes());
+        return ResponseEntity.ok().build();
+    }
+
+    // Body: NpcReadDTO, only clanPosition is read.
+    @PutMapping("/{id}/clan-position")
     public ResponseEntity<?> updateNpcClanPosition(@PathVariable int id, @RequestBody NpcReadDTO dto) {
         npcWriteInteractor.updateClanPosition(id, dto.getClanPosition());
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/updateClan/{id}")
+    // Body: NpcReadDTO, only clan (the clan name) is read.
+    @PutMapping("/{id}/clan")
     public ResponseEntity<?> updateNpcClan(@PathVariable int id, @RequestBody NpcReadDTO dto) {
         npcWriteInteractor.assignClan(id, dto.getClan());
         return ResponseEntity.ok().build();

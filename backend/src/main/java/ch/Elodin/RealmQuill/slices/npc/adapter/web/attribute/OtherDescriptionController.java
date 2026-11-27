@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/OtherDescription")
+@RequestMapping("/api/other-descriptions")
 public class OtherDescriptionController extends LookupController<OtherDescription, Integer> {
 
     public OtherDescriptionController(LookupInteractorFactory lookups) {

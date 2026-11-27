@@ -32,6 +32,10 @@ export default function NpcBoardPage() {
             <GridItem id="npcList" x="0" y="1" w="9" h="7.5">
                 <NpcList
                     npcs={board.npcs}
+                    totalItems={board.totalItems}
+                    hasMore={board.hasNext}
+                    loadingMore={board.loading}
+                    onLoadMore={board.loadMore}
                     selectedNpc={board.selected}
                     onSelect={board.select}
                     onDoubleClick={(npc) => openNpc(npc.npcId)}

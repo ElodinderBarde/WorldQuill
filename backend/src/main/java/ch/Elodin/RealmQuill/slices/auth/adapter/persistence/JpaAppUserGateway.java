@@ -30,11 +30,6 @@ public class JpaAppUserGateway extends JpaEntityGateway<AppUser, Long> implement
     }
 
     @Override
-    public Optional<AppUser> findByEmailAndPassword(String email, String password) {
-        return repository.findByEmailAndPassword(email, password);
-    }
-
-    @Override
     public boolean existsByUsername(String username) {
         return repository.existsByUsername(username);
     }

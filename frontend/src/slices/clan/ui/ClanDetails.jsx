@@ -39,7 +39,7 @@ export default function ClanDetails({ clan, refreshClan }) {
                         <p><strong>Familienclan:</strong> {toFamilyClanLabel(clan)}</p>
                     </div>
                     <div className="row">
-                        <p><strong>Mitglieder:</strong> {clan.mitglieder}</p>
+                        <p><strong>Mitglieder:</strong> {clan.memberCount}</p>
                         <p><strong>Hauptsitz:</strong> {toClanSeatLabel(clan)}</p>
                     </div>
                     <div className="button-row">
