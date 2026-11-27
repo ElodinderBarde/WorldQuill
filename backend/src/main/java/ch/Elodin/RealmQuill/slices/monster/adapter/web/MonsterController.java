@@ -1,0 +1,70 @@
+package ch.Elodin.RealmQuill.slices.monster.adapter.web;
+
+import ch.Elodin.RealmQuill.slices.monster.adapter.mapper.MonsterMapper;
+import ch.Elodin.RealmQuill.slices.monster.usecase.MonsterInteractor;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.response.MonsterDTO;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/monsters")
+public class MonsterController {
+
+    private final MonsterInteractor monsterInteractor;
+    private final MonsterMapper monsterMapper;
+
+    public MonsterController(MonsterInteractor monsterInteractor, MonsterMapper monsterMapper) {
+        this.monsterInteractor = monsterInteractor;
+        this.monsterMapper = monsterMapper;
+    }
+
+    @GetMapping
+    public List<MonsterDTO> getAll() {
+        return monsterMapper.toDTOList(monsterInteractor.getAll());
+    }
+
+    @GetMapping("/keywords")
+    public List<String> getKeywords() {
+        return monsterInteractor.getKeywords();
+    }
+
+    @GetMapping("/challenge-ratings")
+    public List<Double> getChallengeRatings() {
+        return monsterInteractor.getChallengeRatings();
+    }
+
+    @GetMapping("/books")
+    public List<String> getBooks() {
+        return monsterInteractor.getBooks();
+    }
+
+    @GetMapping("/search")
+    public List<MonsterDTO> search(@RequestParam String name) {
+        return monsterMapper.toDTOList(monsterInteractor.searchByName(name));
+    }
+
+    @GetMapping("/by-keyword/{keyword}")
+    public List<MonsterDTO> byKeyword(@PathVariable String keyword) {
+        return monsterMapper.toDTOList(monsterInteractor.getByKeyword(keyword));
+    }
+
+    @GetMapping("/by-challenge-rating/{cr}")
+    public List<MonsterDTO> byChallengeRating(@PathVariable("cr") Double challengeRating) {
+        return monsterMapper.toDTOList(monsterInteractor.getByChallengeRating(challengeRating));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public MonsterDTO create(@RequestBody MonsterDTO dto) {
+        return monsterMapper.toDTO(monsterInteractor.create(monsterMapper.toEntity(dto)));
+    }
+
+    @PutMapping("/{id}/favorite")
+    public MonsterDTO setFavorite(@PathVariable int id, @RequestBody MonsterDTO dto) {
+        return monsterMapper.toDTO(monsterInteractor.setFavorite(id, dto.getIsFavorite()));
+    }
+}

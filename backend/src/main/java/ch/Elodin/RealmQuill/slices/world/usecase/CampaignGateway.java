@@ -1,0 +1,11 @@
+package ch.Elodin.RealmQuill.slices.world.usecase;
+
+import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
+import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+
+import java.util.List;
+
+public interface CampaignGateway extends EntityGateway<Campaign, Integer> {
+
+    List<Campaign> findByUserId(int userId);
+}

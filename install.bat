@@ -42,7 +42,7 @@ set /p MYSQL_ROOT_PW=Passwort:
 REM --- App-DB-Konstanten ---
 set "APP_USER=DnD_Tool"
 set "APP_PW=123456"
-set "DB_NAME=dnd_2"
+set "DB_NAME=worldquill"
 
 REM --- SQL-Pfad ---
 set "SQL_PATH=%BASE_DIR%backend\database\dnd1.sql"

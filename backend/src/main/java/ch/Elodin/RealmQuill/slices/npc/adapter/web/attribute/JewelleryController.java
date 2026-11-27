@@ -1,0 +1,17 @@
+package ch.Elodin.RealmQuill.slices.npc.adapter.web.attribute;
+
+import ch.Elodin.RealmQuill.core.adapter.web.LookupController;
+import ch.Elodin.RealmQuill.core.usecase.lookup.LookupInteractorFactory;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Jewellery;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/Jewellery")
+public class JewelleryController extends LookupController<Jewellery, Integer> {
+
+    public JewelleryController(LookupInteractorFactory lookups) {
+        super(lookups.forType(Jewellery.class));
+    }
+}

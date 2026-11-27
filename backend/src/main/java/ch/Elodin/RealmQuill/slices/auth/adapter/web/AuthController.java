@@ -1,0 +1,96 @@
+package ch.Elodin.RealmQuill.slices.auth.adapter.web;
+
+import ch.Elodin.RealmQuill.slices.auth.adapter.mapper.RegisterResponseMapper;
+import ch.Elodin.RealmQuill.slices.auth.usecase.AuthInteractor;
+import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.LoginRequestDTO;
+import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.RegisterRequestDTO;
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    private static final String ERROR_KEY = "error";
+
+    private final AuthInteractor authInteractor;
+    private final RegisterResponseMapper registerResponseMapper;
+
+    public AuthController(AuthInteractor authInteractor, RegisterResponseMapper registerResponseMapper) {
+        this.authInteractor = authInteractor;
+        this.registerResponseMapper = registerResponseMapper;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request) {
+        try {
+            return authInteractor.login(request)
+                    .<ResponseEntity<?>>map(ResponseEntity::ok)
+                    .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                            .body(Map.of(ERROR_KEY, "Ungültige Anmeldedaten")));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of(ERROR_KEY, "Ein Fehler ist aufgetreten: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequestDTO request) {
+        try {
+            return ResponseEntity.ok(registerResponseMapper.toResponse(authInteractor.register(request)));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(errorBody(e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(errorBody("Internal server error: " + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/check-username/{username}")
+    public ResponseEntity<Map<String, Object>> checkUsername(@PathVariable String username) {
+        final boolean available = authInteractor.isUsernameAvailable(username);
+        return ResponseEntity.ok(availability(available, "Username ist verfügbar", "Username bereits vergeben"));
+    }
+
+    @GetMapping("/check-email/{email}")
+    public ResponseEntity<Map<String, Object>> checkEmail(@PathVariable String email) {
+        final boolean available = authInteractor.isEmailAvailable(email);
+        return ResponseEntity.ok(availability(available, "Email ist verfügbar", "Email bereits registriert"));
+    }
+
+    @GetMapping("/test")
+    public ResponseEntity<Map<String, String>> test() {
+        final Map<String, String> response = new HashMap<>();
+        response.put("status", "AuthController erreichbar");
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/debug")
+    public String debug() {
+        return " AuthController is working!";
+    }
+
+    private Map<String, String> errorBody(String message) {
+        final Map<String, String> error = new HashMap<>();
+        error.put(ERROR_KEY, message);
+        return error;
+    }
+
+    private Map<String, Object> availability(boolean available, String availableText, String takenText) {
+        final Map<String, Object> response = new HashMap<>();
+        response.put("available", available);
+        response.put("message", available ? availableText : takenText);
+        return response;
+    }
+}

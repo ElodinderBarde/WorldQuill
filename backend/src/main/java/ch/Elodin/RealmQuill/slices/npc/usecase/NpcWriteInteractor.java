@@ -1,0 +1,249 @@
+package ch.Elodin.RealmQuill.slices.npc.usecase;
+
+import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
+import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
+import ch.Elodin.RealmQuill.slices.clan.usecase.ClanGateway;
+import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
+import ch.Elodin.RealmQuill.slices.npc.entity.Stats;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Armor;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Background;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Beardstyle;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Betonung;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Dislikes;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Firstname;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Flaw;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Gender;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Haircolor;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Hairstyle;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Ideals;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Jackets;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Jewellery;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.KleidungQuali;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Lastname;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Level;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Likes;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.NpcClass;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.OtherDescription;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Personality;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Picture;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Race;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.TalkingStyle;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Trousers;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
+import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
+import ch.Elodin.RealmQuill.slices.shop.entity.ShopCustomer;
+import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
+import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.stream.Stream;
+
+@Service
+public class NpcWriteInteractor {
+
+    private final NpcGateway npcGateway;
+    private final StatsGateway statsGateway;
+    private final ClanGateway clanGateway;
+    private final EntityGatewayCatalog catalog;
+
+    public NpcWriteInteractor(NpcGateway npcGateway, StatsGateway statsGateway, ClanGateway clanGateway,
+                              EntityGatewayCatalog catalog) {
+        this.npcGateway = npcGateway;
+        this.statsGateway = statsGateway;
+        this.clanGateway = clanGateway;
+        this.catalog = catalog;
+    }
+
+    @Transactional
+    public void createNpc(NpcWriteDTO request) {
+        final Npc npc = new Npc();
+        setRequiredAttributes(npc, request);
+        setOptionalAttributes(npc, request);
+        final Npc savedNpc = npcGateway.save(npc);
+        if (hasStats(request)) {
+            statsGateway.save(buildStats(request, savedNpc));
+        }
+        if (hasShopRelation(request)) {
+            savedNpc.setShop_relations_ID(catalog.<ShopRelations, Integer>gatewayFor(ShopRelations.class)
+                    .save(buildShopRelation(request)));
+            npcGateway.save(savedNpc);
+        }
+    }
+
+    /** Replaces all attributes; optional ids that do not exist clear the attribute. */
+    @Transactional
+    public void updateNpc(int id, NpcWriteDTO request) {
+        final Npc npc = npcGateway.getById(id);
+        npc.setFirstname(required(Firstname.class, request.getFirstnameId()));
+        npc.setLastname(required(Lastname.class, request.getLastnameId()));
+        npc.setNpc_age(request.getNpc_age());
+        npc.setGender(required(Gender.class, request.getGenderId()));
+        npc.setRace(required(Race.class, request.getRaceId()));
+        npc.setLevel(required(Level.class, request.getLevelId()));
+        npc.setNotes(request.getNotes());
+        npc.setSymbol(request.getSymbol());
+        npc.setClan_position(request.getClan_position());
+        npc.setPersonality(optional(Personality.class, request.getPersonalityId()));
+        npc.setOtherDescription(optional(OtherDescription.class, request.getOtherDescriptionId()));
+        npc.setLikes(optional(Likes.class, request.getLikesId()));
+        npc.setDislikes(optional(Dislikes.class, request.getDislikesId()));
+        npc.setIdeals(optional(Ideals.class, request.getIdealsId()));
+        npc.setKleidungQuali(optional(KleidungQuali.class, request.getKleidungQualiId()));
+        npc.setJackets(optional(Jackets.class, request.getJacketsId()));
+        npc.setTrousers(optional(Trousers.class, request.getTrousersId()));
+        npc.setHairstyle(optional(Hairstyle.class, request.getHairstyleId()));
+        npc.setHaircolor(optional(Haircolor.class, request.getHaircolorId()));
+        npc.setBeardstyle(optional(Beardstyle.class, request.getBeardstyleId()));
+        npc.setArmor_ID(optional(Armor.class, request.getArmorId()));
+        npc.setNpcClass(optional(NpcClass.class, request.getClassId()));
+        npc.setSubclass(optional(Subclass.class, request.getSubclassId()));
+        npc.setBetonung(optional(Betonung.class, request.getBetonungId()));
+        npc.setFlaw(optional(Flaw.class, request.getFlawId()));
+        npc.setJewellery(optional(Jewellery.class, request.getJewelleryId()));
+        npc.setBackground(optional(Background.class, request.getBackgroundId()));
+        npc.setTalkingstyle(optional(TalkingStyle.class, request.getTalkingstyleId()));
+        npc.setPicture(optional(Picture.class, request.getPictureId()));
+        npc.setClan(optional(Clan.class, request.getClanId()));
+        npc.setShop_relations_ID(optional(ShopRelations.class, request.getShopRelationsId()));
+        npcGateway.save(npc);
+    }
+
+    public void updateNotes(int id, String notes) {
+        npcGateway.modify(id, npc -> npc.setNotes(notes));
+    }
+
+    public void updateClanPosition(int id, String clanPosition) {
+        npcGateway.modify(id, npc -> npc.setClan_position(clanPosition));
+    }
+
+    public void assignClan(int id, String clanName) {
+        final Npc npc = npcGateway.getById(id);
+        npc.setClan(clanGateway.findByClan(clanName)
+                .orElseThrow(() -> new NotFoundException(clanGateway.entityName(), clanName)));
+        npcGateway.save(npc);
+    }
+
+    private void setRequiredAttributes(Npc npc, NpcWriteDTO request) {
+        final Race race = mandatory(Race.class, request.getRaceId(), "Rasse nicht gefunden: ");
+        final Gender gender = mandatory(Gender.class, request.getGenderId(), "Geschlecht nicht gefunden: ");
+        final Firstname firstname = firstnameFor(request.getFirstnameId(), race, gender);
+        final Lastname lastname = lastnameFor(request.getLastnameId(), race);
+        final Level level = mandatory(Level.class, request.getLevelId(), "Level nicht gefunden: ");
+        npc.setFirstname(firstname);
+        npc.setLastname(lastname);
+        npc.setRace(race);
+        npc.setGender(gender);
+        npc.setLevel(level);
+        npc.setNotes(request.getNotes());
+        npc.setNpc_age(request.getNpc_age());
+        npc.setSymbol(request.getSymbol());
+    }
+
+    private Firstname firstnameFor(Integer firstnameId, Race race, Gender gender) {
+        if (firstnameId == null) {
+            throw new IllegalArgumentException("Vorname darf nicht null sein.");
+        }
+        final Firstname firstname = mandatory(Firstname.class, firstnameId, "Vorname nicht gefunden: ");
+        if (!firstname.getRace().equals(race)) {
+            throw new IllegalArgumentException("Vorname gehört nicht zur angegebenen Rasse.");
+        }
+        if (!firstname.getGender().equals(gender)) {
+            throw new IllegalArgumentException("Vorname passt nicht zum angegebenen Geschlecht.");
+        }
+        return firstname;
+    }
+
+    private Lastname lastnameFor(Integer lastnameId, Race race) {
+        if (lastnameId == null) {
+            throw new IllegalArgumentException("Nachname darf nicht null sein.");
+        }
+        final Lastname lastname = mandatory(Lastname.class, lastnameId, "Nachname nicht gefunden: ");
+        if (!lastname.getRace().equals(race)) {
+            throw new IllegalArgumentException("Nachname gehört nicht zur angegebenen Rasse.");
+        }
+        return lastname;
+    }
+
+    private void setOptionalAttributes(Npc npc, NpcWriteDTO request) {
+        catalog.resolveAndSet(request.getPersonalityId(), Personality.class, npc::setPersonality);
+        catalog.resolveAndSet(request.getOtherDescriptionId(), OtherDescription.class, npc::setOtherDescription);
+        catalog.resolveAndSet(request.getLikesId(), Likes.class, npc::setLikes);
+        catalog.resolveAndSet(request.getDislikesId(), Dislikes.class, npc::setDislikes);
+        catalog.resolveAndSet(request.getIdealsId(), Ideals.class, npc::setIdeals);
+        catalog.resolveAndSet(request.getKleidungQualiId(), KleidungQuali.class, npc::setKleidungQuali);
+        catalog.resolveAndSet(request.getJacketsId(), Jackets.class, npc::setJackets);
+        catalog.resolveAndSet(request.getTrousersId(), Trousers.class, npc::setTrousers);
+        catalog.resolveAndSet(request.getHairstyleId(), Hairstyle.class, npc::setHairstyle);
+        catalog.resolveAndSet(request.getHaircolorId(), Haircolor.class, npc::setHaircolor);
+        catalog.resolveAndSet(request.getBeardstyleId(), Beardstyle.class, npc::setBeardstyle);
+        catalog.resolveAndSet(request.getBetonungId(), Betonung.class, npc::setBetonung);
+        catalog.resolveAndSet(request.getClassId(), NpcClass.class, npc::setNpcClass);
+        catalog.resolveAndSet(request.getSubclassId(), Subclass.class, npc::setSubclass);
+        catalog.resolveAndSet(request.getJewelleryId(), Jewellery.class, npc::setJewellery);
+        catalog.resolveAndSet(request.getPictureId(), Picture.class, npc::setPicture);
+        catalog.resolveAndSet(request.getFlawId(), Flaw.class, npc::setFlaw);
+        catalog.resolveAndSet(request.getTalkingstyleId(), TalkingStyle.class, npc::setTalkingstyle);
+        catalog.resolveAndSet(request.getBackgroundId(), Background.class, npc::setBackground);
+        catalog.resolveAndSet(request.getArmorId(), Armor.class, npc::setArmor_ID);
+        catalog.resolveAndSet(request.getShopRelationsId(), ShopRelations.class, npc::setShop_relations_ID);
+    }
+
+    private boolean hasStats(NpcWriteDTO request) {
+        return Stream.of(request.getStrength(), request.getDexterity(), request.getConstitution(),
+                request.getIntelligence(), request.getWisdom(), request.getCharisma()).anyMatch(value -> value != null);
+    }
+
+    private boolean hasShopRelation(NpcWriteDTO request) {
+        return request.getShopId() != null || request.getShopEmployeeRole() != null
+                || request.getShopCustomerRole() != null;
+    }
+
+    private Stats buildStats(NpcWriteDTO request, Npc npc) {
+        final Stats stats = new Stats();
+        stats.setNpc(npc);
+        stats.setStrength(valueOrZero(request.getStrength()));
+        stats.setDexterity(valueOrZero(request.getDexterity()));
+        stats.setConstitution(valueOrZero(request.getConstitution()));
+        stats.setIntelligence(valueOrZero(request.getIntelligence()));
+        stats.setWisdom(valueOrZero(request.getWisdom()));
+        stats.setCharisma(valueOrZero(request.getCharisma()));
+        return stats;
+    }
+
+    private ShopRelations buildShopRelation(NpcWriteDTO request) {
+        final ShopRelations relation = new ShopRelations();
+        if (request.getShopId() != null) {
+            relation.setShop(mandatory(Shop.class, request.getShopId(), "Shop nicht gefunden: "));
+        }
+        if (request.getShopEmployeeRole() != null) {
+            relation.setShopEmployeeRole(mandatory(ShopEmployee.class, request.getShopEmployeeRole(),
+                    "ShopEmployee nicht gefunden: "));
+        }
+        if (request.getShopCustomerRole() != null) {
+            relation.setShopCustomerRole(mandatory(ShopCustomer.class, request.getShopCustomerRole(),
+                    "ShopCustomer nicht gefunden: "));
+        }
+        return relation;
+    }
+
+    /** Missing reference in user input: 400 with the given message. */
+    private <T> T mandatory(Class<T> type, Integer id, String errorPrefix) {
+        return catalog.<T, Integer>findById(type, id).orElseThrow(() -> new IllegalArgumentException(errorPrefix + id));
+    }
+
+    private <T> T required(Class<T> type, Integer id) {
+        return catalog.<T, Integer>gatewayFor(type).getById(id);
+    }
+
+    private <T> T optional(Class<T> type, Integer id) {
+        return catalog.<T, Integer>findById(type, id).orElse(null);
+    }
+
+    private int valueOrZero(Integer value) {
+        return value != null ? value : 0;
+    }
+}

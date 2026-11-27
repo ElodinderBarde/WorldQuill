@@ -5,18 +5,18 @@
   "tsx": false,
   "tailwind": {
     "config": "tailwind.config.js",
-    "css": "src/pages/CSS/main.css",
+    "css": "src/core/ui/styles/main.css",
     "baseColor": "gray",
     "cssVariables": true,
     "prefix": ""
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "components": "@/core/ui",
+    "utils": "@/core/ui/shadcn/utils",
+    "ui": "@/core/ui/shadcn",
+    "lib": "@/core",
+    "hooks": "@/core/adapter/hooks"
   },
   "registries": {}
 }

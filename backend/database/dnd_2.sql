@@ -17,7 +17,7 @@
 
 -- Exportiere Datenbank-Struktur für dnd_2
 CREATE DATABASE IF NOT EXISTS `dnd_2` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-USE `dnd_2`;
+USE `realmquill`;
 
 -- Exportiere Struktur von Tabelle dnd_2.app_users
 CREATE TABLE IF NOT EXISTS `app_users` (

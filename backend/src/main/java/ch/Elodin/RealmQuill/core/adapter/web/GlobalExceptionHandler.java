@@ -1,0 +1,63 @@
+package ch.Elodin.RealmQuill.core.adapter.web;
+
+import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.context.request.WebRequest;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleNotFound(NotFoundException ex, WebRequest request) {
+        return error(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponseDTO> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
+        return error(HttpStatus.BAD_REQUEST, "INVALID_INPUT", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponseDTO> handleValidationErrors(
+            MethodArgumentNotValidException ex, WebRequest request) {
+
+        final Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getAllErrors().forEach(error ->
+                errors.put(((FieldError) error).getField(), error.getDefaultMessage()));
+
+        final StringBuilder message = new StringBuilder("Validierungsfehler: ");
+        errors.forEach((field, error) -> message.append(field).append(" - ").append(error).append("; "));
+
+        return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message.toString(), request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponseDTO> handleGeneralException(Exception ex, WebRequest request) {
+        // Details only in the log, never in the response.
+        LOG.error("Unhandled exception: {}", ex.getMessage(), ex);
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR",
+                "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.", request);
+    }
+
+    private ResponseEntity<ErrorResponseDTO> error(HttpStatus status, String code, String message, WebRequest request) {
+        final ErrorResponseDTO body = new ErrorResponseDTO(code, message, status.value(), extractPath(request));
+        return new ResponseEntity<>(body, status);
+    }
+
+    private String extractPath(WebRequest request) {
+        return request.getDescription(false).replace("uri=", "");
+    }
+}

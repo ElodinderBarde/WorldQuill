@@ -1,10 +1,15 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import 'gridstack/dist/gridstack.min.css';
+import './core/ui/styles/index.css';
+import './core/ui/styles/main.css';
+import App from './comproot/App.jsx';
+import { configureAuth } from './slices/auth/comproot/configureAuth.js';
+
+configureAuth();
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+    <StrictMode>
+        <App />
+    </StrictMode>,
+);

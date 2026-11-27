@@ -1,0 +1,87 @@
+package ch.Elodin.RealmQuill.slices.auth.usecase;
+
+import ch.Elodin.RealmQuill.core.usecase.security.TokenIssuer;
+import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
+import ch.Elodin.RealmQuill.slices.auth.entity.RoleEnum;
+import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.LoginRequestDTO;
+import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.RegisterRequestDTO;
+import ch.Elodin.RealmQuill.slices.auth.usecase.model.response.LoginResponseDTO;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+/** Login with JWT, registration and availability checks (/api/auth). */
+@Service
+@Transactional
+public class AuthInteractor {
+
+    // Kept equal to jwt.expiration; the frontend reads this value from the login response.
+    private static final long TOKEN_LIFETIME_MS = 86_400_000L;
+    private static final String EMAIL_MARKER = "@";
+
+    private final AppUserGateway userGateway;
+    private final PasswordEncoder passwordEncoder;
+    private final TokenIssuer tokenIssuer;
+
+    public AuthInteractor(AppUserGateway userGateway, PasswordEncoder passwordEncoder, TokenIssuer tokenIssuer) {
+        this.userGateway = userGateway;
+        this.passwordEncoder = passwordEncoder;
+        this.tokenIssuer = tokenIssuer;
+    }
+
+    /** Empty when the user does not exist or the password is wrong. */
+    public Optional<LoginResponseDTO> login(LoginRequestDTO request) {
+        return findByUsernameOrEmail(request.getUsernameOrEmail())
+                .flatMap(user -> authenticate(user.getUsername(), request.getPassword()))
+                .map(this::toLoginResponse);
+    }
+
+    public AppUser register(RegisterRequestDTO request) {
+        if (userGateway.existsByUsername(request.getUsername())) {
+            throw new IllegalArgumentException("Username already taken");
+        }
+        if (userGateway.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException("Email already registered");
+        }
+        final AppUser newUser = AppUser.builder()
+                .username(request.getUsername())
+                .email(request.getEmail())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(RoleEnum.USER)
+                .build();
+        return userGateway.save(newUser);
+    }
+
+    public boolean isUsernameAvailable(String username) {
+        return !userGateway.existsByUsername(username);
+    }
+
+    public boolean isEmailAvailable(String email) {
+        return !userGateway.existsByEmail(email);
+    }
+
+    private Optional<AppUser> findByUsernameOrEmail(String usernameOrEmail) {
+        return usernameOrEmail.contains(EMAIL_MARKER)
+                ? userGateway.findByEmail(usernameOrEmail)
+                : userGateway.findByUsername(usernameOrEmail);
+    }
+
+    private Optional<AppUser> authenticate(String username, String rawPassword) {
+        return userGateway.findByUsername(username)
+                .filter(user -> passwordEncoder.matches(rawPassword, user.getPassword()));
+    }
+
+    private LoginResponseDTO toLoginResponse(AppUser user) {
+        final String role = user.getRole().name();
+        return new LoginResponseDTO(
+                tokenIssuer.issueToken(user.getUsername(), role),
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                role,
+                TOKEN_LIFETIME_MS);
+    }
+}

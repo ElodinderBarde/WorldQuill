@@ -1,0 +1,20 @@
+package ch.Elodin.RealmQuill.slices.quest.usecase.model.response;
+
+import ch.Elodin.RealmQuill.slices.quest.entity.EnumQuest;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+public class QuestDto {
+    private int questID;
+    private String questName;
+    private String description;
+    private EnumQuest status;
+    private String group;
+    private Integer priceGold;
+    private String priceItem;
+    private String locationName;
+    private String notes;
+    private boolean active;
+    private int previousQuestId;
+    private int campaignId;
+}

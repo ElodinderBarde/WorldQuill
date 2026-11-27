@@ -1,0 +1,30 @@
+import FilterPanel from '@/core/ui/filter/FilterPanel.jsx';
+import { FILTER_FIELD_TYPE } from '@/core/ui/filter/filterFieldType.js';
+import { toOptions } from '@/core/usecase/text.js';
+import { QUEST_STATUS } from '../adapter/questConverter.js';
+
+const STATUS_OPTIONS = [
+    { value: QUEST_STATUS.OPEN, label: 'Offen' },
+    { value: QUEST_STATUS.COMPLETED, label: 'Abgeschlossen' },
+];
+
+export default function QuestFilterPanel({ options, values, onChange }) {
+    const fields = [
+        { name: 'name', label: 'Name:', options: toOptions(options.names) },
+        { name: 'questreihe', label: 'Reihe:', type: FILTER_FIELD_TYPE.CHECKBOX },
+        { name: 'gruppe', label: 'Gruppe:', type: FILTER_FIELD_TYPE.TEXT },
+        { name: 'ort', label: 'Ort:', options: toOptions(options.locations) },
+        { name: 'status', label: 'Status:', options: STATUS_OPTIONS },
+    ];
+
+    return (
+        <FilterPanel
+            title=" Questfilter"
+            fields={fields}
+            values={values}
+            onChange={onChange}
+            className="quest-filter-container"
+            fieldClassName="form-group-inline"
+        />
+    );
+}

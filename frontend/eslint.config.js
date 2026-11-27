@@ -30,4 +30,11 @@ export default [
       ],
     },
   },
+  {
+    // Test files use the globals of the test runner (vitest/jest, not configured yet).
+    files: ['**/*.test.{js,jsx}'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.jest },
+    },
+  },
 ]

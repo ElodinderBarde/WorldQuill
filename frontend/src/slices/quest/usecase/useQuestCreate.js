@@ -1,0 +1,45 @@
+import { useState } from 'react';
+import { useResource } from '@/core/adapter/hooks/useResource.js';
+import { createQuest, getQuests } from '../framework/api/questGateway.js';
+
+// The application has one campaign so far.
+const DEFAULT_CAMPAIGN_ID = 1;
+const EMPTY_LIST = [];
+
+export const EMPTY_QUEST_FORM = {
+    questname: '',
+    description: '',
+    group: '',
+    price_item: '',
+    price_gold: 0,
+    is_active: false,
+    status: 'offen',
+    questlocationId: '',
+    questReihenName: '',
+    previousQuestId: null,
+    notes: '',
+    campaignId: DEFAULT_CAMPAIGN_ID,
+};
+
+export function useQuestCreate() {
+    const [quest, setQuest] = useState(EMPTY_QUEST_FORM);
+    const { data: previousQuests } = useResource(getQuests, EMPTY_LIST);
+
+    const handleChange = (event) => {
+        const { name, value, type, checked } = event.target;
+        setQuest((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
+    };
+
+    const save = async () => {
+        try {
+            await createQuest(quest);
+            alert('Quest erfolgreich gespeichert');
+            setQuest(EMPTY_QUEST_FORM);
+        } catch (err) {
+            console.error(err);
+            alert('Fehler beim Speichern der Quest. Bitte versuchen Sie es erneut.');
+        }
+    };
+
+    return { quest, previousQuests: previousQuests ?? EMPTY_LIST, handleChange, save };
+}

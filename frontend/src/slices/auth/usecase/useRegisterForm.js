@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react';
+import { checkEmailAvailable, checkUsernameAvailable, registerUser } from './authService.js';
+
+const AVAILABILITY_CHECK_DELAY_MS = 400;
+
+/** Checks the value after the user stops typing. Result: true, false or null (unknown). */
+function useAvailability(value, check) {
+    const [available, setAvailable] = useState(null);
+
+    useEffect(() => {
+        const timer = setTimeout(async () => {
+            const result = await check(value);
+            setAvailable(result?.available ?? null);
+        }, AVAILABILITY_CHECK_DELAY_MS);
+
+        return () => clearTimeout(timer);
+    }, [value, check]);
+
+    return available;
+}
+
+export function useRegisterForm(onSuccess) {
+    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const usernameAvailable = useAvailability(username, checkUsernameAvailable);
+    const emailAvailable = useAvailability(email, checkEmailAvailable);
+
+    const submit = async (event) => {
+        event.preventDefault();
+        try {
+            await registerUser(username, email, password);
+            onSuccess();
+        } catch (err) {
+            setErrorMessage(err.message || 'Registrierung fehlgeschlagen.');
+        }
+    };
+
+    const canSubmit = usernameAvailable !== false && emailAvailable !== false && username && email && password;
+
+    return {
+        username, setUsername,
+        email, setEmail,
+        password, setPassword,
+        usernameAvailable,
+        emailAvailable,
+        errorMessage,
+        canSubmit: Boolean(canSubmit),
+        submit,
+    };
+}

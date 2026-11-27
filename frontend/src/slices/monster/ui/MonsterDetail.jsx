@@ -1,0 +1,32 @@
+import DetailPanel from '@/core/ui/detail/DetailPanel.jsx';
+import { toShiftableLabel, toSourcePagesText } from '../adapter/monsterConverter.js';
+
+export default function MonsterDetail({ monster, onOpenPdf }) {
+    const fields = [
+        { key: 'keyword', label: 'Schlagwort' },
+        { key: 'challengeRating', label: 'Herausforderungsgrad' },
+        { key: 'sourceBook', label: 'Quelle' },
+        {
+            key: 'pages',
+            label: 'Quellenseiten',
+            render: (data) => (
+                <>
+                    {toSourcePagesText(data) || '-'}{' '}
+                    <button type="button" onClick={() => onOpenPdf?.(data)}>Seiten anzeigen</button>
+                </>
+            ),
+        },
+        { key: 'isShiftable', label: 'Shiftable', render: toShiftableLabel },
+    ];
+
+    return (
+        <DetailPanel
+            data={monster}
+            title={monster?.name}
+            fields={fields}
+            emptyText="Wähle ein Monster, um Details anzuzeigen."
+        >
+            <p>{monster?.description ? monster.description : <em>Keine Beschreibung vorhanden.</em>}</p>
+        </DetailPanel>
+    );
+}

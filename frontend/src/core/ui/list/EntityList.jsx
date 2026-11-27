@@ -1,0 +1,78 @@
+import { Fragment } from 'react';
+
+const defaultRowKey = (row, index) => row?.id ?? index;
+
+function renderCell(column, row, index) {
+    if (column.render) return column.render(row, index);
+    return row?.[column.key] ?? '-';
+}
+
+/**
+ * Table of entities driven by a column configuration.
+ *
+ * column: { key, label, render?: (row, index) => node, className? }
+ * renderExpandedRow: optional second row under the row whose key equals expandedRowKey.
+ */
+export default function EntityList({
+    rows = [],
+    columns,
+    getRowKey = defaultRowKey,
+    onSelect,
+    onDoubleClick,
+    isSelected,
+    getRowStyle,
+    expandedRowKey,
+    renderExpandedRow,
+    emptyText = 'Keine Daten vorhanden',
+    className = 'board-table-container',
+    tableClassName = 'board-table',
+    rowClassName = 'board-row',
+}) {
+    const safeRows = Array.isArray(rows) ? rows : [];
+
+    return (
+        <div className={className}>
+            <table className={tableClassName}>
+                <thead>
+                    <tr>
+                        {columns.map((column) => <th key={column.key}>{column.label}</th>)}
+                    </tr>
+                </thead>
+                <tbody>
+                    {safeRows.length === 0 && emptyText !== null && (
+                        <tr>
+                            <td colSpan={columns.length} style={{ textAlign: 'center', opacity: 0.6 }}>{emptyText}</td>
+                        </tr>
+                    )}
+
+                    {safeRows.map((row, index) => {
+                        const rowKey = getRowKey(row, index);
+                        const selected = isSelected?.(row) ?? false;
+
+                        return (
+                            <Fragment key={rowKey}>
+                                <tr
+                                    className={`${rowClassName}${selected ? ' is-selected' : ''}`}
+                                    style={{ cursor: 'pointer', ...getRowStyle?.(row, index, selected) }}
+                                    onClick={() => onSelect?.(row)}
+                                    onDoubleClick={() => onDoubleClick?.(row)}
+                                >
+                                    {columns.map((column) => (
+                                        <td key={column.key} className={column.className}>
+                                            {renderCell(column, row, index)}
+                                        </td>
+                                    ))}
+                                </tr>
+                                {renderExpandedRow && expandedRowKey === rowKey && (
+                                    <tr>
+                                        <td colSpan={columns.length}>{renderExpandedRow(row)}</td>
+                                    </tr>
+                                )}
+                            </Fragment>
+                        );
+                    })}
+                </tbody>
+            </table>
+        </div>
+    );
+}

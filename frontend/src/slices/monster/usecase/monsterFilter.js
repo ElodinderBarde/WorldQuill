@@ -1,0 +1,25 @@
+import { applyNamedSort, compareText } from '@/core/usecase/sorting.js';
+
+// Filter names are the backend column names, as before.
+export const EMPTY_MONSTER_FILTERS = { source_book: '', challenge_rating: '', keyword: '', sort: '' };
+
+const MONSTER_SORTS = {
+    'alpha-asc': (left, right) => compareText(left.name, right.name),
+    'alpha-desc': (left, right) => compareText(right.name, left.name),
+    'hg-asc': (left, right) => left.challengeRating - right.challengeRating,
+    'hg-desc': (left, right) => right.challengeRating - left.challengeRating,
+    favoriten: (left, right) => right.favorit - left.favorit,
+    shiftable: (left, right) => right.shiftable - left.shiftable,
+};
+
+export function filterMonsters(monsters, { source_book, challenge_rating, keyword, sort }) {
+    let result = monsters;
+
+    if (source_book) result = result.filter((monster) => monster.sourceBook === source_book);
+    if (challenge_rating) {
+        result = result.filter((monster) => String(monster.challengeRating) === String(challenge_rating));
+    }
+    if (keyword) result = result.filter((monster) => monster.keyword?.includes(keyword));
+
+    return applyNamedSort(result, sort, MONSTER_SORTS);
+}
