@@ -38,8 +38,7 @@ export default function ShopDetail({ shopId }) {
             <div>
                 <h2>{shop.name}</h2>
                 <h3>
-                    {shop?.location?.city?.cityName ??
-                        shop?.location?.village?.villageName ??
+                    {shop?.locationName ??
                         "Ort unbekannt"}
                 </h3>
             </div>

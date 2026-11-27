@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./location-map.css"; // eigenen Stil auslagern
 
-export default function LocationMap({ location }) {
+export default function LocationMap({ selectedLocation }) {
     const [showModal, setShowModal] = useState(false);
 
 
@@ -13,39 +13,47 @@ export default function LocationMap({ location }) {
         setShowModal(false);
     };
 
-    const getImagePath = (location) => {
-        if (!location || !location.locationMap) return null;
-        return location.locationMap;
+    const getImagePath = (selectedLocation) => {
+        if (!selectedLocation?.locationMap) return null;
+
+        console.log("location:", selectedLocation);
+        return "/" + selectedLocation.locationMap.replaceAll("\\", "/");
+
     };
 
-    const imagePath = getImagePath(location) ;
+
+    const imagePath = getImagePath(selectedLocation) ;
+
+    console.log("imagePath:", imagePath);
     if (!imagePath) return (
         <div style={{ textAlign: "center", color: "#aaa" }}>
             Keine Karte verfügbar
         </div>
+
     );
 
     return (
         <div style={{ textAlign: "center" }}>
-            <img
-                src={imagePath}
-                alt={`Bild von ${location.questlocation}`}
-                onDoubleClick={handleDoubleClick}
-                style={{
-                    maxWidth: "100%",
-                    maxHeight: "300px",
-                    objectFit: "cover",
-                    borderRadius: "8px",
-                    cursor: "zoom-in"
-                }}
-            />
-
+            <div style={{ width: "100%", height: "100%", overflow: "hidden" }}>
+                <img
+                    src={imagePath}
+                    alt={`Bild von ${location.questlocation}`}
+                    onDoubleClick={handleDoubleClick}
+                    style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "contain",  // cover schneidet ab, contain zeigt alles
+                        borderRadius: "8px",
+                        cursor: "zoom-in"
+                    }}
+                />
+            </div>
             {showModal && (
                 <div className="modal-overlay" onClick={handleClose}>
                     <img
                         className="modal-image"
                         src={imagePath}
-                        alt={`Bild von ${location.questlocation}`}
+                        alt={`Bild von ${selectedLocation.questlocation}`}
                     />
                 </div>
             )}

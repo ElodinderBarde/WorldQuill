@@ -336,8 +336,9 @@ export default function Main() {
                     </div>
 
                     <div className="grid-stack-item" gs-x="35" gs-y="80" gs-w="25" gs-h="2">
-                        <div className="grid-stack-item-content">Karte</div>
+                        <div className="grid-stack-item-content">
                         <LocationMap selectedLocation={selectedLocation}/>
+                            </div>
                     </div>
 
 

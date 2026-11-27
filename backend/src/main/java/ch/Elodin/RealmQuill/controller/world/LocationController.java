@@ -1,4 +1,8 @@
 package ch.Elodin.RealmQuill.controller.world;
+import ch.Elodin.RealmQuill.controller.GenericController;
+import ch.Elodin.RealmQuill.model.npcinfo.Picture;
+import ch.Elodin.RealmQuill.model.world.Location;
+import ch.Elodin.RealmQuill.repository.npcinfo.PictureRepository;
 import ch.Elodin.RealmQuill.repository.world.LocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -42,6 +46,8 @@ public class LocationController {
                 ))
                 .toList();
     }
+
+
 
     public record LocationDTO(int locationId, String cityName, String villageName, String questlocation, String locationMap) {}
 

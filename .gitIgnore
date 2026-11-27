@@ -74,3 +74,4 @@ coverage/
 npc-images/
 public/npc-images/
 frontend/public/npc-images/
+public/Maps/*

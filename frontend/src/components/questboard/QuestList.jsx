@@ -35,7 +35,7 @@ export default function QuestList({ onOpenNote, reloadTrigger, onReload, filters
     const toggleQuestActive = async (quest) => {
         const newActive = !quest.active;
 
-        await fetch(`http://localhost:8081/api/Quest/${quest.questID}/active`, {
+        await fetch(`http://localhost:8081/api/quest/${quest.questID}/active`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ active: newActive })
@@ -46,7 +46,7 @@ export default function QuestList({ onOpenNote, reloadTrigger, onReload, filters
 
 
     const handleComplete = (id) => {
-        fetch(`http://localhost:8081/api/Quest/${id}/complete`, {
+        fetch(`http://localhost:8081/api/quest/${id}/complete`, {
             method: "PUT",
         })
             .then((res) => {
@@ -59,7 +59,7 @@ export default function QuestList({ onOpenNote, reloadTrigger, onReload, filters
     };
 
     const handleInomplete = (id) => {
-        fetch(`http://localhost:8081/api/Quest/${id}/incomplete`, {
+        fetch(`http://localhost:8081/api/quest/${id}/incomplete`, {
             method: "PUT",
         })
             .then((res) => {
