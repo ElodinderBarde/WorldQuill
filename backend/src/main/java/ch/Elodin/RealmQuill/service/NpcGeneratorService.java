@@ -1,6 +1,8 @@
 package ch.Elodin.RealmQuill.service;
+import ch.Elodin.RealmQuill.dto.NpcPreviewRequest;
 import ch.Elodin.RealmQuill.model.Npc;
 import ch.Elodin.RealmQuill.repository.npcinfo.*;
+import ch.Elodin.RealmQuill.repository.world.ClanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -23,6 +25,7 @@ public class NpcGeneratorService {
     private final JacketsRepository jacketsRepo;
     private final JewelleryRepository jewelleryRepo;
     private final NpcClassRepository npcClassRepo;
+    private final SubclassRepository npcSubClassRepo;
     private final KleidungQualiRepository kleidungQualiRepo;
     private final LevelRepository levelRepo;
     private final LikesRepository likesRepo;
@@ -30,6 +33,33 @@ public class NpcGeneratorService {
     private final PersonalityRepository personalityRepo;
     private final TalkingStyleRepository talkingStyleRepo;
     private final TrousersRepository trousersRepo;
+    private final ClanRepository clanRepo;
+
+    public Npc generatePreviewNpc(NpcPreviewRequest req) {
+        Npc npc = generateRandomNpc();  // zufällige Basis
+
+        // Overrides: nur setzen wenn der User etwas gewählt hat
+        if (req.getFirstnameId() != null)
+            npc.setFirstname(firstnameRepo.findById(req.getFirstnameId()).orElseThrow());
+        if (req.getLastnameId() != null)
+            npc.setLastname(lastnameRepo.findById(req.getLastnameId()).orElseThrow());
+        if (req.getRaceId() != null)
+            npc.setRace(raceRepo.findById(req.getRaceId()).orElseThrow());
+        if (req.getClassId() != null)
+            npc.setNpcClass(npcClassRepo.findById(req.getClassId()).orElseThrow());
+        if (req.getSubclassId() != null)
+            npc.setSubclass(npcSubClassRepo.findById(req.getSubclassId()).orElseThrow());
+        if (req.getLevelId() != null)
+            npc.setLevel(levelRepo.findById(req.getLevelId()).orElseThrow());
+        if (req.getClanId() != null)
+            npc.setClan(clanRepo.findById(req.getClanId()).orElseThrow());
+        if (req.getClanPosition() != null && !req.getClanPosition().isBlank())
+            npc.setClan_position(req.getClanPosition());
+
+        npc.setSymbol(null);
+
+        return npc;
+    }
     public Npc generateRandomNpc() {
         Npc npc = new Npc();
         npc.setFirstname(getRandom(firstnameRepo.findAll()));

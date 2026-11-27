@@ -7,7 +7,7 @@ import lombok.*;
 @Entity @Table(name = "location")
 public class Location {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "location_ID")
+    @Column(name = "id")
     private int id;
     @ManyToOne
     @JoinColumn(name = "village_ID", unique = true)

@@ -144,14 +144,7 @@ export default function Monster() {
         <>
             <Navbar />
 
-            <PdfModal isOpen={showPdf} onClose={closePdf}>
-                {pdfMonster && (
-                    <PdfViewer
-                        file={pdfMonster.book}
-                        pages={pdfPages}
-                    />
-                )}
-            </PdfModal>
+
 
             <BoardLayout
                 FormComponent={MonsterForm}
@@ -174,6 +167,15 @@ export default function Monster() {
                 loading={loading}
                 error={error}
             />
+
+            <PdfModal isOpen={showPdf} onClose={closePdf}>
+                {pdfMonster && (
+                    <PdfViewer
+                        file={pdfMonster.book}
+                        pages={pdfPages}
+                    />
+                )}
+            </PdfModal>
         </>
     );
 }

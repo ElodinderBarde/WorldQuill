@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.controller.Login;
 import ch.Elodin.RealmQuill.model.AppUser;
 import ch.Elodin.RealmQuill.repository.Login.AppUserRepository;
 import ch.Elodin.RealmQuill.service.Login.UserBootstrapService;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +37,8 @@ public class AppUserController {
     }
 
     @GetMapping("/all")
+    @Cacheable
+
     public ResponseEntity<Iterable<AppUser>> findAll() {
         Iterable<AppUser> users = appUserRepository.findAll();
         return ResponseEntity.ok(users);

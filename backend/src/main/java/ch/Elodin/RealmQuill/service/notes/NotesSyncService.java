@@ -214,6 +214,7 @@ public class NotesSyncService {
             }
             for (Npc npc : npcRepo.findAll()) {
                 if (npc.getNotes() == null || npc.getNotes().isBlank()) continue;
+                if (npc.getFirstname() == null || npc.getLastname() == null) continue; // NEU
                 String npcName = npc.getFirstname().getFirstname() + " " + npc.getLastname().getLastname();
                 WorldNotesFolder npcNoteFolder = getOrCreateFolder(npcName, user, category, npcFolder);
                 syncNote(npcName, npc.getNotes(), npcNoteFolder, user, category);
@@ -225,6 +226,7 @@ public class NotesSyncService {
                 }
                 WorldNotesFolder mitgliederFolder = getOrCreateFolder("Mitglieder", user, category, thisClanFolder);
                 for (Npc npc : npcRepo.findByClanId(clan.getId())) {
+                    if (npc.getFirstname() == null || npc.getLastname() == null) continue; // NEU
                     String npcName = npc.getFirstname().getFirstname() + " " + npc.getLastname().getLastname();
                     WorldNotesFolder npcInClanFolder = getOrCreateFolder(npcName, user, category, mitgliederFolder);
                     String noteTitle = npcName + " (Clan: " + clan.getClan() + ")";

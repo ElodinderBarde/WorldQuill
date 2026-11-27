@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.controller.npcinfo;
+import ch.Elodin.RealmQuill.dto.NpcPreviewRequest;
 import ch.Elodin.RealmQuill.dto.NpcReadDTO;
+import ch.Elodin.RealmQuill.mapper.NpcMapper;
 import ch.Elodin.RealmQuill.model.Npc;
 import ch.Elodin.RealmQuill.repository.world.NpcRepository;
 import ch.Elodin.RealmQuill.service.NpcGeneratorService;
@@ -21,5 +23,11 @@ public class NpcGeneratorController {
     public ResponseEntity<NpcReadDTO> generateAndSave() {
         Npc saved = npcRepository.save(generatorService.generateRandomNpc());
         return ResponseEntity.ok(npcService.getNpcById(saved.getNpc_ID()));
+    }
+    @PostMapping("/preview")
+    public ResponseEntity<NpcReadDTO> preview(@RequestBody NpcPreviewRequest req) {
+        Npc npc = generatorService.generatePreviewNpc(req);
+        // toReadDTO braucht Stats — bei Preview sind sie null (noch nicht in DB)
+        return ResponseEntity.ok(NpcMapper.toReadDTO(npc, null));
     }
 }

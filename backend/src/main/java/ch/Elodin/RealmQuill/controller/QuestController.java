@@ -7,6 +7,7 @@ import ch.Elodin.RealmQuill.model.enums.EnumQuest;
 import ch.Elodin.RealmQuill.repository.world.CampaignRepository;
 import ch.Elodin.RealmQuill.repository.world.LocationRepository;
 import ch.Elodin.RealmQuill.repository.world.QuestRepository;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -29,6 +30,8 @@ public class QuestController extends GenericController<Quest, Integer> {
     }
 
     @GetMapping("/all")
+    @Cacheable
+
     public List<Quest> findAll() {
         return questRepository.findAll();
     }

@@ -7,6 +7,7 @@ import ch.Elodin.RealmQuill.model.Clan;
 import ch.Elodin.RealmQuill.repository.world.ClanRepository;
 import java.util.List;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +24,8 @@ public class ClanController {
 
     @GetMapping
     @Transactional(readOnly = true)
+    @Cacheable
+
     public List<ClanDTO> getAllClans() {
         return clanRepository.findAll()
                 .stream()
@@ -44,6 +47,8 @@ public class ClanController {
     }
 
     @GetMapping("/NonFamilienclans")
+    @Cacheable
+
     public List<ClanDTO> getNonFamilienclans() {
         List<ClanDTO> list = clanRepository.findAllNonFamilienclans()
                 .stream()

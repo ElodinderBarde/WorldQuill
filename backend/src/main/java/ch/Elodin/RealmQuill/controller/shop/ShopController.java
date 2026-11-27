@@ -14,6 +14,7 @@ import ch.Elodin.RealmQuill.repository.world.LocationRepository;
 import ch.Elodin.RealmQuill.repository.world.NpcRepository;
 import ch.Elodin.RealmQuill.service.shop.ShopService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +37,7 @@ public class ShopController {
 
 
     @GetMapping
+    @Cacheable
     public List<ShopDTO> getAll() {
         return ShopMapper.toDTOList(shopRepository.findAll());
     }

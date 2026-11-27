@@ -31,7 +31,7 @@ public class AppUser implements UserDetails {
     @Column(nullable = false, length = 50, unique = true)
     private String username;
 
-    @Column(nullable = false, length = 100, unique = true)
+    @Column(nullable = false, length = 101, unique = true)
     private String email;
 
     @Column(nullable = false)

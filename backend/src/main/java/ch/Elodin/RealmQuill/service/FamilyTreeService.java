@@ -1,6 +1,7 @@
 // ch/Elodin/RealmQuill/service/FamilyTreeService.java
 package ch.Elodin.RealmQuill.service;
 
+import ch.Elodin.RealmQuill.dto.FamilyRelationDTO;
 import ch.Elodin.RealmQuill.model.Family.FamilyRelation;
 import ch.Elodin.RealmQuill.model.Family.RelationType;
 import ch.Elodin.RealmQuill.model.Npc;
@@ -91,5 +92,38 @@ public class FamilyTreeService {
         rel.setRelatedNpc(related);
         rel.setRelationType(type);
         relationRepository.save(rel);
+    }
+
+    // Preview: generiert, speichert nicht
+    public List<FamilyRelation> previewFamilyFor(Npc sourceNpc, int memberCount) {
+        List<FamilyRelation> result = new ArrayList<>();
+        Set<RelationType> usedSingular = new HashSet<>();
+        Random random = new Random();
+        int attempts = 0;
+
+        while (result.size() < memberCount && attempts < memberCount * 5) {
+            attempts++;
+            RelationType role = WEIGHTED_ROLES.get(random.nextInt(WEIGHTED_ROLES.size()));
+            if (SINGULAR_ROLES.contains(role) && usedSingular.contains(role)) continue;
+
+            Npc relative = generatorService.generateRandomNpc();
+            relative.setRace(sourceNpc.getRace());
+            relative.setLastname(sourceNpc.getLastname());
+
+            FamilyRelation rel = new FamilyRelation();
+            rel.setSourceNpc(sourceNpc);
+            rel.setRelatedNpc(relative);
+            rel.setRelationType(role);
+            result.add(rel);
+
+            if (SINGULAR_ROLES.contains(role)) usedSingular.add(role);
+        }
+        return result;
+    }
+
+    // Confirm: speichert was der Preview zurückgegeben hat
+    @Transactional
+    public List<FamilyRelation> confirmFamilyFor(int sourceNpcId, List<FamilyRelationDTO> previewDtos) {
+        return generateFamilyFor(sourceNpcId, previewDtos.size());
     }
 }

@@ -1,0 +1,1637 @@
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\AppUser.java =====
+package ch.Elodin.RealmQuill.model;
+
+
+import ch.Elodin.RealmQuill.model.enums.RoleEnum;
+import jakarta.persistence.*;
+import lombok.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.List;
+
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Builder
+@Table(name = "app_users")
+public class AppUser implements UserDetails {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Version
+    private Long version;
+
+    @Column(nullable = false, length = 50, unique = true)
+    private String username;
+
+    @Column(nullable = false, length = 101, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RoleEnum role;
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+                // Spring Security benötigt ROLE_ prefix
+        if (role == null) {
+            return List.of();
+        }
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+        }
+
+
+
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\Clan.java =====
+package ch.Elodin.RealmQuill.model;
+import ch.Elodin.RealmQuill.model.enums.Familienclan;
+import ch.Elodin.RealmQuill.model.ruf.Reputation;
+import ch.Elodin.RealmQuill.model.ruf.ReputationConflict;
+import ch.Elodin.RealmQuill.model.world.Campaign;
+import ch.Elodin.RealmQuill.model.world.Location;
+import jakarta.persistence.*;
+import lombok.*;
+import java.util.List;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_clan")
+public class Clan {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "clan_name", unique = true)
+    private String clan;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_ID")
+    private Location location;
+    @Column(name = "member_count")
+    private Integer memberCount;
+    @Column(name = "is_family_clan", columnDefinition = "ENUM('Y','N')")
+    @Enumerated(EnumType.STRING)
+    private Familienclan isFamilyClan;
+    @Column(name = "notes")
+    private String clanNotes;
+    @OneToMany(mappedBy = "sourceClan")
+    private List<ReputationConflict> reputationConflictsAsSource;
+    @OneToMany(mappedBy = "targetClan")
+    private List<ReputationConflict> reputationConflictsAsTarget;
+    @OneToMany(mappedBy = "clan", fetch = FetchType.LAZY)
+    private List<Reputation> reputations;
+    @ManyToOne
+    @JoinColumn(name = "campaign_id")
+    private Campaign campaign;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\Item.java =====
+package ch.Elodin.RealmQuill.model;
+import lombok.*;
+import jakarta.persistence.*;
+
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+@Entity @Table(name = "items")
+public class Item {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "item_name")
+    private String itemName;
+    @Column(name = "price")
+    private int price;
+    @Column(name = "item_type")
+    private String itemType;
+    @Column(name = "rarity")
+    private String rarity;
+    @Column(name = "source_book")
+    private String sourceBook;
+    @Column(name = "page_1") private Integer page1;
+    @Column(name = "page_2") private Integer page2;
+    @Column(name = "page_3") private Integer page3;
+    @Column(name = "attunement", columnDefinition = "ENUM('Y','N')")
+    private String attunement;
+    @Column(name = "description")
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\Monster.java =====
+package ch.Elodin.RealmQuill.model;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "monster")
+public class Monster {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "monster_name")
+    private String monsterName;
+    @Column(name = "challenge_rating")
+    private Double challengeRating;
+    @Column(name = "is_shiftable")
+    private Integer isShiftable;
+    @Column(name = "is_favorite")
+    private Integer isFavorite;
+    @Column(name = "source_book")
+    private String sourceBook;
+    @Column(name = "page_1") private Integer page1;
+    @Column(name = "page_2") private Integer page2;
+    @Column(name = "page_3") private Integer page3;
+    @Column(name = "keyword")
+    private String keyword;
+    @Column(name = "monster_index")
+    private Integer monsterIndex;
+    @Column(name = "description")
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\Npc.java =====
+package ch.Elodin.RealmQuill.model;
+import ch.Elodin.RealmQuill.model.Family.FamilyRelation;
+import ch.Elodin.RealmQuill.model.enums.EnumSymbol;
+import ch.Elodin.RealmQuill.model.npcinfo.*;
+import ch.Elodin.RealmQuill.model.shop.ShopRelations;
+import ch.Elodin.RealmQuill.model.world.Campaign;
+import jakarta.persistence.*;
+import lombok.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc")
+public class Npc {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int npc_ID;
+
+    @ManyToOne @JoinColumn(name = "first_name_id")
+    private Firstname firstname;
+    @ManyToOne @JoinColumn(name = "last_name_id")
+    private Lastname lastname;
+    @ManyToOne @JoinColumn(name = "shop_relations_id")
+    private ShopRelations shop_relations_ID;
+    @Column(name = "clan_position")
+    private String clan_position;
+    @Column(name = "npc_age")
+    private Integer npc_age;
+    @ManyToOne @JoinColumn(name = "family_group_id")
+    private Family npc_family_ID;
+    @ManyToOne @JoinColumn(name = "race_ID")
+    private Race race;
+    @ManyToOne @JoinColumn(name = "gender_id")
+    private Gender gender;
+    @ManyToOne @JoinColumn(name = "clan_id")
+    private Clan clan;
+    @ManyToOne @JoinColumn(name = "accent_id")
+    private Betonung betonung;
+    @ManyToOne @JoinColumn(name = "class_id")
+    private NpcClass npcClass;
+    @ManyToOne @JoinColumn(name = "subclass_id")
+    private Subclass subclass;
+    @ManyToOne @JoinColumn(name = "like_id")
+    private Likes likes;
+    @ManyToOne @JoinColumn(name = "dislike_id")
+    private Dislikes dislikes;
+    @ManyToOne @JoinColumn(name = "personality_id")
+    private Personality personality;
+    @ManyToOne @JoinColumn(name = "flaw_id")
+    private Flaw flaw;
+    @ManyToOne @JoinColumn(name = "ideal_id")
+    private Ideals ideals;
+    @ManyToOne @JoinColumn(name = "top_id")
+    private Jackets jackets;
+    @ManyToOne @JoinColumn(name = "clothing_quality_id")
+    private KleidungQuali KleidungQuali;
+    @ManyToOne @JoinColumn(name = "jewellery_id")
+    private Jewellery jewellery;
+    @ManyToOne @JoinColumn(name = "description_id")
+    private OtherDescription otherDescription;
+    @ManyToOne @JoinColumn(name = "background_id")
+    private Background background;
+    @ManyToOne @JoinColumn(name = "picture_id")
+    private Picture picture;
+    @ManyToOne @JoinColumn(name = "hair_style_id")
+    private Hairstyle hairstyle;
+    @ManyToOne @JoinColumn(name = "talking_style_id")
+    private TalkingStyle talkingstyle;
+    @ManyToOne @JoinColumn(name = "bottom_id")
+    private Trousers trousers;
+    @ManyToOne @JoinColumn(name = "level_id")
+    private Level level;
+    @Column(name = "notes")
+    private String notes;
+    @ManyToOne @JoinColumn(name = "armor_id")
+    private Armor armor_ID;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "symbol")
+    private EnumSymbol symbol;
+    @ManyToOne @JoinColumn(name = "hair_color_id")
+    private Haircolor haircolor;
+    @ManyToOne @JoinColumn(name = "beard_style_id")
+    private Beardstyle beardstyle;
+    @ManyToOne @JoinColumn(name = "campaign_id")
+    private Campaign campaign;
+    @Column(name = "worldnote_id")
+    private Long worldnoteId;
+    @OneToMany(mappedBy = "sourceNpc", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<FamilyRelation> familyRelations = new ArrayList<>();
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\Quest.java =====
+package ch.Elodin.RealmQuill.model;
+
+import ch.Elodin.RealmQuill.model.enums.EnumQuest;
+import ch.Elodin.RealmQuill.model.world.Campaign;
+import ch.Elodin.RealmQuill.model.world.Location;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import java.util.List;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "quest")
+public class Quest {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "quest_ID")
+	private int questID;
+
+	@Column(name = "questname")
+	private String QuestName;
+
+	@Column(name = "description")
+	private String description;
+
+	
+	
+	
+	@Column(name = "status")
+	@Enumerated(EnumType.STRING)
+	private EnumQuest status;
+
+	@Column(name = "gruppe")
+	private String group;
+
+	@Column(name = "price_gold")
+	private Integer price_gold;
+
+	
+	
+	//evtl umstellen auf Item price_item, damit items erstellt und gegeben werden kÃ¶nnen
+	@Column(name = "price_item")
+	private String price_item;
+
+	
+	@ManyToOne
+	@JoinColumn(name="questlocation")
+	private Location questlocation;
+	
+	@Column(name = "notes")
+	private String notes;
+
+	@Column(name = "is_active")
+	private boolean active;
+
+	@JsonIgnore
+	@ManyToOne
+	@JoinColumn(name = "previous_quest_id")
+	private Quest previousQuest;
+
+	@JsonIgnore
+	@OneToMany(mappedBy = "previousQuest")
+	private List<Quest> nextQuests;
+
+	@ManyToOne
+	@JoinColumn(name = "campaign_ID")
+	private Campaign campaign;
+
+	}
+
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\QuestNpc.java =====
+package ch.Elodin.RealmQuill.model;
+import jakarta.persistence.*;
+import lombok.*;
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "quest_npc")
+public class QuestNpc {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "quest_npc_id")
+    private int questNpcId;
+    @ManyToOne
+    @JoinColumn(name = "npc_id", nullable = false)
+    private Npc npc;
+    @ManyToOne
+    @JoinColumn(name = "quest_id", nullable = false)
+    private Quest quest;
+    @Column(name = "function")
+    private String function;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumClothes.java =====
+package ch.Elodin.RealmQuill.model.enums;
+public enum EnumClothes {
+Male, 
+Female,
+Unisex
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumGender.java =====
+package ch.Elodin.RealmQuill.model.enums;
+public enum EnumGender {
+Male,
+Female,
+Other
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumItemTypes.java =====
+package ch.Elodin.RealmQuill.model.enums;
+import ch.Elodin.RealmQuill.model.npcinfo.Armor;
+
+public enum EnumItemTypes {
+    Lebensmittel,
+    Magic_Item,
+    Armor,
+    Weapons,
+    Other,
+    Books,
+    Zutaten,
+    Tränke,
+    Edelsteine,
+    Kunstgegenstände
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumPosition.java =====
+package ch.Elodin.RealmQuill.model.enums;
+public enum  EnumPosition {
+    Stammkunde, Reisender, Andere, Kunde
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumQuest.java =====
+package ch.Elodin.RealmQuill.model.enums;
+public enum EnumQuest {
+offen, abgeschlossen;
+
+    public static EnumQuest fromString(String value) {
+        return EnumQuest.valueOf(value.trim().toLowerCase());
+    }
+
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumRarity.java =====
+package ch.Elodin.RealmQuill.model.enums;
+
+import lombok.Getter;
+
+@Getter
+public enum EnumRarity {
+    COMMON("common", "Gewöhnlich"),
+    UNCOMMON("uncommon", "Ungewöhnlich"),
+    RARE("rare", "Selten"),
+    VERY_RARE("very_rare", "Sehr selten"),
+    LEGENDARY("legendary", "Legendär");
+
+    private final String key;
+    private final String label;
+
+    EnumRarity(String key, String label) {
+        this.key = key;
+        this.label = label;
+    }
+
+    public static String toLabel(String key) {
+        for (EnumRarity r : values()) {
+            if (r.key.equals(key)) return r.label;
+        }
+        return key; // Fallback: Originalwert
+    }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumRegierungsform.java =====
+package ch.Elodin.RealmQuill.model.enums;
+public enum EnumRegierungsform {
+Konföderation, Frei, Monarchie, Kommune
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\EnumSymbol.java =====
+package ch.Elodin.RealmQuill.model.enums;
+import lombok.Getter;
+
+@Getter
+
+public enum EnumSymbol {
+a,b,c,d,e,f,g,h,i,j, k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\Familienclan.java =====
+package ch.Elodin.RealmQuill.model.enums;
+public enum Familienclan {
+Y, N;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\RoleEnum.java =====
+package ch.Elodin.RealmQuill.model.enums;
+
+public enum RoleEnum {
+    USER,
+    ADMIN,
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\enums\Verbreitung.java =====
+package ch.Elodin.RealmQuill.model.enums;
+public enum Verbreitung {
+    verbreitet,
+    Selten, 
+    Rar,
+    Gelegendlich
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\Family\FamilyRelation.java =====
+package ch.Elodin.RealmQuill.model.Family;
+import ch.Elodin.RealmQuill.model.Npc;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_family_relation",
+    uniqueConstraints = @UniqueConstraint(
+        columnNames = {"source_npc_id", "related_npc_id", "relation_type"}))
+public class FamilyRelation {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "source_npc_id", nullable = false)
+    private Npc sourceNpc;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "related_npc_id", nullable = false)
+    private Npc relatedNpc;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "relation_type", nullable = false)
+    private RelationType relationType;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\Family\RelationType.java =====
+package ch.Elodin.RealmQuill.model.Family;
+
+public enum RelationType {
+    PARTNER, PARENT, CHILD, SIBLING,
+    GRANDPARENT, GRANDCHILD,
+    PARENT_IN_LAW, CHILD_IN_LAW, SIBLING_IN_LAW;
+
+    public RelationType inverse() {
+        return switch (this) {
+            case PARENT -> CHILD;
+            case CHILD -> PARENT;
+            case GRANDPARENT -> GRANDCHILD;
+            case GRANDCHILD -> GRANDPARENT;
+            case PARTNER -> PARTNER;
+            case SIBLING -> SIBLING;
+            case PARENT_IN_LAW -> CHILD_IN_LAW;
+            case CHILD_IN_LAW -> PARENT_IN_LAW;
+            case SIBLING_IN_LAW -> SIBLING_IN_LAW;
+        };
+    }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\notes\BaseEntity.java =====
+package ch.Elodin.RealmQuill.model.notes;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.Instant;
+
+@MappedSuperclass
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public abstract class BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Version
+    private Long version;
+
+    @Column(nullable = false ,updatable = false)
+    private Instant createdAt = Instant.now();
+
+    @Column(nullable = false)
+    private Instant updatedAt = Instant.now();
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
+    }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\notes\WorldNotesCategory.java =====
+package ch.Elodin.RealmQuill.model.notes;
+
+import ch.Elodin.RealmQuill.model.AppUser;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "worldnotes_category")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class WorldNotesCategory extends BaseEntity {
+
+    @Column(nullable = false)
+    private String name;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WorldNotesFolder> folders = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        if (name == null || name.isBlank()) {
+            name = "Allgemein";
+        }
+    }
+}
+
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\notes\WorldNotesFolder.java =====
+package ch.Elodin.RealmQuill.model.notes;
+
+import ch.Elodin.RealmQuill.model.AppUser;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "worldnotes_folder")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class WorldNotesFolder extends BaseEntity {
+
+    @Column(nullable = true)
+    private String name;
+
+    // User
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
+    // Belongs to a category
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "category_id", nullable = true )
+    private WorldNotesCategory category;
+
+    // Notes inside the folder
+    @OneToMany(mappedBy = "folder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WorldNotesNote> notes = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    @JsonIgnore
+    private WorldNotesFolder parentFolder;
+
+    @OneToMany(mappedBy = "parentFolder", cascade =  CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<WorldNotesFolder> children = new ArrayList<>();
+
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\notes\WorldNotesLink.java =====
+
+package ch.Elodin.RealmQuill.model.notes;
+
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "worldnotes_note_link")
+@Entity
+public class WorldNotesLink extends BaseEntity {
+
+    @Column(nullable = false)
+    private String linkUrl;
+    private String linkText;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "note_id", nullable = true)
+    private WorldNotesNote note;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "target_note_id", nullable = true)
+    private WorldNotesNote targetNote;
+
+
+
+    public String getDescription() {
+        if (linkText != null && !linkText.isEmpty()) {
+            return linkText;
+        } else {
+            return linkUrl;
+        }
+    }
+}
+
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\notes\WorldNotesNote.java =====
+package ch.Elodin.RealmQuill.model.notes;
+
+import ch.Elodin.RealmQuill.model.AppUser;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "worldnotes_note")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class WorldNotesNote extends BaseEntity {
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(columnDefinition = "TEXT")
+    private String content = "Hier könnte Ihre Not";
+
+    // User
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private AppUser user;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "folder_id", nullable = true)
+    private WorldNotesFolder folder;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = true)
+    private WorldNotesCategory category;
+
+    // Links in the note
+    @JsonIgnore
+    @OneToMany(mappedBy = "note", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WorldNotesLink> links = new ArrayList<>();
+
+
+
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Armor.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_armor")
+public class Armor {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+
+    @Column(name = "acvalue")
+    private int acValue;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Background.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_background")
+public class Background {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Beardstyle.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_beard_style")
+public class Beardstyle {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Betonung.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_accent")
+public class Betonung {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+    // Kompatibilität mit NpcMapper.getBetonung()
+    public String getBetonung() { return name; }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Dislikes.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_dislike")
+public class Dislikes {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "description", unique = true)
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Family.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import ch.Elodin.RealmQuill.model.enums.Familienclan;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_family_group")
+public class Family {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "family_name")
+    private String familyName;
+    @Column(name = "position")
+    private String position;
+    @Column(name = "is_family_clan", columnDefinition = "ENUM('Y','N')")
+    @Enumerated(EnumType.STRING)
+    private Familienclan isFamilyClan;
+    // Kompatibilität mit NpcMapper.getFamilienname()
+    public String getFamilienname() { return familyName; }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Firstname.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_first_name")
+public class Firstname {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "first_name", unique = true)
+    private String firstname;
+    @ManyToOne
+    @JoinColumn(name = "gender_id")
+    private Gender gender;
+    @ManyToOne
+    @JoinColumn(name = "race_ID")
+    private Race race;
+    // Kompatibilität mit NpcMapper.getFirstname()
+    public String getFirstname() { return firstname; }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Flaw.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_flaw")
+public class Flaw {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+    @Column(name = "description")
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Gender.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_gender")
+public class Gender {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "npc_gender")
+    private String gendername;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Haircolor.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_hair_color")
+public class Haircolor {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Hairstyle.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import ch.Elodin.RealmQuill.model.enums.EnumClothes;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_hair_style")
+public class Hairstyle {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+    @Column(name = "gender")
+    @Enumerated(EnumType.STRING)
+    private EnumClothes gender;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Ideals.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_ideal")
+public class Ideals {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "description", unique = true)
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Jackets.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import ch.Elodin.RealmQuill.model.enums.EnumClothes;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_top")
+public class Jackets {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+    @Column(name = "gender")
+    @Enumerated(EnumType.STRING)
+    private EnumClothes gender;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Jewellery.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_jewellery")
+public class Jewellery {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\KleidungQuali.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_clothing_quality")
+public class KleidungQuali {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "description", unique = true)
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Lastname.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_last_name")
+public class Lastname {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "last_name", unique = true)
+    private String lastname;
+    @ManyToOne
+    @JoinColumn(name = "race_id")
+    private Race race;
+    // Kompatibilität mit NpcMapper.getLastname()
+    public String getLastname() { return lastname; }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Level.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_level")
+public class Level {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "lvl_value", unique = true)
+    private Integer lvl;
+    // Kompatibilität mit NpcMapper Level::getLvl
+    public Integer getLvl() { return lvl; }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Likes.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_like")
+public class Likes {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "description", unique = true)
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\NpcClass.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_class")
+public class NpcClass {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String classname;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\OtherDescription.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_description")
+public class OtherDescription {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "description", unique = true)
+    private String description;
+    // Kompatibilität mit NpcMapper.getText()
+    public String getText() { return description; }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Personality.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_personality")
+public class Personality {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "description", unique = true)
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Picture.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_picture")
+public class Picture {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "picture")
+    private String picture;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Race.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import ch.Elodin.RealmQuill.model.enums.Verbreitung;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "race")
+public class Race {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "race_ID")
+    private int id;
+    @Column(name = "racename", unique = true)
+    private String racename;
+    @Column(name = "max_age")
+    private int maxAge;
+    @Column(name = "adult_age")
+    private int adultAge;
+    @Column(name = "teen_age")
+    private int teenAge;
+    @Column(name = "promt", length = 1000)
+    private String prompt;
+    @Column(name = "verbreitung")
+    @Enumerated(EnumType.STRING)
+    private Verbreitung verbreitung;
+    @Column(name = "verbreitung_in_promille")
+    private int verbreitungInPromille;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Stats.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import ch.Elodin.RealmQuill.model.Npc;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_stats")
+public class Stats {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "npc_id", referencedColumnName = "id")
+    @JsonIgnore
+    private Npc npc;
+    @Column(name = "strength")     private int strength;
+    @Column(name = "dexterity")    private int dexterity;
+    @Column(name = "constitution") private int constitution;
+    @Column(name = "intelligence") private int intelligence;
+    @Column(name = "wisdom")       private int wisdom;
+    @Column(name = "charisma")     private int charisma;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Subclass.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_subclass")
+public class Subclass {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String subclassname;
+    @ManyToOne
+    @JoinColumn(name = "class_id")
+    private NpcClass npcClass;
+
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\TalkingStyle.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_talking_style")
+public class TalkingStyle {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "description", unique = true)
+    private String description;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\npcinfo\Trousers.java =====
+package ch.Elodin.RealmQuill.model.npcinfo;
+import ch.Elodin.RealmQuill.model.enums.EnumClothes;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "npc_bottom")
+public class Trousers {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    private String name;
+    @Column(name = "gender")
+    @Enumerated(EnumType.STRING)
+    private EnumClothes gender;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\ruf\Reputation.java =====
+package ch.Elodin.RealmQuill.model.ruf;
+import ch.Elodin.RealmQuill.model.Clan;
+import ch.Elodin.RealmQuill.model.world.Location;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "reputation")
+public class Reputation {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "faction")
+    private String faction;
+    @Column(name = "amount")
+    private int amount;
+    @ManyToOne
+    @JoinColumn(name = "location_ID")
+    private Location location;
+    @ManyToOne
+    @JoinColumn(name = "fk_clan_ID")
+    private Clan clan;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\ruf\ReputationConflict.java =====
+package ch.Elodin.RealmQuill.model.ruf;
+import ch.Elodin.RealmQuill.model.Clan;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "reputation_conflict")
+public class ReputationConflict {
+    @EmbeddedId
+    private ReputationConflictKey id;
+    @ManyToOne
+    @MapsId("sourceClanId")
+    @JoinColumn(name = "source_clan_id")
+    private Clan sourceClan;
+    @ManyToOne
+    @MapsId("targetClanId")
+    @JoinColumn(name = "target_clan_id")
+    private Clan targetClan;
+    @Column(name = "conflict_type")
+    private String conflictType;
+    @Column(name = "notes")
+    private String notes;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\ruf\ReputationConflictKey.java =====
+package ch.Elodin.RealmQuill.model.ruf;
+import jakarta.persistence.Embeddable;
+import lombok.*;
+import java.io.Serializable;
+import java.util.Objects;
+
+@Embeddable
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+public class ReputationConflictKey implements Serializable {
+    private int sourceClanId;
+    private int targetClanId;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ReputationConflictKey)) return false;
+        ReputationConflictKey that = (ReputationConflictKey) o;
+        return sourceClanId == that.sourceClanId && targetClanId == that.targetClanId;
+    }
+    @Override
+    public int hashCode() { return Objects.hash(sourceClanId, targetClanId); }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\shop\Shop.java =====
+package ch.Elodin.RealmQuill.model.shop;
+import ch.Elodin.RealmQuill.model.world.Campaign;
+import ch.Elodin.RealmQuill.model.world.Location;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "shop")
+public class Shop {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "shop_ID")
+    private int shopId;
+    @Column(name = "name")
+    private String name;
+    @ManyToOne
+    @JoinColumn(name = "shop_type_ID")
+    private ShopType shopType;
+    @ManyToOne
+    @JoinColumn(name = "location_ID")
+    private Location location;
+    @Column(name = "notes")
+    private String notes;
+    @ManyToOne
+    @JoinColumn(name = "campaign_ID")
+    private Campaign campaign;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\shop\ShopCustomer.java =====
+package ch.Elodin.RealmQuill.model.shop;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "shop_customer")
+public class ShopCustomer {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "shop_customer_ID")
+    private int id;
+    @Column(name = "position")
+    private String position;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\shop\ShopEmployee.java =====
+package ch.Elodin.RealmQuill.model.shop;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "shop_employee")
+public class ShopEmployee {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "shop_employee_ID")
+    private int id;
+    @Column(name = "position")
+    private String position;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\shop\ShopItem.java =====
+package ch.Elodin.RealmQuill.model.shop;
+import ch.Elodin.RealmQuill.model.Item;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "shop_items")
+public class ShopItem {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "shop_item_id")
+    private int id;
+    @ManyToOne
+    @JoinColumn(name = "shop_ID", referencedColumnName = "shop_ID")
+    private Shop shop;
+    @ManyToOne
+    @JoinColumn(name = "itemID", referencedColumnName = "id")
+    private Item item;
+    @Column(name = "quantity")
+    private Integer quantity;
+    @Column(name = "special_price")
+    private Double specialPrice;
+    @Column(name = "discount")
+    private Double discount;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\shop\ShopRelations.java =====
+package ch.Elodin.RealmQuill.model.shop;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "shop_relations")
+public class ShopRelations {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "shop_relations_ID")
+    private int id;
+    @ManyToOne
+    @JoinColumn(name = "shop_ID")
+    private Shop shop;
+    @ManyToOne
+    @JoinColumn(name = "shop_employee_ID", referencedColumnName = "shop_employee_ID")
+    private ShopEmployee shopEmployeeRole;
+    @ManyToOne
+    @JoinColumn(name = "shop_customer_ID", referencedColumnName = "shop_customer_ID")
+    private ShopCustomer shopCustomerRole;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\shop\ShopType.java =====
+package ch.Elodin.RealmQuill.model.shop;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "shop_type")
+public class ShopType {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "shop_type_ID")
+    private int id;
+    @Column(name = "name")
+    private String name;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\world\Campaign.java =====
+package ch.Elodin.RealmQuill.model.world;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "campaign")
+public class Campaign {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "campaign_ID")
+    private int id;
+    @Column(name = "campaign_name")
+    private String campaignName;
+
+    @Column (name = "user_id")
+    private int userId;
+
+    @Column(name = "app_user_id")
+    private Long appUserId;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\world\City.java =====
+package ch.Elodin.RealmQuill.model.world;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "city")
+public class City {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "city_ID")
+    private int id;
+    @Column(name = "city_name", unique = true)
+    private String cityName;
+    @Column(name = "citymap")
+    private String citymap;
+    @Column(name = "notes")
+    private String notes;
+    // Kompatibilität mit Location.toString()
+    public String getCity_name() { return cityName; }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\world\GovernmentType.java =====
+package ch.Elodin.RealmQuill.model.world;
+import ch.Elodin.RealmQuill.model.enums.EnumRegierungsform;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "government_type")
+public class GovernmentType {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", unique = true)
+    @Enumerated(EnumType.STRING)
+    private EnumRegierungsform name;
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\world\Location.java =====
+package ch.Elodin.RealmQuill.model.world;
+import ch.Elodin.RealmQuill.model.Quest;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "location")
+public class Location {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @ManyToOne
+    @JoinColumn(name = "village_ID", unique = true)
+    private Village village;
+    @ManyToOne
+    @JoinColumn(name = "city_ID", unique = true)
+    private City city;
+    @ManyToOne
+    @JoinColumn(name = "government_type_id")
+    private GovernmentType governmentType;
+    @Column(name = "settlement_reputation")
+    private int settlementReputation;
+    @ManyToOne
+    @JoinColumn(name = "campaign_ID")
+    private Campaign campaign;
+    @ManyToOne
+    @JoinColumn(name = "questlocation")
+    private Quest questlocation;
+
+    @Column (name = "location_map")
+    private String locationMap;
+
+
+
+    public String getLocationMap(){
+        if(village != null) return village.getVillagemap();
+        else if(city != null) return city.getCitymap();
+        else return null;
+    }
+public void  setLocationMap(String locationMapUrl){
+    if (city != null) locationMap = locationMapUrl;
+    else if (village != null) locationMap = locationMapUrl;
+    else {
+        locationMap = null;
+    }
+}
+
+
+    @Override
+    public String toString() {
+        if (city != null) return city.getCityName();
+        if (village != null) return village.getName();
+        return "Unbekannter Ort";
+    }
+
+
+    public String getLocationName() {
+        if (locationMap != null) return locationMap;
+        if (city != null) return city.getCityName();
+        if (village != null) return village.getName();
+        return "Keine Karte hinterlegt";
+    }
+}
+
+
+===== FILE: C:\Users\roberto.marchese\Documents\Projekte\DnD-Tool-Master\dnd_tool-clean\backend\src\main\java\ch\Elodin\RealmQuill\MODEL\world\Village.java =====
+package ch.Elodin.RealmQuill.model.world;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "village")
+public class Village {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "village_ID")
+    private int id;
+    @Column(name = "village_name", unique = true)
+    private String name;
+    @Column(name = "villagemap")
+    private String villagemap;
+    @Column(name = "notes")
+    private String notes;
+}
+
+

@@ -2,6 +2,8 @@ package ch.Elodin.RealmQuill.controller;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,7 @@ public abstract class GenericController<T, ID> {
     }
 
     @GetMapping
+    @Cacheable
     public List<T> getAll() {
         return repository.findAll();
     }
