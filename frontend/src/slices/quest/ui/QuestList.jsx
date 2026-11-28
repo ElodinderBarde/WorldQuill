@@ -2,7 +2,7 @@ import EntityList from '@/core/ui/list/EntityList.jsx';
 import { getQuestDisplayName, getQuestLocation, isQuestCompleted, questGold, questItem } from '../adapter/questConverter.js';
 import { canActivateQuest, isInSeries } from '../usecase/questFilter.js';
 
-export default function QuestList({ quests, onToggleActive, onComplete, onReopen, onOpenNotes }) {
+export default function QuestList({ quests, onToggleActive, onComplete, onReopen, onOpenNotes, onRemove }) {
     const columns = [
         {
             key: 'status',
@@ -45,6 +45,15 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             ),
         },
         { key: 'location', label: 'Ort', render: (quest) => getQuestLocation(quest) || '-' },
+        {
+            key: 'remove',
+            label: '',
+            className: 'text-center',
+            render: (quest) => (
+                <button type="button" className="quest-remove" title="Quest entfernen" aria-label="Quest entfernen"
+                    onClick={() => onRemove(quest)}>✕</button>
+            ),
+        },
     ];
 
     return (

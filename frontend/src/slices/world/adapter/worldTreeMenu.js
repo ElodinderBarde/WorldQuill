@@ -1,0 +1,136 @@
+// Entries of the context menu in the World tree. Pure function: the page passes the actions.
+import { NODE_TYPE, hasNoteSlot, isOwnItem } from './worldTreeConverter.js';
+import { isQuestLine } from './questLineIndex.js';
+
+/** Page of an entity in the rest of the application; quests and clans have only their board. */
+const DETAIL_PATHS = {
+    [NODE_TYPE.NPC]: (id) => `/npc/${id}`,
+    [NODE_TYPE.SHOP]: (id) => `/shops/${id}`,
+    [NODE_TYPE.QUEST]: () => '/quests',
+    [NODE_TYPE.CLAN]: () => '/clan',
+};
+
+export const detailPathOf = (node) => DETAIL_PATHS[node.type]?.(node.id) ?? null;
+
+const SEPARATOR = { separator: true };
+
+const NEW_LABELS = {
+    [NODE_TYPE.CITY]: 'Neue Stadt',
+    [NODE_TYPE.VILLAGE]: 'Neues Dorf',
+    [NODE_TYPE.SHOP]: 'Neuer Shop',
+    [NODE_TYPE.CLAN]: 'Neuer Clan',
+    [NODE_TYPE.QUEST]: 'Neue Quest',
+};
+const IN_SETTLEMENT = [NODE_TYPE.SHOP, NODE_TYPE.CLAN, NODE_TYPE.QUEST];
+
+/** Kinds of new entries on a node and the place they get: [{ type, parent }]. */
+export function newEntryOptions(node) {
+    const campaignLevel = (types, parent) => types.map((type) => ({ type, parent }));
+    switch (node.type) {
+        case NODE_TYPE.CAMPAIGN:
+            return campaignLevel([NODE_TYPE.CITY, NODE_TYPE.VILLAGE, ...IN_SETTLEMENT], null);
+        case NODE_TYPE.CITY:
+        case NODE_TYPE.VILLAGE:
+            return campaignLevel(IN_SETTLEMENT, { type: node.type, id: node.id });
+        case NODE_TYPE.GROUP: {
+            if (node.childType === NODE_TYPE.CITY) return campaignLevel([NODE_TYPE.CITY, NODE_TYPE.VILLAGE], null);
+            if (!IN_SETTLEMENT.includes(node.childType)) return [];
+            const inSettlement = node.owner && node.owner.type !== NODE_TYPE.CAMPAIGN;
+            return campaignLevel([node.childType], inSettlement ? node.owner : null);
+        }
+        default:
+            return [];
+    }
+}
+
+function createItems(node, actions) {
+    const items = newEntryOptions(node).map(({ type, parent }) => ({
+        id: `new-${type}`,
+        label: parent || type === NODE_TYPE.CITY || type === NODE_TYPE.VILLAGE ? NEW_LABELS[type] : `${NEW_LABELS[type]} (ohne Ort)`,
+        onSelect: () => actions.createEntry(type, parent),
+    }));
+    if (node.type === NODE_TYPE.SHOP || node.type === NODE_TYPE.CLAN) {
+        items.push({
+            id: 'randomNpc',
+            label: node.type === NODE_TYPE.SHOP ? 'Neuer NPC hier (zufällig)' : 'Neues Mitglied (zufälliger NPC)',
+            onSelect: () => actions.createRandomNpc(node),
+        });
+    }
+    if (isQuestLine(node)) {
+        items.push(
+            { id: 'questLineOrder', label: 'Reihenfolge bearbeiten', onSelect: () => actions.editQuestLine(node) },
+            { id: 'questLineIndex', label: 'Indexnotiz schreiben', onSelect: () => actions.writeQuestLineIndex(node) },
+        );
+    }
+    if (node.type === NODE_TYPE.GROUP && node.childType === NODE_TYPE.NPC) {
+        items.push({ id: 'generator', label: 'Neuer NPC im Generator', onSelect: () => actions.navigate('/generator') });
+    }
+    return items;
+}
+
+function singleItems(node, actions) {
+    const items = [];
+    if (hasNoteSlot(node)) {
+        items.push({ id: 'open', label: node.type === NODE_TYPE.NOTE ? 'Öffnen' : 'Notiz öffnen', onSelect: () => actions.open(node) });
+        items.push({ id: 'wikiLink', label: 'Wiki-Link kopieren', onSelect: () => actions.copyWikiLink(node) });
+    }
+    const detailPath = detailPathOf(node);
+    if (detailPath) {
+        const label = node.type === NODE_TYPE.QUEST ? 'Questboard öffnen' : node.type === NODE_TYPE.CLAN ? 'Clan-Seite öffnen' : 'Detailseite öffnen';
+        items.push({ id: 'detail', label, onSelect: () => actions.navigate(detailPath) });
+    }
+    if (node.type === NODE_TYPE.FOLDER) {
+        items.push({ id: 'newNote', label: 'Neue Notiz', onSelect: () => actions.newNote(node) });
+        items.push({ id: 'newFolder', label: 'Neuer Ordner', onSelect: () => actions.newFolder(node) });
+    }
+    const creation = createItems(node, actions);
+    if (creation.length) items.push(SEPARATOR, ...creation);
+    if (node.children?.length) {
+        items.push(
+            SEPARATOR,
+            { id: 'expandAll', label: 'Alles darunter aufklappen', onSelect: () => actions.expandAll(node) },
+            { id: 'collapseAll', label: 'Zusammenklappen', onSelect: () => actions.collapseAll(node) },
+        );
+    }
+    if (isOwnItem(node) && !node.isRoot) {
+        items.push(
+            SEPARATOR,
+            { id: 'rename', label: 'Umbenennen', shortcut: 'F2', onSelect: () => actions.rename(node) },
+            { id: 'trash', label: 'In den Papierkorb', shortcut: 'Entf', danger: true, onSelect: () => actions.trash([node]) },
+        );
+    }
+    return items[0]?.separator ? items.slice(1) : items;
+}
+
+const ignoredLabel = (count) => (count === 1
+    ? '1 Eintrag der Welt bleibt unverändert'
+    : `${count} Einträge der Welt bleiben unverändert`);
+
+const ownItemsLabel = (count) => (count === 1 ? '1 eigenes Element in den Papierkorb' : `${count} eigene Elemente in den Papierkorb`);
+
+function multipleItems(nodes, actions) {
+    const ownItems = nodes.filter((node) => isOwnItem(node) && !node.isRoot);
+    const ignored = nodes.length - ownItems.length;
+    return [
+        {
+            id: 'trash',
+            label: ownItemsLabel(ownItems.length),
+            shortcut: 'Entf',
+            danger: true,
+            disabled: ownItems.length === 0,
+            onSelect: () => actions.trash(ownItems),
+        },
+        ...(ignored > 0 ? [{ id: 'ignored', label: ignoredLabel(ignored), disabled: true, onSelect: () => {} }] : []),
+        SEPARATOR,
+        { id: 'clearSelection', label: 'Auswahl aufheben', shortcut: 'Esc', onSelect: actions.clearSelection },
+    ];
+}
+
+/** Menu for one node, or for the multiple selection when more than one node is selected. */
+export function worldTreeMenuItems(nodes, actions) {
+    return nodes.length > 1 ? multipleItems(nodes, actions) : singleItems(nodes[0], actions);
+}
+
+export function menuTitleOf(nodes) {
+    return nodes.length > 1 ? `${nodes.length} Elemente ausgewählt` : nodes[0]?.name;
+}

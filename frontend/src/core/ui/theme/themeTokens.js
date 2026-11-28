@@ -9,12 +9,35 @@ export const TOKEN_TYPE = {
     IMAGE: 'image',
 };
 
+// Groups open and close in the settings dialog. hint: short explanation for users without IT background.
 export const THEME_GROUPS = [
     {
-        title: 'Seite',
+        title: 'Schrift',
+        tokens: [
+            {
+                key: 'font-family', label: 'Schriftart', type: TOKEN_TYPE.SELECT,
+                defaultValue: 'system-ui, Avenir, Helvetica, Arial, sans-serif',
+                hint: 'Gilt für die ganze Seite.',
+                options: [
+                    { value: 'system-ui, Avenir, Helvetica, Arial, sans-serif', label: 'Standard (klar)' },
+                    { value: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif", label: 'Buch (mit Serifen)' },
+                    { value: "'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive", label: 'Handschrift' },
+                    { value: "Consolas, 'Courier New', monospace", label: 'Schreibmaschine' },
+                ],
+            },
+            {
+                key: 'font-size', label: 'Schriftgrösse', type: TOKEN_TYPE.RANGE, defaultValue: '16px', min: 12, max: 22, step: 1, unit: 'px',
+                hint: 'Grösser ist am Spieltisch besser lesbar.',
+            },
+            { key: 'text-color', label: 'Textfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#f0f0f0' },
+            { key: 'text-muted-color', label: 'Nebentext', type: TOKEN_TYPE.COLOR, defaultValue: '#a8a8a8', hint: 'Hinweise und Beschriftungen.' },
+        ],
+    },
+    {
+        title: 'Seite und Hintergrund',
         tokens: [
             { key: 'page-bg-color', label: 'Hintergrundfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#242424' },
-            { key: 'page-bg-image', label: 'Hintergrundbild', type: TOKEN_TYPE.IMAGE, defaultValue: 'none' },
+            { key: 'page-bg-image', label: 'Hintergrundbild', type: TOKEN_TYPE.IMAGE, defaultValue: 'none', hint: 'Zum Beispiel eine Karte deiner Welt.' },
             {
                 key: 'page-bg-size', label: 'Bildgrösse', type: TOKEN_TYPE.SELECT, defaultValue: 'cover',
                 options: [
@@ -23,39 +46,80 @@ export const THEME_GROUPS = [
                     { value: 'auto', label: 'Originalgrösse' },
                 ],
             },
-            { key: 'text-color', label: 'Textfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#f0f0f0' },
-            { key: 'accent-color', label: 'Akzentfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#646cff' },
-            { key: 'accent-text-color', label: 'Text auf Akzent', type: TOKEN_TYPE.COLOR, defaultValue: '#ffffff' },
+            {
+                key: 'page-bg-position', label: 'Bildausschnitt', type: TOKEN_TYPE.SELECT, defaultValue: 'center',
+                options: [
+                    { value: 'center', label: 'Mitte' },
+                    { value: 'top', label: 'Oben' },
+                    { value: 'bottom', label: 'Unten' },
+                ],
+            },
+            {
+                key: 'page-bg-attachment', label: 'Bild beim Scrollen', type: TOKEN_TYPE.SELECT, defaultValue: 'fixed',
+                options: [
+                    { value: 'fixed', label: 'bleibt stehen' },
+                    { value: 'scroll', label: 'scrollt mit' },
+                ],
+            },
             {
                 key: 'color-scheme', label: 'Bedienelemente', type: TOKEN_TYPE.SELECT, defaultValue: 'dark',
+                hint: 'Farbe von Scrollbalken und Auswahllisten des Browsers.',
                 options: [{ value: 'dark', label: 'Dunkel' }, { value: 'light', label: 'Hell' }],
             },
         ],
     },
     {
-        title: 'Grid',
+        title: 'Farben für Aktionen',
+        tokens: [
+            { key: 'accent-color', label: 'Akzentfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#646cff', hint: 'Markierungen, Links, ausgewählte Zeilen.' },
+            { key: 'accent-text-color', label: 'Text auf Akzent', type: TOKEN_TYPE.COLOR, defaultValue: '#ffffff' },
+            { key: 'success-color', label: 'Gut / Heilung', type: TOKEN_TYPE.COLOR, defaultValue: '#30a46c', hint: 'Grün: Erfolg, volle Trefferpunkte, guter Ruf.' },
+            { key: 'danger-color', label: 'Warnung / Schaden', type: TOKEN_TYPE.COLOR, defaultValue: '#e5484d', hint: 'Rot: Fehler, Löschen, schlechter Ruf.' },
+        ],
+    },
+    {
+        title: 'Kacheln (Grid)',
         tokens: [
             { key: 'grid-item-bg-color', label: 'Hintergrund', type: TOKEN_TYPE.COLOR, defaultValue: '#202020' },
-            { key: 'grid-item-opacity', label: 'Deckkraft', type: TOKEN_TYPE.RANGE, defaultValue: '0.9', min: 0, max: 1, step: 0.05 },
+            { key: 'grid-item-opacity', label: 'Deckkraft', type: TOKEN_TYPE.RANGE, defaultValue: '0.9', min: 0, max: 1, step: 0.05, hint: 'Weniger = das Hintergrundbild scheint durch.' },
             { key: 'grid-item-outline-color', label: 'Rahmenfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#555555' },
             { key: 'grid-item-outline-width', label: 'Rahmenbreite', type: TOKEN_TYPE.RANGE, defaultValue: '1px', min: 0, max: 6, step: 1, unit: 'px' },
             { key: 'grid-item-text-color', label: 'Textfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#f0f0f0' },
         ],
     },
     {
-        title: 'Buttons',
+        title: 'Knöpfe',
         tokens: [
             { key: 'button-bg-color', label: 'Hintergrund', type: TOKEN_TYPE.COLOR, defaultValue: '#1a1a1a' },
             { key: 'button-text-color', label: 'Text', type: TOKEN_TYPE.COLOR, defaultValue: '#f0f0f0' },
         ],
     },
     {
-        title: 'Flächen und Felder',
+        title: 'Fenster und Eingabefelder',
         tokens: [
-            { key: 'surface-color', label: 'Panels, Dialoge', type: TOKEN_TYPE.COLOR, defaultValue: '#2c2c2c' },
+            { key: 'surface-color', label: 'Fenster, Dialoge', type: TOKEN_TYPE.COLOR, defaultValue: '#2c2c2c' },
             { key: 'border-color', label: 'Rahmen', type: TOKEN_TYPE.COLOR, defaultValue: '#555555' },
             { key: 'input-bg-color', label: 'Eingabefelder', type: TOKEN_TYPE.COLOR, defaultValue: '#1e1e1e' },
-            { key: 'radius', label: 'Eckenradius', type: TOKEN_TYPE.RANGE, defaultValue: '8px', min: 0, max: 20, step: 1, unit: 'px' },
+            { key: 'radius', label: 'Ecken rund', type: TOKEN_TYPE.RANGE, defaultValue: '8px', min: 0, max: 20, step: 1, unit: 'px', hint: '0 = eckig.' },
+            {
+                key: 'shadow', label: 'Schatten', type: TOKEN_TYPE.SELECT, defaultValue: '0 2px 8px rgba(0, 0, 0, 0.35)',
+                options: [
+                    { value: 'none', label: 'Kein' },
+                    { value: '0 1px 4px rgba(0, 0, 0, 0.25)', label: 'Leicht' },
+                    { value: '0 2px 8px rgba(0, 0, 0, 0.35)', label: 'Normal' },
+                    { value: '0 6px 18px rgba(0, 0, 0, 0.55)', label: 'Stark' },
+                ],
+            },
+        ],
+    },
+    {
+        title: 'Notizen (Pergament)',
+        tokens: [
+            { key: 'parchment-bg-color', label: 'Pergament', type: TOKEN_TYPE.COLOR, defaultValue: '#ead9b0' },
+            { key: 'parchment-edge-color', label: 'Rand', type: TOKEN_TYPE.COLOR, defaultValue: '#a07a45' },
+            { key: 'parchment-text-color', label: 'Schrift', type: TOKEN_TYPE.COLOR, defaultValue: '#2b2116' },
+            { key: 'parchment-link-color', label: 'Links', type: TOKEN_TYPE.COLOR, defaultValue: '#7a2410' },
+            { key: 'parchment-roller-color', label: 'Rollen', type: TOKEN_TYPE.COLOR, defaultValue: '#6b4a2b' },
         ],
     },
 ];
@@ -72,7 +136,7 @@ export const THEME_PRESETS = [
     {
         name: 'Hell',
         values: {
-            'page-bg-color': '#f3f4f6', 'text-color': '#1f2937', 'accent-color': '#2563eb', 'color-scheme': 'light',
+            'page-bg-color': '#f3f4f6', 'text-color': '#1f2937', 'text-muted-color': '#6b7280', 'accent-color': '#2563eb', 'color-scheme': 'light',
             'grid-item-bg-color': '#ffffff', 'grid-item-outline-color': '#cbd5e1', 'grid-item-text-color': '#1f2937',
             'button-bg-color': '#e5e7eb', 'button-text-color': '#111827',
             'surface-color': '#ffffff', 'border-color': '#cbd5e1', 'input-bg-color': '#ffffff',
@@ -81,7 +145,8 @@ export const THEME_PRESETS = [
     {
         name: 'Pergament',
         values: {
-            'page-bg-color': '#3b2f22', 'text-color': '#2b2116', 'accent-color': '#8b2e16', 'color-scheme': 'light',
+            'page-bg-color': '#3b2f22', 'text-color': '#2b2116', 'text-muted-color': '#6b5a44',
+            'font-family': "Georgia, 'Palatino Linotype', 'Book Antiqua', serif", 'accent-color': '#8b2e16', 'color-scheme': 'light',
             'grid-item-bg-color': '#efe2c4', 'grid-item-opacity': '0.92', 'grid-item-outline-color': '#7a5c37',
             'grid-item-outline-width': '2px', 'grid-item-text-color': '#2b2116',
             'button-bg-color': '#7a5c37', 'button-text-color': '#f7efdc',

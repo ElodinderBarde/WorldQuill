@@ -150,7 +150,64 @@ export const SHOP_ITEM_PRESETS = {
             { itemType: "Ring",                   rarity: RARITY.RARE,      quantity: 1 },
         ]
     },
+    // Added 2026-11-27 (wish "einige passende Presets ergänzen"); only item types that the presets above use.
+    gemischtwaren: {
+        label: "Gemischtwarenladen",
+        items: [
+            { itemType: "Lebensmittel", rarity: RARITY.COMMON, quantity: 10 },
+            { itemType: "Werkzeug",     rarity: RARITY.COMMON, quantity: 6  },
+            { itemType: "Rohstoff",     rarity: null,          quantity: 6  },
+            { itemType: "Other",        rarity: RARITY.COMMON, quantity: 8  },
+            { itemType: "Trank",        rarity: RARITY.COMMON, quantity: 2  },
+        ]
+    },
+    abenteuerbedarf: {
+        label: "Abenteuerbedarf",
+        items: [
+            { itemType: "Werkzeug",     rarity: null,          quantity: 6 },
+            { itemType: "Lebensmittel", rarity: RARITY.COMMON, quantity: 8 },
+            { itemType: "Trank",        rarity: RARITY.COMMON, quantity: 4 },
+            { itemType: "Karte",        rarity: RARITY.COMMON, quantity: 2 },
+            { itemType: "Waffe",        rarity: RARITY.COMMON, quantity: 2 },
+            { itemType: "Rüstung",      rarity: RARITY.COMMON, quantity: 1 },
+        ]
+    },
+    juwelier: {
+        label: "Juwelier",
+        items: [
+            { itemType: "Edelsteine", rarity: RARITY.RARE,     quantity: 1 },
+            { itemType: "Edelsteine", rarity: null,            quantity: 6 },
+            { itemType: "Ring",       rarity: RARITY.UNCOMMON, quantity: 2 },
+            { itemType: "Ring",       rarity: null,            quantity: 3 },
+        ]
+    },
+    kartograf: {
+        label: "Kartograf",
+        items: [
+            { itemType: "Karte",        rarity: RARITY.RARE,     quantity: 1 },
+            { itemType: "Karte",        rarity: RARITY.UNCOMMON, quantity: 4 },
+            { itemType: "Karte",        rarity: RARITY.COMMON,   quantity: 8 },
+            { itemType: "Schriftrolle", rarity: RARITY.COMMON,   quantity: 3 },
+            { itemType: "Werkzeug",     rarity: null,            quantity: 2 },
+        ]
+    },
+    kraeuterhandel: {
+        label: "Kräuterhändler",
+        items: [
+            { itemType: "Zutaten", rarity: RARITY.UNCOMMON, quantity: 5  },
+            { itemType: "Zutaten", rarity: null,            quantity: 15 },
+            { itemType: "Trank",   rarity: RARITY.COMMON,   quantity: 5  },
+            { itemType: "Gift",    rarity: RARITY.COMMON,   quantity: 1  },
+        ]
+    },
+    bogner: {
+        label: "Bogner / Jagdbedarf",
+        items: [
+            { itemType: "Waffe",      rarity: RARITY.UNCOMMON, quantity: 1 },
+            { itemType: "Waffe",      rarity: null,            quantity: 6 },
+            { itemType: "Rüstung",    rarity: RARITY.COMMON,   quantity: 2 },
+            { itemType: "Werkzeug",   rarity: null,            quantity: 3 },
+            { itemType: "Sattelzeug", rarity: null,            quantity: 2 },
+        ]
+    },
 };
-
-
-

@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { typeLabel } from '../adapter/worldTreeConverter.js';
+
+const KIND = { TEXT: 'TEXT', NUMBER: 'NUMBER', SELECT: 'SELECT', READONLY: 'READONLY' };
+
+/** Text or number: saved on Enter or when the field loses the focus, only when the value changed. */
+function TypedInput({ field, onChange }) {
+    const [draft, setDraft] = useState(field.value);
+    const commit = () => { if (draft !== field.value) onChange(field.key, draft); };
+    return (
+        <input
+            type={field.kind === KIND.NUMBER ? 'number' : 'text'}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={commit}
+            onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
+        />
+    );
+}
+
+function FieldControl({ field, onChange }) {
+    if (field.kind === KIND.READONLY) return <span className="world-summary__value">{field.value || '-'}</span>;
+    if (field.kind === KIND.SELECT) {
+        return (
+            <select value={field.value} onChange={(event) => onChange(field.key, event.target.value)}>
+                {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+        );
+    }
+    // The key with the value starts the input again when the backend answers with another value.
+    return <TypedInput key={`${field.key}:${field.value}`} field={field} onChange={onChange} />;
+}
+
+/** Summary above the note of an entry (like the properties of an Obsidian note); each type has its fields. */
+export default function EntitySummary({ summary }) {
+    const [open, setOpen] = useState(true);
+    if (!summary.hasSummary) return null;
+
+    return (
+        <section className="world-summary">
+            <button type="button" className="world-section-toggle" onClick={() => setOpen((current) => !current)}>
+                {open ? '▾' : '▸'} Steckbrief {summary.summary ? `(${typeLabel(summary.summary.type)})` : ''}
+            </button>
+            {summary.message && <p className="world-message world-message--error">{summary.message}</p>}
+            {open && summary.summary && (
+                <dl>
+                    {summary.summary.fields.map((field) => (
+                        <div key={field.key} className="world-summary__row">
+                            <dt>{field.label}</dt>
+                            <dd><FieldControl field={field} onChange={summary.change} /></dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+        </section>
+    );
+}

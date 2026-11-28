@@ -15,6 +15,7 @@ import {
 import { RANDOM_STATS_MAX_TOTAL, RANDOM_STATS_MIN_VALUE, rollStatsWithTotalConstraint } from './statsRoller.js';
 import { shopTypesAtLocation, shopsAtLocationOfType } from './npcLocationRules.js';
 import { resolveOrCreateId } from './resolveOrCreateId.js';
+import { newEntryFieldsFor, presetText } from './presetText.js';
 import { useNpcCreateLookups } from './useNpcCreateLookups.js';
 
 const PRESET_GATEWAY = { getEntries: getPresetEntries, createEntry: createPresetEntry };
@@ -38,10 +39,12 @@ async function resolvePresetIds(form) {
         ids[config.payloadIdKey] = await resolveOrCreateId(
             {
                 resource: config.resource,
-                value: form[field],
+                value: presetText(field, form[field]),
                 idKey: config.idKey,
                 matchField: config.matchField,
                 contextFilter: contextFilterFor(field, form),
+                // Without race and gender a new name breaks the save of the NPC (backend checks both).
+                newEntryFields: newEntryFieldsFor(field, form),
             },
             PRESET_GATEWAY
         );

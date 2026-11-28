@@ -15,3 +15,6 @@ export const setQuestActive = (questId, active) => apiClient.put(`${QUESTS_PATH}
 export const completeQuest = (questId) => apiClient.put(`${QUESTS_PATH}/${questId}/complete`);
 
 export const reopenQuest = (questId) => apiClient.put(`${QUESTS_PATH}/${questId}/reopen`);
+
+/** Deletes the quest with its note; a following quest of a quest line keeps no link to it. */
+export const deleteQuest = (questId) => apiClient.delete(`${QUESTS_PATH}/${questId}`);

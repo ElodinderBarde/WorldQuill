@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.notes.usecase;
 
+import ch.Elodin.RealmQuill.slices.notes.entity.NoteKind;
+import ch.Elodin.RealmQuill.slices.notes.usecase.model.trash.TrashRequestDTO;
+
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
 import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
@@ -27,18 +30,23 @@ public class WorldNotesNoteInteractor {
     private final WorldNotesFolderGateway folderGateway;
     private final WorldNotesCategoryGateway categoryGateway;
     private final CurrentUserGateway currentUserGateway;
+    private final NotesTrashInteractor trashInteractor;
 
     public WorldNotesNoteInteractor(WorldNotesNoteGateway noteGateway,
                                     WorldNotesFolderGateway folderGateway,
                                     WorldNotesCategoryGateway categoryGateway,
-                                    CurrentUserGateway currentUserGateway) {
+                                    CurrentUserGateway currentUserGateway,
+                                    NotesTrashInteractor trashInteractor) {
         this.noteGateway = noteGateway;
         this.folderGateway = folderGateway;
         this.categoryGateway = categoryGateway;
         this.currentUserGateway = currentUserGateway;
+        this.trashInteractor = trashInteractor;
     }
 
-    public WorldNotesNote create(NoteWriteDTO request) {
+    /** The presenter builds the answer inside the transaction (the links of the note are loaded lazily). */
+    @Transactional
+    public <R> R create(NoteWriteDTO request, Function<WorldNotesNote, R> presenter) {
         final WorldNotesNote note = new WorldNotesNote();
         note.setTitle(request.title());
         note.setContent(request.content());
@@ -52,11 +60,11 @@ public class WorldNotesNoteInteractor {
         note.setCategory(request.categoryId() != null
                 ? categoryGateway.getById(request.categoryId())
                 : categoryGateway.findById(FALLBACK_CATEGORY_ID).orElse(null));
-        noteGateway.save(note);
-        return note;
+        return presenter.apply(noteGateway.save(note));
     }
 
-    public WorldNotesNote updateNote(Long id, NoteWriteDTO request) {
+    @Transactional
+    public <R> R updateNote(Long id, NoteWriteDTO request, Function<WorldNotesNote, R> presenter) {
         final WorldNotesNote note = findOwnNote(id);
         if (request.title() != null) {
             note.setTitle(request.title());
@@ -71,8 +79,7 @@ public class WorldNotesNoteInteractor {
             note.setCategory(categoryGateway.getById(request.categoryId()));
         }
         note.setUpdatedAt(Instant.now());
-        noteGateway.save(note);
-        return note;
+        return presenter.apply(noteGateway.save(note));
     }
 
     public List<WorldNotesNote> getAllInFolder(Long folderId) {
@@ -85,8 +92,15 @@ public class WorldNotesNoteInteractor {
         return noteGateway.findFreeNotesByUserId(currentUserGateway.currentUser().getId());
     }
 
+    /** A free note goes into the recycle bin; the note of an entity (NPC, shop ...) is deleted directly. */
+    @Transactional
     public void delete(Long id) {
-        noteGateway.delete(findOwnNote(id));
+        final WorldNotesNote note = findOwnNote(id);
+        if (note.getKind() == NoteKind.FREE) {
+            trashInteractor.moveToTrash(new TrashRequestDTO(List.of(), List.of(id)));
+        } else {
+            noteGateway.delete(note);
+        }
     }
 
     /** The presenter receives the new folder of the note (null when moved to the top level). */

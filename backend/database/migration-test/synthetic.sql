@@ -66,3 +66,7 @@ INSERT INTO shop_items (shop_ID, itemID, quantity) VALUES (1, 1, 3);
 INSERT INTO npc_stats (npc_id, strength, dexterity, constitution, intelligence, wisdom, charisma) VALUES (1, 12, 11, 10, 9, 8, 13);
 
 SET FOREIGN_KEY_CHECKS=1;
+
+-- V9: a value outside -100..100 is limited (old value stays in the history); old relation text becomes a relation.
+INSERT INTO reputation (id, faction, amount, location_id, fk_clan_id) VALUES (50, 'Alte Gilde', 250, NULL, 1);
+INSERT INTO reputation_conflict (source_clan_id, target_clan_id, conflict_type, notes) VALUES (1, 2, 'Krieg um den Hafen', NULL);

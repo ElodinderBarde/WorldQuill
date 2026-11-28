@@ -4,6 +4,7 @@ import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
+import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.clan.usecase.ClanGateway;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.entity.Stats;
@@ -41,6 +42,7 @@ import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.stream.Stream;
 
 @Service
@@ -62,8 +64,9 @@ public class NpcWriteInteractor {
         this.noteUpdater = noteUpdater;
     }
 
+    /** Returns the saved NPC, so that callers can link it (for example to generated relatives). */
     @Transactional
-    public void createNpc(NpcWriteDTO request) {
+    public Npc createNpc(NpcWriteDTO request) {
         final Npc npc = new Npc();
         setRequiredAttributes(npc, request);
         setOptionalAttributes(npc, request);
@@ -74,8 +77,9 @@ public class NpcWriteInteractor {
         if (hasShopRelation(request)) {
             savedNpc.setShop_relations_ID(catalog.<ShopRelations, Integer>gatewayFor(ShopRelations.class)
                     .save(buildShopRelation(request)));
-            npcGateway.save(savedNpc);
+            return npcGateway.save(savedNpc);
         }
+        return savedNpc;
     }
 
     /** Replaces all attributes; optional ids that do not exist clear the attribute. */
@@ -137,6 +141,7 @@ public class NpcWriteInteractor {
         final Firstname firstname = firstnameFor(request.getFirstnameId(), race, gender);
         final Lastname lastname = lastnameFor(request.getLastnameId(), race);
         final Level level = mandatory(Level.class, request.getLevelId(), "Level nicht gefunden: ");
+        requireFreeName(firstname, lastname);
         npc.setFirstname(firstname);
         npc.setLastname(lastname);
         npc.setRace(race);
@@ -145,6 +150,15 @@ public class NpcWriteInteractor {
         noteUpdater.write(npc, request.getNotes());
         npc.setNpc_age(request.getNpc_age());
         npc.setSymbol(request.getSymbol());
+        npc.setClan_position(request.getClan_position());
+    }
+
+    /** The database allows each name pair once per user; a clear message instead of a constraint error. */
+    private void requireFreeName(Firstname firstname, Lastname lastname) {
+        if (npcGateway.findUsedNames().contains(new NpcGateway.NameKey(firstname.getId(), lastname.getId()))) {
+            throw new IllegalArgumentException("Ein NPC mit dem Namen " + firstname.getFirstname() + " "
+                    + lastname.getLastname() + " existiert bereits.");
+        }
     }
 
     private Firstname firstnameFor(Integer firstnameId, Race race, Gender gender) {
@@ -152,10 +166,11 @@ public class NpcWriteInteractor {
             throw new IllegalArgumentException("Vorname darf nicht null sein.");
         }
         final Firstname firstname = mandatory(Firstname.class, firstnameId, "Vorname nicht gefunden: ");
-        if (!firstname.getRace().equals(race)) {
+        // Objects.equals: older names without race give a clear message instead of an error 500.
+        if (!Objects.equals(firstname.getRace(), race)) {
             throw new IllegalArgumentException("Vorname gehört nicht zur angegebenen Rasse.");
         }
-        if (!firstname.getGender().equals(gender)) {
+        if (!Objects.equals(firstname.getGender(), gender)) {
             throw new IllegalArgumentException("Vorname passt nicht zum angegebenen Geschlecht.");
         }
         return firstname;
@@ -166,7 +181,7 @@ public class NpcWriteInteractor {
             throw new IllegalArgumentException("Nachname darf nicht null sein.");
         }
         final Lastname lastname = mandatory(Lastname.class, lastnameId, "Nachname nicht gefunden: ");
-        if (!lastname.getRace().equals(race)) {
+        if (!Objects.equals(lastname.getRace(), race)) {
             throw new IllegalArgumentException("Nachname gehört nicht zur angegebenen Rasse.");
         }
         return lastname;
@@ -194,6 +209,9 @@ public class NpcWriteInteractor {
         catalog.resolveAndSet(request.getBackgroundId(), Background.class, npc::setBackground);
         catalog.resolveAndSet(request.getArmorId(), Armor.class, npc::setArmor_ID);
         catalog.resolveAndSet(request.getShopRelationsId(), ShopRelations.class, npc::setShop_relations_ID);
+        catalog.resolveAndSet(request.getClanId(), Clan.class, npc::setClan);
+        // Without campaign the NPC is missing in the World tree of its campaign.
+        catalog.resolveAndSet(request.getCampaignId(), Campaign.class, npc::setCampaign);
     }
 
     private boolean hasStats(NpcWriteDTO request) {

@@ -1,5 +1,11 @@
 package ch.Elodin.RealmQuill.slices.quest.usecase;
 
+import org.springframework.transaction.annotation.Transactional;
+
+import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
+
+import ch.Elodin.RealmQuill.slices.quest.entity.QuestNpc;
+
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.quest.entity.EnumQuest;
@@ -71,5 +77,20 @@ public class QuestInteractor {
 
     public void setActive(int id, Boolean active) {
         questGateway.modify(id, quest -> quest.setActive(active));
+    }
+
+    /** Deletes the quest with its NPC links and its note; a following quest of a quest line loses its link (FK). */
+    @Transactional
+    public void delete(int id) {
+        final Quest quest = questGateway.getById(id);
+        final EntityGateway<QuestNpc, Integer> questNpcGateway = gatewayCatalog.gatewayFor(QuestNpc.class);
+        questNpcGateway.findAll().stream()
+                .filter(link -> link.getQuest() != null && link.getQuest().getQuestID() == id)
+                .forEach(questNpcGateway::delete);
+        questGateway.findAll().stream()
+                .filter(other -> other.getPreviousQuest() != null && other.getPreviousQuest().getQuestID() == id)
+                .forEach(other -> other.setPreviousQuest(null));
+        noteUpdater.remove(quest);
+        questGateway.delete(quest);
     }
 }

@@ -18,4 +18,10 @@ public class EntityNoteUpdater {
         owner.setNoteId(noteWriter.save(owner.getNoteId(), owner.noteTitle(), content));
         owner.setNoteText(content);
     }
+
+    /** The entity is deleted: its note goes too (it would stay in the search otherwise). */
+    public void remove(NoteOwner owner) {
+        noteWriter.delete(owner.getNoteId());
+        owner.setNoteId(null);
+    }
 }

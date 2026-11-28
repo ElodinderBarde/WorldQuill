@@ -9,6 +9,9 @@ export const NODE_TYPE = {
     CLAN: 'CLAN',
     QUEST: 'QUEST',
     NPC: 'NPC',
+    // Own notes (folder tree of the notes area), shown below the campaign.
+    FOLDER: 'FOLDER',
+    NOTE: 'NOTE',
 };
 
 const TYPE_LABELS = {
@@ -19,10 +22,23 @@ const TYPE_LABELS = {
     [NODE_TYPE.CLAN]: 'Clan',
     [NODE_TYPE.QUEST]: 'Quest',
     [NODE_TYPE.NPC]: 'NPC',
+    [NODE_TYPE.FOLDER]: 'Ordner',
+    [NODE_TYPE.NOTE]: 'Notiz',
 };
 
-/** Entities with a note; groups and the campaign have none. */
-export const hasNoteSlot = (node) => node.type !== NODE_TYPE.GROUP && node.type !== NODE_TYPE.CAMPAIGN;
+const OWN_NOTES_TITLE = 'Eigene Notizen';
+// Name of the root folder that the notes area creates itself (NotesDefaults.USER_ROOT_LOOKUP_NAME).
+const TECHNICAL_ROOT_NAME = 'Root';
+
+/** Entities with a note; groups, the campaign and folders have none. */
+export const hasNoteSlot = (node) =>
+    node.type !== NODE_TYPE.GROUP && node.type !== NODE_TYPE.CAMPAIGN && node.type !== NODE_TYPE.FOLDER;
+
+/** Own notes and folders: they can be renamed, moved and deleted (recycle bin). */
+export const isOwnItem = (node) => node.type === NODE_TYPE.FOLDER || node.type === NODE_TYPE.NOTE;
+
+/** Rows shown in bold: everything that only structures the tree. */
+export const isContainer = (node) => node.type === NODE_TYPE.GROUP || node.type === NODE_TYPE.FOLDER;
 
 export const typeLabel = (type) => TYPE_LABELS[type] ?? '';
 
@@ -30,17 +46,102 @@ export const typeLabel = (type) => TYPE_LABELS[type] ?? '';
  * Adds a unique key to every node. Group names repeat ("Shops" in every settlement) and an NPC
  * appears several times (in its clan and in "Alle NPCs"), so the key contains the path.
  */
-export function toTreeViewModel(node, parentKey = '') {
+export function toTreeViewModel(node, parentKey = '', owner = null) {
     if (!node) return null;
     const ownKey = node.type === NODE_TYPE.GROUP ? `group:${node.name}` : `${node.type}:${node.id}`;
     const key = parentKey ? `${parentKey}/${ownKey}` : ownKey;
+    // owner: nearest entity above a group (settlement or campaign): new entries of the group belong to it.
+    const isGroup = node.type === NODE_TYPE.GROUP;
+    const childOwner = isGroup ? owner : { type: node.type, id: node.id };
     return {
         ...node,
         key,
-        children: (node.children ?? []).map((child) => toTreeViewModel(child, key)),
+        owner: isGroup ? owner : undefined,
+        children: (node.children ?? []).map((child) => toTreeViewModel(child, key, childOwner)),
     };
 }
 
 /** Number of entities below a group, shown behind the group name. */
 export const countEntities = (node) =>
     (node.children ?? []).reduce((sum, child) => sum + (child.type === NODE_TYPE.GROUP ? countEntities(child) : 1), 0);
+
+const byName = (left, right) => (left.name ?? '').localeCompare(right.name ?? '', 'de', { sensitivity: 'base' });
+
+/**
+ * Folder tree of the notes area (GET /api/folders/tree) as view model: folders first, then notes, each by name.
+ * folderPath: ids of the folder and of all folders above it (a folder cannot be moved into itself).
+ */
+export function toFolderViewModel(folder, parentPath = []) {
+    const isRoot = parentPath.length === 0;
+    const folderPath = [...parentPath, folder.id];
+    const name = isRoot && (!folder.name || folder.name === TECHNICAL_ROOT_NAME) ? OWN_NOTES_TITLE : folder.name;
+    return {
+        type: NODE_TYPE.FOLDER,
+        id: folder.id,
+        key: `folder:${folder.id}`,
+        name: name || 'Ordner',
+        isRoot,
+        folderPath,
+        children: [
+            ...(folder.children ?? []).map((child) => toFolderViewModel(child, folderPath)).sort(byName),
+            ...(folder.notes ?? []).map((note) => ({
+                type: NODE_TYPE.NOTE,
+                id: note.id,
+                key: `note:${note.id}`,
+                name: note.title,
+                noteId: note.id,
+                folderPath,
+                children: [],
+            })).sort(byName),
+        ],
+    };
+}
+
+/** All nodes by key (for the multiple selection). */
+export function indexByKey(nodes, index = new Map()) {
+    (nodes ?? []).forEach((node) => {
+        index.set(node.key, node);
+        indexByKey(node.children, index);
+    });
+    return index;
+}
+
+/** Ids of the own folders and notes among the nodes, for the recycle bin and for moving. */
+export function ownItemIds(nodes) {
+    return {
+        folderIds: nodes.filter((node) => node.type === NODE_TYPE.FOLDER && !node.isRoot).map((node) => node.id),
+        noteIds: nodes.filter((node) => node.type === NODE_TYPE.NOTE).map((node) => node.id),
+    };
+}
+
+/** A folder can take the items unless it is one of the moved folders or lies inside one of them. */
+export function canMoveInto(target, items) {
+    if (target?.type !== NODE_TYPE.FOLDER || items.length === 0) return false;
+    return items.every((item) => item.type !== NODE_TYPE.FOLDER || !target.folderPath.includes(item.id));
+}
+
+const PLACE_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.CAMPAIGN];
+const ENTRY_TARGETS = {
+    [NODE_TYPE.NPC]: [NODE_TYPE.SHOP, NODE_TYPE.CLAN],
+    [NODE_TYPE.SHOP]: PLACE_TYPES,
+    [NODE_TYPE.CLAN]: PLACE_TYPES,
+    [NODE_TYPE.QUEST]: PLACE_TYPES,
+};
+
+/** Entries that can be dragged to another place (same rules as WorldMoveRule in the backend). */
+export const isMovableEntry = (node) => Boolean(ENTRY_TARGETS[node.type]);
+
+/**
+ * New place of the dragged entries when they are dropped on the node, or null.
+ * A group stands for its owner when it holds entries of the same kind ("Shops" of a town -> the town,
+ * "Shops ohne Ort" -> the campaign = without settlement).
+ */
+export function entryMoveTarget(entries, target) {
+    if (!target || entries.length === 0) return null;
+    const type = entries[0].type;
+    if (entries.some((entry) => entry.type !== type) || !isMovableEntry(entries[0])) return null;
+    const place = target.type === NODE_TYPE.GROUP && target.childType === type && target.owner ? target.owner : target;
+    if (!ENTRY_TARGETS[type].includes(place.type)) return null;
+    if (entries.some((entry) => entry.type === place.type && entry.id === place.id)) return null;
+    return { parentType: place.type, parentId: place.id };
+}

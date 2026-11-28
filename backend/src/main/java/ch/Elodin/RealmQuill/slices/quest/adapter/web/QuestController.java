@@ -83,4 +83,10 @@ public class QuestController {
         questInteractor.setActive(id, body.get("active"));
         return ResponseEntity.ok().build();
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable int id) {
+        questInteractor.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

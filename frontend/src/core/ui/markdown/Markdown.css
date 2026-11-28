@@ -1,0 +1,370 @@
+/* Markdown editor and rendered Markdown. Colours only from the theme variables (core/ui/theme/theme.css). */
+
+.markdown-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+    min-height: 0;
+    height: 100%;
+}
+
+.markdown-editor__panes {
+    display: flex;
+    flex: 1;
+    gap: 1rem;
+    min-height: 0;
+}
+
+.markdown-editor__panes > * {
+    flex: 1 1 50%;
+    min-width: 0;
+}
+
+.markdown-editor__input {
+    position: relative;
+    display: flex;
+}
+
+.markdown-editor__input textarea {
+    flex: 1;
+    padding: 0.75rem;
+    resize: none;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    tab-size: 4;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.markdown-editor__panes > .md-view {
+    padding: 0 0.75rem;
+    border-left: 1px solid var(--rq-border-color);
+    overflow-y: auto;
+}
+
+.markdown-editor--read > .md-view {
+    height: 100%;
+    overflow-y: auto;
+}
+
+/* Toolbar */
+
+.md-toolbar-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.md-toolbar {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+}
+
+.md-toolbar__slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.md-toolbar__separator {
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--rq-border-color);
+}
+
+.md-toolbar__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 26px;
+    padding: 0;
+    background: var(--rq-button-bg-color);
+    color: var(--rq-button-text-color);
+    border: 1px solid var(--rq-button-border-color);
+    border-radius: var(--rq-radius);
+    cursor: pointer;
+}
+
+.md-toolbar__button:hover {
+    background: var(--rq-button-hover-bg-color);
+}
+
+.md-toolbar__toggle {
+    margin-left: auto;
+}
+
+/* Title suggestions after [[ */
+
+.md-suggestions {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 10;
+    min-width: 220px;
+    max-width: calc(100% - 16px);
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    background: var(--rq-surface-color);
+    border: 1px solid var(--rq-accent-color);
+    border-radius: var(--rq-radius);
+    box-shadow: var(--rq-shadow);
+}
+
+.md-suggestions button {
+    display: block;
+    width: 100%;
+    padding: 4px 10px;
+    background: none;
+    color: var(--rq-surface-text-color);
+    border: none;
+    border-radius: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.md-suggestions button.is-active {
+    background: var(--rq-row-selected-bg-color);
+}
+
+/* Rendered Markdown */
+
+.md-view {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.md-view h1,
+.md-view h2,
+.md-view h3 {
+    margin: 0.8em 0 0.4em;
+    line-height: 1.25;
+}
+
+.md-view h1 { font-size: 1.6em; border-bottom: 1px solid var(--rq-border-color); padding-bottom: 0.2em; }
+.md-view h2 { font-size: 1.35em; }
+.md-view h3 { font-size: 1.15em; }
+
+.md-view p,
+.md-view ul,
+.md-view ol,
+.md-view table,
+.md-view pre {
+    margin: 0.5em 0;
+}
+
+.md-view ul,
+.md-view ol {
+    padding-left: 1.6em;
+}
+
+.md-view ul { list-style: disc; }
+.md-view ol { list-style: decimal; }
+.md-view ul ul { list-style: circle; }
+
+.md-view li.task-list-item {
+    list-style: none;
+}
+
+.md-view li.task-list-item input {
+    margin: 0 0.4em 0 -1.3em;
+}
+
+.md-view blockquote {
+    margin: 0.5em 0;
+    padding: 0.2em 0.8em;
+    border-left: 3px solid var(--rq-accent-color);
+    color: var(--rq-text-muted-color);
+}
+
+.md-view code {
+    padding: 0.1em 0.3em;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.9em;
+    background: color-mix(in srgb, var(--rq-input-bg-color) 80%, var(--rq-accent-color));
+    border-radius: 4px;
+}
+
+.md-view pre {
+    padding: 0.7em 0.9em;
+    overflow-x: auto;
+    background: var(--rq-input-bg-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.md-view pre code {
+    padding: 0;
+    background: none;
+}
+
+.md-view table {
+    border-collapse: collapse;
+}
+
+.md-view th,
+.md-view td {
+    padding: 4px 8px;
+    border: 1px solid var(--rq-border-color);
+}
+
+.md-view th {
+    background: var(--rq-table-header-bg-color);
+}
+
+.md-view hr {
+    border: none;
+    border-top: 1px solid var(--rq-border-color);
+    margin: 1em 0;
+}
+
+.md-view a,
+.md-wiki-link {
+    color: var(--rq-accent-color);
+}
+
+.md-wiki-link {
+    display: inline;
+    padding: 0;
+    font: inherit;
+    background: none;
+    border: none;
+    border-radius: 0;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.md-wiki-link:hover {
+    text-decoration-style: solid;
+}
+
+/* Code colours (highlight.js classes), mixed from the theme colours. */
+.md-view .hljs-keyword,
+.md-view .hljs-built_in,
+.md-view .hljs-type { color: var(--rq-accent-color); }
+.md-view .hljs-string,
+.md-view .hljs-attr { color: var(--rq-success-color); }
+.md-view .hljs-number,
+.md-view .hljs-literal { color: var(--rq-danger-color); }
+.md-view .hljs-comment { color: var(--rq-text-muted-color); font-style: italic; }
+.md-view .hljs-title,
+.md-view .hljs-function { font-weight: bold; }
+
+/* Callouts: > [!typ] Titel */
+
+.md-callout {
+    margin: 0.6em 0;
+    padding: 0.4em 0.8em;
+    border-left: 4px solid var(--md-callout-color);
+    border-radius: var(--rq-radius);
+    background: color-mix(in srgb, var(--md-callout-color) 12%, transparent);
+}
+
+.md-callout > :last-child {
+    margin-bottom: 0.2em;
+}
+
+.md-callout__title {
+    font-weight: bold;
+    color: var(--md-callout-color);
+}
+
+.md-callout--note { --md-callout-color: var(--rq-accent-color); }
+.md-callout--success { --md-callout-color: var(--rq-success-color); }
+.md-callout--warning { --md-callout-color: color-mix(in srgb, var(--rq-danger-color) 50%, var(--rq-success-color)); }
+.md-callout--danger { --md-callout-color: var(--rq-danger-color); }
+.md-callout--quote { --md-callout-color: var(--rq-text-muted-color); }
+
+/* Parchment scroll (read view) */
+
+.md-parchment {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    padding: 0 6px;
+}
+
+.md-parchment__roller {
+    flex: 0 0 auto;
+    height: 16px;
+    margin: 0 -6px;
+    border-radius: 8px;
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--rq-parchment-roller-color) 70%, white),
+        var(--rq-parchment-roller-color) 45%,
+        color-mix(in srgb, var(--rq-parchment-roller-color) 60%, black)
+    );
+    box-shadow: var(--rq-shadow);
+    position: relative;
+    z-index: 1;
+}
+
+.md-parchment__sheet {
+    /* The grid row grows from 0fr to 1fr: the unroll time does not depend on the length of the note. */
+    display: grid;
+    grid-template-rows: 1fr;
+    flex: 0 1 auto;
+    min-height: 0;
+    color: var(--rq-parchment-text-color);
+    color-scheme: light;
+    accent-color: var(--rq-parchment-link-color);
+    background:
+        radial-gradient(ellipse at center, transparent 55%, color-mix(in srgb, var(--rq-parchment-edge-color) 45%, transparent) 100%),
+        var(--rq-parchment-bg-color);
+    box-shadow: inset 0 8px 10px -8px rgba(0, 0, 0, 0.5), inset 0 -8px 10px -8px rgba(0, 0, 0, 0.5);
+    animation: md-parchment-unroll 1.2s ease-in-out both;
+}
+
+.md-parchment__sheet > .md-view {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.4rem 1.4rem;
+}
+
+.md-parchment .md-view blockquote,
+.md-parchment .hljs-comment {
+    color: color-mix(in srgb, var(--rq-parchment-text-color) 70%, transparent);
+}
+
+.md-parchment .md-view code,
+.md-parchment .md-view pre {
+    background: color-mix(in srgb, var(--rq-parchment-bg-color) 85%, black);
+    color: var(--rq-parchment-text-color);
+}
+
+.md-parchment .md-view th {
+    background: color-mix(in srgb, var(--rq-parchment-bg-color) 80%, var(--rq-parchment-edge-color));
+}
+
+.md-parchment .md-view a,
+.md-parchment .md-wiki-link {
+    color: var(--rq-parchment-link-color);
+}
+
+@keyframes md-parchment-unroll {
+    from { grid-template-rows: 0fr; }
+    to { grid-template-rows: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .md-parchment__sheet {
+        animation: none;
+    }
+}
+
+.md-empty {
+    margin: 0.5rem 0;
+    font-style: italic;
+    color: var(--rq-text-muted-color);
+}

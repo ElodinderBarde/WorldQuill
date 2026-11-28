@@ -19,11 +19,15 @@ function nameCandidates(entry, matchField) {
 const extractId = (entry, idKey) => entry?.[idKey] ?? entry?.id ?? entry?.ID ?? null;
 
 /**
- * @param {{ resource, value, idKey, matchField, contextFilter? }} request
+ * @param {{ resource, value, idKey, matchField, contextFilter?, newEntryFields? }} request
+ *        newEntryFields: further values of a new entry, for example the race of a new last name
  * @param {{ getEntries: (resource) => Promise<Array>, createEntry: (resource, entry) => Promise<object> }} gateway
  * @returns {Promise<number|null>} null for empty text
  */
-export async function resolveOrCreateId({ resource, value, idKey, matchField, contextFilter }, { getEntries, createEntry }) {
+export async function resolveOrCreateId(
+    { resource, value, idKey, matchField, contextFilter, newEntryFields = {} },
+    { getEntries, createEntry }
+) {
     if (!value || !value.trim()) return null;
 
     const expected = normalize(value);
@@ -42,7 +46,7 @@ export async function resolveOrCreateId({ resource, value, idKey, matchField, co
         return fallbackId;
     }
 
-    const created = await createEntry(resource, { [matchField]: value });
+    const created = await createEntry(resource, { ...newEntryFields, [matchField]: value });
     const createdId = extractId(created, idKey);
     if (createdId == null) {
         throw new Error(`API ${resource} returned no ${idKey}. Response: ${JSON.stringify(created)}`);

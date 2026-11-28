@@ -39,8 +39,8 @@ function buildUrl(path, query) {
     return queryString ? `${url}?${queryString}` : url;
 }
 
-function buildHeaders(hasBody, auth) {
-    const headers = {};
+function buildHeaders(hasBody, auth, extraHeaders = {}) {
+    const headers = { ...extraHeaders };
     if (hasBody) headers['Content-Type'] = 'application/json';
 
     const token = auth ? authConfiguration.getToken() : null;
@@ -61,6 +61,8 @@ async function readErrorMessage(response) {
 
 async function readBody(response, responseType) {
     if (response.status === HTTP_NO_CONTENT) return null;
+    // Files (PDF, images): the caller makes an object URL from the blob.
+    if (responseType === 'blob') return response.blob();
 
     const text = await response.text();
     if (responseType === 'text') return text;
@@ -79,22 +81,25 @@ function createTimeoutSignal(timeoutMs) {
  * @param {string} method HTTP method
  * @param {string} path backend path, starts with '/api'
  * @param {object} options
- *   body: request body, sent as JSON
+ *   body: request body, sent as JSON; a FormData body (file upload) is sent as multipart form
  *   query: object, sent as query string (undefined values are skipped)
  *   responseType: 'json' (default) or 'text'
  *   auth: sends the bearer token of the registered auth source (default true; the backend decides
  *         with its login switch whether the token is required)
  *   timeoutMs: aborts the request after this time
+ *   headers: further request headers (e.g. the token of the chat)
  */
-async function request(method, path, { body, query, responseType = 'json', auth = true, timeoutMs } = {}) {
+async function request(method, path, { body, query, responseType = 'json', auth = true, timeoutMs, headers } = {}) {
     const hasBody = body !== undefined;
+    // The browser sets the multipart content type with its boundary itself.
+    const isForm = body instanceof FormData;
     const timeout = createTimeoutSignal(timeoutMs);
 
     try {
         const response = await fetch(buildUrl(path, query), {
             method,
-            headers: buildHeaders(hasBody, auth),
-            body: hasBody ? JSON.stringify(body) : undefined,
+            headers: buildHeaders(hasBody && !isForm, auth, headers),
+            body: isForm ? body : hasBody ? JSON.stringify(body) : undefined,
             signal: timeout.signal,
         });
 

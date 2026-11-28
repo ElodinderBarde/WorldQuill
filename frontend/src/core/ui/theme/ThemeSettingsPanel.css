@@ -59,3 +59,35 @@
 .theme-message {
     color: var(--rq-text-muted-color);
 }
+
+.theme-choice select {
+    width: 100%;
+    margin-bottom: 0.4rem;
+}
+
+.theme-group {
+    margin: 0.4rem 0;
+    border-top: 1px solid var(--rq-border-color);
+    padding-top: 0.3rem;
+}
+
+.theme-group summary {
+    cursor: pointer;
+    font-weight: bold;
+    padding: 0.2rem 0;
+}
+
+.theme-field-block {
+    margin-bottom: 0.4rem;
+}
+
+.theme-field-block .theme-field {
+    margin-bottom: 0;
+}
+
+.theme-hint {
+    display: block;
+    margin-left: 9.5rem;
+    font-size: 0.75em;
+    color: var(--rq-text-muted-color);
+}

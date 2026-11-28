@@ -24,7 +24,6 @@ export default function MonsterBoardPage() {
                 loading={board.loading}
                 error={board.error}
             />
-
             {pdf.isOpen && <PdfViewer monster={pdf.pdfMonster} onClose={pdf.close} />}
         </>
     );

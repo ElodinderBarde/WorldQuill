@@ -1,11 +1,21 @@
 package ch.Elodin.RealmQuill.slices.family.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.random.RandomSelector;
 import ch.Elodin.RealmQuill.slices.family.entity.FamilyRelation;
 import ch.Elodin.RealmQuill.slices.family.entity.RelationType;
+import ch.Elodin.RealmQuill.slices.family.usecase.RelativeAgeRule.AgeRange;
+import ch.Elodin.RealmQuill.slices.family.usecase.model.GeneratedRelative;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Lastname;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Race;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.RaceAges;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGateway;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGateway.NameKey;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGeneratorInteractor;
+import ch.Elodin.RealmQuill.slices.npc.usecase.StatsGateway;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 @Service
 public class FamilyTreeInteractor {
@@ -31,36 +43,67 @@ public class FamilyTreeInteractor {
     private static final Set<RelationType> SINGULAR_ROLES = EnumSet.of(RelationType.PARTNER);
     private static final int ATTEMPTS_PER_MEMBER = 5;
 
-    private final NpcGeneratorInteractor npcGenerator;
-    private final NpcGateway npcGateway;
-    private final FamilyRelationGateway relationGateway;
-    private final RandomSelector randomSelector;
-
-    public FamilyTreeInteractor(NpcGeneratorInteractor npcGenerator, NpcGateway npcGateway,
-                                FamilyRelationGateway relationGateway, RandomSelector randomSelector) {
-        this.npcGenerator = npcGenerator;
-        this.npcGateway = npcGateway;
-        this.relationGateway = relationGateway;
-        this.randomSelector = randomSelector;
+    /** Values that every relative takes over from the source NPC. */
+    private record FamilySource(Race race, Lastname lastname, int age) {
     }
 
-    /** Generates relatives with the race and last name of the NPC and saves both directions. */
+    private record PlannedRelative(RelationType role, AgeRange ageRange) {
+    }
+
+    private final NpcGeneratorInteractor npcGenerator;
+    private final NpcGateway npcGateway;
+    private final StatsGateway statsGateway;
+    private final FamilyRelationGateway relationGateway;
+    private final EntityGatewayCatalog catalog;
+    private final RandomSelector randomSelector;
+    private final RelativeAgeRule ageRule;
+
+    public FamilyTreeInteractor(NpcGeneratorInteractor npcGenerator, NpcGateway npcGateway, StatsGateway statsGateway,
+                                FamilyRelationGateway relationGateway, EntityGatewayCatalog catalog,
+                                RandomSelector randomSelector, RelativeAgeRule ageRule) {
+        this.npcGenerator = npcGenerator;
+        this.npcGateway = npcGateway;
+        this.statsGateway = statsGateway;
+        this.relationGateway = relationGateway;
+        this.catalog = catalog;
+        this.randomSelector = randomSelector;
+        this.ageRule = ageRule;
+    }
+
+    /** Relatives of a generated, not yet saved NPC. Nothing is saved. */
+    public List<GeneratedRelative> previewFamily(NpcWriteDTO sourceDraft, int memberCount) {
+        final Race race = catalog.<Race, Integer>findById(Race.class, sourceDraft.getRaceId())
+                .orElseThrow(() -> new IllegalArgumentException("Volk nicht gefunden: " + sourceDraft.getRaceId()));
+        final Lastname lastname = sourceDraft.getLastnameId() == null ? null
+                : catalog.<Lastname, Integer>findById(Lastname.class, sourceDraft.getLastnameId()).orElse(null);
+        // The source NPC is not saved yet: its name must be kept free for it.
+        final Set<NameKey> reservedNames = sourceDraft.getFirstnameId() != null && sourceDraft.getLastnameId() != null
+                ? Set.of(new NameKey(sourceDraft.getFirstnameId(), sourceDraft.getLastnameId()))
+                : Set.of();
+        return generateRelatives(new FamilySource(race, lastname, ageOrAdult(sourceDraft.getNpc_age(), race)),
+                memberCount, reservedNames);
+    }
+
+    /** Generates relatives with the race and last name of a saved NPC and saves both directions. */
     @Transactional
     public List<FamilyRelation> generateFamilyFor(int sourceNpcId, int memberCount) {
         final Npc sourceNpc = npcGateway.getById(sourceNpcId);
-        final Set<RelationType> usedSingularRoles = EnumSet.noneOf(RelationType.class);
-        final List<FamilyRelation> result = new ArrayList<>();
-        for (int attempt = 0; result.size() < memberCount && attempt < memberCount * ATTEMPTS_PER_MEMBER; ++attempt) {
-            final RelationType role = randomSelector.pickOne(WEIGHTED_ROLES).orElseThrow();
-            if (usedSingularRoles.contains(role)) {
-                continue;
-            }
-            result.add(createRelative(sourceNpc, role));
-            if (SINGULAR_ROLES.contains(role)) {
-                usedSingularRoles.add(role);
-            }
-        }
-        return result;
+        final FamilySource source = new FamilySource(sourceNpc.getRace(), sourceNpc.getLastname(),
+                ageOrAdult(sourceNpc.getNpc_age(), sourceNpc.getRace()));
+        return generateRelatives(source, memberCount, Set.of()).stream()
+                .map(relative -> link(sourceNpc, saveProfile(relative.relative()), relative.role()))
+                .toList();
+    }
+
+    /**
+     * Saves the relation in both directions: the relative has the role for the source NPC,
+     * and the source NPC has the inverse role for the relative.
+     */
+    @Transactional
+    public FamilyRelation link(Npc sourceNpc, Npc relative, RelationType role) {
+        saveRelation(sourceNpc, relative, role);
+        saveRelation(relative, sourceNpc, role.inverse());
+        return relation(sourceNpc, relative, role);
     }
 
     public List<FamilyRelation> getFamilyTree(int npcId) {
@@ -71,14 +114,56 @@ public class FamilyTreeInteractor {
         relationGateway.deleteAll(relationGateway.findBySourceNpc(npcGateway.getById(npcId)));
     }
 
-    private FamilyRelation createRelative(Npc sourceNpc, RelationType role) {
-        final Npc relative = npcGenerator.generateRandomNpc();
-        relative.setRace(sourceNpc.getRace());
-        relative.setLastname(sourceNpc.getLastname());
-        final Npc savedRelative = npcGateway.save(relative);
-        saveRelation(sourceNpc, savedRelative, role);
-        saveRelation(savedRelative, sourceNpc, role.inverse());
-        return relation(sourceNpc, savedRelative, role);
+    private List<GeneratedRelative> generateRelatives(FamilySource source, int memberCount, Set<NameKey> reservedNames) {
+        final List<PlannedRelative> plan = planRelatives(source, memberCount);
+        final List<Optional<NpcProfile>> relatives = npcGenerator.generateRelatives(plan.stream()
+                .map(planned -> fixedValuesOfRelative(source, planned.ageRange()))
+                .toList(), source.lastname() == null ? null : source.lastname().getId(), reservedNames);
+        // Relatives without a free name are left out; the others still form the family.
+        return IntStream.range(0, plan.size())
+                .filter(index -> relatives.get(index).isPresent())
+                .mapToObj(index -> new GeneratedRelative(plan.get(index).role(), relatives.get(index).orElseThrow()))
+                .toList();
+    }
+
+    /** Random roles; a role without a possible age (child of a young NPC) and a second partner are skipped. */
+    private List<PlannedRelative> planRelatives(FamilySource source, int memberCount) {
+        final RaceAges ages = RaceAges.of(source.race());
+        final Set<RelationType> usedSingularRoles = EnumSet.noneOf(RelationType.class);
+        final List<PlannedRelative> plan = new ArrayList<>();
+        for (int attempt = 0; plan.size() < memberCount && attempt < memberCount * ATTEMPTS_PER_MEMBER; ++attempt) {
+            final RelationType role = randomSelector.pickOne(WEIGHTED_ROLES).orElseThrow();
+            final Optional<AgeRange> ageRange = ageRule.rangeFor(role, source.age(), ages);
+            if (usedSingularRoles.contains(role) || ageRange.isEmpty()) {
+                continue;
+            }
+            plan.add(new PlannedRelative(role, ageRange.get()));
+            if (SINGULAR_ROLES.contains(role)) {
+                usedSingularRoles.add(role);
+            }
+        }
+        return plan;
+    }
+
+    private NpcWriteDTO fixedValuesOfRelative(FamilySource source, AgeRange ageRange) {
+        final NpcWriteDTO fixed = new NpcWriteDTO();
+        fixed.setRaceId(source.race().getId());
+        // The family last name is preferred by generateRelatives, not fixed: no limit for the family size.
+        fixed.setNpc_age(randomSelector.between(ageRange.min(), ageRange.max()));
+        return fixed;
+    }
+
+    private int ageOrAdult(Integer age, Race race) {
+        return age != null ? age : RaceAges.of(race).adultAge();
+    }
+
+    private Npc saveProfile(NpcProfile profile) {
+        final Npc saved = npcGateway.save(profile.npc());
+        if (profile.stats() != null) {
+            profile.stats().setNpc(saved);
+            statsGateway.save(profile.stats());
+        }
+        return saved;
     }
 
     private void saveRelation(Npc source, Npc related, RelationType type) {

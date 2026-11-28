@@ -6,6 +6,7 @@ import LogoutButton from '@/slices/auth/ui/LogoutButton.jsx';
 import ThemeProvider from '@/core/ui/theme/ThemeProvider.jsx';
 import SettingsMenu from '@/core/ui/settings/SettingsMenu.jsx';
 import { authRoutes } from '@/slices/auth/comproot/routes.jsx';
+import { chatPublicRoutes } from '@/slices/chat/comproot/routes.jsx';
 import { NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
 
@@ -25,7 +26,7 @@ export default function App() {
             <AuthProvider>
                 <BrowserRouter>
                     <Routes>
-                        {authRoutes.map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
+                        {[...authRoutes, ...chatPublicRoutes].map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
                         <Route element={<AppLayout />}>
                             {APP_ROUTES.map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
                         </Route>

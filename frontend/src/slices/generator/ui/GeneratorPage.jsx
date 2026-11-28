@@ -1,13 +1,11 @@
 import { useRef } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { useGridStack } from '@/core/ui/layout/useGridStack.js';
-import { FAMILY_PLACEHOLDER, useNpcGenerator } from '../usecase/useNpcGenerator.js';
+import { useNpcGenerator } from '../usecase/useNpcGenerator.js';
 import GeneratorOptions from './GeneratorOptions.jsx';
 import GeneratedNpcPreview from './GeneratedNpcPreview.jsx';
 import FamilyView from './FamilyView.jsx';
-
-// Buttons without function yet (TODO in the original page).
-const notImplemented = () => {};
+import './Generator.css';
 
 export default function GeneratorPage() {
     const gridRef = useRef(null);
@@ -16,21 +14,16 @@ export default function GeneratorPage() {
 
     return (
         <div ref={gridRef} className="grid-stack">
-            <GridItem id="customizable" x="0" y="0" w="6" h="3">
-                <GeneratorOptions onGenerate={notImplemented} />
+            <GridItem id="customizable" x="0" y="0" w="7" h="5">
+                <GeneratorOptions generator={generator} />
             </GridItem>
 
-            <GridItem id="npcPreview" x="6" y="0" w="6" h="8">
-                <GeneratedNpcPreview
-                    npc={generator.generatedNpc}
-                    imageUrl={generator.imageUrl}
-                    onRegenerate={notImplemented}
-                    onSave={notImplemented}
-                />
+            <GridItem id="npcPreview" x="7" y="0" w="5" h="10">
+                <GeneratedNpcPreview generator={generator} />
             </GridItem>
 
-            <GridItem id="familyPreview" x="0" y="3" w="6" h="5">
-                <FamilyView familyData={FAMILY_PLACEHOLDER} treeImageUrl={null} onRegenerate={notImplemented} onSave={notImplemented} />
+            <GridItem id="familyPreview" x="0" y="5" w="7" h="7">
+                <FamilyView generator={generator} />
             </GridItem>
         </div>
     );

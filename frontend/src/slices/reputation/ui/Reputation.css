@@ -1,0 +1,207 @@
+/* Reputation page. Colours only from the theme variables (core/ui/theme/theme.css). */
+
+.reputation-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    overflow: auto;
+    font-size: 14px;
+}
+
+.reputation-panel h2,
+.reputation-panel h3 {
+    margin: 0;
+}
+
+.reputation-panel__hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.reputation-panel__status {
+    margin: 0;
+    font-size: 13px;
+    color: var(--rq-success-color);
+}
+
+.reputation-panel__status--error {
+    color: var(--rq-danger-color);
+}
+
+/* Tier colours: from the danger colour over neutral to the success colour. */
+.reputation-tier--hated { background: var(--rq-danger-color); color: var(--rq-accent-text-color); }
+.reputation-tier--hostile { background: color-mix(in srgb, var(--rq-danger-color) 45%, transparent); }
+.reputation-tier--neutral { background: var(--rq-input-bg-color); }
+.reputation-tier--friendly { background: color-mix(in srgb, var(--rq-success-color) 35%, transparent); }
+.reputation-tier--honored { background: color-mix(in srgb, var(--rq-success-color) 65%, transparent); }
+.reputation-tier--revered { background: var(--rq-success-color); color: var(--rq-accent-text-color); }
+
+/* Matrix */
+
+.reputation-matrix {
+    border-collapse: collapse;
+}
+
+.reputation-matrix th,
+.reputation-matrix td {
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--rq-border-color);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.reputation-matrix thead th {
+    position: sticky;
+    top: 0;
+    background: var(--rq-table-header-bg-color);
+    color: var(--rq-text-muted-color);
+}
+
+.reputation-matrix tbody th {
+    text-align: left;
+}
+
+.reputation-matrix__legacy {
+    font-style: italic;
+    color: var(--rq-text-muted-color);
+}
+
+.reputation-cell {
+    min-width: 52px;
+    padding: 4px 8px;
+    color: var(--rq-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    cursor: pointer;
+}
+
+.reputation-cell--empty {
+    background: transparent;
+    color: var(--rq-text-muted-color);
+}
+
+.reputation-cell--selected {
+    outline: 2px solid var(--rq-accent-color);
+    outline-offset: 1px;
+}
+
+.reputation-badge {
+    padding: 1px 6px;
+    border-radius: var(--rq-radius);
+    font-size: 12px;
+}
+
+/* Change */
+
+.reputation-change {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.reputation-change__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.reputation-change__quick input {
+    width: 70px;
+}
+
+.reputation-change__active {
+    border-color: var(--rq-accent-color);
+    color: var(--rq-accent-color);
+}
+
+.reputation-change input[type="text"],
+.reputation-change__quick input,
+.reputation-relations select,
+.reputation-relations input {
+    padding: 3px 5px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.reputation-change__spread {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.reputation-change__apply {
+    align-self: flex-start;
+    border-color: var(--rq-success-color);
+    color: var(--rq-success-color);
+}
+
+.reputation-effects {
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.reputation-effects caption {
+    text-align: left;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.reputation-effects td {
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+/* History */
+
+.reputation-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+.reputation-history li {
+    display: grid;
+    grid-template-columns: 44px 52px 1fr auto;
+    gap: 6px;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.reputation-history__spread {
+    color: var(--rq-text-muted-color);
+}
+
+.reputation-history__change {
+    font-weight: bold;
+}
+
+.reputation-history time {
+    font-size: 11px;
+    color: var(--rq-text-muted-color);
+}
+
+/* Relations */
+
+.reputation-relations table {
+    border-collapse: collapse;
+    margin-bottom: 8px;
+}
+
+.reputation-relations td {
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.reputation-relations__add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}

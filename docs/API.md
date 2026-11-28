@@ -33,10 +33,117 @@ Das Frontend laedt die naechste Seite beim Scrollen (`usePagedResource`, `LoadMo
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/world/campaigns/{campaignId}/tree` | Baum der Kampagne: `{ type, id, name, noteId, children }`; type = GROUP, CAMPAIGN, CITY, VILLAGE, SHOP, CLAN, QUEST, NPC |
+| `GET /api/world/campaigns/{campaignId}/tree` | Baum der Kampagne: `{ type, id, name, noteId, children }`; type = GROUP, CAMPAIGN, CITY, VILLAGE, SHOP, CLAN, QUEST, NPC. Gruppen haben `childType` (Art der Eintraege), Shops `subtype` (Shop-Typ), Quests `subtype` (Position in der Questreihe, z. B. "Auftakt 2/5"). Unter "Alle Quests" stehen Questreihen als Gruppe `Questreihe: <erste Quest>` (`subtype` QUEST_LINE) in ihrer Reihenfolge. Gruppen: Ortschaften, Alle Quests (alle Quests der Kampagne, zusaetzlich zu den Quests je Ort), Shops/Clans ohne Ort, Alle NPCs |
+| `POST /api/world/campaigns/{campaignId}/entries` | Neuer Eintrag nur mit Namen: Body `{ type: CITY/VILLAGE/SHOP/CLAN/QUEST, name, parentType, parentId }` (Ortschaft eines Shops, Clans oder einer Quest; ohne = ohne Ort). Antwort: neuer Knoten. Name max. 50 Zeichen; Stadt, Dorf und Clan je Benutzer eindeutig (400) |
+| `PUT /api/world/campaigns/{campaignId}/entries/{type}/{id}/parent` | Neuer Platz (Drag and Drop): NPC -> SHOP (arbeitet dort) oder CLAN (Mitglied); SHOP/CLAN/QUEST -> CITY/VILLAGE oder CAMPAIGN (ohne Ort). Body `{ parentType, parentId }`, 204; andere Kombination 400 |
+| `GET /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Steckbrief ueber der Notiz (type = npc, shop, clan, quest, city, village): `{ type, id, fields: [{ key, label, kind: TEXT/NUMBER/SELECT/READONLY, value, options }] }`. NPC: Volk, Geschlecht, Klasse (lesen), Alter, Clan, Rolle im Clan, Arbeitsort; Shop: Typ, Ort; Clan: Ort, Familienclan; Quest: Status, aktiv, Ort, Belohnung, vorherige Quest; Stadt/Dorf: Regierungsform, Ansehen |
+| `PATCH /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Body `{ key: value }` der geaenderten Felder (`""` = leer); Antwort: neuer Steckbrief. Unbekanntes Feld, Kreis in der Questreihe: 400 |
+| `PUT /api/world/campaigns/{campaignId}/quest-lines` | Reihenfolge einer Questreihe: Body `{ questIds }` (mind. 2), jede Quest bekommt die vorherige als `previous_quest_id`; 204 |
 | `PUT /api/world/{type}/{id}/note` | Notiz einer Entitaet anlegen oder aendern (type = city, village, shop, clan, quest, npc); Body `{ "notes": "..." }`, Antwort `{ "noteId": ... }` |
 | `GET /api/notes/search?q=` | Alle Notizen des Benutzers (frei und von Entitaeten), deren Titel oder Text `q` enthaelt (ab 2 Zeichen, max. 50) |
 | `GET /api/notes/{id}/backlinks` | Notizen, die mit `[[Titel]]` auf diese Notiz verweisen |
+
+## Quests
+
+`DELETE /api/quests/{id}`: entfernt die Quest mit ihren NPC-Verknuepfungen und ihrer Notiz; eine folgende Quest
+einer Questreihe verliert nur den Verweis (204).
+
+## Quellbuecher (Monster)
+
+Eigene PDF-Kopien der Quellbuecher liegen im Ordner `app.source-books.directory` (Standard `./data/source-books`,
+Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`); Dateiname = Name der Quelle + `.pdf` (Gross/Klein egal).
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/monsters/source-books` | `{ books, location }` |
+| `GET /api/monsters/source-books/{name}` | PDF (application/pdf); fehlt die Datei: 404 |
+
+## Papierkorb der Notizen
+
+Geloeschte freie Notizen und Ordner (mit Inhalt) bleiben 24 Stunden erhalten (`app.notes.trash-retention`).
+`DELETE /api/notes/{id}` und `DELETE /api/folders/{id}` legen freie Notizen und Ordner ebenfalls in den Papierkorb;
+die Notiz einer Entitaet wird direkt geloescht. Der Hauptordner (ohne Elternordner) laesst sich nicht loeschen (400).
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/notes-trash` | Eintraege `{ id, itemType: FOLDER/NOTE, title, noteCount, deletedAt, expiresAt }`, neueste zuerst |
+| `POST /api/notes-trash` | Body `{ folderIds, noteIds }` (Mehrfachauswahl): in den Papierkorb; Inhalt eines gewaehlten Ordners bekommt keinen eigenen Eintrag. Antwort `{ moved }` |
+| `POST /api/notes-trash/{id}/restore` | Wiederherstellen in den alten Ordner (fehlt er: Hauptordner). Antwort `{ itemType, id, folderId }` |
+| `DELETE /api/notes-trash/{id}` | Endgueltig loeschen (204) |
+
+## NPC-Generator
+
+Vorschauen speichern nichts. Erst `POST /api/npc-generator/npcs` speichert den bestaetigten NPC, seine Verwandten
+und beide Richtungen jeder Beziehung in einer Transaktion.
+
+| Endpunkt | Zweck |
+|---|---|
+| `POST /api/npc-generator/previews` | Body: `NpcWriteDTO` mit den festen Werten (alle anderen Felder `null` = zufaellig). Antwort `{ npc: NpcReadDTO, draft: NpcWriteDTO, portraitPrompt }` |
+| `POST /api/npc-generator/family-previews` | Body `{ source: draft, memberCount }` (1 bis 20). Antwort `[{ relationType, npc, draft }]`; relationType = Rolle des Verwandten fuer den NPC |
+| `POST /api/npc-generator/npcs` | Body `{ npc: draft, family: [{ relationType, npc: draft }] }`. Antwort: gespeicherter NPC (`NpcReadDTO`) |
+| `GET /api/npc-generator/portraits/config` | `{ available }`: ist ein KI-Bildgenerator konfiguriert (`PORTRAIT_PROVIDER`) |
+| `POST /api/npc-generator/portraits` | Body `{ prompt }` (max. 1000 Zeichen). Antwort `{ imageDataUrl }`; 503 ohne Anbieter |
+
+Regeln: Namen passen zu Volk und Geschlecht; ein fester Vorname bestimmt Volk und Geschlecht. Jedes Paar aus Vor-
+und Nachname gibt es je Benutzer nur einmal (Unique Key `uq_npc_owner_name`); der Generator waehlt nur freie Paare.
+Verwandte uebernehmen Volk und Nachname; ihr Alter folgt der Rolle (`RelativeAgeRule`). Ein `symbol` setzt nur der Benutzer.
+
+## Spieler (Charaktere des DM)
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/player-characters` | Alle Charaktere des Benutzers mit Aktionen |
+| `GET /api/player-characters/{id}` | Ein Charakter |
+| `POST /api/player-characters/imports/pdf` | Multipart-Feld `file`: Charakterbogen-PDF von D&D Beyond. Gleicher Name aus PDF = Aktualisierung |
+| `POST /api/player-characters/imports/dndbeyond` | Body `{ url }`: Link auf einen oeffentlichen Charakter. Gleicher Link = Aktualisierung; 502, wenn D&D Beyond nicht liefert |
+| `POST /api/player-characters/{id}/refresh` | Charakter erneut ueber den gespeicherten Link laden (nur D&D Beyond) |
+| `PUT /api/player-characters/{id}/hit-points` | Body `{ current, temporary }`: Trefferpunkte durch den DM |
+| `DELETE /api/player-characters/{id}` | Charakter entfernen |
+
+Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemeinsamen Nachschlagetabellen;
+`character-name-aliases.properties` uebersetzt englische Namen, ein unbekannter Name erweitert die Tabelle.
+
+## Partys, Geldboerse, Inventar
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET/POST /api/parties`, `PUT/DELETE /api/parties/{id}` | Partys (Body `{ name }`); Aufloesen laesst die Spieler bestehen, loescht das Gruppeninventar |
+| `PUT /api/parties/{id}/purse` | Gruppenkasse `{ copper, silver, electrum, gold, platinum }` |
+| `POST /api/parties/{id}/refresh` | Alle Mitglieder mit D&D-Beyond-Link neu laden; Antwort je Mitglied `{ characterId, characterName, ok, message }` |
+| `PUT /api/player-characters/{id}/party` | `{ partyId }` (null = keine Party) |
+| `PATCH /api/player-characters/{id}/player-name` | `{ playerName }`; leer = Name aus dem Bogen beim naechsten Import |
+| `PUT /api/player-characters/{id}/purse` | Geldboerse des Charakters |
+| `GET /api/inventory-items?playerCharacterId=` oder `?partyId=` | Inventar |
+| `POST /api/inventory-items` | `{ playerCharacterId oder partyId, itemId oder customName, quantity, note }`; gleiches Katalog-Item: Menge addiert |
+| `PUT /api/inventory-items/{id}/quantity` | `{ quantity }`; 0 entfernt (204) |
+| `PUT /api/inventory-items/{id}/holder` | `{ playerCharacterId }` oder `{ partyId }`: Eintrag weitergeben |
+| `DELETE /api/inventory-items/{id}` | Entfernen |
+
+## Spiel-Chat
+
+Siehe `docs/CHAT.md` (oeffentliche Pfade `/api/chat/public/**` mit Token, Raeume des DM unter `/api/chat/sessions`).
+
+## Eigene Themes
+
+`GET /api/themes` (`[{ id, name, values }]`), `POST /api/themes` (`{ name, values }`; gleicher Name ersetzt,
+Schluessel = Theme-Token, Werte ohne `<`, max. 5 MB), `DELETE /api/themes/{id}`.
+
+## Ruf
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/reputations` | Ruf der Gruppe und der Spielercharaktere bei den Clans: `{ id, clanId, partyName, locationName, playerCharacterId, playerCharacterName, amount, tier }` |
+| `GET /api/reputations/{id}/events` | Verlauf, neuester Eintrag zuerst |
+| `POST /api/reputations/changes/preview` | Body `{ reputationId \| clanId, playerCharacterId, change, reason, spread }`: alle Wirkungen, nichts wird gespeichert |
+| `POST /api/reputations/changes` | Wie Vorschau, speichert Werte und Verlauf |
+| `DELETE /api/reputations/{id}` | Ruf-Eintrag entfernen |
+| `GET /api/clan-relations` | Beziehungen zwischen Clans mit Anteil in Prozent |
+| `PUT /api/clan-relations` | Body `{ sourceClanId, targetClanId, relation, notes }`: anlegen oder ersetzen (eine Beziehung je Paar) |
+| `DELETE /api/clan-relations/{a}/{b}` | Beziehung entfernen |
+
+Regeln: Wert -100 bis 100; Stufen Verhasst (ab -100), Feindselig (-59), Neutral (-19), Freundlich (20), Geachtet (60),
+Verehrt (90). Ausbreitung (ein Schritt): Verbuendet 50 %, Freundlich 25 %, Rivalisierend -25 %, Verfeindet -50 %.
+`/api/reputation-conflicts` (generisch) ist durch `/api/clan-relations` ersetzt.
 
 Fehlerstatus: fehlende oder ungueltige Parameter und unlesbares JSON -> 400, unbekannter Pfad -> 404,
 falsche Methode -> 405, nicht angemeldet -> 401.
@@ -104,7 +211,7 @@ Spalte "FE": x = vom Frontend verwendet. "-" = im Frontend nicht verwendet, im B
 | Alt | Neu | FE |
 |---|---|---|
 | `POST /api/family-tree/{npcId}/generate?count=n` | `POST /api/family-trees/{npcId}`, Body `{count}` | - |
-| `GET /api/family-tree/{npcId}` | `GET /api/family-trees/{npcId}` | - |
+| `GET /api/family-tree/{npcId}` | `GET /api/family-trees/{npcId}` (Fehler 500 behoben: Fetch-Join) | - |
 | `DELETE /api/family-tree/{npcId}/relations` | `DELETE /api/family-trees/{npcId}` | - |
 
 ### item
@@ -151,7 +258,7 @@ Unveraendert: `/api/notes` (POST, GET/PUT/PATCH/DELETE `/{id}`, `/by-title/{titl
 | `POST /api/npcs/write` | entfernt, Duplikat von `POST /api/npcs` | - |
 | `PUT /api/npcs/updateClanPosition/{id}` | `PUT /api/npcs/{id}/clan-position` | - |
 | `PUT /api/npcs/updateClan/{id}` | `PUT /api/npcs/{id}/clan` | - |
-| `POST /api/npc-generator/generate` | `POST /api/npc-generator/npcs` | - |
+| `POST /api/npc-generator/generate` | `POST /api/npc-generator/npcs` (speichert jetzt den bestaetigten Entwurf) | x |
 | `POST /api/npc-generator/preview` | `POST /api/npc-generator/previews` | x |
 | `GET /api/symbol` | `GET /api/symbols` | x |
 

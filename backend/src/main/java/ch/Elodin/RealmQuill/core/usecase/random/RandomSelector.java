@@ -18,4 +18,12 @@ public class RandomSelector {
         }
         return Optional.of(candidates.get(randomGenerator.nextInt(candidates.size())));
     }
+
+    /** Random number from min to max, both included. */
+    public int between(int min, int max) {
+        if (max < min) {
+            throw new IllegalArgumentException("Leerer Bereich: " + min + " bis " + max);
+        }
+        return min + randomGenerator.nextInt(max - min + 1);
+    }
 }

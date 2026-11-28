@@ -1,71 +1,84 @@
-import FamilyTreeImage from "./FamilyTreeImage.jsx";
+import { useMemo } from 'react';
+import { groupByRelation, toFullName } from '../adapter/relationLabels.js';
+import { familyMemberCount } from '../usecase/generatorForm.js';
+import FamilyTreeDiagram from './FamilyTreeDiagram.jsx';
 
-export default function FamilyView({ familyData, treeImageUrl, onRegenerate, onSave }) {
+const ABILITY_KEYS = [['STR', 'strength'], ['DEX', 'dexterity'], ['CON', 'constitution'],
+    ['INT', 'intelligence'], ['WIS', 'wisdom'], ['CHA', 'charisma']];
 
+/** Short character sheet of a relative; the values are saved with the relative. */
+const statsText = (draft) => ABILITY_KEYS
+    .filter(([, key]) => draft?.[key] != null)
+    .map(([label, key]) => `${label} ${draft[key]}`)
+    .join(' · ');
 
+function RelativeGroups({ relatives }) {
+    return (
+        <div className="generator-family__groups">
+            {groupByRelation(relatives).map((group) => (
+                <table key={group.relationType}>
+                    <caption>{group.label}</caption>
+                    <tbody>
+                    {group.members.map((relative) => (
+                        <tr key={relative.key}>
+                            <td>{relative.name}</td>
+                            <td>{relative.age != null ? `${relative.age} J.` : ''}</td>
+                            <td className="generator-family__stats" title="Zufällige Werte (4W6, die drei höchsten)">
+                                {statsText(relative.draft)}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            ))}
+        </div>
+    );
+}
+
+/** Generated relatives of the previewed NPC: list by role and drawn family tree. */
+export default function FamilyView({ generator }) {
+    const { generated, family, status, form } = generator;
+
+    const source = useMemo(
+        () => (generated ? { name: toFullName(generated.npc), age: generated.npc.age } : null),
+        [generated]
+    );
+    const relatives = useMemo(
+        () => family.map(({ key, relationType, npc, draft }) => ({ key, relationType, name: toFullName(npc), age: npc.age, draft })),
+        [family]
+    );
+
+    if (!generated || !form.hasFamily) {
+        return (
+            <div className="generator-panel">
+                <h3>Familie</h3>
+                <p className="generator-panel__empty">„Hat Familie“ aktivieren und einen NPC generieren.</p>
+            </div>
+        );
+    }
 
     return (
-        <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-
-            <div
-                style={{
-                    flex: 1,
-                    minWidth: 0,
-                    maxHeight: 340,
-                    overflowY: "auto",
-                    scrollbarWidth: "none",
-                    msOverflowStyle: "none",
-                }}
-            >
-                {Object.entries(familyData).map(([gruppe, mitglieder]) => (
-                    <div key={gruppe} style={{ marginBottom: 14 }}>
-                        <p style={{ fontSize: 12, color: "var(--rq-text-muted-color)", margin: "0 0 6px" }}>
-                            {gruppe}
-                        </p>
-                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-                            <thead>
-                            <tr>
-                                <th style={thStyle}>Name</th>
-                                <th style={thStyle}>Alter</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {mitglieder.map((m, i) => (
-                                <tr key={i}>
-                                    <td style={tdStyle}>{m.name}</td>
-                                    <td style={{ ...tdStyle, color: "var(--rq-text-muted-color)" }}>{m.alter}</td>
-                                </tr>
-                            ))}
-                            </tbody>
-                        </table>
+        <div className="generator-panel">
+            <h3>Familie von {source.name}</h3>
+            {family.length < familyMemberCount(form) && (
+                <p className="generator-panel__hint">
+                    {familyMemberCount(form) - family.length} Verwandte ausgelassen: keine freien Namen mehr für das Volk
+                    (Vorlagen ergänzen) oder keine passende Rolle (z. B. Kinder eines sehr jungen NPC).
+                </p>
+            )}
+            {family.length === 0
+                ? <p className="generator-panel__empty">Keine Verwandten erzeugt.</p>
+                : (
+                    <div className="generator-family">
+                        <RelativeGroups relatives={relatives} />
+                        <FamilyTreeDiagram source={source} relatives={relatives} />
                     </div>
-                ))}
-            </div>
-
-            <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-end" }}>
-                <FamilyTreeImage src={treeImageUrl} />
-                <button type="button" onClick={onRegenerate} style={{ width: 180 }}>
-                    Neu generieren
-                </button>
-                <button type="button" onClick={onSave} style={{ width: 180 }}>
-                    Speichern
+                )}
+            <div className="generator-panel__actions">
+                <button type="button" onClick={generator.regenerateFamily} disabled={status.busy || generated.saved}>
+                    Familie neu generieren
                 </button>
             </div>
         </div>
     );
 }
-
-const thStyle = {
-    fontWeight: 500,
-    textAlign: "left",
-    padding: "5px 8px",
-    borderBottom: "0.5px solid var(--rq-border-color)",
-    color: "var(--rq-text-muted-color)",
-    fontSize: 13,
-};
-
-const tdStyle = {
-    padding: "5px 8px",
-    borderBottom: "0.5px solid var(--rq-border-color)",
-    fontSize: 13,
-};

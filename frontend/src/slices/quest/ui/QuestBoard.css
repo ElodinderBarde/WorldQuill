@@ -39,3 +39,8 @@
     height: 50%;
     min-height: 800px;
 }
+
+.quest-remove {
+    padding: 0 6px;
+    color: var(--rq-danger-color);
+}

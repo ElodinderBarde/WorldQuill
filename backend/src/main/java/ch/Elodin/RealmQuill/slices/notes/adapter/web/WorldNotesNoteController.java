@@ -35,12 +35,12 @@ public class WorldNotesNoteController {
 
     @PostMapping
     public ResponseEntity<NoteReadDTO> create(@RequestBody NoteWriteDTO dto) {
-        return ResponseEntity.ok(mapper.toReadDTO(noteInteractor.create(dto)));
+        return ResponseEntity.ok(noteInteractor.create(dto, mapper::toReadDTO));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<NoteReadDTO> update(@PathVariable Long id, @RequestBody NoteWriteDTO dto) {
-        return ResponseEntity.ok(mapper.toReadDTO(noteInteractor.updateNote(id, dto)));
+        return ResponseEntity.ok(noteInteractor.updateNote(id, dto, mapper::toReadDTO));
     }
 
     @GetMapping

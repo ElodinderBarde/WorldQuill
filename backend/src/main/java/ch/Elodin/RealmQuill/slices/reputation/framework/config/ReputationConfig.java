@@ -1,0 +1,33 @@
+package ch.Elodin.RealmQuill.slices.reputation.framework.config;
+
+import ch.Elodin.RealmQuill.slices.clan.usecase.ClanGateway;
+import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterGateway;
+import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationSpread;
+import ch.Elodin.RealmQuill.slices.reputation.usecase.ClanRelationGateway;
+import ch.Elodin.RealmQuill.slices.reputation.usecase.ClanRelationInteractor;
+import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationEventGateway;
+import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationGateway;
+import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationInteractor;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.time.Clock;
+
+/** Wiring of the reputation slice. */
+@Configuration
+public class ReputationConfig {
+
+    @Bean
+    public ReputationInteractor reputationInteractor(ReputationGateway reputationGateway, ReputationEventGateway eventGateway,
+                                                     ClanRelationGateway relationGateway, ClanGateway clanGateway,
+                                                     PlayerCharacterGateway playerCharacterGateway) {
+        return new ReputationInteractor(reputationGateway, eventGateway, relationGateway, clanGateway,
+                playerCharacterGateway, new ReputationSpread(), Clock.systemUTC());
+    }
+
+    @Bean
+    public ClanRelationInteractor clanRelationInteractor(ClanRelationGateway relationGateway, ClanGateway clanGateway) {
+        return new ClanRelationInteractor(relationGateway, clanGateway);
+    }
+}

@@ -31,4 +31,8 @@ public class ReputationConflict {
     private String conflictType;
     @Column(name = "notes")
     private String notes;
+    // Relation for the reputation rules (V9); conflict_type keeps the old free text.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "relation", nullable = false)
+    private ClanRelation relation = ClanRelation.NEUTRAL;
 }

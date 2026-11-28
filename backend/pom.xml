@@ -27,6 +27,8 @@
 		<!-- ab 1.18.40 auch mit JDK 25 (1.18.32 bricht dort mit TypeTag::UNKNOWN ab) -->
 		<lombok.version>1.18.42</lombok.version>
 		<jjwt.version>0.11.5</jjwt.version>
+		<!-- Charakterbogen-Import (Formularfelder der D&D-Beyond-PDFs) -->
+		<pdfbox.version>3.0.3</pdfbox.version>
 
 		<!-- for: import org.jetbrains.annotations.Nullable; -->
 		<jetbrains.annotations.version>24.1.0</jetbrains.annotations.version>
@@ -64,6 +66,11 @@
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-mysql</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>${pdfbox.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>

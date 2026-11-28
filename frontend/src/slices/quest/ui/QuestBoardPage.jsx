@@ -48,6 +48,7 @@ export default function QuestBoardPage() {
                         quests={board.quests}
                         onToggleActive={board.toggleActive}
                         onComplete={board.complete}
+                        onRemove={board.remove}
                         onReopen={board.reopen}
                         onOpenNotes={board.openNotes}
                     />

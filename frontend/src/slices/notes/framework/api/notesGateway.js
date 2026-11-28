@@ -28,3 +28,22 @@ export const renameNote = (noteId, title) => apiClient.patch(`/api/notes/${noteI
 export const moveNote = (noteId, folderId) => apiClient.patch(`/api/notes/${noteId}/folder`, { folderId }, options);
 
 export const deleteNote = (noteId) => apiClient.delete(`/api/notes/${noteId}`, options);
+
+// Recycle bin: deleted free notes and folders stay 24 hours and can be restored.
+
+/** [{ id, itemType: FOLDER|NOTE, title, noteCount, deletedAt, expiresAt }], newest first. */
+export const getTrash = () => apiClient.get('/api/notes-trash', options);
+
+export const moveToTrash = (folderIds, noteIds) => apiClient.post('/api/notes-trash', { folderIds, noteIds }, options);
+
+/** Answer { itemType, id, folderId }: the new id and the folder of the restored item. */
+export const restoreFromTrash = (trashItemId) => apiClient.post(`/api/notes-trash/${trashItemId}/restore`, undefined, options);
+
+export const deleteFromTrash = (trashItemId) => apiClient.delete(`/api/notes-trash/${trashItemId}`, options);
+
+// Kinds of own notes (categories of the user), chosen at the bottom right of a note in the World view.
+export const getCategories = () => apiClient.get('/api/categories', options);
+
+export const createCategory = (name) => apiClient.post('/api/categories', { name }, options);
+
+export const setNoteCategory = (noteId, categoryId) => apiClient.put(`/api/notes/${noteId}`, { categoryId }, options);

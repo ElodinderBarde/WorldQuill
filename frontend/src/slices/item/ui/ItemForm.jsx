@@ -1,4 +1,5 @@
 import { useItemForm } from '../usecase/useItemForm.js';
+import './ItemForm.css';
 
 function OptionList({ values, emptyLabel }) {
     return (
@@ -9,55 +10,65 @@ function OptionList({ values, emptyLabel }) {
     );
 }
 
+function FormRow({ label, htmlFor, children }) {
+    return (
+        <div className="item-form__row">
+            <label htmlFor={htmlFor}>{label}</label>
+            {children}
+        </div>
+    );
+}
+
+/** New item: one field per row, labels in one column. Rarity: choose a known one or type a new one. */
 export default function ItemForm({ lookups }) {
     const { item, handleChange, handleSubmit } = useItemForm();
 
     return (
         <form onSubmit={handleSubmit} autoComplete="off" className="item-form">
-            <label>Name:<input name="name" value={item.name} onChange={handleChange} /></label>
-            <br />
-            <label>Preis:<input type="number" name="price" value={item.price} onChange={handleChange} /></label>
-            <br />
-            <label>Seltenheit:<input type="text" name="rarity" value={item.rarity} onChange={handleChange} /></label>
-            <br />
-            <label>
-                Typ:
-                <select name="itemType" value={item.itemType} onChange={handleChange}>
-                    <OptionList values={lookups.types} emptyLabel="Alle" />
+            <FormRow label="Name" htmlFor="item-name">
+                <input id="item-name" name="name" value={item.name} onChange={handleChange} />
+            </FormRow>
+            <FormRow label="Preis" htmlFor="item-price">
+                <input id="item-price" type="number" name="price" value={item.price} onChange={handleChange} />
+            </FormRow>
+            <FormRow label="Typ" htmlFor="item-type">
+                <select id="item-type" name="itemType" value={item.itemType} onChange={handleChange}>
+                    <OptionList values={lookups.types} emptyLabel="-- Typ wählen --" />
                 </select>
-                <select name="rarity" value={item.rarity} onChange={handleChange}>
-                    <OptionList values={lookups.rarities} emptyLabel="Alle" />
-                </select>
-            </label>
-            <br />
-            <label>
-                Buch:
-                <select name="sourceBook" value={item.sourceBook} onChange={handleChange}>
+            </FormRow>
+            <FormRow label="Seltenheit" htmlFor="item-rarity">
+                <input id="item-rarity" name="rarity" list="item-rarities" value={item.rarity} onChange={handleChange}
+                    placeholder="wählen oder eingeben" />
+                <datalist id="item-rarities">
+                    {lookups.rarities.map((rarity) => <option key={rarity} value={rarity} />)}
+                </datalist>
+            </FormRow>
+            <FormRow label="Buch" htmlFor="item-book">
+                <select id="item-book" name="sourceBook" value={item.sourceBook} onChange={handleChange}>
                     <OptionList values={lookups.resources} emptyLabel="-- Quelle wählen --" />
                 </select>
-            </label>
-            <br />
-            <label>Buchseite:<input type="number" name="page1" value={item.page1 || ''} onChange={handleChange} /></label>
-            <br /><br />
-            <fieldset>
-                <legend>Einstimmung erforderlich:</legend>
-                <label>
-                    <input type="radio" name="attunement" value="Y" checked={item.attunement === 'Y'} onChange={handleChange} />
-                    Ja
-                </label>
-                <label>
-                    <input type="radio" name="attunement" value="N" checked={item.attunement === 'N'} onChange={handleChange} />
-                    Nein
-                </label>
-            </fieldset>
-            <br />
-            <label className="beschreibungTB">
-                Beschreibung:
-                <br />
-                <textarea className="beschreibungTB" name="description" value={item.description} onChange={handleChange} />
-            </label>
-            <br /><br />
-            <button type="submit">Erstellen</button>
+            </FormRow>
+            <FormRow label="Buchseite" htmlFor="item-page">
+                <input id="item-page" type="number" name="page1" value={item.page1 || ''} onChange={handleChange} />
+            </FormRow>
+            <FormRow label="Einstimmung">
+                <span className="item-form__choices">
+                    <label>
+                        <input type="radio" name="attunement" value="Y" checked={item.attunement === 'Y'} onChange={handleChange} />
+                        Ja
+                    </label>
+                    <label>
+                        <input type="radio" name="attunement" value="N" checked={item.attunement === 'N'} onChange={handleChange} />
+                        Nein
+                    </label>
+                </span>
+            </FormRow>
+            <FormRow label="Beschreibung" htmlFor="item-description">
+                <textarea id="item-description" name="description" value={item.description} onChange={handleChange} rows={4} />
+            </FormRow>
+            <div className="item-form__actions">
+                <button type="submit">Erstellen</button>
+            </div>
         </form>
     );
 }

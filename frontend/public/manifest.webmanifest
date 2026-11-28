@@ -1,0 +1,11 @@
+{
+  "name": "RealmQuill Spiel-Chat",
+  "short_name": "Spiel-Chat",
+  "description": "Chat der Spielrunde: Nachrichten, Karten und NPC-Bilder vom Spielleiter.",
+  "start_url": "/chat",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#242424",
+  "theme_color": "#646cff",
+  "icons": [{ "src": "/vite.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

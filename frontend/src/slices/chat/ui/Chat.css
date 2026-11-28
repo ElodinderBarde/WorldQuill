@@ -1,0 +1,266 @@
+/* Chat: phone first (players), also inside the app for the DM. Colours only from the theme variables. */
+
+.chat-screen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 720px;
+    height: 100dvh;
+    margin: 0 auto;
+    box-sizing: border-box;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+}
+
+.chat-manager .chat-screen {
+    height: 100%;
+    max-width: none;
+    background: transparent;
+    color: inherit;
+}
+
+.chat-join {
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 16px;
+}
+
+.chat-join form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.chat-join label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.chat-screen input {
+    min-width: 0;
+    padding: 10px 12px;
+    font-size: 16px; /* 16px: phones do not zoom into the field */
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.chat-screen button {
+    padding: 10px 14px;
+    font-size: 15px;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.chat-header h1 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.chat-header small,
+.chat-hint,
+.chat-info,
+.chat-message__meta span {
+    color: var(--rq-text-muted-color);
+}
+
+.chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.chat-info {
+    align-self: center;
+    margin: 0;
+    font-size: 12px;
+}
+
+.chat-message {
+    align-self: flex-start;
+    max-width: 85%;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--rq-input-bg-color);
+    border: 1px solid var(--rq-border-color);
+}
+
+.chat-message--own {
+    align-self: flex-end;
+    background: color-mix(in srgb, var(--rq-accent-color) 25%, var(--rq-input-bg-color));
+}
+
+.chat-message--gm {
+    border-color: var(--rq-accent-color);
+}
+
+.chat-message__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.chat-message__text {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chat-message__image {
+    display: block;
+    max-width: 100%;
+    max-height: 50vh;
+    margin-top: 6px;
+    border-radius: 8px;
+    cursor: zoom-in;
+}
+
+.chat-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--rq-overlay-bg-color);
+}
+
+.chat-zoom img {
+    max-width: 100vw;
+    max-height: 100dvh;
+    object-fit: contain;
+}
+
+.chat-compose {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--rq-border-color);
+}
+
+.chat-recipients {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+}
+
+.chat-recipients button {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    font-size: 13px;
+    border-radius: 999px;
+}
+
+.chat-recipients button.is-active {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+}
+
+.chat-picture,
+.chat-input {
+    display: flex;
+    gap: 6px;
+}
+
+.chat-picture input,
+.chat-input input {
+    flex: 1;
+}
+
+.chat-error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}
+
+/* DM page inside the app */
+
+.chat-manager .chat-manager__rooms {
+    align-items: stretch;
+    gap: 10px;
+}
+
+.chat-manager__rooms ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chat-manager__rooms li {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.chat-manager__room {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.chat-manager__rooms li.is-active .chat-manager__room {
+    border-color: var(--rq-accent-color);
+}
+
+.chat-manager__open {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chat-manager__open input {
+    padding: 6px 8px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.chat-manager__code {
+    padding: 10px;
+    text-align: center;
+    border: 1px dashed var(--rq-accent-color);
+    border-radius: var(--rq-radius);
+}
+
+.chat-manager__code p {
+    margin: 0;
+}
+
+.chat-manager__code strong {
+    display: block;
+    font-size: 2rem;
+    letter-spacing: 0.2em;
+}
+
+.chat-manager__code small {
+    overflow-wrap: anywhere;
+    color: var(--rq-text-muted-color);
+}
+
+/* The chat room fills its grid item; the grid item gives the frame and the colours. */
+.chat-manager .chat-manager__chat {
+    align-items: stretch;
+    padding: 0;
+    overflow: hidden;
+}
+
+.chat-manager .chat-hint {
+    padding: 10px;
+}

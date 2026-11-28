@@ -7,8 +7,16 @@ import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
 
 import java.util.List;
+import java.util.Set;
 
 public interface NpcGateway extends EntityGateway<Npc, Integer> {
+
+    /** First and last name of an NPC. The database allows each pair once per owner (uq_npc_owner_name). */
+    record NameKey(int firstnameId, int lastnameId) {
+    }
+
+    /** Name pairs of the NPCs of the current user. */
+    Set<NameKey> findUsedNames();
 
     List<Npc> findEmployeesByShopId(Integer shopId);
 

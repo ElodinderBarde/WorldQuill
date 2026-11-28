@@ -36,8 +36,8 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<ShopRow> findShops(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sShopRow(s.shopId, s.name, s.noteId, l.id)
-                FROM Shop s LEFT JOIN s.campaign c LEFT JOIN s.location l LEFT JOIN l.campaign lc
+                SELECT new %sShopRow(s.shopId, s.name, s.noteId, l.id, t.name)
+                FROM Shop s LEFT JOIN s.campaign c LEFT JOIN s.location l LEFT JOIN l.campaign lc LEFT JOIN s.shopType t
                 WHERE c.id = :campaignId OR (c.id IS NULL AND lc.id = :campaignId)
                 """.formatted(ROW), ShopRow.class)
                 .setParameter("campaignId", campaignId)
@@ -58,8 +58,9 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<QuestRow> findQuests(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sQuestRow(q.questID, q.QuestName, q.noteId, l.id)
+                SELECT new %sQuestRow(q.questID, q.QuestName, q.noteId, l.id, pq.questID)
                 FROM Quest q LEFT JOIN q.campaign c LEFT JOIN q.questlocation l LEFT JOIN l.campaign lc
+                     LEFT JOIN q.previousQuest pq
                 WHERE c.id = :campaignId OR (c.id IS NULL AND lc.id = :campaignId)
                 """.formatted(ROW), QuestRow.class)
                 .setParameter("campaignId", campaignId)

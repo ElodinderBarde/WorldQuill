@@ -1,8 +1,8 @@
--- DnD-Tool: Datenbankschema Version 5 (dnd_3)
--- Erzeugt am 2026-11-27 aus einer Testdatenbank: Stand dnd_2.sql/worldquill.sql + Flyway-Migrationen V2 bis V5.
+-- DnD-Tool: Datenbankschema Version 14 (dnd_3)
+-- Erzeugt am 2026-11-27 aus einer Testdatenbank: Stand dnd_2.sql/worldquill.sql + Flyway-Migrationen V2 bis V14.
 -- Nur Struktur, keine Daten. Archivtabellen (zz_archiv_*) sind nicht enthalten.
 -- Neue Installation: leere Datenbank anlegen, diese Datei einspielen, Backend starten.
--- Flyway erkennt ueber flyway_schema_history, dass V1 bis V5 bereits angewendet sind.
+-- Flyway erkennt ueber flyway_schema_history, dass V1 bis V14 bereits angewendet sind.
 -- Die Kataloge (NPC-Attribute, Rassen, Items, Monster) sind leer; fuer Spieldaten eine bestehende Datenbank
 -- migrieren statt diese Datei zu verwenden.
 
@@ -17,6 +17,7 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+DROP TABLE IF EXISTS `app_users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `app_users` (
@@ -35,6 +36,7 @@ CREATE TABLE `app_users` (
   UNIQUE KEY `UK4vj92ux8a2eehds1mdvmks473` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Zentrale User-Tabelle. Kompatibel mit NotesHandler AppUser Entity.';
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `campaign`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `campaign` (
@@ -46,6 +48,69 @@ CREATE TABLE `campaign` (
   CONSTRAINT `fk_campaign_app_user` FOREIGN KEY (`app_user_id`) REFERENCES `app_users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Dies ist die Welt, in der die Daten gespeichert werden, die einmallig sind, wie städte, npc, shops uÄ';
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `chat_message`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `chat_message` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `session_id` bigint NOT NULL,
+  `sender_id` bigint NOT NULL,
+  `text` varchar(2000) DEFAULT NULL,
+  `image_key` varchar(100) DEFAULT NULL,
+  `created_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_chat_message_session` (`session_id`,`id`),
+  KEY `fk_chat_message_sender` (`sender_id`),
+  CONSTRAINT `fk_chat_message_sender` FOREIGN KEY (`sender_id`) REFERENCES `chat_participant` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_chat_message_session` FOREIGN KEY (`session_id`) REFERENCES `chat_session` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `ck_chat_message_content` CHECK (((`text` is not null) or (`image_key` is not null)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `chat_message_recipient`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `chat_message_recipient` (
+  `message_id` bigint NOT NULL,
+  `participant_id` bigint NOT NULL,
+  PRIMARY KEY (`message_id`,`participant_id`),
+  KEY `fk_chat_recipient_participant` (`participant_id`),
+  CONSTRAINT `fk_chat_recipient_message` FOREIGN KEY (`message_id`) REFERENCES `chat_message` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_chat_recipient_participant` FOREIGN KEY (`participant_id`) REFERENCES `chat_participant` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `chat_participant`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `chat_participant` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `session_id` bigint NOT NULL,
+  `name` varchar(40) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `game_master` tinyint(1) NOT NULL DEFAULT '0',
+  `joined_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_chat_participant_token` (`token_hash`),
+  UNIQUE KEY `uq_chat_participant_name` (`session_id`,`name`),
+  CONSTRAINT `fk_chat_participant_session` FOREIGN KEY (`session_id`) REFERENCES `chat_session` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `chat_session`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `chat_session` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `join_code` varchar(12) NOT NULL,
+  `closed` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_chat_session_code` (`join_code`),
+  KEY `fk_chat_session_owner` (`owner_id`),
+  CONSTRAINT `fk_chat_session_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `city`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `city` (
@@ -61,6 +126,25 @@ CREATE TABLE `city` (
   CONSTRAINT `fk_city_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `flyway_schema_history`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `flyway_schema_history` (
+  `installed_rank` int NOT NULL,
+  `version` varchar(50) DEFAULT NULL,
+  `description` varchar(200) NOT NULL,
+  `type` varchar(20) NOT NULL,
+  `script` varchar(1000) NOT NULL,
+  `checksum` int DEFAULT NULL,
+  `installed_by` varchar(100) NOT NULL,
+  `installed_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `execution_time` int NOT NULL,
+  `success` tinyint(1) NOT NULL,
+  PRIMARY KEY (`installed_rank`),
+  KEY `flyway_schema_history_s_idx` (`success`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `government_type`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `government_type` (
@@ -70,6 +154,33 @@ CREATE TABLE `government_type` (
   UNIQUE KEY `UKfcnm4jd4pow1fh71q3l5rwesi` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `inventory_item`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `inventory_item` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint NOT NULL,
+  `player_character_id` bigint DEFAULT NULL,
+  `party_id` bigint DEFAULT NULL,
+  `item_id` int DEFAULT NULL,
+  `custom_name` varchar(100) DEFAULT NULL,
+  `quantity` int NOT NULL DEFAULT '1',
+  `note` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_inventory_item_owner` (`owner_id`),
+  KEY `fk_inventory_item_character` (`player_character_id`),
+  KEY `fk_inventory_item_party` (`party_id`),
+  KEY `fk_inventory_item_item` (`item_id`),
+  CONSTRAINT `fk_inventory_item_character` FOREIGN KEY (`player_character_id`) REFERENCES `player_character` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_inventory_item_item` FOREIGN KEY (`item_id`) REFERENCES `items` (`id`),
+  CONSTRAINT `fk_inventory_item_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`),
+  CONSTRAINT `fk_inventory_item_party` FOREIGN KEY (`party_id`) REFERENCES `party` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `ck_inventory_item_content` CHECK (((`item_id` is not null) or (`custom_name` is not null))),
+  CONSTRAINT `ck_inventory_item_holder` CHECK (((`player_character_id` is null) <> (`party_id` is null))),
+  CONSTRAINT `ck_inventory_item_quantity` CHECK ((`quantity` > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `items`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `items` (
@@ -87,6 +198,7 @@ CREATE TABLE `items` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `location`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `location` (
@@ -95,13 +207,11 @@ CREATE TABLE `location` (
   `ortschaft_ruf` int DEFAULT '100',
   `city_id` int DEFAULT NULL,
   `village_id` int DEFAULT NULL,
-  `questlocation` int DEFAULT NULL,
   `campaign_id` int DEFAULT NULL,
   `location_map` varchar(500) DEFAULT NULL,
   `settlement_reputation` int DEFAULT '100',
   `owner_id` bigint NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `questlocation` (`questlocation`),
   UNIQUE KEY `UK44pj3o451100mjroblc8v7vqf` (`city_id`),
   UNIQUE KEY `UKb3dhf0xctseqnnkpnnoybcj1g` (`village_id`),
   KEY `fk_location_city` (`city_id`),
@@ -115,6 +225,7 @@ CREATE TABLE `location` (
   CONSTRAINT `fk_location_village` FOREIGN KEY (`village_id`) REFERENCES `village` (`village_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `monster`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `monster` (
@@ -133,6 +244,24 @@ CREATE TABLE `monster` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `notes_trash_item`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `notes_trash_item` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `user_id` bigint NOT NULL,
+  `item_type` varchar(10) NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `note_count` int NOT NULL DEFAULT '0',
+  `parent_folder_id` bigint DEFAULT NULL,
+  `payload` mediumtext NOT NULL,
+  `deleted_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_notes_trash_user_deleted` (`user_id`,`deleted_at`),
+  CONSTRAINT `fk_notes_trash_user` FOREIGN KEY (`user_id`) REFERENCES `app_users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc` (
@@ -235,6 +364,7 @@ CREATE TABLE `npc` (
   CONSTRAINT `npc_flaw_ID` FOREIGN KEY (`flaw_id`) REFERENCES `npc_flaw` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_accent`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_accent` (
@@ -244,6 +374,7 @@ CREATE TABLE `npc_accent` (
   UNIQUE KEY `UKcvu2bx14c2llxjt59fmogh6v0` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_armor`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_armor` (
@@ -252,6 +383,7 @@ CREATE TABLE `npc_armor` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_background`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_background` (
@@ -260,6 +392,7 @@ CREATE TABLE `npc_background` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_beard_style`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_beard_style` (
@@ -269,6 +402,7 @@ CREATE TABLE `npc_beard_style` (
   UNIQUE KEY `UK5dj45ifpml0ryxcgtkldegcbm` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_bottom`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_bottom` (
@@ -279,6 +413,7 @@ CREATE TABLE `npc_bottom` (
   UNIQUE KEY `UK4a56lgb1djqun6m1gc8m82qkr` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_clan`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_clan` (
@@ -299,11 +434,12 @@ CREATE TABLE `npc_clan` (
   KEY `fk_campaign_Id` (`campaign_id`) USING BTREE,
   KEY `idx_npc_clan_owner` (`owner_id`),
   CONSTRAINT `FK55v3l0tgd2qmxkhmtxbnnx3l7` FOREIGN KEY (`campaign_id`) REFERENCES `campaign` (`campaign_Id`),
-  CONSTRAINT `FK9p3ysylgr066fm781xf99pxf2` FOREIGN KEY (`location_id`) REFERENCES `location` (`id`),
+  CONSTRAINT `fk_npc_clan_location` FOREIGN KEY (`location_id`) REFERENCES `location` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_npc_clan_note` FOREIGN KEY (`note_id`) REFERENCES `worldnotes_note` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_npc_clan_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_class`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_class` (
@@ -313,6 +449,7 @@ CREATE TABLE `npc_class` (
   UNIQUE KEY `UKjrbrms67r4w0p8i631fmle66a` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_clothing_quality`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_clothing_quality` (
@@ -322,6 +459,7 @@ CREATE TABLE `npc_clothing_quality` (
   UNIQUE KEY `UKdeugrs3wyu9mt1ufhgepe0x52` (`description`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_description`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_description` (
@@ -331,6 +469,7 @@ CREATE TABLE `npc_description` (
   UNIQUE KEY `UKt8tnmb6b65jvtm464yswe7eeb` (`description`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_dislike`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_dislike` (
@@ -340,6 +479,7 @@ CREATE TABLE `npc_dislike` (
   UNIQUE KEY `UKoypeoeh9a9sf78ut58rsbd9cy` (`description`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_family_group`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_family_group` (
@@ -350,6 +490,7 @@ CREATE TABLE `npc_family_group` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_family_relation`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_family_relation` (
@@ -357,10 +498,14 @@ CREATE TABLE `npc_family_relation` (
   `source_npc_id` int NOT NULL,
   `id` bigint NOT NULL AUTO_INCREMENT,
   `relation_type` enum('CHILD','CHILD_IN_LAW','GRANDCHILD','GRANDPARENT','PARENT','PARENT_IN_LAW','PARTNER','SIBLING','SIBLING_IN_LAW') NOT NULL,
+  `owner_id` bigint NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `UKlh0h14tbyaa21r8w6dcbd4fxn` (`source_npc_id`,`related_npc_id`,`relation_type`)
+  UNIQUE KEY `UKlh0h14tbyaa21r8w6dcbd4fxn` (`source_npc_id`,`related_npc_id`,`relation_type`),
+  KEY `idx_npc_family_relation_owner` (`owner_id`),
+  CONSTRAINT `fk_npc_family_relation_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_first_name`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_first_name` (
@@ -374,6 +519,7 @@ CREATE TABLE `npc_first_name` (
   CONSTRAINT `FKc0xejufn0u89i67ts8eoawc17` FOREIGN KEY (`race_id`) REFERENCES `race` (`race_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_flaw`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_flaw` (
@@ -383,6 +529,7 @@ CREATE TABLE `npc_flaw` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_gender`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_gender` (
@@ -392,6 +539,7 @@ CREATE TABLE `npc_gender` (
   UNIQUE KEY `gender` (`npc_gender`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_hair_color`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_hair_color` (
@@ -401,6 +549,7 @@ CREATE TABLE `npc_hair_color` (
   UNIQUE KEY `UKk65edky5j089s18fcwp9i4g5p` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_hair_style`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_hair_style` (
@@ -411,6 +560,7 @@ CREATE TABLE `npc_hair_style` (
   UNIQUE KEY `UK8v6fhx6our6m1gjbpl87rn2cb` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_ideal`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_ideal` (
@@ -420,6 +570,7 @@ CREATE TABLE `npc_ideal` (
   UNIQUE KEY `UKbicmr0j6pw1fax9vy8t1gsaju` (`description`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_jewellery`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_jewellery` (
@@ -429,6 +580,7 @@ CREATE TABLE `npc_jewellery` (
   UNIQUE KEY `UKcq4q38p9hq6p614b6y74td1e1` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_last_name`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_last_name` (
@@ -441,6 +593,7 @@ CREATE TABLE `npc_last_name` (
   CONSTRAINT `FKlt5pylyt2a5b5nha19bn82kjx` FOREIGN KEY (`race_id`) REFERENCES `race` (`race_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_level`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_level` (
@@ -450,6 +603,7 @@ CREATE TABLE `npc_level` (
   UNIQUE KEY `UKtptnuvw7iuc1lschm3018d04w` (`lvl_value`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_like`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_like` (
@@ -459,6 +613,7 @@ CREATE TABLE `npc_like` (
   UNIQUE KEY `UK8ibelmnb02b3jgiwrq5mtf8l7` (`description`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_personality`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_personality` (
@@ -467,6 +622,7 @@ CREATE TABLE `npc_personality` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_picture`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_picture` (
@@ -475,6 +631,7 @@ CREATE TABLE `npc_picture` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_stats`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_stats` (
@@ -486,10 +643,14 @@ CREATE TABLE `npc_stats` (
   `npc_id` int DEFAULT NULL,
   `strength` int DEFAULT NULL,
   `wisdom` int DEFAULT NULL,
+  `owner_id` bigint NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `UKd8lohkc76p6bhdwsqqfjbfh4f` (`npc_id`)
+  UNIQUE KEY `UKd8lohkc76p6bhdwsqqfjbfh4f` (`npc_id`),
+  KEY `idx_npc_stats_owner` (`owner_id`),
+  CONSTRAINT `fk_npc_stats_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_subclass`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_subclass` (
@@ -501,6 +662,7 @@ CREATE TABLE `npc_subclass` (
   CONSTRAINT `fk_subclass_class` FOREIGN KEY (`class_id`) REFERENCES `npc_class` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_talking_style`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_talking_style` (
@@ -510,6 +672,7 @@ CREATE TABLE `npc_talking_style` (
   UNIQUE KEY `UKbflsi8vlywjnv36b38xlyuvye` (`description`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `npc_top`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `npc_top` (
@@ -520,6 +683,103 @@ CREATE TABLE `npc_top` (
   UNIQUE KEY `UKlibl06yl1m7ccmbvg6nhs8hti` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `party`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `party` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `copper` int NOT NULL DEFAULT '0',
+  `silver` int NOT NULL DEFAULT '0',
+  `electrum` int NOT NULL DEFAULT '0',
+  `gold` int NOT NULL DEFAULT '0',
+  `platinum` int NOT NULL DEFAULT '0',
+  `created_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_party_owner_name` (`owner_id`,`name`),
+  CONSTRAINT `fk_party_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `player_character`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `player_character` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint NOT NULL,
+  `character_name` varchar(100) NOT NULL,
+  `player_name` varchar(100) DEFAULT NULL,
+  `race_id` int DEFAULT NULL,
+  `class_id` int DEFAULT NULL,
+  `subclass_id` int DEFAULT NULL,
+  `gender_id` int DEFAULT NULL,
+  `background_id` int DEFAULT NULL,
+  `character_level` int NOT NULL DEFAULT '1',
+  `age` int DEFAULT NULL,
+  `strength` int NOT NULL DEFAULT '10',
+  `dexterity` int NOT NULL DEFAULT '10',
+  `constitution` int NOT NULL DEFAULT '10',
+  `intelligence` int NOT NULL DEFAULT '10',
+  `wisdom` int NOT NULL DEFAULT '10',
+  `charisma` int NOT NULL DEFAULT '10',
+  `max_hit_points` int DEFAULT NULL,
+  `current_hit_points` int DEFAULT NULL,
+  `temporary_hit_points` int NOT NULL DEFAULT '0',
+  `armor_class` int DEFAULT NULL,
+  `speed_feet` int DEFAULT NULL,
+  `initiative_bonus` int DEFAULT NULL,
+  `proficiency_bonus` int DEFAULT NULL,
+  `passive_perception` int DEFAULT NULL,
+  `import_source` varchar(20) NOT NULL,
+  `source_url` varchar(255) DEFAULT NULL,
+  `avatar_url` varchar(500) DEFAULT NULL,
+  `imported_at` datetime(6) NOT NULL,
+  `party_id` bigint DEFAULT NULL,
+  `player_name_custom` tinyint(1) NOT NULL DEFAULT '0',
+  `copper` int NOT NULL DEFAULT '0',
+  `silver` int NOT NULL DEFAULT '0',
+  `electrum` int NOT NULL DEFAULT '0',
+  `gold` int NOT NULL DEFAULT '0',
+  `platinum` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_player_character_owner_source` (`owner_id`,`source_url`),
+  KEY `idx_player_character_owner` (`owner_id`),
+  KEY `fk_player_character_race` (`race_id`),
+  KEY `fk_player_character_class` (`class_id`),
+  KEY `fk_player_character_subclass` (`subclass_id`),
+  KEY `fk_player_character_gender` (`gender_id`),
+  KEY `fk_player_character_background` (`background_id`),
+  KEY `fk_player_character_party` (`party_id`),
+  CONSTRAINT `fk_player_character_background` FOREIGN KEY (`background_id`) REFERENCES `npc_background` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_player_character_class` FOREIGN KEY (`class_id`) REFERENCES `npc_class` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_player_character_gender` FOREIGN KEY (`gender_id`) REFERENCES `npc_gender` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_player_character_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`),
+  CONSTRAINT `fk_player_character_party` FOREIGN KEY (`party_id`) REFERENCES `party` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_player_character_race` FOREIGN KEY (`race_id`) REFERENCES `race` (`race_ID`) ON DELETE SET NULL,
+  CONSTRAINT `fk_player_character_subclass` FOREIGN KEY (`subclass_id`) REFERENCES `npc_subclass` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `player_character_action`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `player_character_action` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint NOT NULL,
+  `character_id` bigint NOT NULL,
+  `position` int NOT NULL,
+  `kind` varchar(20) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `attack_bonus` int DEFAULT NULL,
+  `damage_dice` varchar(30) DEFAULT NULL,
+  `damage_type` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_player_character_action_owner` (`owner_id`),
+  KEY `fk_player_character_action_character` (`character_id`),
+  CONSTRAINT `fk_player_character_action_character` FOREIGN KEY (`character_id`) REFERENCES `player_character` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_player_character_action_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `quest`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `quest` (
@@ -544,13 +804,13 @@ CREATE TABLE `quest` (
   KEY `fk_campaign` (`campaign_id`) USING BTREE,
   KEY `idx_quest_owner` (`owner_id`),
   CONSTRAINT `FK2aip7xq8cjy3j4ifn220tfc2p` FOREIGN KEY (`campaign_id`) REFERENCES `campaign` (`campaign_Id`),
-  CONSTRAINT `FK3m2qmfogqocsh5w3lf7fj0c3y` FOREIGN KEY (`questlocation`) REFERENCES `location` (`id`),
   CONSTRAINT `fk_previous_quest` FOREIGN KEY (`previous_quest_id`) REFERENCES `quest` (`quest_ID`) ON DELETE SET NULL,
+  CONSTRAINT `fk_quest_location` FOREIGN KEY (`questlocation`) REFERENCES `location` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quest_note` FOREIGN KEY (`note_id`) REFERENCES `worldnotes_note` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `fk_quest_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`),
-  CONSTRAINT `fk_questlocation` FOREIGN KEY (`questlocation`) REFERENCES `location` (`questlocation`)
+  CONSTRAINT `fk_quest_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `quest_npc`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `quest_npc` (
@@ -558,17 +818,21 @@ CREATE TABLE `quest_npc` (
   `npc_id` int DEFAULT NULL,
   `quest_id` int DEFAULT NULL,
   `function` varchar(100) DEFAULT NULL,
+  `owner_id` bigint NOT NULL,
   PRIMARY KEY (`quest_npc_id`),
   KEY `npc_ID` (`npc_id`),
   KEY `quest_ID` (`quest_id`),
+  KEY `idx_quest_npc_owner` (`owner_id`),
   CONSTRAINT `fk_quest_npc_npc` FOREIGN KEY (`npc_id`) REFERENCES `npc` (`id`),
+  CONSTRAINT `fk_quest_npc_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`),
   CONSTRAINT `fk_quest_npc_quest` FOREIGN KEY (`quest_id`) REFERENCES `quest` (`quest_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `race`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `race` (
-  `race_ID` int NOT NULL,
+  `race_ID` int NOT NULL AUTO_INCREMENT,
   `racename` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `max_age` int DEFAULT NULL,
   `oldage` int DEFAULT NULL,
@@ -582,19 +846,27 @@ CREATE TABLE `race` (
   UNIQUE KEY `UK5qnavyd64otof0yqs9i5jeuht` (`racename`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `reputation`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `reputation` (
-  `amount` int DEFAULT NULL,
+  `amount` int NOT NULL DEFAULT '0',
   `fk_clan_id` int DEFAULT NULL,
   `id` int NOT NULL AUTO_INCREMENT,
   `location_id` int DEFAULT NULL,
   `faction` varchar(255) DEFAULT NULL,
+  `owner_id` bigint NOT NULL,
+  `player_character_id` bigint DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `FK4r7ex7sv1brpddmfvy9mgfp` (`location_id`),
-  CONSTRAINT `FK4r7ex7sv1brpddmfvy9mgfp` FOREIGN KEY (`location_id`) REFERENCES `location` (`id`)
+  KEY `idx_reputation_owner` (`owner_id`),
+  KEY `fk_reputation_player_character` (`player_character_id`),
+  CONSTRAINT `fk_reputation_location` FOREIGN KEY (`location_id`) REFERENCES `location` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_reputation_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`),
+  CONSTRAINT `fk_reputation_player_character` FOREIGN KEY (`player_character_id`) REFERENCES `player_character` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `reputation_conflict`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `reputation_conflict` (
@@ -602,9 +874,35 @@ CREATE TABLE `reputation_conflict` (
   `target_clan_id` int NOT NULL,
   `conflict_type` varchar(255) DEFAULT NULL,
   `notes` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`source_clan_id`,`target_clan_id`)
+  `owner_id` bigint NOT NULL,
+  `relation` varchar(20) NOT NULL DEFAULT 'NEUTRAL',
+  PRIMARY KEY (`source_clan_id`,`target_clan_id`),
+  KEY `idx_reputation_conflict_owner` (`owner_id`),
+  CONSTRAINT `fk_reputation_conflict_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `reputation_event`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `reputation_event` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint NOT NULL,
+  `reputation_id` int NOT NULL,
+  `amount_change` int NOT NULL,
+  `amount_after` int NOT NULL,
+  `reason` varchar(255) DEFAULT NULL,
+  `caused_by_id` bigint DEFAULT NULL,
+  `created_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_reputation_event_owner` (`owner_id`),
+  KEY `idx_reputation_event_reputation` (`reputation_id`,`created_at`),
+  KEY `fk_reputation_event_cause` (`caused_by_id`),
+  CONSTRAINT `fk_reputation_event_cause` FOREIGN KEY (`caused_by_id`) REFERENCES `reputation_event` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_reputation_event_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`),
+  CONSTRAINT `fk_reputation_event_reputation` FOREIGN KEY (`reputation_id`) REFERENCES `reputation` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `shop`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shop` (
@@ -628,6 +926,7 @@ CREATE TABLE `shop` (
   CONSTRAINT `FKsqivqbbg9ddqtxxmwfa8xwvc7` FOREIGN KEY (`shop_type_ID`) REFERENCES `shop_type` (`shop_type_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `shop_customer`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shop_customer` (
@@ -636,6 +935,7 @@ CREATE TABLE `shop_customer` (
   PRIMARY KEY (`shop_customer_ID`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `shop_employee`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shop_employee` (
@@ -645,6 +945,7 @@ CREATE TABLE `shop_employee` (
   UNIQUE KEY `position` (`position`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `shop_items`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shop_items` (
@@ -654,11 +955,15 @@ CREATE TABLE `shop_items` (
   `shop_id` int DEFAULT NULL,
   `shop_item_id` int NOT NULL AUTO_INCREMENT,
   `special_price` double DEFAULT NULL,
+  `owner_id` bigint NOT NULL,
   PRIMARY KEY (`shop_item_id`),
   KEY `FK3bo9f3bw73bgsu1myskndp673` (`shop_id`),
-  CONSTRAINT `FK3bo9f3bw73bgsu1myskndp673` FOREIGN KEY (`shop_id`) REFERENCES `shop` (`shop_ID`)
+  KEY `idx_shop_items_owner` (`owner_id`),
+  CONSTRAINT `FK3bo9f3bw73bgsu1myskndp673` FOREIGN KEY (`shop_id`) REFERENCES `shop` (`shop_ID`),
+  CONSTRAINT `fk_shop_items_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `shop_relations`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shop_relations` (
@@ -666,15 +971,19 @@ CREATE TABLE `shop_relations` (
   `shop_employee_ID` int DEFAULT NULL,
   `shop_customer_ID` int DEFAULT NULL,
   `shop_ID` int DEFAULT NULL,
+  `owner_id` bigint NOT NULL,
   PRIMARY KEY (`shop_relations_ID`),
   KEY `shop_employee_ID` (`shop_employee_ID`),
   KEY `shop_customer_ID` (`shop_customer_ID`),
   KEY `shop_ID` (`shop_ID`),
+  KEY `idx_shop_relations_owner` (`owner_id`),
+  CONSTRAINT `fk_shop_relations_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`),
   CONSTRAINT `FKedvqjdq2i61q8bhgsipydm9bx` FOREIGN KEY (`shop_employee_ID`) REFERENCES `shop_employee` (`shop_employee_ID`),
   CONSTRAINT `FKqmvjbxff5f4dq4e0u5lrx4ghu` FOREIGN KEY (`shop_customer_ID`) REFERENCES `shop_customer` (`shop_customer_ID`),
   CONSTRAINT `shop_ID` FOREIGN KEY (`shop_ID`) REFERENCES `shop` (`shop_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `shop_type`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `shop_type` (
@@ -683,6 +992,21 @@ CREATE TABLE `shop_type` (
   PRIMARY KEY (`shop_type_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `user_theme`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_theme` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `owner_id` bigint NOT NULL,
+  `name` varchar(60) NOT NULL,
+  `values_json` mediumtext NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_user_theme_owner_name` (`owner_id`,`name`),
+  CONSTRAINT `fk_user_theme_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `village`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `village` (
@@ -698,6 +1022,7 @@ CREATE TABLE `village` (
   CONSTRAINT `fk_village_owner` FOREIGN KEY (`owner_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `worldnotes_category`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `worldnotes_category` (
@@ -712,6 +1037,7 @@ CREATE TABLE `worldnotes_category` (
   CONSTRAINT `FK78geftorjamxtx7e5sgtmlm5e` FOREIGN KEY (`user_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `worldnotes_folder`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `worldnotes_folder` (
@@ -732,6 +1058,7 @@ CREATE TABLE `worldnotes_folder` (
   CONSTRAINT `FKfemhe0u50wx2pp5khhrg9j9dj` FOREIGN KEY (`user_id`) REFERENCES `app_users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `worldnotes_note`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `worldnotes_note` (
@@ -755,6 +1082,7 @@ CREATE TABLE `worldnotes_note` (
   CONSTRAINT `FKiipnrr8bj1i0c3ydngoj9cjdy` FOREIGN KEY (`folder_id`) REFERENCES `worldnotes_folder` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `worldnotes_note_link`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `worldnotes_note_link` (
@@ -794,27 +1122,10 @@ CREATE TABLE `worldnotes_note_link` (
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `flyway_schema_history` (
-  `installed_rank` int NOT NULL,
-  `version` varchar(50) DEFAULT NULL,
-  `description` varchar(200) NOT NULL,
-  `type` varchar(20) NOT NULL,
-  `script` varchar(1000) NOT NULL,
-  `checksum` int DEFAULT NULL,
-  `installed_by` varchar(100) NOT NULL,
-  `installed_on` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `execution_time` int NOT NULL,
-  `success` tinyint(1) NOT NULL,
-  PRIMARY KEY (`installed_rank`),
-  KEY `flyway_schema_history_s_idx` (`success`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `flyway_schema_history` WRITE;
 /*!40000 ALTER TABLE `flyway_schema_history` DISABLE KEYS */;
-INSERT INTO `flyway_schema_history` VALUES (1,'1','Bestehendes Schema (dnd_2)','BASELINE','Bestehendes Schema (dnd_2)',NULL,'root','2026-11-27 12:25:25',0,1),(2,'2','cleanup legacy schema','SQL','V2__cleanup_legacy_schema.sql',-1037741460,'root','2026-11-27 12:25:27',2287,1),(3,'3','campaign owner','SQL','V3__campaign_owner.sql',1219273467,'root','2026-11-27 12:25:27',125,1),(4,'4','entity notes single source','SQL','V4__entity_notes_single_source.sql',-1003065072,'root','2026-11-27 12:25:28',1156,1),(5,'5','owner per row','SQL','V5__owner_per_row.sql',-753132949,'root','2026-11-27 12:25:29',971,1);
+INSERT INTO `flyway_schema_history` VALUES (1,'1','Bestehendes Schema (dnd_2)','BASELINE','Bestehendes Schema (dnd_2)',NULL,'root','2026-11-27 21:11:17',0,1),(2,'2','cleanup legacy schema','SQL','V2__cleanup_legacy_schema.sql',-748888799,'root','2026-11-27 21:11:19',2480,1),(3,'3','campaign owner','SQL','V3__campaign_owner.sql',1219273467,'root','2026-11-27 21:11:20',171,1),(4,'4','entity notes single source','SQL','V4__entity_notes_single_source.sql',-1003065072,'root','2026-11-27 21:11:21',1453,1),(5,'5','owner per row','SQL','V5__owner_per_row.sql',-753132949,'root','2026-11-27 21:11:22',1124,1),(6,'6','quest location by id','SQL','V6__quest_location_by_id.sql',937598374,'root','2026-11-27 21:11:23',220,1),(7,'7','dependent tables owner','SQL','V7__dependent_tables_owner.sql',1194342583,'root','2026-11-27 21:11:24',859,1),(8,'8','player characters','SQL','V8__player_characters.sql',769710374,'root','2026-11-27 21:11:24',661,1),(9,'9','reputation system','SQL','V9__reputation_system.sql',-279685602,'root','2026-11-27 21:11:25',218,1),(10,'10','notes trash','SQL','V10__notes_trash.sql',1804853470,'root','2026-11-27 21:11:25',44,1),(11,'11','reputation scale 1000','SQL','V11__reputation_scale_1000.sql',-589804340,'root','2026-11-27 21:42:16',13,1),(12,'12','parties purse inventory','SQL','V12__parties_purse_inventory.sql',793385361,'root','2026-11-27 22:08:13',259,1),(13,'13','user themes','SQL','V13__user_themes.sql',1324739824,'root','2026-11-27 22:14:11',49,1),(14,'14','chat','SQL','V14__chat.sql',-1584624857,'root','2026-11-27 22:23:19',184,1);
 /*!40000 ALTER TABLE `flyway_schema_history` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

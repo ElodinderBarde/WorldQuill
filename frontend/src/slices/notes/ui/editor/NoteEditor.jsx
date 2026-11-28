@@ -25,6 +25,7 @@ export default function NoteEditor({ note, refreshNotes, openWikiLink }) {
                 onChange={editor.setContent}
                 readOnly={!editor.isEditMode}
                 onWikiLink={openWikiLink}
+                onSave={editor.save}
             />
         </div>
     );

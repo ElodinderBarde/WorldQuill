@@ -9,7 +9,9 @@ import NpcSummaryCard from '@/slices/npc/ui/summary/NpcSummaryCard.jsx';
 import NpcStatsRow from '@/slices/npc/ui/summary/NpcStatsRow.jsx';
 import { useNpcNavigation } from '@/slices/npc/usecase/useNpcNavigation.js';
 import ShopInventorySelect from '@/slices/shop/ui/ShopInventorySelect.jsx';
+import PartyOverview from '@/slices/players/ui/PartyOverview.jsx';
 import ActiveQuestPanel from '@/slices/quest/ui/ActiveQuestPanel.jsx';
+import ReputationSliders from '@/slices/reputation/ui/ReputationSliders.jsx';
 import ActiveQuestNotes from '@/slices/quest/ui/ActiveQuestNotes.jsx';
 import { useActiveQuests } from '@/slices/quest/usecase/useActiveQuests.js';
 import CityNameSelector from '@/slices/world/ui/CityNameSelector.jsx';
@@ -66,7 +68,9 @@ export default function HomePage() {
                     <NpcStatsRow npc={home.npc} />
                 </GridItem>
 
-                <GridItem x="80" y="50" w="20" h="3">Party</GridItem>
+                <GridItem x="80" y="50" w="20" h="3">
+                    <PartyOverview />
+                </GridItem>
 
                 <GridItem x="35" y="40" w="25" h="2">
                     <button style={{ width: '100%' }} type="button" onClick={home.toggleViewMode}>
@@ -147,7 +151,9 @@ export default function HomePage() {
                     <CityNameSelector selectedLocation={home.location} onOpen={() => setLocationModalOpen(true)} />
                 </GridItem>
 
-                <GridItem x="0" y="1" w="15" h="3">Ruf</GridItem>
+                <GridItem x="0" y="1" w="15" h="3">
+                    <ReputationSliders />
+                </GridItem>
             </div>
         </main>
     );

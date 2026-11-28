@@ -14,3 +14,22 @@ export const getBacklinks = (noteId) => apiClient.get(`/api/notes/${noteId}/back
 
 /** All notes of the user (free and of entities) whose title or text contains the text. */
 export const searchNotes = (text) => apiClient.get('/api/notes/search', { query: { q: text } });
+
+/** New city, village, shop, clan or quest with only a name. parent: settlement { parentType, parentId } or none. */
+export const createWorldEntry = (campaignId, entry) => apiClient.post(`/api/world/campaigns/${campaignId}/entries`, entry);
+
+/** New place of an entry: NPC -> SHOP/CLAN; SHOP/CLAN/QUEST -> CITY/VILLAGE/CAMPAIGN (= without settlement). */
+export const moveWorldEntry = (campaignId, type, id, parentType, parentId) =>
+    apiClient.put(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/parent`, { parentType, parentId });
+
+/** Summary above the note: { type, id, fields: [{ key, label, kind: TEXT|NUMBER|SELECT|READONLY, value, options }] }. */
+export const getEntitySummary = (campaignId, type, id) =>
+    apiClient.get(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/summary`);
+
+/** values: { key: value } of the changed fields; answer: the new summary. */
+export const updateEntitySummary = (campaignId, type, id, values) =>
+    apiClient.patch(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/summary`, values);
+
+/** New order of a quest line: questIds in order (each quest gets the one before it as previous quest). */
+export const reorderQuestLine = (campaignId, questIds) =>
+    apiClient.put(`/api/world/campaigns/${campaignId}/quest-lines`, { questIds });

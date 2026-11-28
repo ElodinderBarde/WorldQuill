@@ -4,6 +4,7 @@
  */
 :root {
   font-family: var(--rq-font-family);
+  font-size: var(--rq-font-size);
   line-height: 1.5;
   font-weight: 400;
   color-scheme: var(--rq-color-scheme);

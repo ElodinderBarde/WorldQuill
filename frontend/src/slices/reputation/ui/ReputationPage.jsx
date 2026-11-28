@@ -1,0 +1,42 @@
+import { useRef } from 'react';
+import GridItem from '@/core/ui/layout/GridItem.jsx';
+import { useGridStack } from '@/core/ui/layout/useGridStack.js';
+import { useReputation } from '../usecase/useReputation.js';
+import ReputationMatrix from './ReputationMatrix.jsx';
+import ReputationChangePanel from './ReputationChangePanel.jsx';
+import ReputationHistory from './ReputationHistory.jsx';
+import ClanRelationEditor from './ClanRelationEditor.jsx';
+import './Reputation.css';
+
+function Panel({ title, children }) {
+    return (
+        <div className="reputation-panel">
+            <h2>{title}</h2>
+            {children}
+        </div>
+    );
+}
+
+/** Reputation of the party and of the player characters with the clans, and the relations between the clans. */
+export default function ReputationPage() {
+    const gridRef = useRef(null);
+    useGridStack(gridRef);
+    const reputation = useReputation();
+
+    return (
+        <div ref={gridRef} className="grid-stack">
+            <GridItem id="reputationMatrix" x="0" y="0" w="7" h="6">
+                <Panel title="Ruf"><ReputationMatrix reputation={reputation} /></Panel>
+            </GridItem>
+            <GridItem id="reputationChange" x="7" y="0" w="5" h="6">
+                <Panel title="Ruf ändern"><ReputationChangePanel reputation={reputation} /></Panel>
+            </GridItem>
+            <GridItem id="clanRelations" x="0" y="6" w="7" h="4">
+                <Panel title="Beziehungen zwischen Clans"><ClanRelationEditor reputation={reputation} /></Panel>
+            </GridItem>
+            <GridItem id="reputationHistory" x="7" y="6" w="5" h="4">
+                <Panel title="Verlauf"><ReputationHistory reputation={reputation} /></Panel>
+            </GridItem>
+        </div>
+    );
+}

@@ -8,7 +8,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 999;
+    /* Above the navigation and grid items (the modal stayed hidden behind them at times). */
+    z-index: 2000;
 }
 
 .pdf-modal-content {
@@ -24,4 +25,47 @@
 .pdf-close-btn {
     float: right;
     cursor: pointer;
+}
+
+.pdf-viewer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+}
+
+.pdf-viewer__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-right: 2rem;
+}
+
+.pdf-viewer__header h2 {
+    margin: 0;
+}
+
+.pdf-viewer__pages {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pdf-viewer__pages button.is-active {
+    border-color: var(--rq-accent-color);
+    color: var(--rq-accent-color);
+}
+
+.pdf-viewer__frame {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.pdf-viewer__error {
+    color: var(--rq-danger-color);
 }

@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import MarkdownEditor from '@/core/ui/markdown/MarkdownEditor.jsx';
+import { APPEARANCE } from '@/core/ui/markdown/markdownAppearance.js';
+import { searchNoteTitles } from '../usecase/useNoteSearch.js';
+import { useEntitySummary } from '../usecase/useEntitySummary.js';
 import { typeLabel } from '../adapter/worldTreeConverter.js';
+import EntitySummary from './EntitySummary.jsx';
+import NoteKindSelect from './NoteKindSelect.jsx';
 
-export default function WorldNotePanel({ note, onWikiLink }) {
-    const [isEditMode, setIsEditMode] = useState(false);
+/** The page renders the panel with a new key per note: a new note can start in edit mode. */
+export default function WorldNotePanel({ note, onWikiLink, campaignId, onEntryChanged }) {
     const { selection } = note;
+    const [isEditMode, setIsEditMode] = useState(Boolean(selection?.editRequested));
+    const summary = useEntitySummary(campaignId, selection?.entity, onEntryChanged);
 
     if (!selection) {
         return <p>Wähle links einen Eintrag oder rechts eine Notiz. Links im Text: [[Titel]].</p>;
@@ -22,8 +29,19 @@ export default function WorldNotePanel({ note, onWikiLink }) {
                 <button type="button" onClick={note.save} disabled={!note.isDirty}>Speichern</button>
                 {note.message && <span className="world-message">{note.message}</span>}
             </div>
-            {!selection.noteId && !isEditMode && <p>Noch keine Notiz. Mit "Bearbeiten" anlegen.</p>}
-            <MarkdownEditor value={note.content} onChange={note.setContent} readOnly={!isEditMode} onWikiLink={onWikiLink} />
+            <EntitySummary summary={summary} />
+            {!selection.noteId && !isEditMode && <p className="world-empty">Noch keine Notiz. Mit "Bearbeiten" anlegen.</p>}
+            {(selection.noteId || isEditMode) && <MarkdownEditor
+                value={note.content}
+                onChange={note.setContent}
+                readOnly={!isEditMode}
+                onWikiLink={onWikiLink}
+                onSave={note.save}
+                searchWikiTitles={searchNoteTitles}
+                appearance={APPEARANCE.PARCHMENT}
+                rollKey={`${selection.entity?.type ?? 'note'}-${selection.entity?.id ?? selection.noteId}`}
+            />}
+            {!selection.entity && selection.noteId && <NoteKindSelect noteId={selection.noteId} />}
         </div>
     );
 }

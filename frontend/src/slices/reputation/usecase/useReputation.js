@@ -1,0 +1,128 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { getClans } from '@/slices/clan/framework/api/clanGateway.js';
+import { getPlayerCharacters } from '@/slices/players/framework/api/playerCharacterGateway.js';
+import {
+    applyReputationChange,
+    deleteClanRelation,
+    getClanRelations,
+    getReputationEvents,
+    getReputations,
+    previewReputationChange,
+    setClanRelation,
+} from '../framework/api/reputationGateway.js';
+import { buildColumns, buildRows, toChangeRequest, toSelection } from './reputationMatrix.js';
+
+const IDLE = { busy: false, message: '', error: false };
+const NONE = [];
+const asList = (value) => (Array.isArray(value) ? value : NONE);
+
+/**
+ * State of the reputation page: matrix, selected cell, change with preview, history and clan relations.
+ * The preview comes from the backend, so the spread rule exists only once.
+ */
+export function useReputation() {
+    const [standings, setStandings] = useState(NONE);
+    const [clans, setClans] = useState(NONE);
+    const [characters, setCharacters] = useState(NONE);
+    const [relations, setRelations] = useState(NONE);
+    const [selection, setSelection] = useState(null);
+    const [draft, setDraft] = useState({ change: 5, reason: '', spread: true });
+    const [preview, setPreview] = useState(NONE);
+    const [history, setHistory] = useState(NONE);
+    const [status, setStatus] = useState(IDLE);
+
+    const run = useCallback(async (action, successMessage) => {
+        setStatus({ busy: true, message: '', error: false });
+        try {
+            await action();
+            setStatus({ busy: false, message: successMessage ?? '', error: false });
+        } catch (err) {
+            console.error(err);
+            setStatus({ busy: false, message: err?.message || 'Unbekannter Fehler', error: true });
+        }
+    }, []);
+
+    const reload = useCallback(async () => {
+        const [loadedStandings, loadedClans, loadedCharacters, loadedRelations] = await Promise.all([
+            getReputations(), getClans(), getPlayerCharacters(), getClanRelations(),
+        ]);
+        setStandings(asList(loadedStandings));
+        setClans(asList(loadedClans));
+        setCharacters(asList(loadedCharacters));
+        setRelations(asList(loadedRelations));
+    }, []);
+
+    useEffect(() => { run(reload); }, [reload, run]);
+
+    const columns = useMemo(() => buildColumns(characters), [characters]);
+    const rows = useMemo(() => buildRows(clans, standings), [clans, standings]);
+
+    // The selection keeps its cell when the standings are reloaded.
+    const selected = useMemo(() => {
+        if (!selection) return null;
+        const row = rows.find((candidate) => candidate.key === selection.rowKey);
+        const column = columns.find((candidate) => candidate.key === selection.columnKey);
+        return row && column ? toSelection(row, column) : null;
+    }, [columns, rows, selection]);
+
+    const standingId = selected?.standing?.id ?? null;
+    useEffect(() => {
+        if (standingId == null) {
+            setHistory(NONE);
+            return undefined;
+        }
+        let active = true;
+        getReputationEvents(standingId).then((events) => { if (active) setHistory(asList(events)); })
+            .catch((err) => console.error('Fehler beim Laden des Verlaufs:', err));
+        return () => { active = false; };
+    }, [standingId, standings]);
+
+    const changeAmount = Number.parseInt(draft.change, 10) || 0;
+    useEffect(() => {
+        if (!selected?.changeable || changeAmount === 0) {
+            setPreview(NONE);
+            return undefined;
+        }
+        let active = true;
+        previewReputationChange(toChangeRequest(selected, changeAmount, draft.reason, draft.spread))
+            .then((effects) => { if (active) setPreview(asList(effects)); })
+            .catch((err) => { if (active) setPreview(NONE); console.error(err); });
+        return () => { active = false; };
+    }, [selected, changeAmount, draft.reason, draft.spread]);
+
+    const apply = useCallback(() => {
+        if (!selected?.changeable || changeAmount === 0) return undefined;
+        return run(async () => {
+            await applyReputationChange(toChangeRequest(selected, changeAmount, draft.reason, draft.spread));
+            setDraft((current) => ({ ...current, reason: '' }));
+            await reload();
+        }, `Ruf geändert: ${selected.rowLabel} / ${selected.columnLabel}.`);
+    }, [changeAmount, draft.reason, draft.spread, reload, run, selected]);
+
+    const saveRelation = useCallback((relation) => run(async () => {
+        await setClanRelation(relation);
+        setRelations(asList(await getClanRelations()));
+    }, 'Beziehung gespeichert.'), [run]);
+
+    const removeRelation = useCallback((relation) => run(async () => {
+        await deleteClanRelation(relation.sourceClanId, relation.targetClanId);
+        setRelations(asList(await getClanRelations()));
+    }, 'Beziehung entfernt.'), [run]);
+
+    return {
+        columns,
+        rows,
+        clans,
+        relations,
+        selected,
+        select: (row, column) => setSelection({ rowKey: row.key, columnKey: column.key }),
+        draft,
+        changeDraft: (name, value) => setDraft((current) => ({ ...current, [name]: value })),
+        preview,
+        history,
+        status,
+        apply,
+        saveRelation,
+        removeRelation,
+    };
+}

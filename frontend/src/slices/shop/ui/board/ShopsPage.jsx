@@ -48,7 +48,7 @@ export default function ShopsPage() {
 
     return (
         <div className="grid-stack" ref={gridRef}>
-            <GridItem x="1" y="0" w="6" h="1" contentStyle={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+            <GridItem x="0" y="0" w="6" h="1" contentStyle={{ flexDirection: 'column', alignItems: 'flex-start' }}>
                 <FilterPanel fields={filterFields} values={filters} onChange={setFilter} className="shop-filter" />
             </GridItem>
 

@@ -9,6 +9,8 @@ import { questRoutes } from '@/slices/quest/comproot/routes.jsx';
 import { notesRoutes } from '@/slices/notes/comproot/routes.jsx';
 import { worldRoutes } from '@/slices/world/comproot/routes.jsx';
 import { playersRoutes } from '@/slices/players/comproot/routes.jsx';
+import { reputationRoutes } from '@/slices/reputation/comproot/routes.jsx';
+import { chatRoutes } from '@/slices/chat/comproot/routes.jsx';
 import { errorRoutes } from '@/slices/error/comproot/routes.jsx';
 
 // All routes inside the app layout. The login route of the auth slice is outside (see App.jsx).
@@ -24,5 +26,7 @@ export const APP_ROUTES = [
     ...notesRoutes,
     ...worldRoutes,
     ...playersRoutes,
+    ...reputationRoutes,
+    ...chatRoutes,
     ...errorRoutes,
 ];

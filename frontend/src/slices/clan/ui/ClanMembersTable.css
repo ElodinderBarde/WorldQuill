@@ -74,3 +74,8 @@
 /* Also used by NoteEditor (slices/notes). */
 .btn-save { background: var(--rq-success-color); padding: 6px 12px; }
 .btn-cancel { background: var(--rq-danger-color); padding: 6px 12px; }
+
+.clan-member-name {
+    cursor: pointer;
+    text-decoration: underline dotted;
+}

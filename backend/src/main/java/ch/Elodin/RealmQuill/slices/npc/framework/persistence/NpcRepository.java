@@ -17,6 +17,9 @@ public interface NpcRepository extends JpaRepository<Npc, Integer>, JpaSpecifica
     @Query("SELECT n FROM Npc n WHERE n.shop_relations_ID.shop.shopId = :shopId AND n.shop_relations_ID.shopCustomerRole IS NOT NULL")
     List<Npc> findCustomersByShopId(@Param("shopId") Integer shopId);
 
+    @Query("SELECT n.firstname.id, n.lastname.id FROM Npc n WHERE n.firstname IS NOT NULL AND n.lastname IS NOT NULL")
+    List<Object[]> findUsedNameIds();
+
     @Query("SELECT n FROM Npc n WHERE n.clan.id = :clanId")
     List<Npc> findByClanId(@Param("clanId") int clanId);
 

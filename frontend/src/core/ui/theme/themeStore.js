@@ -19,9 +19,15 @@ function sanitize(values) {
 
 export const loadTheme = () => ({ ...DEFAULT_THEME, ...sanitize(loadJson(THEME_STORAGE_KEY)) });
 
+/** Only the values that differ from the standard theme (stored in the browser and in own themes). */
+export const changedValues = (theme) => Object.fromEntries(Object.entries(theme).filter(([key, value]) => DEFAULT_THEME[key] !== value));
+
+/** Values of a saved theme as complete theme; unknown keys of older versions are ignored. */
+export const fromSavedValues = (values) => ({ ...DEFAULT_THEME, ...sanitize(values) });
+
 /** Stores only the values that differ from the default. Returns false when the browser storage is full. */
 export function saveTheme(theme) {
-    const changed = Object.fromEntries(Object.entries(theme).filter(([key, value]) => DEFAULT_THEME[key] !== value));
+    const changed = changedValues(theme);
     try {
         localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(changed));
         return true;

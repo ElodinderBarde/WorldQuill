@@ -1,11 +1,30 @@
 import { useRef, useState } from 'react';
 import { useTheme } from './themeContext.js';
 import { THEME_GROUPS, THEME_PRESETS, TOKEN_TYPE } from './themeTokens.js';
-import { ACCEPTED_BACKGROUND_TYPES, MAX_BACKGROUND_FILE_BYTES, exportTheme, parseThemeFile } from './themeStore.js';
+import { ACCEPTED_BACKGROUND_TYPES, MAX_BACKGROUND_FILE_BYTES, exportTheme, fromSavedValues, parseThemeFile } from './themeStore.js';
+import { useSavedThemes } from './useSavedThemes.js';
 import './ThemeSettingsPanel.css';
 
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 const EXPORT_FILE_NAME = 'theme.json';
+const PRESET_PREFIX = 'preset:';
+const SAVED_PREFIX = 'saved:';
+
+/** Choice of the ready-made (standard) and the own themes, in two groups; own ones can be deleted. */
+function ThemeChoice({ savedThemes, chosen, onChoose }) {
+    return (
+        <select value={chosen} onChange={(event) => onChoose(event.target.value)} aria-label="Theme wählen">
+            <option value="">Theme wählen …</option>
+            <optgroup label="Standard">
+                {THEME_PRESETS.map((preset) => <option key={preset.name} value={PRESET_PREFIX + preset.name}>{preset.name}</option>)}
+            </optgroup>
+            <optgroup label="Eigene">
+                {savedThemes.length === 0 && <option disabled value="">(noch keine – unten speichern)</option>}
+                {savedThemes.map((saved) => <option key={saved.id} value={SAVED_PREFIX + saved.id}>{saved.name}</option>)}
+            </optgroup>
+        </select>
+    );
+}
 
 function readFile(file, readAs) {
     return new Promise((resolve, reject) => {
@@ -85,6 +104,8 @@ const FIELDS = {
 export default function ThemeSettingsPanel({ onClose }) {
     const { theme, setToken, applyValues, reset, storageFull } = useTheme();
     const [message, setMessage] = useState('');
+    const [chosen, setChosen] = useState('');
+    const savedThemes = useSavedThemes();
     const importInput = useRef(null);
 
     const download = () => {
@@ -108,6 +129,25 @@ export default function ThemeSettingsPanel({ onClose }) {
         }
     };
 
+    const choose = (value) => {
+        setChosen(value);
+        if (value.startsWith(PRESET_PREFIX)) {
+            const preset = THEME_PRESETS.find((candidate) => PRESET_PREFIX + candidate.name === value);
+            if (preset) applyValues(preset.values);
+        } else if (value.startsWith(SAVED_PREFIX)) {
+            const saved = savedThemes.themes.find((candidate) => SAVED_PREFIX + candidate.id === value);
+            if (saved) applyValues(fromSavedValues(saved.values));
+        }
+    };
+    const chosenSaved = savedThemes.themes.find((candidate) => SAVED_PREFIX + candidate.id === chosen) ?? null;
+
+    const saveAs = async () => {
+        const name = window.prompt('Name des eigenen Themes (gleicher Name ersetzt es):', chosenSaved?.name ?? '')?.trim();
+        if (!name) return;
+        const saved = await savedThemes.save(name, theme);
+        if (saved) setChosen(SAVED_PREFIX + saved.id);
+    };
+
     return (
         <aside className="theme-panel" role="dialog" aria-label="Theme-Einstellungen">
             <header className="theme-panel-header">
@@ -115,32 +155,36 @@ export default function ThemeSettingsPanel({ onClose }) {
                 <button type="button" onClick={onClose} aria-label="Schliessen">✕</button>
             </header>
 
-            <section>
-                <h3>Vorlagen</h3>
-                <div className="theme-presets">
-                    {THEME_PRESETS.map((preset) => (
-                        <button key={preset.name} type="button" onClick={() => applyValues(preset.values)}>{preset.name}</button>
-                    ))}
+            <section className="theme-choice">
+                <h3>Vorlage</h3>
+                <ThemeChoice savedThemes={savedThemes.themes} chosen={chosen} onChoose={choose} />
+                <div className="theme-actions">
+                    <button type="button" onClick={saveAs} title="Aktuelle Einstellungen als eigenes Theme speichern">Speichern …</button>
+                    {chosenSaved && <button type="button" onClick={() => savedThemes.remove(chosenSaved).then(() => setChosen(''))}>Löschen</button>}
                 </div>
+                {savedThemes.message && <p className="theme-message">{savedThemes.message}</p>}
             </section>
 
-            {THEME_GROUPS.map((group) => (
-                <section key={group.title}>
-                    <h3>{group.title}</h3>
+            {THEME_GROUPS.map((group, index) => (
+                <details key={group.title} className="theme-group" open={index === 0}>
+                    <summary>{group.title}</summary>
                     {group.tokens.map((token) => {
                         const Field = FIELDS[token.type];
                         return (
-                            <label key={token.key} className="theme-field">
-                                <span>{token.label}</span>
-                                <Field token={token} value={theme[token.key]} onChange={setToken} onError={setMessage} />
-                            </label>
+                            <div key={token.key} className="theme-field-block">
+                                <label className="theme-field">
+                                    <span>{token.label}</span>
+                                    <Field token={token} value={theme[token.key]} onChange={setToken} onError={setMessage} />
+                                </label>
+                                {token.hint && <small className="theme-hint">{token.hint}</small>}
+                            </div>
                         );
                     })}
-                </section>
+                </details>
             ))}
 
             <section className="theme-actions">
-                <button type="button" onClick={reset}>Zurücksetzen</button>
+                <button type="button" onClick={() => { reset(); setChosen(''); }}>Zurücksetzen</button>
                 <button type="button" onClick={download}>Exportieren</button>
                 <button type="button" onClick={() => importInput.current?.click()}>Importieren</button>
                 <input ref={importInput} type="file" accept="application/json" hidden onChange={upload} />

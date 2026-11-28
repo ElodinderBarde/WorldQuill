@@ -11,6 +11,19 @@ export const STATIC_GRID_OPTIONS = {
     disableDrag: true,
 };
 
+// Below this width a board shows its items one below the other.
+const SINGLE_COLUMN_WIDTH = 700;
+
+/**
+ * Board that fills the visible height (World, chat): 12 rows of 7vh leave room for the navigation.
+ * The items scroll inside; on a narrow screen they stand one below the other.
+ */
+export const VIEWPORT_GRID_OPTIONS = {
+    ...STATIC_GRID_OPTIONS,
+    cellHeight: '7vh',
+    columnOpts: { breakpoints: [{ w: SINGLE_COLUMN_WIDTH, c: 1 }] },
+};
+
 /**
  * Initialises GridStack once on the referenced element and releases it when the page is left.
  *

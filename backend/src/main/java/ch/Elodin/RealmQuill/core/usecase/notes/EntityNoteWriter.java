@@ -8,4 +8,7 @@ public interface EntityNoteWriter {
      * @return id of the note; null when there was no note and the text is empty
      */
     Long save(Long noteId, String title, String content);
+
+    /** Deletes the note of an entity that is deleted (nothing happens for null). */
+    void delete(Long noteId);
 }

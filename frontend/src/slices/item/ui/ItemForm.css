@@ -1,0 +1,50 @@
+/* Form for a new item: labels in one column, fields in the other. Colours only from the theme variables. */
+
+.item-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 520px;
+}
+
+.item-form__row {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    align-items: center;
+    gap: 8px;
+}
+
+.item-form__row > label:first-child {
+    color: var(--rq-text-muted-color);
+}
+
+.item-form input,
+.item-form select,
+.item-form textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 3px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.item-form input[type="radio"] {
+    width: auto;
+}
+
+.item-form__choices {
+    display: flex;
+    gap: 16px;
+}
+
+.item-form textarea {
+    resize: vertical;
+}
+
+.item-form__actions {
+    display: flex;
+    justify-content: flex-end;
+}

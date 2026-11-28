@@ -13,13 +13,14 @@ public interface WorldTreeGateway {
                        Integer villageId, String villageName, Long villageNoteId) {
     }
 
-    record ShopRow(int id, String name, Long noteId, Integer locationId) {
+    record ShopRow(int id, String name, Long noteId, Integer locationId, String shopType) {
     }
 
     record ClanRow(int id, String name, Long noteId, Integer locationId) {
     }
 
-    record QuestRow(int id, String name, Long noteId, Integer locationId) {
+    /** previousQuestId: quest before this one in a quest line (null = first or alone). */
+    record QuestRow(int id, String name, Long noteId, Integer locationId, Integer previousQuestId) {
     }
 
     record NpcRow(int id, String firstName, String lastName, Long noteId, Integer clanId, Integer shopId) {

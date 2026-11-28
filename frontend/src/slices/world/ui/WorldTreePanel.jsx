@@ -1,56 +1,165 @@
+import { useCallback, useRef, useState } from 'react';
 import TreeView from '@/core/ui/tree/TreeView.jsx';
-import { NODE_TYPE, countEntities, hasNoteSlot, typeLabel } from '../adapter/worldTreeConverter.js';
+import ContextMenu from '@/core/ui/menu/ContextMenu.jsx';
+import {
+    NODE_TYPE, canMoveInto, countEntities, entryMoveTarget, hasNoteSlot, isContainer, isMovableEntry, isOwnItem, typeLabel,
+} from '../adapter/worldTreeConverter.js';
+import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 
-// Campaign and the first level of groups are open at the start.
-const INITIALLY_EXPANDED_DEPTH = 2;
+const DRAG_TYPE = 'application/x-realmquill-tree';
+
+function RenameInput({ node, onRename, onCancel }) {
+    return (
+        <input
+            className="world-tree-rename"
+            defaultValue={node.name}
+            autoFocus
+            onFocus={(event) => event.target.select()}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+                event.stopPropagation();
+                if (event.key === 'Enter') onRename(node, event.currentTarget.value);
+                if (event.key === 'Escape') onCancel();
+            }}
+            onBlur={(event) => onRename(node, event.currentTarget.value)}
+        />
+    );
+}
 
 function NodeLabel({ node }) {
     if (node.type === NODE_TYPE.GROUP) return <span>{node.name} ({countEntities(node)})</span>;
+    if (node.type === NODE_TYPE.FOLDER) return <span title="Ordner">📁 {node.name}</span>;
+    if (node.type === NODE_TYPE.NOTE) return <span title="Eigene Notiz">📄 {node.name}</span>;
+    const lineMark = node.type === NODE_TYPE.QUEST && node.subtype;
     return (
         <span title={typeLabel(node.type)}>
             {node.name ?? '-'}
             {hasNoteSlot(node) && node.noteId && <span className="world-has-note" title="Hat eine Notiz"> ✎</span>}
+            {lineMark && <span className="world-quest-mark" title={`Questreihe ${node.subtype}`}>⛓ {node.subtype.split(' ').pop()}</span>}
         </span>
     );
 }
 
-export default function WorldTreePanel({ campaigns, campaignId, onSelectCampaign, tree, loading, selectedEntity, onSelectEntity }) {
-    const selectedKeyMatches = (node) =>
-        selectedEntity && node.type === selectedEntity.type && node.id === selectedEntity.id;
+/** Key of the first node of the selected entity (an NPC appears more than once). */
+function findSelectedKey(nodes, matches) {
+    for (const node of nodes ?? []) {
+        if (matches(node)) return node.key;
+        const key = findSelectedKey(node.children, matches);
+        if (key) return key;
+    }
+    return null;
+}
+
+/**
+ * Tree of the World view: campaign with its entries, below it the own notes and folders.
+ * Click opens, Ctrl+click selects several rows, right click shows the context menu,
+ * own notes and folders can be dragged into folders (and as [[link]] into the text field).
+ */
+export default function WorldTreePanel({ world, selection, ownNotes, entries, messages = [], openedNote, onOpen, menuActions }) {
+    const [menu, setMenu] = useState(null);
+    const draggedRef = useRef([]);
+    const closeMenu = useCallback(() => setMenu(null), []);
+
+    const isOpened = (node) => {
+        if (!openedNote) return false;
+        if (openedNote.entity) return node.type === openedNote.entity.type && node.id === openedNote.entity.id;
+        return node.type === NODE_TYPE.NOTE && node.id === openedNote.noteId;
+    };
+
+    const handleSelect = (node, event) => {
+        if (selection.click(node, event) && hasNoteSlot(node)) onOpen(node);
+    };
+
+    const handleContextMenu = (node, event) => {
+        event.preventDefault();
+        const targets = selection.targetsOf(node);
+        const items = worldTreeMenuItems(targets, menuActions);
+        if (items.length > 0) setMenu({ position: { x: event.clientX, y: event.clientY }, targets, items });
+    };
+
+    const handleKeyDown = (event) => {
+        if (event.target.tagName === 'INPUT') return;
+        const selected = selection.selectedNodes;
+        if (event.key === 'Delete' && selected.some(isOwnItem)) menuActions.trash(selected.filter(isOwnItem));
+        if (event.key === 'F2' && selected.length === 1 && isOwnItem(selected[0]) && !selected[0].isRoot) {
+            event.preventDefault();
+            ownNotes.startRename(selected[0]);
+        }
+        if (event.key === 'Escape') selection.clear();
+    };
+
+    /** Dragged rows: the selection when the row belongs to it, only rows of the same kind (own items or one entry type). */
+    const draggedRowsOf = (node) => {
+        const sameKind = isOwnItem(node)
+            ? (other) => isOwnItem(other) && !other.isRoot
+            : (other) => other.type === node.type;
+        return selection.selectedKeys.has(node.key) ? selection.selectedNodes.filter(sameKind) : [node];
+    };
+
+    const canDropDragged = (target) => {
+        const dragged = draggedRef.current;
+        if (dragged.length === 0) return false;
+        return isOwnItem(dragged[0]) ? canMoveInto(target, dragged) : entryMoveTarget(dragged, target) !== null;
+    };
+
+    const dragAndDrop = {
+        canDrag: (node) => ((isOwnItem(node) && !node.isRoot) || isMovableEntry(node)) && ownNotes.editingKey !== node.key,
+        onDragStart: (node, event) => {
+            draggedRef.current = draggedRowsOf(node);
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData(DRAG_TYPE, node.key);
+            // Dropped into the text field of the editor, a note or entry becomes a wiki link.
+            if (hasNoteSlot(node)) event.dataTransfer.setData('text/plain', `[[${node.name}]]`);
+        },
+        canDropOn: (node, event) => event.dataTransfer.types.includes(DRAG_TYPE) && canDropDragged(node),
+        onDrop: (node) => {
+            const dragged = draggedRef.current;
+            draggedRef.current = [];
+            if (isOwnItem(dragged[0])) ownNotes.move(dragged, node);
+            else entries.move(dragged, node);
+        },
+    };
 
     return (
-        <>
+        <div className="world-tree" tabIndex={-1} onKeyDown={handleKeyDown}>
             <label>
                 Welt{' '}
-                <select value={campaignId ?? ''} onChange={(event) => onSelectCampaign(Number(event.target.value))}>
-                    {(campaigns ?? []).map((campaign) => (
+                <select value={world.campaignId ?? ''} onChange={(event) => world.selectCampaign(Number(event.target.value))}>
+                    {(world.campaigns ?? []).map((campaign) => (
                         <option key={campaign.id} value={campaign.id}>{campaign.campaignName}</option>
                     ))}
                 </select>
             </label>
+            <p className="world-hint">Strg+Klick: mehrere wählen. Rechtsklick: Aktionen.</p>
+            {[ownNotes.message, entries.message, ...messages].filter(Boolean).map((message) => (
+                <p key={message} className="world-message world-message--error">{message}</p>
+            ))}
 
-            {loading && !tree && <p>Lade...</p>}
-            {tree && (
-                <TreeView
-                    // A new campaign starts with the initial open levels again.
-                    key={campaignId}
-                    nodes={[tree]}
-                    initiallyExpandedDepth={INITIALLY_EXPANDED_DEPTH}
-                    selectedKey={findSelectedKey(tree, selectedKeyMatches)}
-                    onSelect={(node) => { if (hasNoteSlot(node)) onSelectEntity(node); }}
-                    renderLabel={(node) => <NodeLabel node={node} />}
+            {world.loading && <p>Lade...</p>}
+            <TreeView
+                nodes={world.nodes}
+                expanded={world.expanded}
+                onExpandedChange={world.setExpanded}
+                selectedKey={findSelectedKey(world.nodes, isOpened)}
+                selectedKeys={selection.selectedKeys}
+                onSelect={handleSelect}
+                onContextMenu={handleContextMenu}
+                rowClassName={(node) => [isContainer(node) && 'tree-row--container', node.isRoot && 'tree-row--root']
+                    .filter(Boolean).join(' ')}
+                dragAndDrop={dragAndDrop}
+                renderLabel={(node) => (node.key === ownNotes.editingKey
+                    ? <RenameInput node={node} onRename={ownNotes.rename} onCancel={ownNotes.cancelRename} />
+                    : <NodeLabel node={node} />)}
+            />
+
+            {menu && (
+                <ContextMenu
+                    position={menu.position}
+                    title={menuTitleOf(menu.targets)}
+                    items={menu.items}
+                    onClose={closeMenu}
                 />
             )}
-        </>
+        </div>
     );
-}
-
-/** Key of the first node of the selected entity (an NPC appears more than once). */
-function findSelectedKey(node, matches) {
-    if (matches(node)) return node.key;
-    for (const child of node.children ?? []) {
-        const key = findSelectedKey(child, matches);
-        if (key) return key;
-    }
-    return null;
 }

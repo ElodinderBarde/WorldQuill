@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import EntityList from '@/core/ui/list/EntityList.jsx';
 import NotesModal from '@/core/ui/notes/NotesModal.jsx';
 import { truncate } from '@/core/usecase/text.js';
@@ -8,10 +9,17 @@ const NOTES_PREVIEW_LENGTH = 40;
 
 export default function ClanMembersTable({ clan }) {
     const members = useClanMembers(clan);
+    const navigate = useNavigate();
 
     const columns = [
         { key: 'edit', label: '', render: () => <button type="button" className="btn-small">✏</button> },
-        { key: 'name', label: 'Name', render: (npc) => `${npc.firstname} ${npc.lastname}` },
+        {
+            key: 'name',
+            label: 'Name',
+            render: (npc) => (
+                <span className="clan-member-name" title="Doppelklick: NPC-Sheet öffnen">{`${npc.firstname} ${npc.lastname}`}</span>
+            ),
+        },
         { key: 'level', label: 'Level', render: (npc) => npc.level ?? '?' },
         { key: 'clanPosition', label: 'Position', render: (npc) => npc.clanPosition ?? 'Mitglied' },
         { key: 'race', label: 'Volk', render: (npc) => npc.race ?? 'Unbekannt' },
@@ -40,6 +48,7 @@ export default function ClanMembersTable({ clan }) {
                     className="clan-members"
                     tableClassName="npc-table"
                     rowClassName=""
+                    onDoubleClick={(npc) => navigate(`/npc/${npc.npcId}`)}
                 />
             )}
 

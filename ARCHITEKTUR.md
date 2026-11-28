@@ -93,8 +93,75 @@ Umgesetzte Ergaenzungen:
 - Frontend-Kern: `usePagedResource`, `useDebouncedValue`, `usePersistedState`, `LoadMoreTrigger`,
   `TreeView` (generischer Baum), `MarkdownEditor` (mit Wiki-Links `[[Titel]]`).
 
+## NPC-Generator und Stammbaum
+
+- Backend-Slice `generator`: `NpcGeneratorController` (Vorschau, Familie, Speichern, Portraet),
+  `GeneratedNpcSaveInteractor` (eine Transaktion fuer NPC, Verwandte, beide Beziehungsrichtungen).
+- `npc/usecase/NpcGeneratorInteractor`: erzeugt ohne zu speichern; feste Werte aus einem `NpcWriteDTO` bleiben.
+  `LookupCandidates` laedt jede Tabelle einmal je Aufruf und verwaltet die vergebenen Namenspaare.
+  `AbilityScoreRoller` (4W6, die drei hoechsten). `NpcDraftMapper`: Entity -> `NpcWriteDTO` (Entwurf mit Ids).
+- `family/usecase/RelativeAgeRule`: Altersbereich je Rolle (eine Generation = Erwachsenenalter des Volks, `RaceAges`).
+  `FamilyTreeInteractor.previewFamily` (ohne Speichern) und `link` (beide Richtungen).
+- Bilder: Port `core/usecase/image/ImageStorage`, Adapter `core/framework/image/FileSystemImageStorage`
+  (`app.images.directory`, `IMAGE_DIRECTORY`; Schluessel = Zufallsname, kein Pfad aus Benutzereingaben).
+  Noch nicht verdrahtet: dafuer fehlen ein Besitzer auf `npc_picture` und ein Bild-Endpunkt.
+- KI-Port: `generator/usecase/portrait/PortraitGenerator` (Prompt -> Bild), `PortraitPromptBuilder` (nur sichtbare
+  Merkmale plus `race.promt`, keine Namen), `PortraitInteractor`. Standard-Adapter `DisabledPortraitGenerator`
+  (`app.portrait.provider=none`). Ein echter Anbieter ist eine neue Klasse in `generator/framework/ai` mit eigenem
+  Wert von `PORTRAIT_PROVIDER`.
+- Frontend `slices/generator`: `generatorForm.js` (Formularregeln, rein), `familyTreeLayout.js` (Stammbaum-Layout,
+  rein: Generationen als Zeilen, Kanten union/descent/indirect), `FamilyTreeDiagram.jsx` (SVG, Export als SVG),
+  `useNpcGenerator.js` (Zustand). Freitext in Vorlagenfeldern wird erst beim Speichern als Vorlage angelegt.
+- Tests: `backend/database/migration-test/run-generator-test.sh` (nach `run-migration-test.sh`).
+
+## Spieler (Import von Charakterboegen)
+
+- Backend-Slice `player`: Entities `PlayerCharacter`, `PlayerCharacterAction` (Mandant ueber `owner_id`), V8.
+- Ports `CharacterSheetPdfReader` (Adapter PDFBox: liest die Widget-Felder, auch ohne AcroForm) und
+  `DndBeyondCharacterSource` (HTTP auf den Charakterdienst; Adresse nur aus der Id von `DndBeyondLink`).
+- Reine Parser in `adapter/sheet`: `PdfSheetFieldParser` (Feldnamen des D&D-Beyond-Bogens),
+  `DndBeyondJsonParser` (berechnet Werte, LP, RK, Initiative, passive Wahrnehmung, Angriffe aus dem JSON).
+- `LookupNameResolver` + `CharacterNameAliases`: Namen auf Nachschlagetabellen abbilden oder diese erweitern.
+- Lange englische Texte (Merkmale, Zauber, Persoenlichkeit) werden nicht gespeichert, nur Namen und Zahlen.
+- Frontend `slices/players`: Spielerseite (Import, Karten mit LP-Steuerung), Detailseite nach NPC-Vorlage
+  (verwendet `NpcStatsGrid`), `PartyOverview` fuer die Startseite. Reine Regeln in `hitPoints.js`.
+- Tests: `backend/database/migration-test/run-player-test.sh <pdf> [link]`.
+
+## Rufsystem
+
+- Domaene (`reputation/entity`): `Reputation.applyChange` (Grenzen -100..100), `ReputationTier`, `ClanRelation`
+  (Anteil der Ausbreitung), `ReputationSpread` (ein Schritt, beide Richtungen, staerkere Beziehung gewinnt).
+- `ReputationInteractor`: Vorschau ohne Speichern und Anwenden mit Verlauf (`ReputationEvent`, Folgeaenderungen
+  zeigen auf ihre Ursache). `ClanRelationInteractor`: eine Beziehung je Clan-Paar.
+- Frontend `slices/reputation`: Matrix (Clans x Gruppe/Spieler), Aenderung mit Vorschau vom Backend, Verlauf,
+  Beziehungs-Editor. Reine Logik in `reputationMatrix.js`.
+
+## Welt-Ansicht und Markdown-Editor
+
+- Kern `core/ui/markdown`: `MarkdownEditor` (Leiste ausblendbar, Tastenkuerzel, Kontextmenue, Titelvorschlaege
+  nach `[[`, Strg+S), `MarkdownView` (GFM, Hinweisboxen `> [!typ]`, Wiki-Links in jedem Text), `Parchment`
+  (Leseansicht als Pergamentrolle, Farben im Theme). Reine Logik: `markdownCommands.js` (Textbefehle auf
+  `{ text, start, end }`), `markdownActions.js` (eine Liste fuer Leiste, Menue und Kuerzel), `remarkWikiLinks.js`,
+  `remarkCallouts.js`. Aenderungen laufen ueber den Editierbefehl des Browsers, damit Strg+Z funktioniert.
+- Kern `core/ui/menu/ContextMenu`: Kontextmenue fuer Editor und Baum. `core/ui/tree/TreeView`: Mehrfachauswahl,
+  Kontextmenue, Drag and Drop und kontrollierte offene Zeilen (alles optional).
+- Slice `world`: Baum aus Kampagne und eigenen Notizen (`toFolderViewModel`), Menue als reine Funktion
+  (`worldTreeMenu.js`), Hooks `useTreeSelection` (Strg+Klick), `useOwnNotes` (anlegen, umbenennen im Baum,
+  verschieben, Papierkorb), `useNotesTrash`, `useWorldEntries` (Eintraege anlegen, Zufalls-NPC ueber den
+  Generator, verschieben). Auswahlkette "Notiz hinzufuegen" als reine Funktion `noteTargetCascade.js`.
+- Backend `WorldEntryInteractor` (anlegen nur mit Namen, verschieben) mit den Regeln in `WorldMoveRule`.
+- Steckbrief: `EntitySummaryInteractor` liefert je Typ eine Feldliste (`SummaryField`: Text, Zahl, Auswahl, lesen);
+  das Frontend (`EntitySummary`) stellt jede Liste gleich dar und speichert jede Aenderung sofort.
+  Eigene Notizen: Typ unten rechts = Kategorie des Benutzers (`NoteKindSelect`).
+- Questreihen: `QuestLines` (Reihen aus `previous_quest_id`, kreisfest), `QuestLineInteractor` (neue Reihenfolge),
+  Frontend `QuestLineDialog` (Drag and Drop) und Indexnotiz (`questLineIndex.js`).
+- Backend: `NotesTrashInteractor` (Abbild als JSON ueber den Port `TrashPayloadCodec`, Wiederherstellen,
+  Ablauf nach `app.notes.trash-retention`), `NotesTrashPurgeJob` (stuendlich).
 
 ## Theme (zentrale Farben und Hintergrund)
+
+- Einstellungen in aufklappbaren Gruppen mit Hilfetexten (`themeTokens.js`: `hint`); eigene Themes in der
+  Datenbank (Slice `theme`: `UserThemeInteractor`, `/api/themes`), Auswahl mit Gruppen "Standard" und "Eigene".
 
 - `frontend/src/core/ui/theme/theme.css`: alle Design-Tokens als CSS-Variablen `--rq-*`. Komponenten-CSS verwendet
   nur diese Variablen, nie feste Farben (feste Werte stehen nur in theme.css und themeTokens.js).

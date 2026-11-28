@@ -50,7 +50,7 @@ grep -q "Started DnDToolApplication" "$WORK/run.log" || { echo "Start fehlgeschl
 FAILED=0
 for path in $(node "$ROOT/tools/endpoints.mjs" "$ROOT" list | awk '$1 == "GET" {print $2}' | grep -v "{"); do
   code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:$PORT$path")
-  case "$code" in 200|404) ;; *) echo "$code $path"; FAILED=1 ;; esac
+  case "$code" in 200|400|401|404) ;; *) echo "$code $path"; FAILED=1 ;; esac
 done
 [ "$FAILED" = 0 ] && echo "OK: alle GET-Endpunkte ohne Serverfehler" || echo "FEHLER: siehe Liste oben, Log: $WORK/run.log"
 echo "Aufraeumen: taskkill des Prozesses auf Port $PORT und 'docker rm -f rq-migtest'"

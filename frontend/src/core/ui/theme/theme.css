@@ -7,6 +7,7 @@
 :root {
     /* Text and font */
     --rq-font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+    --rq-font-size: 16px;
     --rq-text-color: #f0f0f0;
     --rq-text-muted-color: #a8a8a8;
     --rq-accent-color: #646cff;
@@ -63,4 +64,11 @@
     --rq-table-header-bg-color: color-mix(in srgb, var(--rq-surface-color) 70%, var(--rq-accent-color));
     --rq-row-hover-bg-color: color-mix(in srgb, var(--rq-surface-color) 85%, var(--rq-accent-color));
     --rq-row-selected-bg-color: color-mix(in srgb, var(--rq-surface-color) 60%, var(--rq-accent-color));
+
+    /* Notes: parchment scroll of the read view */
+    --rq-parchment-bg-color: #ead9b0;
+    --rq-parchment-edge-color: #a07a45;
+    --rq-parchment-text-color: #2b2116;
+    --rq-parchment-link-color: #7a2410;
+    --rq-parchment-roller-color: #6b4a2b;
 }

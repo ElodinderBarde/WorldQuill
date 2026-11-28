@@ -1,14 +1,10 @@
-/* Minimal layout only; the visual design follows with the UI redesign. */
-.world-page {
-    display: grid;
-    grid-template-columns: minmax(16rem, 1fr) 3fr minmax(16rem, 1fr);
-    gap: 1rem;
-    padding: 1rem;
-    height: calc(100vh - 4rem);
+/* Layout and colours of the three panels come from the gridstack items (theme). */
+.world-page .world-panel {
+    align-items: stretch;
 }
 
-.world-column {
-    overflow-y: auto;
+.world-page .world-panel > * {
+    flex-shrink: 0;
 }
 
 .world-note {
@@ -35,4 +31,279 @@
 .world-message {
     font-size: 0.85em;
     opacity: 0.75;
+}
+
+/* Tree */
+
+.world-tree {
+    outline: none;
+}
+
+.world-tree .tree-row {
+    border-radius: var(--rq-radius);
+    user-select: none;
+}
+
+.world-tree .tree-row:hover {
+    background: var(--rq-row-hover-bg-color);
+}
+
+.world-tree .tree-row.is-selected {
+    background: var(--rq-row-selected-bg-color);
+}
+
+.world-tree .tree-row--container {
+    font-weight: bold;
+}
+
+.world-tree .tree-row--root {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--rq-border-color);
+}
+
+.world-tree .tree-row.is-drop-target {
+    outline: 2px dashed var(--rq-accent-color);
+    outline-offset: -2px;
+}
+
+.world-tree-rename {
+    width: calc(100% - 2rem);
+    padding: 1px 4px;
+    font: inherit;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-accent-color);
+    border-radius: 4px;
+}
+
+.world-hint {
+    margin: 0.25rem 0;
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+.world-message--error {
+    color: var(--rq-danger-color);
+    opacity: 1;
+}
+
+/* Recycle bin */
+
+.world-section-toggle {
+    padding: 0;
+    font: inherit;
+    background: none;
+    color: inherit;
+    border: none;
+    cursor: pointer;
+}
+
+.world-trash__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.world-trash__list li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.world-trash__actions {
+    display: flex;
+    gap: 4px;
+}
+
+.world-trash__actions button {
+    padding: 2px 6px;
+    font-size: 0.8em;
+}
+
+.world-danger {
+    color: var(--rq-danger-color);
+}
+
+.world-tree .tree-row {
+    display: flex;
+    align-items: center;
+    min-height: 1.6rem;
+}
+
+.world-tree .tree-toggle {
+    height: 1.4rem;
+    padding: 0;
+    font-size: 0.8em;
+    background: none;
+    border: none;
+    color: inherit;
+}
+
+/* Name dialog for new entries */
+
+.world-dialog {
+    min-width: 320px;
+    padding: 1rem 1.25rem;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    box-shadow: var(--rq-shadow);
+}
+
+.world-dialog h3 {
+    margin-top: 0;
+}
+
+.world-dialog label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.world-dialog input {
+    padding: 4px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.world-dialog__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 0.75rem;
+}
+
+/* "Notiz hinzufügen" */
+
+.world-cascade form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.world-cascade label {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9em;
+}
+
+.world-cascade select,
+.world-cascade input {
+    min-width: 0;
+    padding: 2px 4px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.world-cascade button {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+/* Summary above the note of an entry */
+
+.world-summary {
+    margin: 0.25rem 0 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.world-summary dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 2px 1rem;
+    margin: 0.25rem 0 0;
+}
+
+.world-summary__row {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    align-items: center;
+    gap: 6px;
+}
+
+.world-summary dt {
+    font-size: 0.85em;
+    color: var(--rq-text-muted-color);
+}
+
+.world-summary dd {
+    margin: 0;
+}
+
+.world-summary input,
+.world-summary select,
+.world-note-kind select {
+    width: 100%;
+    min-width: 0;
+    padding: 1px 4px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.world-note-kind {
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 0.85em;
+}
+
+.world-note-kind select {
+    width: auto;
+}
+
+/* Order of a quest line */
+
+.world-quest-order {
+    margin: 0.5rem 0;
+    padding-left: 1.5rem;
+}
+
+.world-quest-order li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    margin-bottom: 2px;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    cursor: grab;
+}
+
+.world-quest-order li.is-dragged {
+    outline: 2px dashed var(--rq-accent-color);
+}
+
+.world-quest-order__handle {
+    color: var(--rq-text-muted-color);
+}
+
+.world-quest-order__arrows {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+}
+
+.world-quest-order__arrows button {
+    padding: 0 6px;
+}
+
+.world-quest-mark {
+    margin-left: 0.35em;
+    font-size: 0.75em;
+    color: var(--rq-text-muted-color);
 }

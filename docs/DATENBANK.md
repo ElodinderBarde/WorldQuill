@@ -26,6 +26,15 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 3 | Jede Kampagne hat einen Besitzer (`campaign.app_user_id NOT NULL`); Kampagnen ohne Besitzer gehoeren dem Default-User; Altspalte `campaign.user_id` entfernt |
 | 4 | Notizen als einzige Quelle: `note_id` (FK auf `worldnotes_note`) fuer `shop`, `quest`, `npc_clan`, `city`, `village`, `npc` (vorher `worldnote_id`); die Spalten `notes` sind entfernt. Die Kopien des alten Start-Syncs (gleicher Titel, gleichnamiger Ordner) werden zur Notiz der Entitaet; unterscheiden sich Kopie und Spalte, enthaelt die Notiz beide Texte (Kopie, Trennlinie, Spalte). `worldnotes_note.kind` = `FREE` (Ordnerbaum) oder `ENTITY` (World-Ansicht). Generierte Clan-Mitglieder-Notizen und leere Sync-Ordner entfernt. Sicherung: `zz_archiv_entity_notes`, `zz_archiv_synced_notes` |
 | 5 | Jeder Benutzer sieht nur seine Welt: `owner_id` (FK auf `app_users`) fuer `location`, `city`, `village`, `shop`, `npc_clan`, `quest`, `npc`, gefuellt aus dem Besitzer der Kampagne (sonst ueber Ort, Clan oder Shop, sonst Default-User). Namen sind je Besitzer eindeutig statt global (`city_name`, `village_name`, NPC-Vor-/Nachname) |
+| 6 | `quest.questlocation` verweist auf `location.id`; die Spalte `location.questlocation` ist entfernt |
+| 7 | Verweise ins Leere bereinigt (`npc_clan.location_id`, `reputation.location_id`, `shop_relations.shop_ID`), fehlende Fremdschluessel angelegt; `owner_id` fuer `npc_stats`, `npc_family_relation`, `quest_npc`, `reputation`, `reputation_conflict`, `shop_items`, `shop_relations` |
+| 8 | Spielercharaktere: `player_character`, `player_character_action` (je mit `owner_id`); `AUTO_INCREMENT` fuer `race.race_ID`, damit der Import neue Voelker anlegen kann |
+| 9 | Rufsystem: `reputation.player_character_id` (NULL = Gruppe), Werte auf -100..100 begrenzt (Altwert im Verlauf); `reputation_event` (Verlauf mit Ursache); `reputation_conflict.relation` (ALLY ... ENEMY, aus dem alten Freitext abgeleitet) |
+| 10 | Papierkorb der Notizen: `notes_trash_item` (je Benutzer). Eine geloeschte freie Notiz oder ein Ordner mit Inhalt liegt dort 24 Stunden als JSON-Abbild und laesst sich wiederherstellen; danach loescht ein stuendlicher Job endgueltig. Notizen von Entitaeten kommen nicht in den Papierkorb |
+| 11 | Ruf-Skala -1000..1000 statt -100..100: bestehende Werte und ihr Verlauf mal 10 (jede Stufe bleibt gleich) |
+| 12 | Partys und Inventare: `party` (Name je Benutzer eindeutig, Gruppenkasse), `player_character.party_id` (ON DELETE SET NULL), Geldboerse je Charakter (`copper` ... `platinum`), `player_name_custom` (vom DM gesetzter Spielername bleibt beim Import), `inventory_item` (gehoert genau einem Charakter oder einer Party; Item aus dem Katalog oder freier Text; CHECK-Regeln) |
+| 13 | Eigene Themes: `user_theme` (Name je Benutzer eindeutig, Werte als JSON, MEDIUMTEXT wegen Hintergrundbild) |
+| 14 | Spiel-Chat: `chat_session` (Code eindeutig), `chat_participant` (Token nur als SHA-256-Hash), `chat_message`, `chat_message_recipient` (keine Zeile = an alle); siehe docs/CHAT.md |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 
@@ -61,11 +70,18 @@ liest nur die Struktur aus dem Dump, legt synthetische Testzeilen an, startet da
 MySQL-8.4-Container und ruft alle GET-Endpunkte auf. Ergebnis "OK" heisst: Migrationen laufen durch,
 das Backend startet, und kein Endpunkt hat einen Serverfehler.
 
+Danach, gegen denselben Container und dasselbe Backend:
+- `run-tenant-test.sh`: Trennung zweier Benutzer (startet ein eigenes Backend mit Login).
+- `run-generator-test.sh`: NPC-Generator (einmal je frischer Datenbank).
+- `run-player-test.sh <pdf> [link]`: Import von Spielercharakteren.
+- `run-reputation-test.sh`: Rufsystem (Ausbreitung, Verlauf, Altdaten aus V9).
+- `run-trash-test.sh`: Papierkorb der Notizen (V10), Aendern einer Notiz.
+
 ## Neue Installation
 
 - Mit Spieldaten (Normalfall): `install.bat` spielt `backend/database/dnd_2.sql` ein; Flyway migriert beim ersten
-  Start des Backends auf den aktuellen Stand (V2 bis V5).
+  Start des Backends auf den aktuellen Stand (V2 bis V14).
 - Nur Struktur: `backend/database/dnd_3.sql` in eine leere Datenbank einspielen und das Backend starten. Die Datei
-  enthaelt das Schema nach V5 und die Flyway-Historie; Flyway fuehrt darum keine Migration aus. Die Kataloge
+  enthaelt das Schema nach V14 und die Flyway-Historie; Flyway fuehrt darum keine Migration aus. Die Kataloge
   (NPC-Attribute, Rassen, Items, Monster) sind leer.
 - `dnd1.sql` ist veraltet und passt nicht zu den Migrationen.

@@ -13,6 +13,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class JpaNpcGateway extends JpaEntityGateway<Npc, Integer> implements NpcGateway {
@@ -32,6 +34,13 @@ public class JpaNpcGateway extends JpaEntityGateway<Npc, Integer> implements Npc
     @Override
     public List<Npc> findCustomersByShopId(Integer shopId) {
         return repository.findCustomersByShopId(shopId);
+    }
+
+    @Override
+    public Set<NameKey> findUsedNames() {
+        return repository.findUsedNameIds().stream()
+                .map(row -> new NameKey(((Number) row[0]).intValue(), ((Number) row[1]).intValue()))
+                .collect(Collectors.toSet());
     }
 
     @Override

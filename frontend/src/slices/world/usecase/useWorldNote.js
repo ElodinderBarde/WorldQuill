@@ -42,12 +42,13 @@ export function useWorldNote(onEntityNoteCreated) {
         return () => { active = false; };
     }, [noteId]);
 
-    const openEntity = useCallback((node) => {
-        setSelection({ title: node.name, noteId: node.noteId ?? null, entity: { type: node.type, id: node.id } });
+    // edit: the note opens in edit mode (new note).
+    const openEntity = useCallback((node, { edit = false } = {}) => {
+        setSelection({ title: node.name, noteId: node.noteId ?? null, entity: { type: node.type, id: node.id }, editRequested: edit });
     }, []);
 
-    const openNote = useCallback((hit) => {
-        setSelection({ title: hit.title, noteId: hit.id, entity: null });
+    const openNote = useCallback((hit, { edit = false } = {}) => {
+        setSelection({ title: hit.title, noteId: hit.id, entity: null, editRequested: edit });
     }, []);
 
     const openWikiLink = useCallback(async (title) => {
@@ -77,8 +78,20 @@ export function useWorldNote(onEntityNoteCreated) {
         }
     }, [selection, content, onEntityNoteCreated]);
 
+    /** The open note got a new name in the tree. */
+    const retitle = useCallback((renamedNoteId, title) => {
+        setSelection((current) => (current?.noteId === renamedNoteId ? { ...current, title } : current));
+    }, []);
+
+    /** The open note went into the recycle bin: nothing is open any more. */
+    const closeIfAmong = useCallback((noteIds) => {
+        setSelection((current) => (current && noteIds.includes(current.noteId) && !current.entity ? EMPTY_SELECTION : current));
+    }, []);
+
     return {
         selection,
+        retitle,
+        closeIfAmong,
         content,
         setContent,
         isDirty: content !== savedContent,

@@ -7,6 +7,11 @@ import { searchNotes } from '../framework/api/worldGateway.js';
 const MIN_SEARCH_LENGTH = 2;
 const NO_HITS = [];
 
+/** Titles of the notes whose title or text contains the query (title suggestions of the editor after "[["). */
+export const searchNoteTitles = (query) => (query.length >= MIN_SEARCH_LENGTH
+    ? searchNotes(query).then((hits) => hits.map((hit) => hit.title))
+    : Promise.resolve(NO_HITS));
+
 /** Full text search over all notes of the user; starts after a short typing pause. */
 export function useNoteSearch() {
     const [text, setText] = useState('');

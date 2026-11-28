@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.notes.usecase;
 
+import ch.Elodin.RealmQuill.slices.notes.usecase.model.trash.TrashRequestDTO;
+
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
 import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
 import ch.Elodin.RealmQuill.slices.notes.entity.WorldNotesCategory;
@@ -29,17 +31,20 @@ public class WorldNotesFolderInteractor {
     private final WorldNotesNoteGateway noteGateway;
     private final CurrentUserGateway currentUserGateway;
     private final NotesBootstrapInteractor bootstrapInteractor;
+    private final NotesTrashInteractor trashInteractor;
 
     public WorldNotesFolderInteractor(WorldNotesFolderGateway folderGateway,
                                       WorldNotesCategoryGateway categoryGateway,
                                       WorldNotesNoteGateway noteGateway,
                                       CurrentUserGateway currentUserGateway,
-                                      NotesBootstrapInteractor bootstrapInteractor) {
+                                      NotesBootstrapInteractor bootstrapInteractor,
+                                      NotesTrashInteractor trashInteractor) {
         this.folderGateway = folderGateway;
         this.categoryGateway = categoryGateway;
         this.noteGateway = noteGateway;
         this.currentUserGateway = currentUserGateway;
         this.bootstrapInteractor = bootstrapInteractor;
+        this.trashInteractor = trashInteractor;
     }
 
     @Transactional
@@ -75,9 +80,10 @@ public class WorldNotesFolderInteractor {
         return presenter.apply(folderGateway.save(folder));
     }
 
+    /** The folder goes with its content into the recycle bin (24 hours restorable). */
     @Transactional
     public void deleteFolder(Long id) {
-        deleteRecursively(findOwnFolder(id, currentUserGateway.currentUser(), "Folder not found"));
+        trashInteractor.moveToTrash(new TrashRequestDTO(List.of(id), List.of()));
     }
 
     @Transactional
@@ -121,11 +127,6 @@ public class WorldNotesFolderInteractor {
             throw new IllegalArgumentException("Cannot assign child as parent (circular reference).");
         }
         return newParent;
-    }
-
-    private void deleteRecursively(WorldNotesFolder folder) {
-        folderGateway.findByParentFolder(folder).forEach(this::deleteRecursively);
-        folderGateway.delete(folder);
     }
 
     private boolean isAncestorOf(WorldNotesFolder ancestor, WorldNotesFolder node) {

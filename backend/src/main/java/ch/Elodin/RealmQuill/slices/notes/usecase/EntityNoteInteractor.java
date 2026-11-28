@@ -38,6 +38,14 @@ public class EntityNoteInteractor implements EntityNoteWriter {
         return create(title, content).getId();
     }
 
+    @Override
+    @Transactional
+    public void delete(Long noteId) {
+        if (noteId != null) {
+            noteGateway.findById(noteId).filter(note -> note.getKind() == NoteKind.ENTITY).ifPresent(noteGateway::delete);
+        }
+    }
+
     private WorldNotesNote create(String title, String content) {
         final WorldNotesNote note = new WorldNotesNote();
         note.setTitle(title);

@@ -1,16 +1,33 @@
 package ch.Elodin.RealmQuill.slices.reputation.entity;
 
+import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
+import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacter;
+import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.TenantId;
 
-import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
-import ch.Elodin.RealmQuill.slices.world.entity.Location;
-import jakarta.persistence.*;
-import lombok.*;
-
+/**
+ * Standing of the party (playerCharacter = null) or of one player character with a clan.
+ * Old rows may name a faction as text instead of a clan, and may be bound to a location.
+ */
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "reputation")
 public class Reputation {
+
+    public static final int MIN_AMOUNT = -1000;
+    public static final int MAX_AMOUNT = 1000;
 
     // Owner (app_users.id), taken from the parent row by migration V7. Hibernate fills it on insert
     // and restricts every query to the current user, like owner_id of the world tables (V5).
@@ -23,7 +40,9 @@ public class Reputation {
     private int id;
     @Column(name = "faction")
     private String faction;
-    @Column(name = "amount")
+    // Changed only through applyChange, so the value always stays in range.
+    @Setter(AccessLevel.NONE)
+    @Column(name = "amount", nullable = false)
     private int amount;
     @ManyToOne
     @JoinColumn(name = "location_ID")
@@ -31,4 +50,28 @@ public class Reputation {
     @ManyToOne
     @JoinColumn(name = "fk_clan_ID")
     private Clan clan;
+    @ManyToOne
+    @JoinColumn(name = "player_character_id")
+    private PlayerCharacter playerCharacter;
+
+    /** Change that would take effect within MIN_AMOUNT..MAX_AMOUNT, without changing the value (preview). */
+    public int effectiveChange(int change) {
+        return Math.max(MIN_AMOUNT, Math.min(MAX_AMOUNT, amount + change)) - amount;
+    }
+
+    /** Adds the change within MIN_AMOUNT..MAX_AMOUNT and returns the change that really took effect. */
+    public int applyChange(int change) {
+        final int effective = effectiveChange(change);
+        amount += effective;
+        return effective;
+    }
+
+    public ReputationTier tier() {
+        return ReputationTier.of(amount);
+    }
+
+    /** Clan name, or the faction text of old rows. */
+    public String partyName() {
+        return clan != null ? clan.getClan() : faction;
+    }
 }

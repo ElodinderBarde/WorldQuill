@@ -1,0 +1,142 @@
+package ch.Elodin.RealmQuill.slices.player.entity;
+
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Background;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Gender;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.NpcClass;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Race;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.TenantId;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Character of a player, imported from a character sheet. Each DM (user) sees only his own characters. */
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "player_character")
+public class PlayerCharacter {
+
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @TenantId
+    @JsonIgnore
+    @Column(name = "owner_id", nullable = false, updatable = false)
+    private Long ownerId;
+
+    @Column(name = "character_name", nullable = false)
+    private String characterName;
+
+    /** Party of the character (null = none); loaded with the character, the DTO shows its name. */
+    @ManyToOne
+    @JoinColumn(name = "party_id")
+    private Party party;
+
+    /** true: the DM set the player name himself; a new import keeps it. */
+    @Column(name = "player_name_custom", nullable = false)
+    private boolean playerNameCustom;
+
+    @Embedded
+    private Purse purse = Purse.EMPTY;
+
+    @Column(name = "player_name")
+    private String playerName;
+
+    @ManyToOne @JoinColumn(name = "race_id")
+    private Race race;
+
+    @ManyToOne @JoinColumn(name = "class_id")
+    private NpcClass npcClass;
+
+    @ManyToOne @JoinColumn(name = "subclass_id")
+    private Subclass subclass;
+
+    @ManyToOne @JoinColumn(name = "gender_id")
+    private Gender gender;
+
+    @ManyToOne @JoinColumn(name = "background_id")
+    private Background background;
+
+    @Column(name = "character_level", nullable = false)
+    private int level = 1;
+
+    @Column(name = "age")
+    private Integer age;
+
+    @Column(name = "strength", nullable = false) private int strength;
+    @Column(name = "dexterity", nullable = false) private int dexterity;
+    @Column(name = "constitution", nullable = false) private int constitution;
+    @Column(name = "intelligence", nullable = false) private int intelligence;
+    @Column(name = "wisdom", nullable = false) private int wisdom;
+    @Column(name = "charisma", nullable = false) private int charisma;
+
+    @Column(name = "max_hit_points")
+    private Integer maxHitPoints;
+
+    @Column(name = "current_hit_points")
+    private Integer currentHitPoints;
+
+    @Column(name = "temporary_hit_points", nullable = false)
+    private int temporaryHitPoints;
+
+    @Column(name = "armor_class")
+    private Integer armorClass;
+
+    @Column(name = "speed_feet")
+    private Integer speedFeet;
+
+    @Column(name = "initiative_bonus")
+    private Integer initiativeBonus;
+
+    @Column(name = "proficiency_bonus")
+    private Integer proficiencyBonus;
+
+    @Column(name = "passive_perception")
+    private Integer passivePerception;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "import_source", nullable = false)
+    private ImportSource importSource;
+
+    @Column(name = "source_url")
+    private String sourceUrl;
+
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
+    @Column(name = "imported_at", nullable = false)
+    private Instant importedAt;
+
+    @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    private List<PlayerCharacterAction> actions = new ArrayList<>();
+
+    /** Replaces the action overview; the list instance stays, because Hibernate tracks it (orphan removal). */
+    public void replaceActions(List<PlayerCharacterAction> newActions) {
+        actions.clear();
+        newActions.forEach(action -> {
+            action.setCharacter(this);
+            action.setPosition(actions.size());
+            actions.add(action);
+        });
+    }
+}
