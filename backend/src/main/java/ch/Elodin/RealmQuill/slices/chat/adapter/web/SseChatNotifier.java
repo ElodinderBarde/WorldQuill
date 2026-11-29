@@ -4,6 +4,7 @@ import ch.Elodin.RealmQuill.slices.chat.usecase.ChatNotifier;
 import ch.Elodin.RealmQuill.slices.chat.usecase.model.ChatMessageDTO;
 
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -26,6 +27,9 @@ public class SseChatNotifier implements ChatNotifier {
     /** The browser opens a new connection after this time anyway (EventSource reconnects by itself). */
     static final long CONNECTION_TIMEOUT_MS = 30L * 60L * 1000L;
     private static final String MESSAGE_EVENT = "message";
+    /** Shorter than the read timeout of the clients: a phone notices a dead connection and connects again. */
+    static final long HEARTBEAT_INTERVAL_MS = 25L * 1000L;
+    private static final String HEARTBEAT_COMMENT = "ping";
 
     private final Map<Long, List<SseEmitter>> connections = new ConcurrentHashMap<>();
 
@@ -60,6 +64,18 @@ public class SseChatNotifier implements ChatNotifier {
         } else {
             push.run();
         }
+    }
+
+    /** SSE comment line: clients ignore it, but it keeps the connection alive and shows that it still works. */
+    @Scheduled(fixedRate = HEARTBEAT_INTERVAL_MS)
+    public void heartbeat() {
+        connections.values().forEach(list -> list.forEach(emitter -> {
+            try {
+                emitter.send(SseEmitter.event().comment(HEARTBEAT_COMMENT));
+            } catch (IOException | IllegalStateException e) {
+                emitter.completeWithError(e);
+            }
+        }));
     }
 
     private static void send(SseEmitter emitter, String event, Object data) {

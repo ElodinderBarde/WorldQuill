@@ -14,7 +14,13 @@ Einfacher Chat für die Spielrunde. Die Spieler brauchen kein Benutzerkonto.
    ausgewählte Spieler. Ein Tippen auf das Bild zeigt es gross.
 5. **Schliessen** beendet den Raum: Danach kommt niemand mehr hinein, und alte Zugänge gelten nicht mehr.
 
-"Zum Startbildschirm hinzufügen" auf dem Handy legt den Chat als App an (`manifest.webmanifest`, Start `/chat`).
+"Zum Startbildschirm hinzufügen" auf dem Handy legt den Chat als Verknüpfung an (`manifest.webmanifest`, Start `/chat`).
+
+## Android-App
+
+Für die Spieler gibt es eine native Android-App, ein eigenes Projekt `RealmQuillChat` (Android Studio).
+Sie spricht direkt mit dem Backend (Port 8081) und braucht Vite nicht. Sie hält die Verbindung auch im
+Hintergrund und meldet neue Nachrichten als Benachrichtigung. Einrichtung und Test: `RealmQuillChat/README.md`.
 
 ## Handys im Heimnetz verbinden
 
@@ -34,6 +40,9 @@ Die Handys rufen das Frontend über die IP-Adresse des PCs auf, nicht über `loc
   senden kann.
 - Push: Server-Sent Events (`/api/chat/public/stream`). Nach einer Unterbrechung verbindet der Browser neu und
   lädt die verpassten Nachrichten (ab der letzten ID). Gesendet wird erst nach dem Commit.
+  Alle 25 Sekunden sendet der Server einen Kommentar (`:ping`). Daran erkennt ein Handy eine tote Verbindung,
+  zum Beispiel nach einem WLAN-Wechsel. Die Android-App verbindet nach 60 Sekunden ohne Daten neu.
+- Ohne Header `X-Chat-Token` antworten die Token-Endpunkte mit 401.
 - Bilder: über den Port `ImageStorage` (Ordner `app.images.directory`). Jeder Teilnehmer sieht nur die Bilder,
   die er sehen darf.
 
