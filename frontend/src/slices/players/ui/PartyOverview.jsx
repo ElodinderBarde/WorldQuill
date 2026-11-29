@@ -1,11 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { usePlayerCharacters } from '../usecase/usePlayerCharacters.js';
 import { useParties } from '../usecase/useParties.js';
+import { usePartySelection } from '../usecase/usePartySelection.js';
 import HitPointBar from './HitPointBar.jsx';
 import './Players.css';
-
-const HOME_PARTY_KEY = 'home.partyId';
 
 /**
  * Short info of the player characters for the home page: name, hit points, armor class.
@@ -14,16 +12,14 @@ const HOME_PARTY_KEY = 'home.partyId';
 export default function PartyOverview() {
     const players = usePlayerCharacters();
     const parties = useParties(players.reload);
-    const [partyId, setPartyId] = usePersistedState(HOME_PARTY_KEY);
+    const { party, members: shown, selectParty } = usePartySelection(parties.parties, players.characters);
     const navigate = useNavigate();
-    const party = parties.parties.find((candidate) => candidate.id === partyId) ?? null;
-    const shown = party ? players.characters.filter((character) => character.partyId === party.id) : players.characters;
 
     return (
         <div>
             {parties.parties.length > 0 && (
                 <div className="party-overview__select">
-                    <select value={party?.id ?? ''} onChange={(event) => setPartyId(event.target.value ? Number(event.target.value) : null)}
+                    <select value={party?.id ?? ''} onChange={(event) => selectParty(event.target.value ? Number(event.target.value) : null)}
                         aria-label="Party auf der Startseite">
                         <option value="">Alle Spieler</option>
                         {parties.parties.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}

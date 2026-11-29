@@ -1,0 +1,195 @@
+/* Combat mode of the home page. Colours only from the theme variables (core/ui/theme/theme.css). */
+
+.combat-board .combat-panel {
+    align-items: stretch;
+    gap: 8px;
+}
+
+.combat-board .combat-panel > * {
+    flex-shrink: 0;
+}
+
+.combat-panel h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.combat-panel__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.combat-panel__row select {
+    flex: 1;
+    min-width: 0;
+}
+
+.combat-panel__hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.combat-panel__error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}
+
+.combat-entries,
+.combat-order {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.combat-entry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.combat-entry__name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.combat-entry__name strong,
+.combat-order__name strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.combat-entry__name small,
+.combat-order__name small {
+    color: var(--rq-text-muted-color);
+}
+
+.combat-entry__initiative {
+    width: 4.5em;
+    text-align: center;
+}
+
+.combat-entry__remove {
+    padding: 2px 8px;
+}
+
+.combat-monster-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.combat-monster-form__numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.combat-monster-form__numbers label {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.combat-monster-form input,
+.combat-entry__initiative,
+.combat-hp-control input {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 4px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.combat-order__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.combat-order__row {
+    display: grid;
+    grid-template-columns: 3em minmax(8em, 1fr) minmax(12em, 1.4fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.combat-order__row.is-active {
+    border-color: var(--rq-accent-color);
+    background: var(--rq-row-selected-bg-color);
+    box-shadow: inset 4px 0 0 var(--rq-accent-color);
+}
+
+.combat-order__row.is-defeated {
+    opacity: 0.5;
+}
+
+.combat-order__row.is-defeated .combat-order__name strong {
+    text-decoration: line-through;
+}
+
+.combat-order__row.is-unrolled .combat-order__initiative {
+    color: var(--rq-text-muted-color);
+}
+
+.combat-order__initiative {
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+.combat-order__name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.combat-order__hp {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.combat-hp-control {
+    display: flex;
+    gap: 4px;
+}
+
+.combat-hp-control input {
+    width: 5em;
+}
+
+.combat-hp-control button,
+.combat-order__move button {
+    padding: 2px 8px;
+}
+
+.combat-order__move {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* The arrows only matter on the same initiative; hidden, they keep the column width. */
+.combat-order__move button:disabled {
+    visibility: hidden;
+}

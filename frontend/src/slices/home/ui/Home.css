@@ -1,0 +1,13 @@
+/* Switch between role play and combat mode. Colours only from the theme variables. */
+
+.home-mode-switch {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.home-mode-switch button[aria-pressed="true"] {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
+}
