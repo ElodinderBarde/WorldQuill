@@ -43,23 +43,15 @@
 
 /* Matrix */
 
-.reputation-matrix {
-    border-collapse: collapse;
+/* Narrow matrix: the shared table style would stretch it over the whole item. */
+.rq-table.reputation-matrix {
+    width: auto;
 }
 
 .reputation-matrix th,
 .reputation-matrix td {
-    padding: 3px 6px;
-    border-bottom: 1px solid var(--rq-border-color);
     text-align: center;
     white-space: nowrap;
-}
-
-.reputation-matrix thead th {
-    position: sticky;
-    top: 0;
-    background: var(--rq-table-header-bg-color);
-    color: var(--rq-text-muted-color);
 }
 
 .reputation-matrix tbody th {
@@ -142,21 +134,6 @@
     color: var(--rq-success-color);
 }
 
-.reputation-effects {
-    border-collapse: collapse;
-    font-size: 13px;
-}
-
-.reputation-effects caption {
-    text-align: left;
-    font-size: 12px;
-    color: var(--rq-text-muted-color);
-}
-
-.reputation-effects td {
-    padding: 3px 6px;
-    border-bottom: 1px solid var(--rq-border-color);
-}
 
 /* History */
 
@@ -204,4 +181,18 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+}
+
+.reputation-history__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.reputation-history__remove {
+    border-color: var(--rq-danger-color);
+    color: var(--rq-danger-color);
 }

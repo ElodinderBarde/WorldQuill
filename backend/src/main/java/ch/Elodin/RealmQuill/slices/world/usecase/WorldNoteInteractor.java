@@ -6,6 +6,9 @@ import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
+import ch.Elodin.RealmQuill.slices.player.entity.Party;
+import ch.Elodin.RealmQuill.slices.player.entity.PlayerBackstory;
+import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacter;
 import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
@@ -47,6 +50,23 @@ public class WorldNoteInteractor {
      */
     @Transactional
     public Long saveNote(WorldNodeType type, int id, String content) {
+        switch (type) {
+            case PARTY -> {
+                return gatewayCatalog.<Party, Long>gatewayFor(Party.class)
+                        .modify((long) id, party -> noteUpdater.write(party, content)).getNoteId();
+            }
+            case PLAYER -> {
+                return gatewayCatalog.<PlayerCharacter, Long>gatewayFor(PlayerCharacter.class)
+                        .modify((long) id, player -> noteUpdater.write(player, content)).getNoteId();
+            }
+            case PLAYER_BACKSTORY -> {
+                return gatewayCatalog.<PlayerCharacter, Long>gatewayFor(PlayerCharacter.class)
+                        .modify((long) id, player -> noteUpdater.write(new PlayerBackstory(player), content)).getBackstoryNoteId();
+            }
+            default -> {
+                // entities with an int id below
+            }
+        }
         final Class<? extends NoteOwner> entityType = ENTITY_TYPES.get(type);
         if (entityType == null) {
             throw new IllegalArgumentException("Dieser Eintrag hat keine Notiz: " + type);

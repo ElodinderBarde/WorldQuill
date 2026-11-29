@@ -4,7 +4,10 @@ import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ClanRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.LocationRow;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.NpcRow;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.PartyRow;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.PlayerRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.QuestRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ShopRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeInteractor.WorldRows;
@@ -30,6 +33,8 @@ class WorldTreeInteractorTest {
     private static final int CLAN_ID = 40;
     private static final int FACTION_ID = 60;
     private static final int EMPTY_FACTION_ID = 61;
+    private static final int RELIGION_ID = 62;
+    private static final int RELIGIOUS_CLAN_ID = 41;
     private static final long CITY_NOTE = 100L;
 
     private final WorldTreeInteractor interactor =
@@ -40,8 +45,9 @@ class WorldTreeInteractorTest {
         final WorldNodeDTO tree = interactor.build(campaign(), rows());
 
         assertEquals(WorldNodeType.CAMPAIGN, tree.type());
-        assertEquals(List.of(WorldTreeInteractor.SETTLEMENTS, WorldTreeInteractor.CLANS, WorldTreeInteractor.ALL_NPCS,
-                        WorldTreeInteractor.ALL_QUESTS, WorldTreeInteractor.SHOPS_WITHOUT_SETTLEMENT),
+        assertEquals(List.of(WorldTreeInteractor.SETTLEMENTS, WorldTreeInteractor.RELIGIONS, WorldTreeInteractor.CLANS,
+                        WorldTreeInteractor.PARTIES, WorldTreeInteractor.ALL_NPCS, WorldTreeInteractor.ALL_QUESTS,
+                        WorldTreeInteractor.SHOPS_WITHOUT_SETTLEMENT),
                 names(tree.children()));
 
         final WorldNodeDTO settlements = tree.children().get(0);
@@ -74,7 +80,9 @@ class WorldTreeInteractorTest {
 
     @Test
     void build_groupsClanMembersByRole() {
-        final WorldNodeDTO clan = interactor.build(campaign(), rows()).children().get(1).children().get(0);
+        final WorldNodeDTO clans = interactor.build(campaign(), rows()).children().get(2);
+        assertEquals(List.of("Wölfe"), names(clans.children()), "the clan of the religion stands under the religion");
+        final WorldNodeDTO clan = clans.children().get(0);
 
         assertEquals("Wölfe", clan.name());
         assertEquals(List.of("Anführer", WorldTreeInteractor.WITHOUT_ROLE), names(clan.children()));
@@ -84,7 +92,7 @@ class WorldTreeInteractorTest {
 
     @Test
     void build_splitsNpcsByAssignmentAndFlag() {
-        final WorldNodeDTO allNpcs = interactor.build(campaign(), rows()).children().get(2);
+        final WorldNodeDTO allNpcs = interactor.build(campaign(), rows()).children().get(4);
 
         assertEquals(List.of(WorldTreeInteractor.ASSIGNED, WorldTreeInteractor.UNASSIGNED), names(allNpcs.children()));
         final WorldNodeDTO assigned = allNpcs.children().get(0);
@@ -98,7 +106,7 @@ class WorldTreeInteractorTest {
 
     @Test
     void build_splitsQuestsByKind() {
-        final WorldNodeDTO allQuests = interactor.build(campaign(), rows()).children().get(3);
+        final WorldNodeDTO allQuests = interactor.build(campaign(), rows()).children().get(5);
 
         assertEquals(WorldTreeInteractor.WITHOUT_PLACE, allQuests.subtype());
         assertEquals(List.of(WorldTreeInteractor.MAIN_QUESTS, WorldTreeInteractor.QUEST_LINES,
@@ -116,17 +124,50 @@ class WorldTreeInteractorTest {
     }
 
     @Test
+    void build_religionHasItsClansAndNoSettlements() {
+        final WorldNodeDTO religions = interactor.build(campaign(), rows()).children().get(1);
+
+        assertEquals(WorldTreeInteractor.RELIGION, religions.subtype());
+        final WorldNodeDTO religion = religions.children().get(0);
+        assertEquals(WorldNodeType.FACTION, religion.type());
+        assertEquals("Ewiges Feuer", religion.name());
+        assertEquals(WorldTreeInteractor.RELIGION, religion.subtype());
+        assertEquals(List.of(WorldTreeInteractor.CLANS), names(religion.children()));
+        assertEquals(List.of("Flammenhüter"), names(religion.children().get(0).children()));
+    }
+
+    @Test
+    void build_partiesWithMembersBackstoryAndInventory() {
+        final WorldNodeDTO parties = interactor.build(campaign(), rows()).children().get(3);
+
+        assertEquals(List.of("Die Wanderer", WorldTreeInteractor.WITHOUT_PARTY), names(parties.children()));
+        final WorldNodeDTO party = parties.children().get(0);
+        assertEquals(WorldNodeType.PARTY, party.type());
+        assertEquals(500L, party.noteId());
+        assertEquals(List.of("Die Wanderer – Gruppeninventar", WorldTreeInteractor.MEMBERS), names(party.children()));
+        final WorldNodeDTO member = party.children().get(1).children().get(0);
+        assertEquals(WorldNodeType.PLAYER, member.type());
+        assertEquals("Aria", member.name());
+        assertEquals(List.of(WorldNodeType.PLAYER_BACKSTORY, WorldNodeType.PLAYER_INVENTORY),
+                member.children().stream().map(WorldNodeDTO::type).toList());
+        assertEquals(601L, member.children().get(0).noteId());
+        assertEquals("Aria – Backstory", member.children().get(0).name(), "same title as PlayerBackstory.noteTitle()");
+        assertEquals(List.of("Borin"), names(parties.children().get(1).children()));
+    }
+
+    @Test
     void build_withoutEntries_hasNoGroups() {
         final WorldNodeDTO tree = interactor.build(campaign(),
-                new WorldRows(List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
+                new WorldRows(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
 
         assertEquals(List.of(), tree.children());
     }
 
     private static WorldRows rows() {
         return new WorldRows(
-                List.of(new FactionRow(FACTION_ID, "Konföderation", null, "Konföderation"),
-                        new FactionRow(EMPTY_FACTION_ID, "Leere Fraktion", null, (String) null)),
+                List.of(new FactionRow(FACTION_ID, "Konföderation", null, "Konföderation", FactionKind.POLITICAL),
+                        new FactionRow(EMPTY_FACTION_ID, "Leere Fraktion", null, (String) null, FactionKind.POLITICAL),
+                        new FactionRow(RELIGION_ID, "Ewiges Feuer", null, (String) null, FactionKind.RELIGIOUS)),
                 List.of(new LocationRow(CITY_LOCATION, CITY_ID, "Zeta", CITY_NOTE, null, null, null,
                                 null, null, null, null, FACTION_ID),
                         new LocationRow(VILLAGE_LOCATION, null, null, null, VILLAGE_ID, "Alpha", null,
@@ -134,7 +175,8 @@ class WorldTreeInteractorTest {
                         new LocationRow(SITE_LOCATION, null, null, null, null, null, null,
                                 SITE_ID, "Alte Feste", null, "Ruine", FACTION_ID)),
                 List.of(new ShopRow(SHOP_ID, "Schmiede", null, CITY_LOCATION, "Schmied"), new ShopRow(31, "Lager", null, null, null)),
-                List.of(new ClanRow(CLAN_ID, "Wölfe", null, VILLAGE_LOCATION, FACTION_ID)),
+                List.of(new ClanRow(CLAN_ID, "Wölfe", null, VILLAGE_LOCATION, FACTION_ID),
+                        new ClanRow(RELIGIOUS_CLAN_ID, "Flammenhüter", null, null, RELIGION_ID)),
                 List.of(new QuestRow(50, "Ohne Ort", null, null, null, false),
                         new QuestRow(51, "Teil 2", null, CITY_LOCATION, 52, false),
                         new QuestRow(52, "Teil 1", null, null, null, false),
@@ -143,7 +185,9 @@ class WorldTreeInteractorTest {
                 List.of(new NpcRow(1, "Bea", "Berg", null, CLAN_ID, null, " Anführer ", true),
                         new NpcRow(2, "Arn", null, null, null, SHOP_ID, null, false),
                         new NpcRow(3, null, null, null, null, null, null, false),
-                        new NpcRow(4, "Cid", null, null, CLAN_ID, null, "", false)));
+                        new NpcRow(4, "Cid", null, null, CLAN_ID, null, "", false)),
+                List.of(new PartyRow(9L, "Die Wanderer", 500L)),
+                List.of(new PlayerRow(1L, "Aria", 9L, 600L, 601L), new PlayerRow(2L, "Borin", null, null, null)));
     }
 
     private static Campaign campaign() {

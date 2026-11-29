@@ -1,28 +1,11 @@
 .table-scroll {
-    background-color: var(--rq-surface-color);
     height: 40rem;
     overflow-y: auto;
     width: 100%;
 }
 
-.npc-table {
-    background-color: var(--rq-surface-color);
-    color: var(--rq-surface-text-color);
-    width: 100%;
-    height: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
-}
-
-.npc-table thead th {
-    position: sticky;
-    top: 0;
-    background-color: var(--rq-table-header-bg-color);
-    z-index: 2;
-}
-
-.npc-row.is-selected {
-    background-color: var(--rq-row-selected-bg-color);
+.npc-row {
+    cursor: pointer;
 }
 
 .notes-textarea {

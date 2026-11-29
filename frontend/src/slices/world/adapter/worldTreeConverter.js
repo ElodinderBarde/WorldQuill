@@ -11,6 +11,11 @@ export const NODE_TYPE = {
     CLAN: 'CLAN',
     QUEST: 'QUEST',
     NPC: 'NPC',
+    PARTY: 'PARTY',
+    PARTY_INVENTORY: 'PARTY_INVENTORY',
+    PLAYER: 'PLAYER',
+    PLAYER_BACKSTORY: 'PLAYER_BACKSTORY',
+    PLAYER_INVENTORY: 'PLAYER_INVENTORY',
     // Own notes (folder tree of the notes area), shown below the campaign.
     FOLDER: 'FOLDER',
     NOTE: 'NOTE',
@@ -26,23 +31,42 @@ const TYPE_LABELS = {
     [NODE_TYPE.CLAN]: 'Clan',
     [NODE_TYPE.QUEST]: 'Quest',
     [NODE_TYPE.NPC]: 'NPC',
+    [NODE_TYPE.PARTY]: 'Party',
+    [NODE_TYPE.PARTY_INVENTORY]: 'Gruppeninventar',
+    [NODE_TYPE.PLAYER]: 'Spieler',
+    [NODE_TYPE.PLAYER_BACKSTORY]: 'Backstory',
+    [NODE_TYPE.PLAYER_INVENTORY]: 'Inventar',
     [NODE_TYPE.FOLDER]: 'Ordner',
     [NODE_TYPE.NOTE]: 'Notiz',
 };
+
+/** subtype of a religious faction and of the group "Religionen" (WorldTreeInteractor.RELIGION). */
+export const RELIGION = 'RELIGION';
+
+export const isReligion = (node) => node?.type === NODE_TYPE.FACTION && node.subtype === RELIGION;
+
+/** Inventories have no note: the World view shows the inventory itself. */
+export const INVENTORY_TYPES = [NODE_TYPE.PARTY_INVENTORY, NODE_TYPE.PLAYER_INVENTORY];
+
+/** Factions and settlements: they can be renamed and deleted in the tree. */
+export const isEditableEntry = (node) => node?.type === NODE_TYPE.FACTION || SETTLEMENT_TYPES_FOR_EDIT.includes(node?.type);
 
 /** Marker of a group that means "without settlement" or "without faction" (WorldTreeInteractor.WITHOUT_PLACE). */
 export const WITHOUT_PLACE = 'WITHOUT_PLACE';
 
 /** City, village and other place: they belong to a faction. */
 export const SETTLEMENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE];
+const SETTLEMENT_TYPES_FOR_EDIT = SETTLEMENT_TYPES;
 
 const OWN_NOTES_TITLE = 'Eigene Notizen';
 // Name of the root folder that the notes area creates itself (NotesDefaults.USER_ROOT_LOOKUP_NAME).
 const TECHNICAL_ROOT_NAME = 'Root';
 
 /** Entities with a note; groups, the campaign and folders have none. */
-export const hasNoteSlot = (node) =>
-    node.type !== NODE_TYPE.GROUP && node.type !== NODE_TYPE.CAMPAIGN && node.type !== NODE_TYPE.FOLDER;
+export const hasNoteSlot = (node) => ![NODE_TYPE.GROUP, NODE_TYPE.CAMPAIGN, NODE_TYPE.FOLDER, ...INVENTORY_TYPES].includes(node.type);
+
+/** Entries that open in the middle of the page: notes and the inventories. */
+export const isOpenable = (node) => hasNoteSlot(node) || INVENTORY_TYPES.includes(node.type);
 
 /** Own notes and folders: they can be renamed, moved and deleted (recycle bin). */
 export const isOwnItem = (node) => node.type === NODE_TYPE.FOLDER || node.type === NODE_TYPE.NOTE;
@@ -162,6 +186,8 @@ export function entryMoveTarget(entries, target) {
     if (entries.some((entry) => entry.type !== type) || !isMovableEntry(entries[0])) return null;
     const place = target.type === NODE_TYPE.GROUP ? groupOwner(target, type) ?? target : target;
     if (!ENTRY_TARGETS[type].includes(place.type)) return null;
+    // A religion has clans, not settlements.
+    if (SETTLEMENT_TYPES.includes(type) && isReligion(place)) return null;
     if (entries.some((entry) => entry.type === place.type && entry.id === place.id)) return null;
     return { parentType: place.type, parentId: place.id };
 }

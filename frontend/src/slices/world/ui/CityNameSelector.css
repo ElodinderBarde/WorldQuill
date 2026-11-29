@@ -1,12 +1,23 @@
 /* Scoped to the component: the former global h3 and button rules changed every page. */
+.block-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+}
+
 .block-content h3 {
     font-size: 18px;
+    font-weight: 700;
     margin-bottom: 10px;
     margin-top: 0;
 }
 
 .block-content button {
-    width: 16rem;
+    width: min(16rem, 100%);
     height: 40px;
     background-color: var(--rq-button-bg-color);
     color: var(--rq-button-text-color);

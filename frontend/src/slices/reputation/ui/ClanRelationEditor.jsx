@@ -28,7 +28,7 @@ export default function ClanRelationEditor({ reputation }) {
 
     return (
         <div className="reputation-relations">
-            <table>
+            <table className="rq-table">
                 <tbody>
                 {relations.map((relation) => (
                     <tr key={`${relation.sourceClanId}-${relation.targetClanId}`}>

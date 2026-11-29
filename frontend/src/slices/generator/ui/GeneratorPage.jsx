@@ -14,15 +14,15 @@ export default function GeneratorPage() {
 
     return (
         <div ref={gridRef} className="grid-stack">
-            <GridItem id="customizable" x="0" y="0" w="7" h="5">
+            <GridItem id="customizable" x="0" y="0" w="8" h="7">
                 <GeneratorOptions generator={generator} />
             </GridItem>
 
-            <GridItem id="npcPreview" x="7" y="0" w="5" h="10">
+            <GridItem id="npcPreview" x="8" y="0" w="4" h="12">
                 <GeneratedNpcPreview generator={generator} />
             </GridItem>
 
-            <GridItem id="familyPreview" x="0" y="5" w="7" h="7">
+            <GridItem id="familyPreview" x="0" y="7" w="8" h="5">
                 <FamilyView generator={generator} />
             </GridItem>
         </div>

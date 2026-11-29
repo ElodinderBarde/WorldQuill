@@ -7,6 +7,54 @@
 @tailwind utilities;
 
 /*
+ * One style for every table of the app (boards, lists, matrix). Values from the theme group "Tabellen".
+ * Page CSS sets only the layout of its table (column widths, scrolling), never colors, lines or spacing.
+ */
+.rq-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: inherit;
+    font-size: var(--rq-table-font-size);
+}
+
+.rq-table th,
+.rq-table td {
+    padding: var(--rq-table-cell-padding);
+    border-top: 1px solid var(--rq-border-color);
+    border-bottom: 1px solid var(--rq-border-color);
+    border-left: 1px solid var(--rq-table-column-lines);
+    border-right: 1px solid var(--rq-table-column-lines);
+    text-align: left;
+}
+
+.rq-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--rq-table-header-bg-color);
+    font-weight: 600;
+}
+
+.rq-table caption {
+    text-align: left;
+    padding: 2px 0;
+    font-size: 0.85em;
+    color: var(--rq-text-muted-color);
+}
+
+.rq-table tbody tr:nth-child(even) {
+    background: var(--rq-table-row-alt-bg-color);
+}
+
+.rq-table tbody tr:hover {
+    background: var(--rq-row-hover-bg-color);
+}
+
+.rq-table tbody tr.is-selected {
+    background: var(--rq-row-selected-bg-color);
+}
+
+/*
  * The only gridstack rule of the app. Colors come from the theme (core/ui/theme/theme.css).
  * The layout values applied to every page before: page CSS files (NpcDetailPage, Shops, NpcStatsRow)
  * defined them globally. They are collected here so that no page CSS changes the grid of another page.
@@ -25,7 +73,8 @@
     color: var(--rq-grid-item-text-color);
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    /* The content uses the whole width of the item (lists, forms, tables); single elements center themselves. */
+    align-items: stretch;
     justify-content: flex-start;
     padding: 10px;
     box-sizing: border-box;

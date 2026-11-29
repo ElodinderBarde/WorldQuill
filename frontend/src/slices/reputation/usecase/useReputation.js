@@ -4,6 +4,7 @@ import { getPlayerCharacters } from '@/slices/players/framework/api/playerCharac
 import {
     applyReputationChange,
     deleteClanRelation,
+    deleteReputation,
     getClanRelations,
     getReputationEvents,
     getReputations,
@@ -99,6 +100,18 @@ export function useReputation() {
         }, `Ruf geändert: ${selected.rowLabel} / ${selected.columnLabel}.`);
     }, [changeAmount, draft.reason, draft.spread, reload, run, selected]);
 
+    /** Deletes the standing of the selected cell with its value points and its history. */
+    const removeStanding = useCallback(() => {
+        const standing = selected?.standing;
+        if (!standing) return undefined;
+        const label = `${selected.rowLabel} / ${selected.columnLabel}`;
+        if (!window.confirm(`Ruf-Eintrag "${label}" (${standing.amount} Punkte) mit seinem Verlauf löschen?`)) return undefined;
+        return run(async () => {
+            await deleteReputation(standing.id);
+            await reload();
+        }, `Ruf-Eintrag entfernt: ${label}.`);
+    }, [reload, run, selected]);
+
     const saveRelation = useCallback((relation) => run(async () => {
         await setClanRelation(relation);
         setRelations(asList(await getClanRelations()));
@@ -122,6 +135,7 @@ export function useReputation() {
         history,
         status,
         apply,
+        removeStanding,
         saveRelation,
         removeRelation,
     };

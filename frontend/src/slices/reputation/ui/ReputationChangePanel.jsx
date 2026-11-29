@@ -6,7 +6,7 @@ const QUICK_CHANGES = [-100, -50, -10, -1, 1, 10, 50, 100];
 function Effects({ effects }) {
     if (effects.length === 0) return null;
     return (
-        <table className="reputation-effects">
+        <table className="rq-table reputation-effects">
             <caption>Vorschau</caption>
             <tbody>
             {effects.map((effect) => (

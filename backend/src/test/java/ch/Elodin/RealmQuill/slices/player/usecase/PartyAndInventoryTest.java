@@ -42,7 +42,8 @@ class PartyAndInventoryTest {
     private final PlayerCharacterImportInteractor importInteractor = mock(PlayerCharacterImportInteractor.class);
     private final EntityGatewayCatalog catalog = mock(EntityGatewayCatalog.class);
     private final PartyInteractor parties = new PartyInteractor(partyGateway, characterGateway, importInteractor,
-            Clock.fixed(Instant.parse("2026-11-27T12:00:00Z"), ZoneOffset.UTC));
+            Clock.fixed(Instant.parse("2026-11-27T12:00:00Z"), ZoneOffset.UTC),
+            org.mockito.Mockito.mock(ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater.class));
     private final InventoryInteractor inventory = new InventoryInteractor(inventoryGateway, characterGateway, partyGateway, catalog);
 
     private final Party heroes = party(1L, "Helden");

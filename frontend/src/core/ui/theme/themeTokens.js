@@ -113,6 +113,47 @@ export const THEME_GROUPS = [
         ],
     },
     {
+        title: 'Tabellen',
+        tokens: [
+            {
+                key: 'table-header-accent', label: 'Kopfzeile: Akzent', type: TOKEN_TYPE.RANGE, defaultValue: '30%',
+                min: 0, max: 100, step: 5, unit: '%', hint: 'Wie stark die Kopfzeile die Akzentfarbe zeigt. 0 = Fensterfarbe.',
+            },
+            {
+                key: 'table-stripes', label: 'Streifen', type: TOKEN_TYPE.SELECT, defaultValue: '4%',
+                hint: 'Jede zweite Zeile etwas heller: lange Listen sind leichter zu lesen.',
+                options: [
+                    { value: '0%', label: 'Keine' },
+                    { value: '4%', label: 'Leicht' },
+                    { value: '9%', label: 'Deutlich' },
+                ],
+            },
+            {
+                key: 'table-column-lines', label: 'Linien', type: TOKEN_TYPE.SELECT, defaultValue: 'var(--rq-border-color)',
+                options: [
+                    { value: 'var(--rq-border-color)', label: 'Gitter' },
+                    { value: 'transparent', label: 'Nur Zeilen' },
+                ],
+            },
+            {
+                key: 'table-cell-padding', label: 'Abstand', type: TOKEN_TYPE.SELECT, defaultValue: '6px 8px',
+                options: [
+                    { value: '3px 6px', label: 'Kompakt' },
+                    { value: '6px 8px', label: 'Normal' },
+                    { value: '10px 12px', label: 'Luftig' },
+                ],
+            },
+            {
+                key: 'table-font-size', label: 'Schriftgrösse', type: TOKEN_TYPE.SELECT, defaultValue: '0.9rem',
+                options: [
+                    { value: '0.8rem', label: 'Klein' },
+                    { value: '0.9rem', label: 'Normal' },
+                    { value: '1rem', label: 'Gross' },
+                ],
+            },
+        ],
+    },
+    {
         title: 'Notizen (Pergament)',
         tokens: [
             { key: 'parchment-bg-color', label: 'Pergament', type: TOKEN_TYPE.COLOR, defaultValue: '#ead9b0' },

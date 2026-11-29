@@ -74,7 +74,11 @@ export default function WorldPage() {
     }), [openNode, note, selection, trash.reload]);
     const ownNotes = useOwnNotes(world, ownNoteHooks);
     const openNewEntry = useCallback((node) => openNode(node, { edit: true }), [openNode]);
-    const entries = useWorldEntries(world, openNewEntry);
+    const entryHooks = useMemo(() => ({
+        onRenamed: note.retitleEntity,
+        onDeleted: note.closeEntity,
+    }), [note]);
+    const entries = useWorldEntries(world, openNewEntry, entryHooks);
     const questLines = useQuestLines(world, openNode);
 
     const menuActions = {
@@ -88,6 +92,8 @@ export default function WorldPage() {
         expandAll: world.expandAll,
         collapseAll: world.collapseAll,
         createEntry: entries.createEntry,
+        renameEntry: entries.startRename,
+        deleteEntry: entries.remove,
         createRandomNpc: entries.createRandomNpc,
         editQuestLine: questLines.editOrder,
         writeQuestLineIndex: questLines.writeIndexNote,
@@ -152,7 +158,7 @@ export default function WorldPage() {
             )}
             {entries.pendingEntry && (
                 <NameDialog
-                    title={NEW_ENTRY_TITLES[entries.pendingEntry.type]}
+                    title={entries.pendingEntry.kind === 'RELIGIOUS' ? 'Neue Religion' : NEW_ENTRY_TITLES[entries.pendingEntry.type]}
                     onConfirm={entries.confirmEntry}
                     onCancel={entries.cancelEntry}
                 />

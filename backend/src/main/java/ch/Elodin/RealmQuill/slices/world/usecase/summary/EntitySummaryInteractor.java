@@ -11,6 +11,7 @@ import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopType;
 import ch.Elodin.RealmQuill.slices.world.entity.Faction;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.entity.GovernmentType;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.usecase.NpcWorkplace;
@@ -218,23 +219,29 @@ public class EntitySummaryInteractor {
         return faction;
     }
 
+    private static final List<SummaryOption> FACTION_KINDS = List.of(
+            new SummaryOption(FactionKind.POLITICAL.name(), "Politisch"), new SummaryOption(FactionKind.RELIGIOUS.name(), "Religion"));
+
     private List<SummaryField> factionFields(Faction faction) {
-        return List.of(SummaryField.select("government", "Regierungsform", governmentKey(faction.getGovernmentType()),
-                governmentOptions()));
+        return List.of(
+                SummaryField.select("kind", "Art", faction.getKind().name(), FACTION_KINDS),
+                SummaryField.select("government", "Regierungsform", governmentKey(faction.getGovernmentType()),
+                        governmentOptions()));
     }
 
     private void setFaction(Faction faction, String key, String value) {
-        if (!key.equals("government")) {
-            throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
+        switch (key) {
+            case "kind" -> faction.setKind(FactionKind.valueOf(value));
+            case "government" -> faction.setGovernmentType(governmentOf(value));
+            default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
         }
-        faction.setGovernmentType(governmentOf(value));
     }
 
     // City, village and other place (the facts are on the location)
 
     private List<SummaryField> settlementFields(int campaignId, Location location) {
         final List<SummaryField> fields = new ArrayList<>();
-        fields.add(SummaryField.select("faction", "Fraktion", factionKey(location.getFaction()), factionOptions(campaignId)));
+        fields.add(SummaryField.select("faction", "Fraktion", factionKey(location.getFaction()), politicalFactionOptions(campaignId)));
         if (location.getSite() != null) {
             fields.add(SummaryField.text("siteKind", "Art des Ortes", Objects.toString(location.getSite().getKind(), NONE)));
         }
@@ -246,7 +253,7 @@ public class EntitySummaryInteractor {
 
     private void setSettlement(int campaignId, Location location, String key, String value) {
         switch (key) {
-            case "faction" -> location.setFaction(isEmpty(value) ? null : faction(campaignId, Integer.parseInt(value)));
+            case "faction" -> location.setFaction(isEmpty(value) ? null : politicalFaction(campaignId, Integer.parseInt(value)));
             case "siteKind" -> location.getSite().setKind(isEmpty(value) ? null : value.trim());
             case "government" -> location.setGovernmentType(governmentOf(value));
             case "reputation" -> location.setSettlementReputation(Objects.requireNonNullElse(number(value), 0));
@@ -278,9 +285,25 @@ public class EntitySummaryInteractor {
                 .map(row -> new SummaryOption(String.valueOf(row.id()), Objects.toString(row.name(), "Clan " + row.id()))));
     }
 
+    /** All factions (clans): a religion carries the word in its label. */
     private List<SummaryOption> factionOptions(int campaignId) {
         return withNone(treeGateway.findFactions(campaignId).stream()
+                .map(row -> new SummaryOption(String.valueOf(row.id()),
+                        Objects.toString(row.name(), "Fraktion " + row.id()) + (row.religious() ? " (Religion)" : ""))));
+    }
+
+    /** Settlements belong only to political factions. */
+    private List<SummaryOption> politicalFactionOptions(int campaignId) {
+        return withNone(treeGateway.findFactions(campaignId).stream().filter(row -> !row.religious())
                 .map(row -> new SummaryOption(String.valueOf(row.id()), Objects.toString(row.name(), "Fraktion " + row.id()))));
+    }
+
+    private Faction politicalFaction(int campaignId, int id) {
+        final Faction faction = faction(campaignId, id);
+        if (faction.getKind() == FactionKind.RELIGIOUS) {
+            throw new IllegalArgumentException("Eine Ortschaft gehoert zu einer politischen Fraktion, nicht zu einer Religion.");
+        }
+        return faction;
     }
 
     private List<SummaryOption> shopOptions(int campaignId) {

@@ -5,6 +5,8 @@ import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ClanRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.LocationRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.NpcRow;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.PartyRow;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.PlayerRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.QuestRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ShopRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeDTO;
@@ -18,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -25,8 +28,9 @@ import java.util.stream.Stream;
 
 /**
  * Builds the World tree of a campaign:
- * settlements by faction (cities, villages, other places, each with shops and quests),
- * clans with their roles and members, all NPCs by assignment and flag, all quests by kind.
+ * settlements by political faction (cities, villages, other places, each with shops and quests),
+ * religions with their clans, the other clans with their roles and members, the parties with their members
+ * (notes, backstory, inventory), all NPCs by assignment and flag, all quests by kind.
  */
 @Service
 public class WorldTreeInteractor {
@@ -39,6 +43,15 @@ public class WorldTreeInteractor {
     static final String SHOPS = "Shops";
     static final String QUESTS = "Quests";
     static final String CLANS = "Clans";
+    static final String RELIGIONS = "Religionen";
+    static final String PARTIES = "Partys";
+    static final String MEMBERS = "Mitglieder";
+    static final String WITHOUT_PARTY = "Ohne Party";
+    static final String BACKSTORY = "Backstory";
+    static final String INVENTORY = "Inventar";
+    static final String PARTY_INVENTORY = "Gruppeninventar";
+    /** subtype of a religious faction (political factions show their government type). */
+    static final String RELIGION = "RELIGION";
     static final String WITHOUT_ROLE = "Ohne Rolle";
     static final String SHOPS_WITHOUT_SETTLEMENT = "Shops ohne Ort";
     static final String ALL_QUESTS = "Alle Quests";
@@ -65,7 +78,13 @@ public class WorldTreeInteractor {
 
     /** All rows of one campaign that the tree needs. */
     record WorldRows(List<FactionRow> factions, List<LocationRow> locations, List<ShopRow> shops,
-                     List<ClanRow> clans, List<QuestRow> quests, List<NpcRow> npcs) {
+                     List<ClanRow> clans, List<QuestRow> quests, List<NpcRow> npcs,
+                     List<PartyRow> parties, List<PlayerRow> players) {
+
+        /** Ids of the religious factions: their clans stand under the religion, not under "Clans". */
+        Set<Integer> religionIds() {
+            return factions.stream().filter(FactionRow::religious).map(FactionRow::id).collect(Collectors.toSet());
+        }
     }
 
     private final CampaignGateway campaignGateway;
@@ -81,7 +100,7 @@ public class WorldTreeInteractor {
         final Campaign campaign = campaignGateway.getById(campaignId);
         return build(campaign, new WorldRows(treeGateway.findFactions(campaignId), treeGateway.findLocations(campaignId),
                 treeGateway.findShops(campaignId), treeGateway.findClans(campaignId), treeGateway.findQuests(campaignId),
-                treeGateway.findNpcs(campaignId)));
+                treeGateway.findNpcs(campaignId), treeGateway.findParties(), treeGateway.findPlayers()));
     }
 
     WorldNodeDTO build(Campaign campaign, WorldRows rows) {
@@ -90,7 +109,11 @@ public class WorldTreeInteractor {
 
         final List<WorldNodeDTO> children = new ArrayList<>();
         addGroup(children, WorldNodeDTO.group(SETTLEMENTS, WorldNodeType.FACTION, settlementsByFaction(rows, linePositions)));
-        addGroup(children, WorldNodeDTO.group(CLANS, WorldNodeType.CLAN, clanNodes(rows.clans(), rows.npcs())));
+        final Set<Integer> religionIds = rows.religionIds();
+        addGroup(children, WorldNodeDTO.group(RELIGIONS, WorldNodeType.FACTION, RELIGION, religions(rows)));
+        addGroup(children, WorldNodeDTO.group(CLANS, WorldNodeType.CLAN, clanNodes(rows.clans().stream()
+                .filter(clan -> clan.factionId() == null || !religionIds.contains(clan.factionId())).toList(), rows.npcs())));
+        addGroup(children, WorldNodeDTO.group(PARTIES, WorldNodeType.PARTY, parties(rows.parties(), rows.players())));
         addGroup(children, WorldNodeDTO.group(ALL_NPCS, WorldNodeType.NPC, allNpcs(rows.npcs())));
         addGroup(children, WorldNodeDTO.group(ALL_QUESTS, WorldNodeType.QUEST, WITHOUT_PLACE,
                 allQuests(rows.quests(), questLines, linePositions)));
@@ -101,21 +124,26 @@ public class WorldTreeInteractor {
 
     // Settlements
 
-    /** Every faction (also without settlement, so that settlements can be dropped on it), then "Ohne Fraktion". */
+    /**
+     * Every political faction (also without settlement, so that settlements can be dropped on it), then "Ohne Fraktion"
+     * with the settlements without political faction.
+     */
     private List<WorldNodeDTO> settlementsByFaction(WorldRows rows, Map<Integer, String> linePositions) {
         final Map<Integer, List<WorldNodeDTO>> npcsByShop = npcNodesBy(rows.npcs(), NpcRow::shopId);
         final Function<LocationRow, WorldNodeDTO> settlement = location ->
                 settlement(location, rows.shops(), rows.quests(), npcsByShop, linePositions);
 
+        final Set<Integer> religionIds = rows.religionIds();
         final List<WorldNodeDTO> nodes = new ArrayList<>(rows.factions().stream()
+                .filter(faction -> !faction.religious())
                 .map(faction -> new WorldNodeDTO(WorldNodeType.FACTION, faction.id(), faction.name(), faction.noteId(),
                         null, faction.governmentType(),
                         placeGroups(rows.locations(), location -> Objects.equals(location.factionId(), faction.id()),
                                 settlement, null)))
                 .sorted(BY_NAME)
                 .toList());
-        final List<WorldNodeDTO> withoutFaction = placeGroups(rows.locations(), location -> location.factionId() == null,
-                settlement, WITHOUT_PLACE);
+        final List<WorldNodeDTO> withoutFaction = placeGroups(rows.locations(),
+                location -> location.factionId() == null || religionIds.contains(location.factionId()), settlement, WITHOUT_PLACE);
         addGroup(nodes, WorldNodeDTO.group(WITHOUT_FACTION, WorldNodeType.CITY, WITHOUT_PLACE, withoutFaction));
         return nodes;
     }
@@ -165,6 +193,64 @@ public class WorldTreeInteractor {
                         shop.shopType(), npcsByShop.getOrDefault(shop.id(), List.of())))
                 .sorted(BY_NAME)
                 .toList();
+    }
+
+    // Religions
+
+    /** Each religious faction with the clans that belong to it. */
+    private static List<WorldNodeDTO> religions(WorldRows rows) {
+        return rows.factions().stream()
+                .filter(FactionRow::religious)
+                .map(religion -> {
+                    final List<WorldNodeDTO> children = new ArrayList<>();
+                    addGroup(children, WorldNodeDTO.group(CLANS, WorldNodeType.CLAN, clanNodes(rows.clans().stream()
+                            .filter(clan -> Objects.equals(clan.factionId(), religion.id())).toList(), rows.npcs())));
+                    return new WorldNodeDTO(WorldNodeType.FACTION, religion.id(), religion.name(), religion.noteId(), null,
+                            RELIGION, children);
+                })
+                .sorted(BY_NAME)
+                .toList();
+    }
+
+    // Parties
+
+    /** Each party (note = info) with its inventory and members, then the player characters without party. */
+    private static List<WorldNodeDTO> parties(List<PartyRow> parties, List<PlayerRow> players) {
+        final List<WorldNodeDTO> nodes = new ArrayList<>(parties.stream()
+                .map(party -> {
+                    final int partyId = Math.toIntExact(party.id());
+                    final List<WorldNodeDTO> children = new ArrayList<>();
+                    children.add(WorldNodeDTO.leaf(WorldNodeType.PARTY_INVENTORY, partyId, fullName(party.name(), PARTY_INVENTORY), null));
+                    addGroup(children, WorldNodeDTO.group(MEMBERS, WorldNodeType.PLAYER,
+                            playerNodes(players, player -> Objects.equals(player.partyId(), party.id()))));
+                    return WorldNodeDTO.entity(WorldNodeType.PARTY, partyId, party.name(), party.noteId(), children);
+                })
+                .sorted(BY_NAME)
+                .toList());
+        addGroup(nodes, WorldNodeDTO.group(WITHOUT_PARTY, WorldNodeType.PLAYER, playerNodes(players, player -> player.partyId() == null)));
+        return nodes;
+    }
+
+    /** Player character (note = notes of the DM) with backstory and inventory. */
+    private static List<WorldNodeDTO> playerNodes(List<PlayerRow> players, Predicate<PlayerRow> filter) {
+        return players.stream().filter(filter)
+                .map(player -> {
+                    final int playerId = Math.toIntExact(player.id());
+                    return WorldNodeDTO.entity(WorldNodeType.PLAYER, playerId, player.name(), player.noteId(), List.of(
+                            WorldNodeDTO.leaf(WorldNodeType.PLAYER_BACKSTORY, playerId, fullName(player.name(), BACKSTORY),
+                                    player.backstoryNoteId()),
+                            WorldNodeDTO.leaf(WorldNodeType.PLAYER_INVENTORY, playerId, fullName(player.name(), INVENTORY), null)));
+                })
+                .sorted(BY_NAME)
+                .toList();
+    }
+
+    /**
+     * Full name of a part of a party or character, for example "Aria – Backstory": the name is also the title of the
+     * note (wiki links need unique titles). The tree shows only the part.
+     */
+    static String fullName(String owner, String part) {
+        return owner + " – " + part;
     }
 
     // Clans

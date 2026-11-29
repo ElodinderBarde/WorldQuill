@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.EnumRegierungsform;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 
 import java.util.List;
 
@@ -11,12 +12,24 @@ import java.util.List;
 public interface WorldTreeGateway {
 
     /** Faction of the campaign; governmentType: name of the government type or null. */
-    record FactionRow(int id, String name, Long noteId, String governmentType) {
+    record FactionRow(int id, String name, Long noteId, String governmentType, FactionKind kind) {
 
         /** For the JPQL projection, which reads the government type as enum. */
-        public FactionRow(int id, String name, Long noteId, EnumRegierungsform governmentType) {
-            this(id, name, noteId, governmentType == null ? null : governmentType.name());
+        public FactionRow(int id, String name, Long noteId, EnumRegierungsform governmentType, FactionKind kind) {
+            this(id, name, noteId, governmentType == null ? null : governmentType.name(), kind);
         }
+
+        public boolean religious() {
+            return kind == FactionKind.RELIGIOUS;
+        }
+    }
+
+    /** Party of the user (parties belong to the user, not to one campaign). */
+    record PartyRow(long id, String name, Long noteId) {
+    }
+
+    /** Player character of the user; partyId null = without party. */
+    record PlayerRow(long id, String name, Long partyId, Long noteId, Long backstoryNoteId) {
     }
 
     /** A location is a city, a village or another place (site); the other parts are null. */
@@ -51,4 +64,8 @@ public interface WorldTreeGateway {
     List<QuestRow> findQuests(int campaignId);
 
     List<NpcRow> findNpcs(int campaignId);
+
+    List<PartyRow> findParties();
+
+    List<PlayerRow> findPlayers();
 }

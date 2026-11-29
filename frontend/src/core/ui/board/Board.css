@@ -1,35 +1,37 @@
 /* =========================
    LAYOUT
 ========================= */
+/* Same outer spacing as the gridstack pages (padding 1rem, margin 5px); the navigation bar is sticky above. */
 .board-layout {
     display: flex;
     flex-direction: row;
     width: 100%;
-    height: calc(100vh - 60px);
-    margin-top: 60px;
+    height: calc(100vh - var(--rq-board-navigation-height));
     overflow: hidden;
     box-sizing: border-box;
-    gap: 5px;
-    padding: 5px;
+    gap: 10px;
+    padding: 1rem;
+    --rq-board-navigation-height: 70px;
 }
 
 .board-col-left {
     display: flex;
     flex-direction: column;
     flex: 3;
-    gap: 5px;
+    gap: 10px;
     min-width: 0;
 }
 
+/* The cells look like the gridstack items of the other pages (theme group "Kacheln"). */
 .board-cell {
-    background-color: var(--rq-surface-color);
-    border: 1px solid var(--rq-border-color);
+    background: var(--rq-grid-item-bg);
+    border: var(--rq-grid-item-outline-width) solid var(--rq-grid-item-outline-color);
     border-radius: var(--rq-radius);
     padding: 10px;
     box-sizing: border-box;
     overflow: auto;
     min-width: 0;
-    color: var(--rq-surface-text-color);
+    color: var(--rq-grid-item-text-color);
 }
 
 .board-cell-form {
@@ -64,6 +66,11 @@
     overflow-y: auto;
 }
 
+/* Closed detail: no line at the right edge. */
+.board-cell-detail:not(.detail-active) {
+    border-width: 0;
+}
+
 .board-cell-detail.detail-active {
     overflow: auto;
     padding: 0;
@@ -88,22 +95,7 @@
     table-layout: fixed;
 }
 
-.board-table thead th {
-    position: sticky;
-    top: 0;
-    background: var(--rq-table-header-bg-color);
-    z-index: 10;
-}
-
-.board-table th,
-.board-table td {
-    border: 1px solid var(--rq-border-color);
-    padding: 8px;
-    text-align: left;
-}
-
-.board-row:hover {
-    background: var(--rq-row-hover-bg-color);
+.board-row {
     cursor: pointer;
 }
 
@@ -111,7 +103,6 @@
    FILTER
 ========================= */
 .board-filter {
-    background: var(--rq-surface-color);
     padding: 10px;
     border-radius: var(--rq-radius);
     height: 100%;
@@ -185,7 +176,7 @@
    DETAIL CONTENT
 ========================= */
 .board-detail {
-    color: var(--rq-surface-text-color);
+    color: inherit;
 }
 
 .board-detail h1 {

@@ -37,7 +37,7 @@ export default function EntityList({
 
     return (
         <div className={className}>
-            <table className={tableClassName}>
+            <table className={`rq-table ${tableClassName}`.trim()}>
                 <thead>
                     <tr>
                         {columns.map((column) => <th key={column.key}>{column.label}</th>)}

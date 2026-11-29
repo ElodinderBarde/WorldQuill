@@ -15,6 +15,14 @@ export function toShopTypesAtLocation(shops, locationId) {
     return sortedBy(Array.from(typesById.values()), compareByName);
 }
 
+/** All shops at a location, sorted by name (choice of the map markers). */
+export function toShopsAtLocation(shops, locationId) {
+    return sortedBy(shops.filter((shop) => sameId(shop.locationId, locationId)), compareByName);
+}
+
+/** Shop type of a shop in the shape of the selection: { id, name }, or null without type. */
+export const toShopTypeOf = (shop) => (shop?.shopTypeId != null ? { id: shop.shopTypeId, name: shop.shopTypeName } : null);
+
 /** Shops at a location with a shop type, sorted by name. */
 export function toShopsAtLocationOfType(shops, locationId, shopTypeId) {
     return sortedBy(

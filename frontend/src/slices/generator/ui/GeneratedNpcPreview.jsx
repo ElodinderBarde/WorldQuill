@@ -23,7 +23,7 @@ function Section({ children }) {
 
 function StatsTable({ npc }) {
     return (
-        <table className="generator-stats">
+        <table className="rq-table generator-stats">
             <tbody>
             {STAT_ROWS.map((row) => (
                 <tr key={row[0][0]}>

@@ -9,7 +9,7 @@ export default function ReputationMatrix({ reputation }) {
     }
 
     return (
-        <table className="reputation-matrix">
+        <table className="rq-table reputation-matrix">
             <thead>
             <tr>
                 <th>Partei</th>

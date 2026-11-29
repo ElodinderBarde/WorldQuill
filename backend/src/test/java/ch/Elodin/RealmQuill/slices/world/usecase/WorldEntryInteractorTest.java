@@ -2,6 +2,9 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
+import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
@@ -51,8 +54,10 @@ class WorldEntryInteractorTest {
     @SuppressWarnings("unchecked")
     private final EntityGateway<Faction, Integer> factionGateway = mock(EntityGateway.class);
     private final Faction faction = new Faction();
+    private final MapMarkerGateway markerGateway = mock(MapMarkerGateway.class);
+    private final EntityNoteUpdater noteUpdater = mock(EntityNoteUpdater.class);
     private final WorldEntryInteractor interactor = new WorldEntryInteractor(campaignGateway, locationGateway, catalog,
-            new SettlementLocator(locationGateway), new NpcWorkplace(catalog));
+            new SettlementLocator(locationGateway), new NpcWorkplace(catalog), markerGateway, noteUpdater);
     private final Location cityLocation = new Location();
 
     @BeforeEach
@@ -106,6 +111,56 @@ class WorldEntryInteractorTest {
 
         assertSame(faction, clan.getFaction());
         assertSame(cityLocation, clan.getLocation());
+    }
+
+    @Test
+    void settlementDoesNotGoIntoAReligion() {
+        faction.setKind(FactionKind.RELIGIOUS);
+
+        assertThrows(IllegalArgumentException.class, () -> interactor.move(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID,
+                new WorldMoveRequest(WorldNodeType.FACTION, FACTION_ID)));
+        assertNull(cityLocation.getFaction());
+    }
+
+    @Test
+    void renameRefusesTheNameOfAnotherCityAndRetitlesTheNote() {
+        final City other = new City();
+        other.setId(5);
+        other.setCityName("Bergstadt");
+        when(cityGateway.findAll()).thenReturn(List.of(cityLocation.getCity(), other));
+        when(cityGateway.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> interactor.rename(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID, "bergstadt"));
+        final WorldNodeDTO renamed = interactor.rename(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID, " Neuhafen ");
+
+        assertEquals("Neuhafen", renamed.name());
+        assertEquals("Neuhafen", cityLocation.getCity().getCityName());
+        verify(noteUpdater).write(cityLocation.getCity(), null);
+    }
+
+    @Test
+    void deleteSettlementKeepsShopsWithoutPlaceAndRemovesMarkers() {
+        final Shop shop = new Shop();
+        shop.setShopId(3);
+        shop.setLocation(cityLocation);
+        when(shopGateway.findAll()).thenReturn(List.of(shop));
+        when(shopGateway.modify(org.mockito.ArgumentMatchers.eq(3), any())).thenAnswer(call -> {
+            final java.util.function.Consumer<Shop> change = call.getArgument(1);
+            change.accept(shop);
+            return shop;
+        });
+        final MapMarker marker = new MapMarker();
+        when(markerGateway.findByLocationId(cityLocation.getId())).thenReturn(List.of(marker));
+
+        interactor.delete(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID);
+
+        assertNull(shop.getLocation());
+        verify(noteUpdater).remove(marker);
+        verify(markerGateway).delete(marker);
+        verify(noteUpdater).remove(cityLocation.getCity());
+        verify(locationGateway).delete(cityLocation);
+        verify(cityGateway).delete(cityLocation.getCity());
     }
 
     @Test

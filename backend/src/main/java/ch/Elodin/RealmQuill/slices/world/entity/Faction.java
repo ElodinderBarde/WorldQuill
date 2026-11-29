@@ -31,6 +31,9 @@ public class Faction implements NoteOwner {
     @ManyToOne
     @JoinColumn(name = "government_type_id")
     private GovernmentType governmentType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kind", nullable = false)
+    private FactionKind kind = FactionKind.POLITICAL;
     @Column(name = "note_id")
     private Long noteId;
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.

@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.player.framework.config;
 
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.slices.player.usecase.InventoryInteractor;
 import ch.Elodin.RealmQuill.slices.player.usecase.InventoryItemGateway;
 import ch.Elodin.RealmQuill.slices.player.usecase.PartyGateway;
@@ -82,14 +83,14 @@ public class PlayerCharacterConfig {
     }
 
     @Bean
-    public PlayerCharacterInteractor playerCharacterInteractor(PlayerCharacterGateway gateway) {
-        return new PlayerCharacterInteractor(gateway);
+    public PlayerCharacterInteractor playerCharacterInteractor(PlayerCharacterGateway gateway, EntityNoteUpdater noteUpdater) {
+        return new PlayerCharacterInteractor(gateway, noteUpdater);
     }
 
     @Bean
     public PartyInteractor partyInteractor(PartyGateway partyGateway, PlayerCharacterGateway characterGateway,
-                                           PlayerCharacterImportInteractor importInteractor) {
-        return new PartyInteractor(partyGateway, characterGateway, importInteractor, Clock.systemUTC());
+                                           PlayerCharacterImportInteractor importInteractor, EntityNoteUpdater noteUpdater) {
+        return new PartyInteractor(partyGateway, characterGateway, importInteractor, Clock.systemUTC(), noteUpdater);
     }
 
     @Bean

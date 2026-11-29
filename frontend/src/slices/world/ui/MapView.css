@@ -1,0 +1,572 @@
+/* Map with markers (home page and large map). Colours only from the theme variables. */
+
+.map-view {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.map-view__viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--rq-radius);
+    touch-action: none;
+    user-select: none;
+}
+
+.map-view__stage {
+    position: absolute;
+    transform-origin: 0 0;
+}
+
+.map-view__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.map-view__zoom {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: var(--rq-radius);
+    background: color-mix(in srgb, var(--rq-surface-color) 85%, transparent);
+    font-size: 12px;
+}
+
+.map-view__zoom button {
+    padding: 0 8px;
+    line-height: 1.6;
+}
+
+.map-view--compact .map-view__zoom span {
+    display: none;
+}
+
+/*
+ * Marker: a point without size at the position; the centre of the icon lies exactly on it (body translated by
+ * -50 %). The name hangs below the icon outside the layout, so it never moves the icon. The body keeps its size
+ * at every zoom (scale 1/zoom in MapView).
+ */
+.map-pin {
+    position: absolute;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.map-pin__body {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* The pin has no size: without max-content the body and the icon would shrink to 0 px. */
+    width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Scale around the centre: the centre stays on the position at every zoom. */
+    transform-origin: 50% 50%;
+}
+
+.map-pin img {
+    display: block;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+/* Buildings are round tokens with a picture: a little larger than the NPC symbols. */
+.map-pin img.map-pin__building {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+.map-pin__dot {
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--rq-accent-color);
+    border: 2px solid var(--rq-accent-text-color);
+}
+
+.map-pin__label {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 2px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--rq-text-color);
+    background: color-mix(in srgb, var(--rq-surface-color) 80%, transparent);
+    pointer-events: none;
+}
+
+.map-view--compact .map-pin__label,
+.map-view--no-labels .map-pin__label {
+    display: none;
+}
+
+.map-pin.is-selected .map-pin__label {
+    outline: 1px solid var(--rq-accent-color);
+}
+
+/* The global button rules (hover background, focus outline) must not draw a box around the pin. */
+.map-pin:hover,
+.map-pin:focus,
+.map-pin:focus-visible {
+    background: none;
+    border: none;
+    outline: none;
+}
+
+.map-pin.is-selected img,
+.map-pin.is-selected .map-pin__dot,
+.map-pin:focus-visible img {
+    outline: 2px solid var(--rq-accent-color);
+    outline-offset: 2px;
+    border-radius: 50%;
+}
+
+.map-pin.is-movable {
+    cursor: move;
+}
+
+.map-pin.is-movable img,
+.map-pin.is-movable .map-pin__dot {
+    outline: 2px dashed var(--rq-accent-color);
+    outline-offset: 2px;
+}
+
+/* Preview of a marker under the mouse (not zoomed). */
+.map-preview {
+    position: absolute;
+    z-index: 5;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    box-shadow: var(--rq-shadow);
+    pointer-events: none;
+    font-size: 12px;
+}
+
+.map-preview__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.map-preview__head img,
+.map-preview__head .map-pin__dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.map-preview__head div {
+    display: flex;
+    flex-direction: column;
+}
+
+.map-preview__head small,
+.map-preview__empty {
+    color: var(--rq-text-muted-color);
+}
+
+.map-preview p {
+    margin: 6px 0 0;
+}
+
+/* Home page: toolbar, small map, caption of the selected marker */
+.location-map {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.location-map__map {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+}
+
+.location-map__caption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    flex-wrap: wrap;
+}
+
+.location-map__caption button {
+    padding: 0 8px;
+}
+
+.map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.map-toolbar button {
+    padding: 2px 10px;
+    font-size: 13px;
+}
+
+.map-toolbar button[aria-pressed="true"] {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
+}
+
+.map-panel__hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.map-panel__empty {
+    text-align: center;
+    padding-top: 1rem;
+}
+
+.map-panel__error {
+    margin: 0;
+    font-size: 12px;
+    color: var(--rq-danger-color);
+}
+
+/* Large map: map left, panel right */
+.map-workspace {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    width: 94vw;
+    height: 90vh;
+    padding: 10px;
+    box-sizing: border-box;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    box-shadow: var(--rq-shadow);
+}
+
+.map-workspace__map {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+}
+
+/* Left column of the large map: filter and marker list by symbol. */
+.map-workspace__list {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+.map-workspace__list h3 {
+    margin: 0;
+}
+
+.map-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.map-filter__kinds {
+    display: flex;
+    gap: 4px;
+}
+
+.map-filter__kinds button {
+    flex: 1;
+    padding: 2px 6px;
+    font-size: 13px;
+}
+
+.map-filter__kinds button[aria-pressed="true"],
+.map-toolbar__filter {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
+}
+
+.map-filter select {
+    padding: 4px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.map-filter__labels {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.map-marker-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.map-marker-group summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+.map-marker-group summary img,
+.map-marker-group summary .map-pin__dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+}
+
+.map-marker-group summary small {
+    color: var(--rq-text-muted-color);
+}
+
+.map-marker-group .map-marker-list {
+    margin: 4px 0 0 32px;
+}
+
+.map-workspace__panel {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+.map-workspace__panel h2,
+.map-workspace__panel h3 {
+    margin: 0;
+}
+
+.map-workspace__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.map-workspace__head button {
+    padding: 2px 8px;
+}
+
+.map-marker-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.map-marker-list button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    text-align: left;
+}
+
+.map-marker-list button img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.map-marker-list button > span:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.map-marker-list button.is-selected {
+    background: var(--rq-row-selected-bg-color);
+    border-color: var(--rq-accent-color);
+}
+
+.map-marker-list small,
+.map-marker-details small {
+    color: var(--rq-text-muted-color);
+}
+
+.map-marker-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.map-marker-details__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.map-marker-details__head img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.map-marker-details__head div {
+    display: flex;
+    flex-direction: column;
+}
+
+.map-marker-details__note {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.map-marker-details__remove {
+    border-color: var(--rq-danger-color);
+    color: var(--rq-danger-color);
+}
+
+.map-marker-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.map-marker-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.map-marker-form input,
+.map-marker-form select,
+.map-marker-form textarea {
+    padding: 4px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+    font-family: inherit;
+}
+
+.map-marker-form__caption {
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.map-marker-form__npc {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.map-marker-form__actions {
+    display: flex;
+    gap: 6px;
+}
+
+.map-flag-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.map-flag-picker__chosen {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.map-flag-picker__chosen button {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+}
+
+.map-flag-group {
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    padding: 2px 6px;
+}
+
+.map-flag-group summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+    padding: 2px 0;
+}
+
+.map-flag-group[open] summary {
+    margin-bottom: 4px;
+}
+
+.map-flags {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 4px;
+}
+
+.map-flags button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 2px;
+}
+
+.map-flags button img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+}
+
+.map-flags button.is-selected {
+    border-color: var(--rq-accent-color);
+    background: var(--rq-row-selected-bg-color);
+}

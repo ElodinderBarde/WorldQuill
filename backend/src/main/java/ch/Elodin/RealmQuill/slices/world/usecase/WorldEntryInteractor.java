@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 import ch.Elodin.RealmQuill.core.entity.NoteOwner;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.quest.entity.EnumQuest;
@@ -11,6 +12,8 @@ import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
 import ch.Elodin.RealmQuill.slices.world.entity.Faction;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
+import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.entity.Site;
 import ch.Elodin.RealmQuill.slices.world.entity.Village;
@@ -46,15 +49,19 @@ public class WorldEntryInteractor {
     private final EntityGatewayCatalog gatewayCatalog;
     private final SettlementLocator settlementLocator;
     private final NpcWorkplace npcWorkplace;
+    private final MapMarkerGateway markerGateway;
+    private final EntityNoteUpdater noteUpdater;
 
     public WorldEntryInteractor(CampaignGateway campaignGateway, LocationGateway locationGateway,
                                 EntityGatewayCatalog gatewayCatalog, SettlementLocator settlementLocator,
-                                NpcWorkplace npcWorkplace) {
+                                NpcWorkplace npcWorkplace, MapMarkerGateway markerGateway, EntityNoteUpdater noteUpdater) {
         this.campaignGateway = campaignGateway;
         this.locationGateway = locationGateway;
         this.gatewayCatalog = gatewayCatalog;
         this.settlementLocator = settlementLocator;
         this.npcWorkplace = npcWorkplace;
+        this.markerGateway = markerGateway;
+        this.noteUpdater = noteUpdater;
     }
 
     @Transactional
@@ -65,10 +72,10 @@ public class WorldEntryInteractor {
             throw new IllegalArgumentException("Art des Eintrags fehlt.");
         }
         return switch (request.type()) {
-            case FACTION -> createFaction(campaign, name);
-            case CITY -> createCity(campaign, name, factionOf(campaignId, request.parentType(), request.parentId()));
-            case VILLAGE -> createVillage(campaign, name, factionOf(campaignId, request.parentType(), request.parentId()));
-            case SITE -> createSite(campaign, name, factionOf(campaignId, request.parentType(), request.parentId()));
+            case FACTION -> createFaction(campaign, name, request.kind() == null ? FactionKind.POLITICAL : request.kind());
+            case CITY -> createCity(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+            case VILLAGE -> createVillage(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+            case SITE -> createSite(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
             case SHOP -> createShop(campaign, name, settlementOf(campaignId, request));
             case CLAN -> createClan(campaign, name, settlementOf(campaignId, request));
             case QUEST -> createQuest(campaign, name, settlementOf(campaignId, request));
@@ -90,7 +97,7 @@ public class WorldEntryInteractor {
             case QUEST -> gateway(Quest.class).modify(id, quest -> quest.setQuestlocation(placeOf(campaignId, request)));
             case CITY, VILLAGE, SITE -> {
                 final Location location = settlementLocator.locate(campaignId, type, id);
-                location.setFaction(factionOf(campaignId, request.parentType(), request.parentId()));
+                location.setFaction(settlementFactionOf(campaignId, request.parentType(), request.parentId()));
                 locationGateway.save(location);
             }
             default -> throw new IllegalStateException("Regel ohne Umsetzung: " + type);
@@ -120,11 +127,12 @@ public class WorldEntryInteractor {
         return settlementOf(campaignId, new WorldEntryRequest(null, null, request.parentType(), request.parentId()));
     }
 
-    private WorldNodeDTO createFaction(Campaign campaign, String name) {
+    private WorldNodeDTO createFaction(Campaign campaign, String name, FactionKind kind) {
         requireUnused(name, factionsOf(campaign.getId()), Faction::getName, "Eine Fraktion");
         final Faction faction = new Faction();
         faction.setName(name);
         faction.setCampaign(campaign);
+        faction.setKind(kind);
         final Faction saved = gateway(Faction.class).save(faction);
         return leaf(WorldNodeType.FACTION, saved.getId(), name, saved);
     }
@@ -216,6 +224,95 @@ public class WorldEntryInteractor {
             throw new IllegalArgumentException("Fraktion nicht in dieser Welt gefunden.");
         }
         return faction;
+    }
+
+    /** A settlement belongs only to a political faction; a religion has clans, not settlements. */
+    private Faction settlementFactionOf(int campaignId, WorldNodeType parentType, Integer parentId) {
+        final Faction faction = factionOf(campaignId, parentType, parentId);
+        if (faction != null && faction.getKind() == FactionKind.RELIGIOUS) {
+            throw new IllegalArgumentException("Eine Ortschaft gehoert zu einer politischen Fraktion, nicht zu einer Religion.");
+        }
+        return faction;
+    }
+
+    // Rename and delete (factions and settlements)
+
+    /** New name of a faction, city, village or other place; the title of its note follows. */
+    @Transactional
+    public WorldNodeDTO rename(int campaignId, WorldNodeType type, int id, String newName) {
+        final String name = validName(newName);
+        return switch (type) {
+            case FACTION -> {
+                final Faction faction = factionOf(campaignId, WorldNodeType.FACTION, id);
+                if (!name.equalsIgnoreCase(faction.getName())) {
+                    requireUnused(name, factionsOf(campaignId), Faction::getName, "Eine Fraktion");
+                }
+                faction.setName(name);
+                noteUpdater.write(faction, faction.getNotes());
+                yield leaf(WorldNodeType.FACTION, faction.getId(), name, gateway(Faction.class).save(faction));
+            }
+            case CITY -> {
+                final City city = settlementLocator.locate(campaignId, type, id).getCity();
+                if (!name.equalsIgnoreCase(city.getCityName())) {
+                    requireUnused(name, gateway(City.class).findAll(), City::getCityName, "Eine Stadt");
+                }
+                city.setCityName(name);
+                noteUpdater.write(city, city.getNotes());
+                yield leaf(WorldNodeType.CITY, city.getId(), name, gateway(City.class).save(city));
+            }
+            case VILLAGE -> {
+                final Village village = settlementLocator.locate(campaignId, type, id).getVillage();
+                if (!name.equalsIgnoreCase(village.getName())) {
+                    requireUnused(name, gateway(Village.class).findAll(), Village::getName, "Ein Dorf");
+                }
+                village.setName(name);
+                noteUpdater.write(village, village.getNotes());
+                yield leaf(WorldNodeType.VILLAGE, village.getId(), name, gateway(Village.class).save(village));
+            }
+            case SITE -> {
+                final Site site = settlementLocator.locate(campaignId, type, id).getSite();
+                if (!name.equalsIgnoreCase(site.getName())) {
+                    requireUnused(name, gateway(Site.class).findAll(), Site::getName, "Ein Ort");
+                }
+                site.setName(name);
+                noteUpdater.write(site, site.getNotes());
+                yield leaf(WorldNodeType.SITE, site.getId(), name, gateway(Site.class).save(site));
+            }
+            default -> throw new IllegalArgumentException("Nur Fraktionen und Ortschaften lassen sich hier umbenennen.");
+        };
+    }
+
+    /**
+     * Deletes a faction (settlements and clans stay without faction) or a settlement. The shops, clans and quests
+     * of a settlement stay without place; its map markers and all notes go with it.
+     */
+    @Transactional
+    public void delete(int campaignId, WorldNodeType type, int id) {
+        if (type == WorldNodeType.FACTION) {
+            final Faction faction = factionOf(campaignId, WorldNodeType.FACTION, id);
+            noteUpdater.remove(faction);
+            gateway(Faction.class).delete(faction);
+            return;
+        }
+        if (type != WorldNodeType.CITY && type != WorldNodeType.VILLAGE && type != WorldNodeType.SITE) {
+            throw new IllegalArgumentException("Nur Fraktionen und Ortschaften lassen sich hier loeschen.");
+        }
+        final Location location = settlementLocator.locate(campaignId, type, id);
+        // shop.location_ID has no ON DELETE rule; clans, quests and reputations lose the place by the database.
+        gateway(Shop.class).findAll().stream()
+                .filter(shop -> shop.getLocation() != null && shop.getLocation().getId() == location.getId())
+                .forEach(shop -> gateway(Shop.class).modify(shop.getShopId(), changed -> changed.setLocation(null)));
+        for (MapMarker marker : markerGateway.findByLocationId(location.getId())) {
+            noteUpdater.remove(marker);
+            markerGateway.delete(marker);
+        }
+        final NoteOwner place = location.getCity() != null ? location.getCity()
+                : location.getVillage() != null ? location.getVillage() : location.getSite();
+        noteUpdater.remove(place);
+        locationGateway.delete(location);
+        if (location.getCity() != null) gateway(City.class).delete(location.getCity());
+        if (location.getVillage() != null) gateway(Village.class).delete(location.getVillage());
+        if (location.getSite() != null) gateway(Site.class).delete(location.getSite());
     }
 
     private Collection<Faction> factionsOf(int campaignId) {

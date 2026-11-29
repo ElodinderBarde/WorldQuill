@@ -83,6 +83,18 @@ export function useWorldNote(onEntityNoteCreated) {
         setSelection((current) => (current?.noteId === renamedNoteId ? { ...current, title } : current));
     }, []);
 
+    const sameEntity = (current, node) => current?.entity?.type === node.type && current.entity.id === node.id;
+
+    /** An entry of the tree got a new name: the open note of it shows the new title. */
+    const retitleEntity = useCallback((node, title) => {
+        setSelection((current) => (sameEntity(current, node) ? { ...current, title } : current));
+    }, []);
+
+    /** An entry of the tree was deleted: its note is no longer open. */
+    const closeEntity = useCallback((node) => {
+        setSelection((current) => (sameEntity(current, node) ? EMPTY_SELECTION : current));
+    }, []);
+
     /** The open note went into the recycle bin: nothing is open any more. */
     const closeIfAmong = useCallback((noteIds) => {
         setSelection((current) => (current && noteIds.includes(current.noteId) && !current.entity ? EMPTY_SELECTION : current));
@@ -91,6 +103,8 @@ export function useWorldNote(onEntityNoteCreated) {
     return {
         selection,
         retitle,
+        retitleEntity,
+        closeEntity,
         closeIfAmong,
         content,
         setContent,

@@ -16,7 +16,7 @@ function RelativeGroups({ relatives }) {
     return (
         <div className="generator-family__groups">
             {groupByRelation(relatives).map((group) => (
-                <table key={group.relationType}>
+                <table key={group.relationType} className="rq-table">
                     <caption>{group.label}</caption>
                     <tbody>
                     {group.members.map((relative) => (

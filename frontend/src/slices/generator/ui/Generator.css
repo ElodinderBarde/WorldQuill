@@ -4,8 +4,11 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    /* The grid item is a flex row: without flex 1 the panel shrinks to its content (half of the item stayed empty). */
+    /* The grid item content is a flex column with align-items flex-start: without stretch the panel takes only
+       the width of its content (part of the item stayed empty). */
     flex: 1;
+    align-self: stretch;
+    width: 100%;
     min-width: 0;
     height: 100%;
     padding: 12px 16px;
@@ -73,6 +76,11 @@
     grid-template-columns: 120px 1fr auto;
     align-items: center;
     gap: 6px;
+}
+
+/* Labels like on the page "NPC erstellen". */
+.generator-field label {
+    font-weight: bold;
 }
 
 .generator-field input,
@@ -198,21 +206,8 @@
     cursor: pointer;
 }
 
-.generator-stats {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.generator-stats th,
-.generator-stats td {
-    padding: 4px 8px;
-    border: 1px solid var(--rq-border-color);
-    text-align: left;
-}
-
 .generator-stats th {
     background: var(--rq-table-header-bg-color);
-    color: var(--rq-text-muted-color);
 }
 
 .generator-button--primary {

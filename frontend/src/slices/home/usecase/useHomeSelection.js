@@ -6,7 +6,10 @@ import {
     getShopEmployees,
     updateShopItemQuantity,
 } from '@/slices/shop/framework/api/shopGateway.js';
-import { toShopTypesAtLocation, toShopsAtLocationOfType } from '../adapter/homeConverter.js';
+import { getNpcById } from '@/slices/npc/framework/api/npcGateway.js';
+import {
+    toShopTypeOf, toShopsAtLocation, toShopTypesAtLocation, toShopsAtLocationOfType,
+} from '../adapter/homeConverter.js';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 
 export const NPC_VIEW_MODE = { EMPLOYEE: 'EMPLOYEE', CUSTOMER: 'CUSTOMER' };
@@ -41,6 +44,7 @@ export function useHomeSelection() {
         [shops, location, shopType]
     );
     const selectedShop = shopId != null ? shops.find((shop) => shop.id === shopId) ?? null : null;
+    const shopsAtLocation = useMemo(() => (location ? toShopsAtLocation(shops, location.locationId) : []), [shops, location]);
 
     const loadSelectedStaff = useCallback(() => loadStaff(selectedShop?.id), [selectedShop?.id]);
     const { data: staff } = useResource(loadSelectedStaff, EMPTY_STAFF);
@@ -66,6 +70,23 @@ export function useHomeSelection() {
         setShopId(newShopId);
         setSelectedShopItem(null);
         if (!newShopId) setNpc(null);
+    };
+
+    /** Shop chosen on the map: shop type and shop in one step, as if chosen in the lists. */
+    const selectShopById = (newShopId) => {
+        const shop = shops.find((candidate) => candidate.id === newShopId);
+        if (!shop) return;
+        setShopType(toShopTypeOf(shop));
+        selectShop(shop.id);
+    };
+
+    /** NPC chosen on the map: the summary shows it. */
+    const selectNpcById = async (npcId) => {
+        try {
+            setNpc(await getNpcById(npcId));
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     const toggleViewMode = () => setViewMode((current) =>
@@ -96,6 +117,9 @@ export function useHomeSelection() {
         shopsOfType,
         selectedShop,
         selectShop,
+        shopsAtLocation,
+        selectShopById,
+        selectNpcById,
         npc,
         selectNpc: setNpc,
         viewMode,

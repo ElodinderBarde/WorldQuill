@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.player.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
+import ch.Elodin.RealmQuill.slices.player.entity.PlayerBackstory;
 import ch.Elodin.RealmQuill.slices.player.entity.Purse;
 
 import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacter;
@@ -14,9 +16,11 @@ public class PlayerCharacterInteractor {
     static final int MAX_PLAYER_NAME_LENGTH = 100;
 
     private final PlayerCharacterGateway characterGateway;
+    private final EntityNoteUpdater noteUpdater;
 
-    public PlayerCharacterInteractor(PlayerCharacterGateway characterGateway) {
+    public PlayerCharacterInteractor(PlayerCharacterGateway characterGateway, EntityNoteUpdater noteUpdater) {
         this.characterGateway = characterGateway;
+        this.noteUpdater = noteUpdater;
     }
 
     public List<PlayerCharacter> getAll() {
@@ -58,8 +62,12 @@ public class PlayerCharacterInteractor {
         return characterGateway.modify(id, character -> character.setPurse(purse));
     }
 
+    /** The notes and the backstory of the character (World view) go with it. */
     @Transactional
     public void delete(long id) {
-        characterGateway.delete(characterGateway.getById(id));
+        final PlayerCharacter character = characterGateway.getById(id);
+        noteUpdater.remove(character);
+        noteUpdater.remove(new PlayerBackstory(character));
+        characterGateway.delete(character);
     }
 }

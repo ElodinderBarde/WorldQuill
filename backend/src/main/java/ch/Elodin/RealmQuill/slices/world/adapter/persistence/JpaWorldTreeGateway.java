@@ -25,7 +25,7 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<FactionRow> findFactions(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sFactionRow(f.id, f.name, f.noteId, g.name)
+                SELECT new %sFactionRow(f.id, f.name, f.noteId, g.name, f.kind)
                 FROM Faction f LEFT JOIN f.governmentType g
                 WHERE f.campaign.id = :campaignId
                 """.formatted(ROW), FactionRow.class)
@@ -76,6 +76,23 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
                 WHERE c.id = :campaignId OR (c.id IS NULL AND lc.id = :campaignId)
                 """.formatted(ROW), QuestRow.class)
                 .setParameter("campaignId", campaignId)
+                .getResultList();
+    }
+
+    @Override
+    public List<PartyRow> findParties() {
+        return entityManager.createQuery("""
+                SELECT new %sPartyRow(p.id, p.name, p.noteId) FROM Party p
+                """.formatted(ROW), PartyRow.class)
+                .getResultList();
+    }
+
+    @Override
+    public List<PlayerRow> findPlayers() {
+        return entityManager.createQuery("""
+                SELECT new %sPlayerRow(c.id, c.characterName, p.id, c.noteId, c.backstoryNoteId)
+                FROM PlayerCharacter c LEFT JOIN c.party p
+                """.formatted(ROW), PlayerRow.class)
                 .getResultList();
     }
 

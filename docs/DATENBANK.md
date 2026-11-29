@@ -36,6 +36,9 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 13 | Eigene Themes: `user_theme` (Name je Benutzer eindeutig, Werte als JSON, MEDIUMTEXT wegen Hintergrundbild) |
 | 14 | Spiel-Chat: `chat_session` (Code eindeutig), `chat_participant` (Token nur als SHA-256-Hash), `chat_message`, `chat_message_recipient` (keine Zeile = an alle); siehe docs/CHAT.md |
 | 15 | Politische Fraktionen und andere Orte: `faction` (je Welt, Name je Welt eindeutig, optionale Regierungsform, Notiz), `site` (anderer Ort wie Ruine oder Festung; Name je Benutzer eindeutig, Art als Text, Notiz), `location.site_id` (dritte Ortsart neben Stadt und Dorf), `location.faction_id` und `npc_clan.faction_id` (ON DELETE SET NULL), `quest.is_main_quest`. Bestehende Daten bleiben unveraendert |
+| 16 | Karten-Markierungen: `map_marker` (gehoert zu einer `location`, Position als Anteil des Bildes 0..1 mit CHECK, Flagge a..z, optional Shop und NPC mit ON DELETE SET NULL, Notiz); siehe docs/KARTE.md |
+| 17 | `map_marker.flag` als VARCHAR(40): neben den NPC-Symbolen (a..z) auch Gebaeude-Schluessel wie `taverne` |
+| 18 | Welt: `party.note_id` (Info der Party), `player_character.note_id` (Notizen) und `backstory_note_id` (Backstory), je ON DELETE SET NULL; `faction.kind` (POLITICAL oder RELIGIOUS, CHECK) |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 
@@ -81,8 +84,8 @@ Danach, gegen denselben Container und dasselbe Backend:
 ## Neue Installation
 
 - Mit Spieldaten (Normalfall): `install.bat` spielt `backend/database/dnd_2.sql` ein; Flyway migriert beim ersten
-  Start des Backends auf den aktuellen Stand (V2 bis V15).
+  Start des Backends auf den aktuellen Stand (V2 bis V18).
 - Nur Struktur: `backend/database/dnd_3.sql` in eine leere Datenbank einspielen und das Backend starten. Die Datei
-  enthaelt das Schema nach V14 und die Flyway-Historie; Flyway fuehrt beim Start nur noch V15 aus. Die Kataloge
+  enthaelt das Schema nach V14 und die Flyway-Historie; Flyway fuehrt beim Start nur noch V15 bis V18 aus. Die Kataloge
   (NPC-Attribute, Rassen, Items, Monster) sind leer.
 - `dnd1.sql` ist veraltet und passt nicht zu den Migrationen.

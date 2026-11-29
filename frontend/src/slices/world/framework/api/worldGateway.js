@@ -18,6 +18,14 @@ export const searchNotes = (text) => apiClient.get('/api/notes/search', { query:
 /** New city, village, shop, clan or quest with only a name. parent: settlement { parentType, parentId } or none. */
 export const createWorldEntry = (campaignId, entry) => apiClient.post(`/api/world/campaigns/${campaignId}/entries`, entry);
 
+/** New name of a faction or settlement. Answer: the node. */
+export const renameWorldEntry = (campaignId, type, id, name) =>
+    apiClient.put(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/name`, { name });
+
+/** Deletes a faction or settlement; shops, clans and quests of a settlement stay without place. */
+export const deleteWorldEntry = (campaignId, type, id) =>
+    apiClient.delete(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}`);
+
 /** New place of an entry: NPC -> SHOP/CLAN; SHOP/CLAN/QUEST -> CITY/VILLAGE/CAMPAIGN (= without settlement). */
 export const moveWorldEntry = (campaignId, type, id, parentType, parentId) =>
     apiClient.put(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/parent`, { parentType, parentId });

@@ -60,8 +60,14 @@
     --rq-nav-link-bg-color: var(--rq-button-bg-color);
     --rq-nav-link-text-color: var(--rq-button-text-color);
 
-    /* Tables and lists */
-    --rq-table-header-bg-color: color-mix(in srgb, var(--rq-surface-color) 70%, var(--rq-accent-color));
+    /* Tables and lists: one style for every table (.rq-table in main.css), settings in the group "Tabellen" */
+    --rq-table-header-accent: 30%;
+    --rq-table-stripes: 4%;
+    --rq-table-column-lines: var(--rq-border-color);
+    --rq-table-cell-padding: 6px 8px;
+    --rq-table-font-size: 0.9rem;
+    --rq-table-header-bg-color: color-mix(in srgb, var(--rq-surface-color), var(--rq-accent-color) var(--rq-table-header-accent));
+    --rq-table-row-alt-bg-color: color-mix(in srgb, transparent, var(--rq-text-color) var(--rq-table-stripes));
     --rq-row-hover-bg-color: color-mix(in srgb, var(--rq-surface-color) 85%, var(--rq-accent-color));
     --rq-row-selected-bg-color: color-mix(in srgb, var(--rq-surface-color) 60%, var(--rq-accent-color));
 

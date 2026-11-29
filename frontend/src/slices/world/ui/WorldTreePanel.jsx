@@ -2,11 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import TreeView from '@/core/ui/tree/TreeView.jsx';
 import ContextMenu from '@/core/ui/menu/ContextMenu.jsx';
 import {
-    NODE_TYPE, canMoveInto, countEntities, entryMoveTarget, hasNoteSlot, isContainer, isMovableEntry, isOwnItem, typeLabel,
+    NODE_TYPE, RELIGION, canMoveInto, countEntities, entryMoveTarget, hasNoteSlot, isContainer, isEditableEntry, isMovableEntry,
+    isOpenable, isOwnItem, typeLabel,
 } from '../adapter/worldTreeConverter.js';
 import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 
 const DRAG_TYPE = 'application/x-realmquill-tree';
+const PART_TYPES = [NODE_TYPE.PLAYER_BACKSTORY, NODE_TYPE.PLAYER_INVENTORY, NODE_TYPE.PARTY_INVENTORY];
 
 function RenameInput({ node, onRename, onCancel }) {
     return (
@@ -30,6 +32,10 @@ function NodeLabel({ node }) {
     if (node.type === NODE_TYPE.GROUP) return <span>{node.name} ({countEntities(node)})</span>;
     if (node.type === NODE_TYPE.FOLDER) return <span title="Ordner">📁 {node.name}</span>;
     if (node.type === NODE_TYPE.NOTE) return <span title="Eigene Notiz">📄 {node.name}</span>;
+    // Parts of a party or character: the full name ("Aria – Backstory") is the note title; the row shows the part.
+    if (PART_TYPES.includes(node.type)) {
+        return <span title={node.name}>{typeLabel(node.type)}{hasNoteSlot(node) && node.noteId && <span className="world-has-note" title="Hat eine Notiz"> ✎</span>}</span>;
+    }
     const lineMark = node.type === NODE_TYPE.QUEST && node.subtype;
     // Government type of a faction, kind of another place ("Ruine").
     const kindMark = (node.type === NODE_TYPE.FACTION || node.type === NODE_TYPE.SITE) && node.subtype;
@@ -37,7 +43,7 @@ function NodeLabel({ node }) {
         <span title={typeLabel(node.type)}>
             {node.name ?? '-'}
             {hasNoteSlot(node) && node.noteId && <span className="world-has-note" title="Hat eine Notiz"> ✎</span>}
-            {kindMark && <span className="world-kind-mark"> · {node.subtype}</span>}
+            {kindMark && <span className="world-kind-mark"> · {node.subtype === RELIGION ? 'Religion' : node.subtype}</span>}
             {lineMark && <span className="world-quest-mark" title={`Questreihe ${node.subtype}`}>⛓ {node.subtype.split(' ').pop()}</span>}
         </span>
     );
@@ -70,7 +76,7 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
     };
 
     const handleSelect = (node, event) => {
-        if (selection.click(node, event) && hasNoteSlot(node)) onOpen(node);
+        if (selection.click(node, event) && isOpenable(node)) onOpen(node);
     };
 
     const handleContextMenu = (node, event) => {
@@ -87,6 +93,10 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
         if (event.key === 'F2' && selected.length === 1 && isOwnItem(selected[0]) && !selected[0].isRoot) {
             event.preventDefault();
             ownNotes.startRename(selected[0]);
+        }
+        if (event.key === 'F2' && selected.length === 1 && isEditableEntry(selected[0])) {
+            event.preventDefault();
+            entries.startRename(selected[0]);
         }
         if (event.key === 'Escape') selection.clear();
     };
@@ -106,7 +116,8 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
     };
 
     const dragAndDrop = {
-        canDrag: (node) => ((isOwnItem(node) && !node.isRoot) || isMovableEntry(node)) && ownNotes.editingKey !== node.key,
+        canDrag: (node) => ((isOwnItem(node) && !node.isRoot) || isMovableEntry(node))
+            && ownNotes.editingKey !== node.key && entries.editingKey !== node.key,
         onDragStart: (node, event) => {
             draggedRef.current = draggedRowsOf(node);
             event.dataTransfer.effectAllowed = 'move';
@@ -150,9 +161,11 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
                 rowClassName={(node) => [isContainer(node) && 'tree-row--container', node.isRoot && 'tree-row--root']
                     .filter(Boolean).join(' ')}
                 dragAndDrop={dragAndDrop}
-                renderLabel={(node) => (node.key === ownNotes.editingKey
-                    ? <RenameInput node={node} onRename={ownNotes.rename} onCancel={ownNotes.cancelRename} />
-                    : <NodeLabel node={node} />)}
+                renderLabel={(node) => {
+                    if (node.key === ownNotes.editingKey) return <RenameInput node={node} onRename={ownNotes.rename} onCancel={ownNotes.cancelRename} />;
+                    if (node.key === entries.editingKey) return <RenameInput node={node} onRename={entries.rename} onCancel={entries.cancelRename} />;
+                    return <NodeLabel node={node} />;
+                }}
             />
 
             {menu && (

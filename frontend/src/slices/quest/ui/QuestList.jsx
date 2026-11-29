@@ -63,7 +63,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             getRowKey={(quest) => quest.questID}
             emptyText={null}
             className="p-4"
-            tableClassName="w-full border-collapse border border-border"
+            tableClassName="board-table"
             rowClassName=""
         />
     );

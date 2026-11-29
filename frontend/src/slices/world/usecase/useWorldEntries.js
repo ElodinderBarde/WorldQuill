@@ -1,16 +1,17 @@
 import { useCallback, useState } from 'react';
 import { previewGeneratedNpc, saveGeneratedNpc } from '@/slices/generator/framework/api/generatorGateway.js';
-import { createWorldEntry, moveWorldEntry } from '../framework/api/worldGateway.js';
+import { createWorldEntry, deleteWorldEntry, moveWorldEntry, renameWorldEntry } from '../framework/api/worldGateway.js';
 import { NODE_TYPE, entryMoveTarget } from '../adapter/worldTreeConverter.js';
 
 /**
  * Entries of the campaign in the World tree: create with a name (dialog), random NPC for a shop or clan
  * (NPC generator), move by drag and drop.
  *
- * world: { campaignId, reload }; onCreated(node): the new entry is opened.
+ * world: { campaignId, reload }; onCreated(node): the new entry is opened; onRenamed and onDeleted keep the open note right.
  */
-export function useWorldEntries(world, onCreated) {
+export function useWorldEntries(world, onCreated, { onRenamed, onDeleted } = {}) {
     const [pendingEntry, setPendingEntry] = useState(null);
+    const [editingKey, setEditingKey] = useState(null);
     const [message, setMessage] = useState('');
 
     const run = useCallback(async (action, failure) => {
@@ -27,7 +28,7 @@ export function useWorldEntries(world, onCreated) {
     }, [world]);
 
     /** Opens the name dialog; confirm() creates the entry. */
-    const createEntry = useCallback((type, parent) => setPendingEntry({ type, parent }), []);
+    const createEntry = useCallback((type, parent, kind) => setPendingEntry({ type, parent, kind }), []);
 
     const confirmEntry = useCallback((name) => {
         const entry = pendingEntry;
@@ -35,6 +36,7 @@ export function useWorldEntries(world, onCreated) {
         return run(async () => {
             const node = await createWorldEntry(world.campaignId, {
                 type: entry.type, name, parentType: entry.parent?.type ?? null, parentId: entry.parent?.id ?? null,
+                kind: entry.kind ?? null,
             });
             world.reveal(node.type, node.id);
             onCreated?.(node);
@@ -54,6 +56,29 @@ export function useWorldEntries(world, onCreated) {
         return saved;
     }, 'NPC konnte nicht erzeugt werden.'), [run, world, onCreated]);
 
+    /** New name of a faction or settlement (inline in the tree). */
+    const rename = useCallback((node, newName) => {
+        setEditingKey(null);
+        const name = newName.trim();
+        if (!name || name === node.name) return null;
+        return run(async () => {
+            await renameWorldEntry(world.campaignId, node.type, node.id, name);
+            onRenamed?.(node, name);
+        }, 'Umbenennen fehlgeschlagen.');
+    }, [run, world, onRenamed]);
+
+    /** Deletes a faction or settlement after a question that names the consequences. */
+    const remove = useCallback((node) => {
+        const question = node.type === NODE_TYPE.FACTION
+            ? `"${node.name}" löschen? Ortschaften und Clans bleiben, nur ohne Fraktion.`
+            : `"${node.name}" löschen? Shops, Clans und Quests bleiben ohne Ort; Notiz und Kartenmarkierungen werden gelöscht.`;
+        if (!window.confirm(question)) return null;
+        return run(async () => {
+            await deleteWorldEntry(world.campaignId, node.type, node.id);
+            onDeleted?.(node);
+        }, 'Löschen fehlgeschlagen.');
+    }, [run, world, onDeleted]);
+
     /** Moves the entries one after the other; false when they cannot go there. */
     const move = useCallback((entries, target) => {
         const place = entryMoveTarget(entries, target);
@@ -71,6 +96,11 @@ export function useWorldEntries(world, onCreated) {
         pendingEntry,
         createEntry,
         confirmEntry,
+        editingKey,
+        startRename: (node) => setEditingKey(node.key),
+        cancelRename: () => setEditingKey(null),
+        rename,
+        remove,
         cancelEntry: () => setPendingEntry(null),
         createRandomNpc,
         move,

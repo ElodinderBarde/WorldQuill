@@ -1,5 +1,7 @@
 // Entries of the context menu in the World tree. Pure function: the page passes the actions.
-import { NODE_TYPE, SETTLEMENT_TYPES, hasNoteSlot, isOwnItem } from './worldTreeConverter.js';
+import {
+    NODE_TYPE, RELIGION, SETTLEMENT_TYPES, hasNoteSlot, isEditableEntry, isOwnItem, isReligion,
+} from './worldTreeConverter.js';
 import { isQuestLine } from './questLineIndex.js';
 
 /** Page of an entity in the rest of the application; quests and clans have only their board. */
@@ -8,6 +10,8 @@ const DETAIL_PATHS = {
     [NODE_TYPE.SHOP]: (id) => `/shops/${id}`,
     [NODE_TYPE.QUEST]: () => '/quests',
     [NODE_TYPE.CLAN]: () => '/clan',
+    [NODE_TYPE.PLAYER]: (id) => `/players/${id}`,
+    [NODE_TYPE.PARTY]: () => '/players',
 };
 
 export const detailPathOf = (node) => DETAIL_PATHS[node.type]?.(node.id) ?? null;
@@ -24,21 +28,25 @@ const NEW_LABELS = {
     [NODE_TYPE.QUEST]: 'Neue Quest',
 };
 const IN_SETTLEMENT = [NODE_TYPE.SHOP, NODE_TYPE.CLAN, NODE_TYPE.QUEST];
+const NEW_RELIGION = { type: NODE_TYPE.FACTION, parent: null, kind: 'RELIGIOUS' };
 
-/** Kinds of new entries on a node and the place they get: [{ type, parent }]. */
+export const RELIGIOUS = NEW_RELIGION.kind;
+
+/** Kinds of new entries on a node and the place they get: [{ type, parent, kind? }]. */
 export function newEntryOptions(node) {
     const campaignLevel = (types, parent) => types.map((type) => ({ type, parent }));
     switch (node.type) {
         case NODE_TYPE.CAMPAIGN:
-            return campaignLevel([NODE_TYPE.FACTION, ...SETTLEMENT_TYPES, ...IN_SETTLEMENT], null);
+            return [...campaignLevel([NODE_TYPE.FACTION], null), NEW_RELIGION,
+                ...campaignLevel([...SETTLEMENT_TYPES, ...IN_SETTLEMENT], null)];
         case NODE_TYPE.FACTION:
-            return campaignLevel(SETTLEMENT_TYPES, { type: node.type, id: node.id });
+            return isReligion(node) ? [] : campaignLevel(SETTLEMENT_TYPES, { type: node.type, id: node.id });
         case NODE_TYPE.CITY:
         case NODE_TYPE.VILLAGE:
         case NODE_TYPE.SITE:
             return campaignLevel(IN_SETTLEMENT, { type: node.type, id: node.id });
         case NODE_TYPE.GROUP: {
-            if (node.childType === NODE_TYPE.FACTION) return campaignLevel([NODE_TYPE.FACTION], null);
+            if (node.childType === NODE_TYPE.FACTION) return node.subtype === RELIGION ? [NEW_RELIGION] : campaignLevel([NODE_TYPE.FACTION], null);
             if (SETTLEMENT_TYPES.includes(node.childType)) {
                 // "Städte" of a faction: new cities of the faction; "Ohne Fraktion": all kinds without faction.
                 if (node.owner?.type === NODE_TYPE.FACTION) return campaignLevel([node.childType], node.owner);
@@ -53,16 +61,17 @@ export function newEntryOptions(node) {
     }
 }
 
-function newEntryLabel(type, parent) {
+function newEntryLabel(type, parent, kind) {
+    if (kind === RELIGIOUS) return 'Neue Religion';
     if (parent || type === NODE_TYPE.FACTION) return NEW_LABELS[type];
     return SETTLEMENT_TYPES.includes(type) ? `${NEW_LABELS[type]} (ohne Fraktion)` : `${NEW_LABELS[type]} (ohne Ort)`;
 }
 
 function createItems(node, actions) {
-    const items = newEntryOptions(node).map(({ type, parent }) => ({
-        id: `new-${type}`,
-        label: newEntryLabel(type, parent),
-        onSelect: () => actions.createEntry(type, parent),
+    const items = newEntryOptions(node).map(({ type, parent, kind }) => ({
+        id: `new-${type}${kind ? `-${kind}` : ''}`,
+        label: newEntryLabel(type, parent, kind),
+        onSelect: () => actions.createEntry(type, parent, kind),
     }));
     if (node.type === NODE_TYPE.SHOP || node.type === NODE_TYPE.CLAN) {
         items.push({
@@ -91,7 +100,9 @@ function singleItems(node, actions) {
     }
     const detailPath = detailPathOf(node);
     if (detailPath) {
-        const label = node.type === NODE_TYPE.QUEST ? 'Questboard öffnen' : node.type === NODE_TYPE.CLAN ? 'Clan-Seite öffnen' : 'Detailseite öffnen';
+        const label = node.type === NODE_TYPE.QUEST ? 'Questboard öffnen'
+            : node.type === NODE_TYPE.CLAN ? 'Clan-Seite öffnen'
+                : node.type === NODE_TYPE.PARTY ? 'Spielerseite öffnen' : 'Detailseite öffnen';
         items.push({ id: 'detail', label, onSelect: () => actions.navigate(detailPath) });
     }
     if (node.type === NODE_TYPE.FOLDER) {
@@ -105,6 +116,13 @@ function singleItems(node, actions) {
             SEPARATOR,
             { id: 'expandAll', label: 'Alles darunter aufklappen', onSelect: () => actions.expandAll(node) },
             { id: 'collapseAll', label: 'Zusammenklappen', onSelect: () => actions.collapseAll(node) },
+        );
+    }
+    if (isEditableEntry(node)) {
+        items.push(
+            SEPARATOR,
+            { id: 'renameEntry', label: 'Umbenennen', shortcut: 'F2', onSelect: () => actions.renameEntry(node) },
+            { id: 'deleteEntry', label: 'Löschen', danger: true, onSelect: () => actions.deleteEntry(node) },
         );
     }
     if (isOwnItem(node) && !node.isRoot) {

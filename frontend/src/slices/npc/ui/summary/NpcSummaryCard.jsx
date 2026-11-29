@@ -19,7 +19,7 @@ export default function NpcSummaryCard({ npc, media }) {
                 Spracheigenheiten: {npc?.talkingStyle}
             </div>
 
-            <table className="npc-table">
+            <table className="rq-table npc-summary-table">
                 <tbody>
                     <tr><th>Volk</th><td>{npc?.race}</td></tr>
                     <tr><th>Geschlecht</th><td>{npc?.gender}</td></tr>
@@ -41,7 +41,7 @@ export default function NpcSummaryCard({ npc, media }) {
             </div>
 
             <h2 className="npc-section-title"><u>Optik:</u></h2>
-            <table className="npc-table">
+            <table className="rq-table npc-summary-table">
                 <tbody>
                     <tr><th>Kleidung</th><td>{npc?.kleidungsQuali}</td></tr>
                     <tr><th>Oberteil</th><td>{npc?.jackets}</td></tr>

@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.player.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.slices.player.entity.ImportSource;
 import ch.Elodin.RealmQuill.slices.player.entity.Party;
 import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacter;
@@ -22,13 +23,15 @@ public class PartyInteractor {
     private final PlayerCharacterGateway characterGateway;
     private final PlayerCharacterImportInteractor importInteractor;
     private final Clock clock;
+    private final EntityNoteUpdater noteUpdater;
 
     public PartyInteractor(PartyGateway partyGateway, PlayerCharacterGateway characterGateway,
-                           PlayerCharacterImportInteractor importInteractor, Clock clock) {
+                           PlayerCharacterImportInteractor importInteractor, Clock clock, EntityNoteUpdater noteUpdater) {
         this.partyGateway = partyGateway;
         this.characterGateway = characterGateway;
         this.importInteractor = importInteractor;
         this.clock = clock;
+        this.noteUpdater = noteUpdater;
     }
 
     @Transactional(readOnly = true)
@@ -53,11 +56,12 @@ public class PartyInteractor {
         return toDto(party, characterGateway.findAllOrderedByName());
     }
 
-    /** The members stay, without party; the inventory of the party is deleted with it. */
+    /** The members stay, without party; the inventory and the info note of the party are deleted with it. */
     @Transactional
     public void delete(long partyId) {
         final Party party = partyGateway.getById(partyId);
         membersOf(party, characterGateway.findAllOrderedByName()).forEach(member -> member.setParty(null));
+        noteUpdater.remove(party);
         partyGateway.delete(party);
     }
 

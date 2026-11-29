@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+    createMapMarker, deleteMapMarker, getMapMarkers, saveMapMarkerNote, updateMapMarker,
+} from '../framework/api/mapMarkerGateway.js';
+import { toMarkerRequest } from '../adapter/mapMarkerView.js';
+
+const NONE = [];
+const IDLE = { busy: false, message: '' };
+
+const replaced = (markers, marker) => markers.map((existing) => (existing.id === marker.id ? marker : existing));
+
+/** Markers of the map of one location: load, set, change, move, note, remove. */
+export function useMapMarkers(locationId) {
+    const [markers, setMarkers] = useState(NONE);
+    const [status, setStatus] = useState(IDLE);
+
+    useEffect(() => {
+        let active = true;
+        setMarkers(NONE);
+        if (!locationId) return undefined;
+        getMapMarkers(locationId)
+            .then((loaded) => { if (active) setMarkers(Array.isArray(loaded) ? loaded : NONE); })
+            .catch((err) => { if (active) setStatus({ busy: false, message: err?.message ?? 'Markierungen nicht geladen.' }); });
+        return () => { active = false; };
+    }, [locationId]);
+
+    const run = useCallback(async (action) => {
+        setStatus({ busy: true, message: '' });
+        try {
+            const result = await action();
+            setStatus(IDLE);
+            return result;
+        } catch (err) {
+            setStatus({ busy: false, message: err?.message ?? 'Speichern fehlgeschlagen.' });
+            return null;
+        }
+    }, []);
+
+    const create = useCallback((marker) => run(async () => {
+        const saved = await createMapMarker(locationId, toMarkerRequest(marker));
+        setMarkers((current) => [...current, saved]);
+        return saved;
+    }), [locationId, run]);
+
+    const update = useCallback((marker) => run(async () => {
+        const saved = await updateMapMarker(marker.id, toMarkerRequest(marker));
+        setMarkers((current) => replaced(current, saved));
+        return saved;
+    }), [run]);
+
+    /** Moves at once on the screen; the server answer replaces the marker afterwards. */
+    const move = useCallback((marker, position) => {
+        const moved = { ...marker, ...position };
+        setMarkers((current) => replaced(current, moved));
+        return update(moved);
+    }, [update]);
+
+    const saveNote = useCallback((marker, notes) => run(async () => {
+        const saved = await saveMapMarkerNote(marker.id, notes);
+        setMarkers((current) => replaced(current, saved));
+        return saved;
+    }), [run]);
+
+    const remove = useCallback((marker) => {
+        if (!window.confirm(`Markierung "${marker.label}" mit ihrer Notiz löschen?`)) return Promise.resolve(false);
+        return run(async () => {
+            await deleteMapMarker(marker.id);
+            setMarkers((current) => current.filter((existing) => existing.id !== marker.id));
+            return true;
+        });
+    }, [run]);
+
+    return { markers, status, create, update, move, saveNote, remove };
+}

@@ -130,17 +130,7 @@
     margin: 0;
 }
 
-.npc-table th {
-    text-align: left;
+.npc-summary-table th {
     width: 35%;
     font-weight: 600;
-    padding: 0.35rem 0.5rem;
-}
-
-.npc-table td {
-    padding: 0.35rem 0.5rem;
-}
-
-.npc-table tr {
-    border-bottom: 1px solid var(--rq-border-color);
 }

@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.player.entity;
 
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Background;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Gender;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.NpcClass;
@@ -21,9 +22,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.TenantId;
 
 import java.time.Instant;
@@ -33,7 +36,7 @@ import java.util.List;
 /** Character of a player, imported from a character sheet. Each DM (user) sees only his own characters. */
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "player_character")
-public class PlayerCharacter {
+public class PlayerCharacter implements NoteOwner {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -126,9 +129,33 @@ public class PlayerCharacter {
     @Column(name = "imported_at", nullable = false)
     private Instant importedAt;
 
+    /** Notes of the DM about the character (World view). */
+    @Column(name = "note_id")
+    private Long noteId;
+
+    /** Backstory of the character, a second World note (see PlayerBackstory). */
+    @Column(name = "backstory_note_id")
+    private Long backstoryNoteId;
+
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @JsonIgnore
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
+    private String notes;
+
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position")
     private List<PlayerCharacterAction> actions = new ArrayList<>();
+
+    @Override
+    public void setNoteText(String noteText) {
+        this.notes = noteText;
+    }
+
+    @Override
+    public String noteTitle() {
+        return characterName != null ? characterName : "Spieler " + id;
+    }
 
     /** Replaces the action overview; the list instance stays, because Hibernate tracks it (orphan removal). */
     public void replaceActions(List<PlayerCharacterAction> newActions) {

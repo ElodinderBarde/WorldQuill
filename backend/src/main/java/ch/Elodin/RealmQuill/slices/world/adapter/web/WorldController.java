@@ -14,6 +14,7 @@ import ch.Elodin.RealmQuill.slices.world.usecase.summary.EntitySummaryInteractor
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeType;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -77,7 +78,25 @@ public class WorldController {
         return ResponseEntity.noContent().build();
     }
 
-    /** Summary above the note (type: npc, shop, clan, quest, city, village). */
+    /** Body of PUT .../name. */
+    public record RenameRequest(String name) {
+    }
+
+    /** New name of a faction, city, village or other place. Answer: the renamed node. */
+    @PutMapping("/campaigns/{campaignId}/entries/{type}/{id}/name")
+    public WorldNodeDTO renameEntry(@PathVariable int campaignId, @PathVariable String type, @PathVariable int id,
+                                    @RequestBody RenameRequest request) {
+        return entryInteractor.rename(campaignId, nodeType(type), id, request.name());
+    }
+
+    /** Deletes a faction or a settlement (its shops, clans and quests stay without place), 204. */
+    @DeleteMapping("/campaigns/{campaignId}/entries/{type}/{id}")
+    public ResponseEntity<Void> deleteEntry(@PathVariable int campaignId, @PathVariable String type, @PathVariable int id) {
+        entryInteractor.delete(campaignId, nodeType(type), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Summary above the note (type: npc, shop, clan, quest, faction, city, village, site). */
     @GetMapping("/campaigns/{campaignId}/entries/{type}/{id}/summary")
     public EntitySummaryDTO getSummary(@PathVariable int campaignId, @PathVariable String type, @PathVariable int id) {
         return summaryInteractor.get(campaignId, nodeType(type), id);
