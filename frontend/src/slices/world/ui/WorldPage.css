@@ -307,3 +307,8 @@
     font-size: 0.75em;
     color: var(--rq-text-muted-color);
 }
+
+.world-kind-mark {
+    font-size: 0.8em;
+    color: var(--rq-text-muted-color);
+}

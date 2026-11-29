@@ -25,6 +25,13 @@ public class Location {
     @JoinColumn(name = "city_ID", unique = true)
     private City city;
     @ManyToOne
+    @JoinColumn(name = "site_id", unique = true)
+    private Site site;
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "faction_id")
+    private Faction faction;
+    @ManyToOne
     @JoinColumn(name = "government_type_id")
     private GovernmentType governmentType;
     @Column(name = "settlement_reputation")
@@ -56,6 +63,7 @@ public void  setLocationMap(String locationMapUrl){
     public String toString() {
         if (city != null) return city.getCityName();
         if (village != null) return village.getName();
+        if (site != null) return site.getName();
         return "Unbekannter Ort";
     }
 
@@ -64,6 +72,7 @@ public void  setLocationMap(String locationMapUrl){
         if (locationMap != null) return locationMap;
         if (city != null) return city.getCityName();
         if (village != null) return village.getName();
+        if (site != null) return site.getName();
         return "Keine Karte hinterlegt";
     }
 }

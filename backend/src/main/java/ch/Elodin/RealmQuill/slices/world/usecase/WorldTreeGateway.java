@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
+import ch.Elodin.RealmQuill.slices.world.entity.EnumRegierungsform;
+
 import java.util.List;
 
 /**
@@ -8,23 +10,37 @@ import java.util.List;
  */
 public interface WorldTreeGateway {
 
-    /** A location is either a city or a village; the other half is null. */
+    /** Faction of the campaign; governmentType: name of the government type or null. */
+    record FactionRow(int id, String name, Long noteId, String governmentType) {
+
+        /** For the JPQL projection, which reads the government type as enum. */
+        public FactionRow(int id, String name, Long noteId, EnumRegierungsform governmentType) {
+            this(id, name, noteId, governmentType == null ? null : governmentType.name());
+        }
+    }
+
+    /** A location is a city, a village or another place (site); the other parts are null. */
     record LocationRow(int locationId, Integer cityId, String cityName, Long cityNoteId,
-                       Integer villageId, String villageName, Long villageNoteId) {
+                       Integer villageId, String villageName, Long villageNoteId,
+                       Integer siteId, String siteName, Long siteNoteId, String siteKind, Integer factionId) {
     }
 
     record ShopRow(int id, String name, Long noteId, Integer locationId, String shopType) {
     }
 
-    record ClanRow(int id, String name, Long noteId, Integer locationId) {
+    record ClanRow(int id, String name, Long noteId, Integer locationId, Integer factionId) {
     }
 
     /** previousQuestId: quest before this one in a quest line (null = first or alone). */
-    record QuestRow(int id, String name, Long noteId, Integer locationId, Integer previousQuestId) {
+    record QuestRow(int id, String name, Long noteId, Integer locationId, Integer previousQuestId, boolean mainQuest) {
     }
 
-    record NpcRow(int id, String firstName, String lastName, Long noteId, Integer clanId, Integer shopId) {
+    /** clanPosition: role in the clan (free text); marked: the NPC has a flag symbol. */
+    record NpcRow(int id, String firstName, String lastName, Long noteId, Integer clanId, Integer shopId,
+                  String clanPosition, boolean marked) {
     }
+
+    List<FactionRow> findFactions(int campaignId);
 
     List<LocationRow> findLocations(int campaignId);
 

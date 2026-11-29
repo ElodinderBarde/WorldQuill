@@ -11,6 +11,7 @@ import lombok.Setter;
 import ch.Elodin.RealmQuill.slices.reputation.entity.Reputation;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationConflict;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import jakarta.persistence.*;
 import lombok.*;
@@ -35,6 +36,11 @@ public class Clan implements NoteOwner {
     @ManyToOne
     @JoinColumn(name = "location_ID")
     private Location location;
+    // Political faction above the clan; the World tree and the summary show it, the clan API does not.
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "faction_id")
+    private Faction faction;
     // Counted when read; the stored column and its triggers were removed (migration V2).
     @Formula("(SELECT COUNT(*) FROM npc n WHERE n.clan_id = id)")
     private Integer memberCount;

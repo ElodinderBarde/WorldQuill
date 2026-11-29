@@ -4,8 +4,10 @@ package ch.Elodin.RealmQuill.slices.world.usecase.model.response;
 public enum WorldNodeType {
     GROUP,
     CAMPAIGN,
+    FACTION,
     CITY,
     VILLAGE,
+    SITE,
     SHOP,
     CLAN,
     QUEST,

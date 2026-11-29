@@ -13,8 +13,8 @@ import InitiativeOrderPanel from './InitiativeOrderPanel.jsx';
 import './Combat.css';
 
 const NO_MONSTERS = [];
-// 11 of the 12 viewport rows: the mode switch of the home page needs the rest.
-const PANEL_HEIGHT = 11;
+// All 12 rows of the viewport grid (VIEWPORT_GRID_OPTIONS).
+const PANEL_HEIGHT = 12;
 
 /** Combat mode of the home page: players, monster list and initiative order side by side. */
 export default function CombatBoard() {

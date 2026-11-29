@@ -1,7 +1,7 @@
 # Kampfmodus (Startseite)
 
-Die Startseite hat zwei Modi: **Rollenspiel** (Ort, Shops, NPCs, Quests) und **Kampf**. Die Knöpfe oben
-wechseln den Modus. Der Modus und der laufende Kampf bleiben nach dem Neuladen erhalten.
+Die Startseite hat zwei Modi: **Rollenspiel** (Ort, Shops, NPCs, Quests) und **Kampf**. Die Knöpfe in der Navigation
+(links vom Zahnrad, nur auf der Startseite) wechseln den Modus. Der Modus und der laufende Kampf bleiben nach dem Neuladen erhalten.
 
 ## Ablauf
 

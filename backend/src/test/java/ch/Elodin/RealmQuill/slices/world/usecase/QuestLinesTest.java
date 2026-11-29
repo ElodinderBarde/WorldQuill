@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 class QuestLinesTest {
 
     private static QuestRow quest(int id, String name, Integer previous) {
-        return new QuestRow(id, name, null, null, previous);
+        return new QuestRow(id, name, null, null, previous, false);
     }
 
     @Test

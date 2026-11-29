@@ -2,10 +2,12 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ClanRow;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.LocationRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.NpcRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.QuestRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ShopRow;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeInteractor.WorldRows;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeDTO;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeType;
 import org.junit.jupiter.api.Test;
@@ -20,60 +22,128 @@ class WorldTreeInteractorTest {
     private static final int CAMPAIGN_ID = 7;
     private static final int CITY_LOCATION = 1;
     private static final int VILLAGE_LOCATION = 2;
+    private static final int SITE_LOCATION = 3;
     private static final int CITY_ID = 10;
     private static final int VILLAGE_ID = 20;
+    private static final int SITE_ID = 25;
     private static final int SHOP_ID = 30;
     private static final int CLAN_ID = 40;
+    private static final int FACTION_ID = 60;
+    private static final int EMPTY_FACTION_ID = 61;
     private static final long CITY_NOTE = 100L;
 
     private final WorldTreeInteractor interactor =
             new WorldTreeInteractor(mock(CampaignGateway.class), mock(WorldTreeGateway.class));
 
     @Test
-    void build_groupsEntitiesBySettlementAndListsAllNpcs() {
-        final WorldNodeDTO tree = interactor.build(campaign(),
-                List.of(new LocationRow(CITY_LOCATION, CITY_ID, "Zeta", CITY_NOTE, null, null, null),
-                        new LocationRow(VILLAGE_LOCATION, null, null, null, VILLAGE_ID, "Alpha", null)),
-                List.of(new ShopRow(SHOP_ID, "Schmiede", null, CITY_LOCATION, "Schmied"), new ShopRow(31, "Lager", null, null, null)),
-                List.of(new ClanRow(CLAN_ID, "Wölfe", null, VILLAGE_LOCATION)),
-                List.of(new QuestRow(50, "Ohne Ort", null, null, null), new QuestRow(51, "Teil 2", null, CITY_LOCATION, 52),
-                        new QuestRow(52, "Teil 1", null, null, null)),
-                List.of(new NpcRow(1, "Bea", "Berg", null, CLAN_ID, null),
-                        new NpcRow(2, "Arn", null, null, null, SHOP_ID),
-                        new NpcRow(3, null, null, null, null, null)));
+    void build_groupsSettlementsByFactionAndKind() {
+        final WorldNodeDTO tree = interactor.build(campaign(), rows());
 
         assertEquals(WorldNodeType.CAMPAIGN, tree.type());
-        assertEquals(List.of(WorldTreeInteractor.SETTLEMENTS, WorldTreeInteractor.ALL_QUESTS,
-                        WorldTreeInteractor.SHOPS_WITHOUT_SETTLEMENT, WorldTreeInteractor.ALL_NPCS),
+        assertEquals(List.of(WorldTreeInteractor.SETTLEMENTS, WorldTreeInteractor.CLANS, WorldTreeInteractor.ALL_NPCS,
+                        WorldTreeInteractor.ALL_QUESTS, WorldTreeInteractor.SHOPS_WITHOUT_SETTLEMENT),
                 names(tree.children()));
 
-        final List<WorldNodeDTO> settlements = tree.children().get(0).children();
-        assertEquals(List.of("Alpha", "Zeta"), names(settlements));
-        final WorldNodeDTO city = settlements.get(1);
+        final WorldNodeDTO settlements = tree.children().get(0);
+        assertEquals(WorldNodeType.FACTION, settlements.childType());
+        assertEquals(List.of("Konföderation", "Leere Fraktion", WorldTreeInteractor.WITHOUT_FACTION), names(settlements.children()));
+
+        final WorldNodeDTO faction = settlements.children().get(0);
+        assertEquals(WorldNodeType.FACTION, faction.type());
+        assertEquals("Konföderation", faction.subtype());
+        assertEquals(List.of(WorldTreeInteractor.CITIES, WorldTreeInteractor.SITES), names(faction.children()));
+        final WorldNodeDTO city = faction.children().get(0).children().get(0);
         assertEquals(WorldNodeType.CITY, city.type());
         assertEquals(CITY_ID, city.id());
         assertEquals(CITY_NOTE, city.noteId());
+        assertEquals(List.of(WorldTreeInteractor.SHOPS, WorldTreeInteractor.QUESTS), names(city.children()));
         final WorldNodeDTO shop = city.children().get(0).children().get(0);
-        assertEquals("Schmiede", shop.name());
         assertEquals("Schmied", shop.subtype());
-        assertEquals(WorldNodeType.SHOP, city.children().get(0).childType());
         assertEquals(List.of("Arn"), names(shop.children()));
+        final WorldNodeDTO site = faction.children().get(1).children().get(0);
+        assertEquals(WorldNodeType.SITE, site.type());
+        assertEquals("Ruine", site.subtype());
 
-        final WorldNodeDTO clan = settlements.get(0).children().get(0).children().get(0);
-        assertEquals(List.of("Bea Berg"), names(clan.children()));
+        assertEquals(List.of(), settlements.children().get(1).children());
+        final WorldNodeDTO withoutFaction = settlements.children().get(2);
+        assertEquals(WorldTreeInteractor.WITHOUT_PLACE, withoutFaction.subtype());
+        assertEquals(List.of(WorldTreeInteractor.VILLAGES), names(withoutFaction.children()));
+        assertEquals(WorldTreeInteractor.WITHOUT_PLACE, withoutFaction.children().get(0).subtype());
+        assertEquals(List.of("Alpha"), names(withoutFaction.children().get(0).children()));
+    }
 
-        final List<WorldNodeDTO> allQuests = tree.children().get(1).children();
-        assertEquals(List.of("Questreihe: Teil 1", "Ohne Ort"), names(allQuests));
-        assertEquals(List.of("Teil 1", "Teil 2"), names(allQuests.get(0).children()));
-        assertEquals("Teil 1 2/2", allQuests.get(0).children().get(1).subtype());
-        assertEquals(List.of("Arn", "Bea Berg", "NPC 3"), names(tree.children().get(3).children()));
+    @Test
+    void build_groupsClanMembersByRole() {
+        final WorldNodeDTO clan = interactor.build(campaign(), rows()).children().get(1).children().get(0);
+
+        assertEquals("Wölfe", clan.name());
+        assertEquals(List.of("Anführer", WorldTreeInteractor.WITHOUT_ROLE), names(clan.children()));
+        assertEquals(List.of("Bea Berg"), names(clan.children().get(0).children()));
+        assertEquals(List.of("Cid"), names(clan.children().get(1).children()));
+    }
+
+    @Test
+    void build_splitsNpcsByAssignmentAndFlag() {
+        final WorldNodeDTO allNpcs = interactor.build(campaign(), rows()).children().get(2);
+
+        assertEquals(List.of(WorldTreeInteractor.ASSIGNED, WorldTreeInteractor.UNASSIGNED), names(allNpcs.children()));
+        final WorldNodeDTO assigned = allNpcs.children().get(0);
+        assertEquals(List.of(WorldTreeInteractor.MARKED, WorldTreeInteractor.UNMARKED), names(assigned.children()));
+        assertEquals(List.of("Bea Berg"), names(assigned.children().get(0).children()));
+        assertEquals(List.of("Arn", "Cid"), names(assigned.children().get(1).children()));
+        final WorldNodeDTO unassigned = allNpcs.children().get(1);
+        assertEquals(List.of(WorldTreeInteractor.UNMARKED), names(unassigned.children()));
+        assertEquals(List.of("NPC 3"), names(unassigned.children().get(0).children()));
+    }
+
+    @Test
+    void build_splitsQuestsByKind() {
+        final WorldNodeDTO allQuests = interactor.build(campaign(), rows()).children().get(3);
+
+        assertEquals(WorldTreeInteractor.WITHOUT_PLACE, allQuests.subtype());
+        assertEquals(List.of(WorldTreeInteractor.MAIN_QUESTS, WorldTreeInteractor.QUEST_LINES,
+                WorldTreeInteractor.QUESTS_IN_SETTLEMENTS, WorldTreeInteractor.OTHER_QUESTS), names(allQuests.children()));
+        assertEquals(List.of("Drache"), names(allQuests.children().get(0).children()));
+        final WorldNodeDTO line = allQuests.children().get(1).children().get(0);
+        assertEquals("Questreihe: Teil 1", line.name());
+        assertEquals(WorldTreeInteractor.QUEST_LINE, line.subtype());
+        assertEquals(List.of("Teil 1", "Teil 2"), names(line.children()));
+        assertEquals("Teil 1 2/2", line.children().get(1).subtype());
+        assertEquals(List.of("Im Dorf"), names(allQuests.children().get(2).children()));
+        final WorldNodeDTO others = allQuests.children().get(3);
+        assertEquals(WorldTreeInteractor.WITHOUT_PLACE, others.subtype());
+        assertEquals(List.of("Ohne Ort"), names(others.children()));
     }
 
     @Test
     void build_withoutEntries_hasNoGroups() {
-        final WorldNodeDTO tree = interactor.build(campaign(), List.of(), List.of(), List.of(), List.of(), List.of());
+        final WorldNodeDTO tree = interactor.build(campaign(),
+                new WorldRows(List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
 
         assertEquals(List.of(), tree.children());
+    }
+
+    private static WorldRows rows() {
+        return new WorldRows(
+                List.of(new FactionRow(FACTION_ID, "Konföderation", null, "Konföderation"),
+                        new FactionRow(EMPTY_FACTION_ID, "Leere Fraktion", null, (String) null)),
+                List.of(new LocationRow(CITY_LOCATION, CITY_ID, "Zeta", CITY_NOTE, null, null, null,
+                                null, null, null, null, FACTION_ID),
+                        new LocationRow(VILLAGE_LOCATION, null, null, null, VILLAGE_ID, "Alpha", null,
+                                null, null, null, null, null),
+                        new LocationRow(SITE_LOCATION, null, null, null, null, null, null,
+                                SITE_ID, "Alte Feste", null, "Ruine", FACTION_ID)),
+                List.of(new ShopRow(SHOP_ID, "Schmiede", null, CITY_LOCATION, "Schmied"), new ShopRow(31, "Lager", null, null, null)),
+                List.of(new ClanRow(CLAN_ID, "Wölfe", null, VILLAGE_LOCATION, FACTION_ID)),
+                List.of(new QuestRow(50, "Ohne Ort", null, null, null, false),
+                        new QuestRow(51, "Teil 2", null, CITY_LOCATION, 52, false),
+                        new QuestRow(52, "Teil 1", null, null, null, false),
+                        new QuestRow(53, "Drache", null, CITY_LOCATION, null, true),
+                        new QuestRow(54, "Im Dorf", null, VILLAGE_LOCATION, null, false)),
+                List.of(new NpcRow(1, "Bea", "Berg", null, CLAN_ID, null, " Anführer ", true),
+                        new NpcRow(2, "Arn", null, null, null, SHOP_ID, null, false),
+                        new NpcRow(3, null, null, null, null, null, null, false),
+                        new NpcRow(4, "Cid", null, null, CLAN_ID, null, "", false)));
     }
 
     private static Campaign campaign() {

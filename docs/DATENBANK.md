@@ -35,6 +35,7 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 12 | Partys und Inventare: `party` (Name je Benutzer eindeutig, Gruppenkasse), `player_character.party_id` (ON DELETE SET NULL), Geldboerse je Charakter (`copper` ... `platinum`), `player_name_custom` (vom DM gesetzter Spielername bleibt beim Import), `inventory_item` (gehoert genau einem Charakter oder einer Party; Item aus dem Katalog oder freier Text; CHECK-Regeln) |
 | 13 | Eigene Themes: `user_theme` (Name je Benutzer eindeutig, Werte als JSON, MEDIUMTEXT wegen Hintergrundbild) |
 | 14 | Spiel-Chat: `chat_session` (Code eindeutig), `chat_participant` (Token nur als SHA-256-Hash), `chat_message`, `chat_message_recipient` (keine Zeile = an alle); siehe docs/CHAT.md |
+| 15 | Politische Fraktionen und andere Orte: `faction` (je Welt, Name je Welt eindeutig, optionale Regierungsform, Notiz), `site` (anderer Ort wie Ruine oder Festung; Name je Benutzer eindeutig, Art als Text, Notiz), `location.site_id` (dritte Ortsart neben Stadt und Dorf), `location.faction_id` und `npc_clan.faction_id` (ON DELETE SET NULL), `quest.is_main_quest`. Bestehende Daten bleiben unveraendert |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 
@@ -80,8 +81,8 @@ Danach, gegen denselben Container und dasselbe Backend:
 ## Neue Installation
 
 - Mit Spieldaten (Normalfall): `install.bat` spielt `backend/database/dnd_2.sql` ein; Flyway migriert beim ersten
-  Start des Backends auf den aktuellen Stand (V2 bis V14).
+  Start des Backends auf den aktuellen Stand (V2 bis V15).
 - Nur Struktur: `backend/database/dnd_3.sql` in eine leere Datenbank einspielen und das Backend starten. Die Datei
-  enthaelt das Schema nach V14 und die Flyway-Historie; Flyway fuehrt darum keine Migration aus. Die Kataloge
+  enthaelt das Schema nach V14 und die Flyway-Historie; Flyway fuehrt beim Start nur noch V15 aus. Die Kataloge
   (NPC-Attribute, Rassen, Items, Monster) sind leer.
 - `dnd1.sql` ist veraltet und passt nicht zu den Migrationen.

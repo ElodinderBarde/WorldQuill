@@ -3,8 +3,10 @@
 export const NODE_TYPE = {
     GROUP: 'GROUP',
     CAMPAIGN: 'CAMPAIGN',
+    FACTION: 'FACTION',
     CITY: 'CITY',
     VILLAGE: 'VILLAGE',
+    SITE: 'SITE',
     SHOP: 'SHOP',
     CLAN: 'CLAN',
     QUEST: 'QUEST',
@@ -16,8 +18,10 @@ export const NODE_TYPE = {
 
 const TYPE_LABELS = {
     [NODE_TYPE.CAMPAIGN]: 'Welt',
+    [NODE_TYPE.FACTION]: 'Fraktion',
     [NODE_TYPE.CITY]: 'Stadt',
     [NODE_TYPE.VILLAGE]: 'Dorf',
+    [NODE_TYPE.SITE]: 'Anderer Ort',
     [NODE_TYPE.SHOP]: 'Shop',
     [NODE_TYPE.CLAN]: 'Clan',
     [NODE_TYPE.QUEST]: 'Quest',
@@ -25,6 +29,12 @@ const TYPE_LABELS = {
     [NODE_TYPE.FOLDER]: 'Ordner',
     [NODE_TYPE.NOTE]: 'Notiz',
 };
+
+/** Marker of a group that means "without settlement" or "without faction" (WorldTreeInteractor.WITHOUT_PLACE). */
+export const WITHOUT_PLACE = 'WITHOUT_PLACE';
+
+/** City, village and other place: they belong to a faction. */
+export const SETTLEMENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE];
 
 const OWN_NOTES_TITLE = 'Eigene Notizen';
 // Name of the root folder that the notes area creates itself (NotesDefaults.USER_ROOT_LOOKUP_NAME).
@@ -120,27 +130,37 @@ export function canMoveInto(target, items) {
     return items.every((item) => item.type !== NODE_TYPE.FOLDER || !target.folderPath.includes(item.id));
 }
 
-const PLACE_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.CAMPAIGN];
+const PLACE_TYPES = [...SETTLEMENT_TYPES, NODE_TYPE.CAMPAIGN];
+const FACTION_OR_NONE = [NODE_TYPE.FACTION, NODE_TYPE.CAMPAIGN];
 const ENTRY_TARGETS = {
     [NODE_TYPE.NPC]: [NODE_TYPE.SHOP, NODE_TYPE.CLAN],
     [NODE_TYPE.SHOP]: PLACE_TYPES,
-    [NODE_TYPE.CLAN]: PLACE_TYPES,
+    [NODE_TYPE.CLAN]: [...PLACE_TYPES, NODE_TYPE.FACTION],
     [NODE_TYPE.QUEST]: PLACE_TYPES,
+    [NODE_TYPE.CITY]: FACTION_OR_NONE,
+    [NODE_TYPE.VILLAGE]: FACTION_OR_NONE,
+    [NODE_TYPE.SITE]: FACTION_OR_NONE,
 };
 
 /** Entries that can be dragged to another place (same rules as WorldMoveRule in the backend). */
 export const isMovableEntry = (node) => Boolean(ENTRY_TARGETS[node.type]);
 
 /**
- * New place of the dragged entries when they are dropped on the node, or null.
- * A group stands for its owner when it holds entries of the same kind ("Shops" of a town -> the town,
- * "Shops ohne Ort" -> the campaign = without settlement).
+ * A group stands for its owner when it holds entries of the same kind: "Shops" of a town -> the town,
+ * "Städte" of a faction -> the faction. A group of the campaign only when it means "without place"
+ * ("Shops ohne Ort", "Ohne Fraktion"): dropped there, the entry loses its settlement or faction.
  */
+function groupOwner(group, type) {
+    if (group.childType !== type || !group.owner) return null;
+    return group.owner.type !== NODE_TYPE.CAMPAIGN || group.subtype === WITHOUT_PLACE ? group.owner : null;
+}
+
+/** New place of the dragged entries when they are dropped on the node, or null. */
 export function entryMoveTarget(entries, target) {
     if (!target || entries.length === 0) return null;
     const type = entries[0].type;
     if (entries.some((entry) => entry.type !== type) || !isMovableEntry(entries[0])) return null;
-    const place = target.type === NODE_TYPE.GROUP && target.childType === type && target.owner ? target.owner : target;
+    const place = target.type === NODE_TYPE.GROUP ? groupOwner(target, type) ?? target : target;
     if (!ENTRY_TARGETS[type].includes(place.type)) return null;
     if (entries.some((entry) => entry.type === place.type && entry.id === place.id)) return null;
     return { parentType: place.type, parentId: place.id };

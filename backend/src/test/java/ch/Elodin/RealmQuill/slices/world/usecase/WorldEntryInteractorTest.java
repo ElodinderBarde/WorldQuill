@@ -6,6 +6,7 @@ import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
+import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldEntryRequest;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldMoveRequest;
@@ -34,6 +35,9 @@ class WorldEntryInteractorTest {
 
     private static final int CAMPAIGN_ID = 1;
     private static final int CITY_ID = 4;
+    private static final int FACTION_ID = 9;
+    private static final int FOREIGN_FACTION_ID = 10;
+    private static final int OTHER_CAMPAIGN_ID = 2;
 
     private final CampaignGateway campaignGateway = mock(CampaignGateway.class);
     private final LocationGateway locationGateway = mock(LocationGateway.class);
@@ -44,6 +48,9 @@ class WorldEntryInteractorTest {
     private final EntityGateway<Clan, Integer> clanGateway = mock(EntityGateway.class);
     @SuppressWarnings("unchecked")
     private final EntityGateway<City, Integer> cityGateway = mock(EntityGateway.class);
+    @SuppressWarnings("unchecked")
+    private final EntityGateway<Faction, Integer> factionGateway = mock(EntityGateway.class);
+    private final Faction faction = new Faction();
     private final WorldEntryInteractor interactor = new WorldEntryInteractor(campaignGateway, locationGateway, catalog,
             new SettlementLocator(locationGateway), new NpcWorkplace(catalog));
     private final Location cityLocation = new Location();
@@ -63,6 +70,49 @@ class WorldEntryInteractorTest {
         when(catalog.<City, Integer>gatewayFor(City.class)).thenReturn(cityGateway);
         when(shopGateway.save(any())).thenAnswer(call -> call.getArgument(0));
         when(cityGateway.findAll()).thenReturn(List.of(city));
+        when(catalog.<Faction, Integer>gatewayFor(Faction.class)).thenReturn(factionGateway);
+        faction.setId(FACTION_ID);
+        faction.setCampaign(campaign);
+        when(factionGateway.getById(FACTION_ID)).thenReturn(faction);
+        final Campaign otherCampaign = new Campaign();
+        otherCampaign.setId(OTHER_CAMPAIGN_ID);
+        final Faction foreign = new Faction();
+        foreign.setId(FOREIGN_FACTION_ID);
+        foreign.setCampaign(otherCampaign);
+        when(factionGateway.getById(FOREIGN_FACTION_ID)).thenReturn(foreign);
+    }
+
+    @Test
+    void settlementMovesIntoFactionAndOutAgain() {
+        interactor.move(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID, new WorldMoveRequest(WorldNodeType.FACTION, FACTION_ID));
+        assertSame(faction, cityLocation.getFaction());
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID, new WorldMoveRequest(WorldNodeType.CAMPAIGN, null));
+        assertNull(cityLocation.getFaction());
+        verify(locationGateway, org.mockito.Mockito.times(2)).save(cityLocation);
+    }
+
+    @Test
+    void clanMovesIntoFactionAndKeepsSettlement() {
+        final Clan clan = new Clan();
+        clan.setLocation(cityLocation);
+        when(clanGateway.modify(org.mockito.ArgumentMatchers.eq(5), any())).thenAnswer(call -> {
+            final java.util.function.Consumer<Clan> change = call.getArgument(1);
+            change.accept(clan);
+            return clan;
+        });
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.CLAN, 5, new WorldMoveRequest(WorldNodeType.FACTION, FACTION_ID));
+
+        assertSame(faction, clan.getFaction());
+        assertSame(cityLocation, clan.getLocation());
+    }
+
+    @Test
+    void factionOfAnotherCampaignIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> interactor.move(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID,
+                new WorldMoveRequest(WorldNodeType.FACTION, FOREIGN_FACTION_ID)));
+        assertNull(cityLocation.getFaction());
     }
 
     @Test
@@ -106,7 +156,12 @@ class WorldEntryInteractorTest {
         assertTrue(WorldMoveRule.allows(WorldNodeType.NPC, WorldNodeType.CLAN));
         assertTrue(WorldMoveRule.allows(WorldNodeType.QUEST, WorldNodeType.CAMPAIGN));
         assertFalse(WorldMoveRule.allows(WorldNodeType.NPC, WorldNodeType.CITY));
-        assertFalse(WorldMoveRule.allows(WorldNodeType.CITY, WorldNodeType.CAMPAIGN));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.CITY, WorldNodeType.FACTION));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.SITE, WorldNodeType.CAMPAIGN));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.CLAN, WorldNodeType.FACTION));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.SHOP, WorldNodeType.SITE));
+        assertFalse(WorldMoveRule.allows(WorldNodeType.SHOP, WorldNodeType.FACTION));
+        assertFalse(WorldMoveRule.allows(WorldNodeType.FACTION, WorldNodeType.CAMPAIGN));
         assertThrows(IllegalArgumentException.class, () -> interactor.move(CAMPAIGN_ID, WorldNodeType.SHOP, 3,
                 new WorldMoveRequest(WorldNodeType.CLAN, 1)));
     }

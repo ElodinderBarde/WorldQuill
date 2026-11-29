@@ -9,6 +9,8 @@ import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
+import ch.Elodin.RealmQuill.slices.world.entity.Faction;
+import ch.Elodin.RealmQuill.slices.world.entity.Site;
 import ch.Elodin.RealmQuill.slices.world.entity.Village;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeType;
 
@@ -22,8 +24,10 @@ import java.util.Map;
 public class WorldNoteInteractor {
 
     private static final Map<WorldNodeType, Class<? extends NoteOwner>> ENTITY_TYPES = Map.of(
+            WorldNodeType.FACTION, Faction.class,
             WorldNodeType.CITY, City.class,
             WorldNodeType.VILLAGE, Village.class,
+            WorldNodeType.SITE, Site.class,
             WorldNodeType.SHOP, Shop.class,
             WorldNodeType.CLAN, Clan.class,
             WorldNodeType.QUEST, Quest.class,

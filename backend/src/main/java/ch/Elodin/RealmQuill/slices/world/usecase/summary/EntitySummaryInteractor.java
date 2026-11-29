@@ -10,6 +10,7 @@ import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopType;
+import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.GovernmentType;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.usecase.NpcWorkplace;
@@ -63,7 +64,8 @@ public class EntitySummaryInteractor {
             case SHOP -> shopFields(campaignId, gateway(Shop.class).getById(id));
             case CLAN -> clanFields(campaignId, gateway(Clan.class).getById(id));
             case QUEST -> questFields(campaignId, gateway(Quest.class).getById(id));
-            case CITY, VILLAGE -> settlementFields(settlementLocator.locate(campaignId, type, id));
+            case FACTION -> factionFields(faction(campaignId, id));
+            case CITY, VILLAGE, SITE -> settlementFields(campaignId, settlementLocator.locate(campaignId, type, id));
             default -> throw new IllegalArgumentException("Dieser Eintrag hat keinen Steckbrief: " + type);
         };
         return new EntitySummaryDTO(type, id, fields);
@@ -83,9 +85,14 @@ public class EntitySummaryInteractor {
             case SHOP -> gateway(Shop.class).modify(id, shop -> values.forEach((key, value) -> setShop(campaignId, shop, key, value)));
             case CLAN -> gateway(Clan.class).modify(id, clan -> values.forEach((key, value) -> setClan(campaignId, clan, key, value)));
             case QUEST -> gateway(Quest.class).modify(id, quest -> values.forEach((key, value) -> setQuest(campaignId, quest, key, value)));
-            case CITY, VILLAGE -> {
+            case FACTION -> {
+                final Faction faction = faction(campaignId, id);
+                values.forEach((key, value) -> setFaction(faction, key, value));
+                gateway(Faction.class).save(faction);
+            }
+            case CITY, VILLAGE, SITE -> {
                 final Location location = settlementLocator.locate(campaignId, type, id);
-                values.forEach((key, value) -> setSettlement(location, key, value));
+                values.forEach((key, value) -> setSettlement(campaignId, location, key, value));
                 gateway(Location.class).save(location);
             }
             default -> throw new IllegalArgumentException("Dieser Eintrag hat keinen Steckbrief: " + type);
@@ -142,6 +149,7 @@ public class EntitySummaryInteractor {
 
     private List<SummaryField> clanFields(int campaignId, Clan clan) {
         return List.of(
+                SummaryField.select("faction", "Fraktion", factionKey(clan.getFaction()), factionOptions(campaignId)),
                 SummaryField.select("place", "Ort", SettlementLocator.keyOf(clan.getLocation()), settlementOptions(campaignId)),
                 SummaryField.select("familyClan", "Familienclan",
                         clan.getIsFamilyClan() == null ? NONE : String.valueOf(clan.getIsFamilyClan() == Familienclan.Y),
@@ -150,6 +158,7 @@ public class EntitySummaryInteractor {
 
     private void setClan(int campaignId, Clan clan, String key, String value) {
         switch (key) {
+            case "faction" -> clan.setFaction(isEmpty(value) ? null : faction(campaignId, Integer.parseInt(value)));
             case "place" -> clan.setLocation(settlementLocator.locate(campaignId, value));
             case "familyClan" -> clan.setIsFamilyClan(isEmpty(value) ? null : Boolean.parseBoolean(value) ? Familienclan.Y : Familienclan.N);
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
@@ -167,6 +176,7 @@ public class EntitySummaryInteractor {
         return List.of(
                 SummaryField.select("status", "Status", quest.getStatus() == null ? NONE : quest.getStatus().name(), statuses),
                 SummaryField.select("active", "Aktiv", String.valueOf(quest.isActive()), YES_NO),
+                SummaryField.select("mainQuest", "Hauptquest", String.valueOf(quest.isMainQuest()), YES_NO),
                 SummaryField.select("place", "Ort", SettlementLocator.keyOf(quest.getQuestlocation()), settlementOptions(campaignId)),
                 SummaryField.number("rewardGold", "Belohnung (Gold)", quest.getPrice_gold()),
                 SummaryField.text("rewardItem", "Belohnung (Gegenstand)", Objects.toString(quest.getPrice_item(), NONE)),
@@ -178,6 +188,7 @@ public class EntitySummaryInteractor {
         switch (key) {
             case "status" -> quest.setStatus(isEmpty(value) ? null : EnumQuest.fromString(value));
             case "active" -> quest.setActive(Boolean.parseBoolean(value));
+            case "mainQuest" -> quest.setMainQuest(Boolean.parseBoolean(value));
             case "place" -> quest.setQuestlocation(settlementLocator.locate(campaignId, value));
             case "rewardGold" -> quest.setPrice_gold(number(value));
             case "rewardItem" -> quest.setPrice_item(isEmpty(value) ? null : value.trim());
@@ -197,23 +208,67 @@ public class EntitySummaryInteractor {
         return previous;
     }
 
-    // City and village (the facts are on the location)
+    // Faction
 
-    private List<SummaryField> settlementFields(Location location) {
-        final List<SummaryOption> governments = withNone(gateway(GovernmentType.class).findAll().stream()
-                .map(government -> new SummaryOption(String.valueOf(government.getId()), String.valueOf(government.getName()))));
-        return List.of(
-                SummaryField.select("government", "Regierungsform",
-                        location.getGovernmentType() == null ? NONE : String.valueOf(location.getGovernmentType().getId()), governments),
-                SummaryField.number("reputation", "Ansehen der Gruppe", location.getSettlementReputation()));
+    private Faction faction(int campaignId, int id) {
+        final Faction faction = gateway(Faction.class).getById(id);
+        if (faction.getCampaign() == null || faction.getCampaign().getId() != campaignId) {
+            throw new IllegalArgumentException("Fraktion nicht in dieser Welt gefunden.");
+        }
+        return faction;
     }
 
-    private void setSettlement(Location location, String key, String value) {
+    private List<SummaryField> factionFields(Faction faction) {
+        return List.of(SummaryField.select("government", "Regierungsform", governmentKey(faction.getGovernmentType()),
+                governmentOptions()));
+    }
+
+    private void setFaction(Faction faction, String key, String value) {
+        if (!key.equals("government")) {
+            throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
+        }
+        faction.setGovernmentType(governmentOf(value));
+    }
+
+    // City, village and other place (the facts are on the location)
+
+    private List<SummaryField> settlementFields(int campaignId, Location location) {
+        final List<SummaryField> fields = new ArrayList<>();
+        fields.add(SummaryField.select("faction", "Fraktion", factionKey(location.getFaction()), factionOptions(campaignId)));
+        if (location.getSite() != null) {
+            fields.add(SummaryField.text("siteKind", "Art des Ortes", Objects.toString(location.getSite().getKind(), NONE)));
+        }
+        fields.add(SummaryField.select("government", "Regierungsform", governmentKey(location.getGovernmentType()),
+                governmentOptions()));
+        fields.add(SummaryField.number("reputation", "Ansehen der Gruppe", location.getSettlementReputation()));
+        return fields;
+    }
+
+    private void setSettlement(int campaignId, Location location, String key, String value) {
         switch (key) {
-            case "government" -> location.setGovernmentType(isEmpty(value) ? null : gateway(GovernmentType.class).getById(Integer.parseInt(value)));
+            case "faction" -> location.setFaction(isEmpty(value) ? null : faction(campaignId, Integer.parseInt(value)));
+            case "siteKind" -> location.getSite().setKind(isEmpty(value) ? null : value.trim());
+            case "government" -> location.setGovernmentType(governmentOf(value));
             case "reputation" -> location.setSettlementReputation(Objects.requireNonNullElse(number(value), 0));
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
         }
+    }
+
+    private List<SummaryOption> governmentOptions() {
+        return withNone(gateway(GovernmentType.class).findAll().stream()
+                .map(government -> new SummaryOption(String.valueOf(government.getId()), String.valueOf(government.getName()))));
+    }
+
+    private GovernmentType governmentOf(String value) {
+        return isEmpty(value) ? null : gateway(GovernmentType.class).getById(Integer.parseInt(value));
+    }
+
+    private static String governmentKey(GovernmentType government) {
+        return government == null ? NONE : String.valueOf(government.getId());
+    }
+
+    private static String factionKey(Faction faction) {
+        return faction == null ? NONE : String.valueOf(faction.getId());
     }
 
     // Options
@@ -223,15 +278,28 @@ public class EntitySummaryInteractor {
                 .map(row -> new SummaryOption(String.valueOf(row.id()), Objects.toString(row.name(), "Clan " + row.id()))));
     }
 
+    private List<SummaryOption> factionOptions(int campaignId) {
+        return withNone(treeGateway.findFactions(campaignId).stream()
+                .map(row -> new SummaryOption(String.valueOf(row.id()), Objects.toString(row.name(), "Fraktion " + row.id()))));
+    }
+
     private List<SummaryOption> shopOptions(int campaignId) {
         return withNone(treeGateway.findShops(campaignId).stream()
                 .map(row -> new SummaryOption(String.valueOf(row.id()), Objects.toString(row.name(), "Shop " + row.id()))));
     }
 
     private List<SummaryOption> settlementOptions(int campaignId) {
-        return withNone(treeGateway.findLocations(campaignId).stream().map(row -> row.cityId() != null
-                ? new SummaryOption(SettlementLocator.keyOf(WorldNodeType.CITY, row.cityId()), row.cityName())
-                : new SummaryOption(SettlementLocator.keyOf(WorldNodeType.VILLAGE, row.villageId()), row.villageName())));
+        return withNone(treeGateway.findLocations(campaignId).stream().map(EntitySummaryInteractor::settlementOption));
+    }
+
+    private static SummaryOption settlementOption(WorldTreeGateway.LocationRow row) {
+        if (row.cityId() != null) {
+            return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.CITY, row.cityId()), row.cityName());
+        }
+        if (row.villageId() != null) {
+            return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.VILLAGE, row.villageId()), row.villageName());
+        }
+        return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.SITE, row.siteId()), row.siteName());
     }
 
     private static List<SummaryOption> withNone(Stream<SummaryOption> options) {

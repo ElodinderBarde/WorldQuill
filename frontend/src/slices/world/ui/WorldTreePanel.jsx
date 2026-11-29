@@ -31,10 +31,13 @@ function NodeLabel({ node }) {
     if (node.type === NODE_TYPE.FOLDER) return <span title="Ordner">📁 {node.name}</span>;
     if (node.type === NODE_TYPE.NOTE) return <span title="Eigene Notiz">📄 {node.name}</span>;
     const lineMark = node.type === NODE_TYPE.QUEST && node.subtype;
+    // Government type of a faction, kind of another place ("Ruine").
+    const kindMark = (node.type === NODE_TYPE.FACTION || node.type === NODE_TYPE.SITE) && node.subtype;
     return (
         <span title={typeLabel(node.type)}>
             {node.name ?? '-'}
             {hasNoteSlot(node) && node.noteId && <span className="world-has-note" title="Hat eine Notiz"> ✎</span>}
+            {kindMark && <span className="world-kind-mark"> · {node.subtype}</span>}
             {lineMark && <span className="world-quest-mark" title={`Questreihe ${node.subtype}`}>⛓ {node.subtype.split(' ').pop()}</span>}
         </span>
     );

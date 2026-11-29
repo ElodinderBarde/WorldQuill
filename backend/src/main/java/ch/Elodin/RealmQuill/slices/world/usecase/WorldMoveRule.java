@@ -8,17 +8,26 @@ import java.util.Set;
 /**
  * Which entry can be moved where in the World tree (drag and drop). The meaning of a move:
  * NPC into a shop = works there (clan stays), NPC into a clan = becomes member (shop stays);
- * shop, clan or quest into a settlement = is there, into the campaign = without settlement.
+ * shop, clan or quest into a settlement = is there, into the campaign = without settlement;
+ * clan into a faction = belongs to it (settlement stays);
+ * settlement (city, village, other place) into a faction = belongs to it, into the campaign = without faction.
  */
 public final class WorldMoveRule {
 
-    private static final Set<WorldNodeType> PLACES = Set.of(WorldNodeType.CITY, WorldNodeType.VILLAGE, WorldNodeType.CAMPAIGN);
+    private static final Set<WorldNodeType> PLACES =
+            Set.of(WorldNodeType.CITY, WorldNodeType.VILLAGE, WorldNodeType.SITE, WorldNodeType.CAMPAIGN);
+    private static final Set<WorldNodeType> FACTION_OR_NONE = Set.of(WorldNodeType.FACTION, WorldNodeType.CAMPAIGN);
+    private static final Set<WorldNodeType> CLAN_TARGETS = Set.of(WorldNodeType.CITY, WorldNodeType.VILLAGE,
+            WorldNodeType.SITE, WorldNodeType.CAMPAIGN, WorldNodeType.FACTION);
 
     private static final Map<WorldNodeType, Set<WorldNodeType>> TARGETS = Map.of(
             WorldNodeType.NPC, Set.of(WorldNodeType.SHOP, WorldNodeType.CLAN),
             WorldNodeType.SHOP, PLACES,
-            WorldNodeType.CLAN, PLACES,
-            WorldNodeType.QUEST, PLACES);
+            WorldNodeType.CLAN, CLAN_TARGETS,
+            WorldNodeType.QUEST, PLACES,
+            WorldNodeType.CITY, FACTION_OR_NONE,
+            WorldNodeType.VILLAGE, FACTION_OR_NONE,
+            WorldNodeType.SITE, FACTION_OR_NONE);
 
     private WorldMoveRule() {
     }

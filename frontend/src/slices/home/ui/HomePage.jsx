@@ -20,7 +20,6 @@ import LocationSelectorModal from '@/slices/world/ui/LocationSelectorModal.jsx';
 import CombatBoard from '@/slices/combat/ui/CombatBoard.jsx';
 import { NPC_VIEW_MODE, useHomeSelection } from '../usecase/useHomeSelection.js';
 import { HOME_MODE, useHomeMode } from '../usecase/useHomeMode.js';
-import './Home.css';
 
 // The home page uses a fine 100-column grid without static mode.
 const HOME_GRID_OPTIONS = { column: 100, cellHeight: 100, margin: 4, disableResize: true, disableDrag: true };
@@ -161,24 +160,12 @@ function RoleplayBoard() {
     );
 }
 
-const MODES = [
-    { mode: HOME_MODE.ROLEPLAY, label: 'Rollenspiel' },
-    { mode: HOME_MODE.COMBAT, label: 'Kampf' },
-];
-
-/** Home page with the switch between role play and combat mode. */
+/** Home page in the mode chosen in the navigation bar (HomeModeSwitch). */
 export default function HomePage() {
-    const [mode, setMode] = useHomeMode();
+    const [mode] = useHomeMode();
 
     return (
         <main style={{ padding: '1rem' }}>
-            <div className="home-mode-switch" role="group" aria-label="Modus der Startseite">
-                {MODES.map((entry) => (
-                    <button key={entry.mode} type="button" aria-pressed={mode === entry.mode} onClick={() => setMode(entry.mode)}>
-                        {entry.label}
-                    </button>
-                ))}
-            </div>
             {mode === HOME_MODE.COMBAT ? <CombatBoard /> : <RoleplayBoard />}
         </main>
     );

@@ -1,11 +1,12 @@
 // Chain of selection lists "Notiz hinzufügen": always from top to bottom, e.g.
-// Ortschaft -> Art (Shops) -> Shop-Typ -> Shop -> NPC, or Clan -> NPC, or Eigener Ordner.
+// Ortschaft -> Art (Shops) -> Shop-Typ -> Shop -> NPC, or Clan -> NPC, or Fraktion, or Eigener Ordner.
 // Pure function over the view model of the World tree; the deepest chosen entry is the target of the note.
 import { NODE_TYPE, indexByKey } from './worldTreeConverter.js';
 
-export const AREA = { SETTLEMENT: 'settlement', CLAN: 'clan', QUEST: 'quest', FOLDER: 'folder' };
+export const AREA = { FACTION: 'faction', SETTLEMENT: 'settlement', CLAN: 'clan', QUEST: 'quest', FOLDER: 'folder' };
 
 const AREA_OPTIONS = [
+    { value: AREA.FACTION, label: 'Fraktion' },
     { value: AREA.SETTLEMENT, label: 'Ortschaft' },
     { value: AREA.CLAN, label: 'Clan' },
     { value: AREA.QUEST, label: 'Quest' },
@@ -25,6 +26,12 @@ function entityOptions(nodes) {
     });
     return [...unique.values()].sort(byLabel);
 }
+
+/** NPCs below a shop or clan, also inside the role groups of a clan. */
+const npcsBelow = (node) => (node?.children ?? []).flatMap((child) => {
+    if (child.type === NODE_TYPE.NPC) return [child];
+    return child.type === NODE_TYPE.GROUP ? npcsBelow(child) : [];
+});
 
 const folderOptions = (folders) => folders.map((folder) => ({
     value: `${NODE_TYPE.FOLDER}:${folder.id}`,
@@ -56,15 +63,17 @@ export function buildNoteCascade(nodes, choices) {
         return chosen?.node ?? null;
     };
     const chooseMember = (place) => {
-        if (place?.children?.some((child) => child.type === NODE_TYPE.NPC)) {
-            chooseEntity('NPC', place.children.filter((child) => child.type === NODE_TYPE.NPC));
-        }
+        const members = npcsBelow(place);
+        if (members.length > 0) chooseEntity('NPC', members);
     };
 
     const area = choose('Bereich', AREA_OPTIONS);
     switch (area?.value) {
+        case AREA.FACTION:
+            chooseEntity('Fraktion', ofType(NODE_TYPE.FACTION));
+            break;
         case AREA.SETTLEMENT: {
-            const settlement = chooseEntity('Ortschaft', ofType(NODE_TYPE.CITY, NODE_TYPE.VILLAGE));
+            const settlement = chooseEntity('Ortschaft', ofType(NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE));
             const groups = (settlement?.children ?? []).filter((child) => SETTLEMENT_KINDS.includes(child.childType));
             if (!settlement || groups.length === 0) break;
             const kind = choose('Art', groups.map((group) => ({ value: group.childType, label: group.name, node: group })));

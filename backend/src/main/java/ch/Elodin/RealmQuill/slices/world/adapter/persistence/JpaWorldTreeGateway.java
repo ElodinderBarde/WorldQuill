@@ -23,11 +23,23 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     }
 
     @Override
+    public List<FactionRow> findFactions(int campaignId) {
+        return entityManager.createQuery("""
+                SELECT new %sFactionRow(f.id, f.name, f.noteId, g.name)
+                FROM Faction f LEFT JOIN f.governmentType g
+                WHERE f.campaign.id = :campaignId
+                """.formatted(ROW), FactionRow.class)
+                .setParameter("campaignId", campaignId)
+                .getResultList();
+    }
+
+    @Override
     public List<LocationRow> findLocations(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sLocationRow(l.id, c.id, c.cityName, c.noteId, v.id, v.name, v.noteId)
-                FROM Location l LEFT JOIN l.city c LEFT JOIN l.village v
-                WHERE l.campaign.id = :campaignId AND (c.id IS NOT NULL OR v.id IS NOT NULL)
+                SELECT new %sLocationRow(l.id, c.id, c.cityName, c.noteId, v.id, v.name, v.noteId,
+                                         s.id, s.name, s.noteId, s.kind, f.id)
+                FROM Location l LEFT JOIN l.city c LEFT JOIN l.village v LEFT JOIN l.site s LEFT JOIN l.faction f
+                WHERE l.campaign.id = :campaignId AND (c.id IS NOT NULL OR v.id IS NOT NULL OR s.id IS NOT NULL)
                 """.formatted(ROW), LocationRow.class)
                 .setParameter("campaignId", campaignId)
                 .getResultList();
@@ -47,8 +59,8 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<ClanRow> findClans(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sClanRow(k.id, k.clan, k.noteId, l.id)
-                FROM Clan k LEFT JOIN k.campaign c LEFT JOIN k.location l LEFT JOIN l.campaign lc
+                SELECT new %sClanRow(k.id, k.clan, k.noteId, l.id, f.id)
+                FROM Clan k LEFT JOIN k.campaign c LEFT JOIN k.location l LEFT JOIN l.campaign lc LEFT JOIN k.faction f
                 WHERE c.id = :campaignId OR (c.id IS NULL AND lc.id = :campaignId)
                 """.formatted(ROW), ClanRow.class)
                 .setParameter("campaignId", campaignId)
@@ -58,7 +70,7 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<QuestRow> findQuests(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sQuestRow(q.questID, q.QuestName, q.noteId, l.id, pq.questID)
+                SELECT new %sQuestRow(q.questID, q.QuestName, q.noteId, l.id, pq.questID, q.mainQuest)
                 FROM Quest q LEFT JOIN q.campaign c LEFT JOIN q.questlocation l LEFT JOIN l.campaign lc
                      LEFT JOIN q.previousQuest pq
                 WHERE c.id = :campaignId OR (c.id IS NULL AND lc.id = :campaignId)
@@ -70,7 +82,8 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<NpcRow> findNpcs(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sNpcRow(n.npc_ID, fn.firstname, ln.lastname, n.noteId, k.id, s.shopId)
+                SELECT new %sNpcRow(n.npc_ID, fn.firstname, ln.lastname, n.noteId, k.id, s.shopId,
+                                    n.clan_position, CASE WHEN n.symbol IS NULL THEN false ELSE true END)
                 FROM Npc n LEFT JOIN n.firstname fn LEFT JOIN n.lastname ln LEFT JOIN n.clan k
                      LEFT JOIN n.shop_relations_ID r LEFT JOIN r.shop s
                 WHERE n.campaign.id = :campaignId

@@ -78,6 +78,9 @@ public class Quest implements NoteOwner {
 	@Column(name = "is_active")
 	private boolean active;
 
+	@Column(name = "is_main_quest", nullable = false)
+	private boolean mainQuest;
+
 	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "previous_quest_id")

@@ -24,8 +24,10 @@ import './WorldPage.css';
 const DISCARD_QUESTION = 'Die Änderungen an der offenen Notiz sind nicht gespeichert. Trotzdem wechseln?';
 
 const NEW_ENTRY_TITLES = {
+    [NODE_TYPE.FACTION]: 'Neue Fraktion',
     [NODE_TYPE.CITY]: 'Neue Stadt',
     [NODE_TYPE.VILLAGE]: 'Neues Dorf',
+    [NODE_TYPE.SITE]: 'Neuer anderer Ort',
     [NODE_TYPE.SHOP]: 'Neuer Shop',
     [NODE_TYPE.CLAN]: 'Neuer Clan',
     [NODE_TYPE.QUEST]: 'Neue Quest',

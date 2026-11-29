@@ -10,7 +10,9 @@ import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
+import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.Site;
 import ch.Elodin.RealmQuill.slices.world.entity.Village;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldEntryRequest;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldMoveRequest;
@@ -26,7 +28,8 @@ import java.util.function.Function;
 
 /**
  * Creates an entry of the World tree with only a name (the details follow on the pages of the entry):
- * city or village (with its location), shop, clan or quest, in a settlement or without one.
+ * faction; city, village or other place (with its location, in a faction or without one);
+ * shop, clan or quest, in a settlement or without one.
  * NPCs are not created here: the tree uses the NPC generator for them.
  * move() gives an entry a new place (rules: {@link WorldMoveRule}).
  */
@@ -62,13 +65,15 @@ public class WorldEntryInteractor {
             throw new IllegalArgumentException("Art des Eintrags fehlt.");
         }
         return switch (request.type()) {
-            case CITY -> createCity(campaign, name);
-            case VILLAGE -> createVillage(campaign, name);
+            case FACTION -> createFaction(campaign, name);
+            case CITY -> createCity(campaign, name, factionOf(campaignId, request.parentType(), request.parentId()));
+            case VILLAGE -> createVillage(campaign, name, factionOf(campaignId, request.parentType(), request.parentId()));
+            case SITE -> createSite(campaign, name, factionOf(campaignId, request.parentType(), request.parentId()));
             case SHOP -> createShop(campaign, name, settlementOf(campaignId, request));
             case CLAN -> createClan(campaign, name, settlementOf(campaignId, request));
             case QUEST -> createQuest(campaign, name, settlementOf(campaignId, request));
             default -> throw new IllegalArgumentException(
-                    "Im Baum lassen sich nur Stadt, Dorf, Shop, Clan und Quest anlegen.");
+                    "Im Baum lassen sich nur Fraktion, Stadt, Dorf, anderer Ort, Shop, Clan und Quest anlegen.");
         };
     }
 
@@ -81,8 +86,13 @@ public class WorldEntryInteractor {
         switch (type) {
             case NPC -> moveNpc(id, request);
             case SHOP -> gateway(Shop.class).modify(id, shop -> shop.setLocation(placeOf(campaignId, request)));
-            case CLAN -> gateway(Clan.class).modify(id, clan -> clan.setLocation(placeOf(campaignId, request)));
+            case CLAN -> gateway(Clan.class).modify(id, clan -> moveClan(campaignId, clan, request));
             case QUEST -> gateway(Quest.class).modify(id, quest -> quest.setQuestlocation(placeOf(campaignId, request)));
+            case CITY, VILLAGE, SITE -> {
+                final Location location = settlementLocator.locate(campaignId, type, id);
+                location.setFaction(factionOf(campaignId, request.parentType(), request.parentId()));
+                locationGateway.save(location);
+            }
             default -> throw new IllegalStateException("Regel ohne Umsetzung: " + type);
         }
     }
@@ -97,11 +107,29 @@ public class WorldEntryInteractor {
         gateway(Npc.class).save(npc);
     }
 
+    /** Into a faction: the clan belongs to it and keeps its settlement. */
+    private void moveClan(int campaignId, Clan clan, WorldMoveRequest request) {
+        if (request.parentType() == WorldNodeType.FACTION) {
+            clan.setFaction(factionOf(campaignId, request.parentType(), request.parentId()));
+        } else {
+            clan.setLocation(placeOf(campaignId, request));
+        }
+    }
+
     private Location placeOf(int campaignId, WorldMoveRequest request) {
         return settlementOf(campaignId, new WorldEntryRequest(null, null, request.parentType(), request.parentId()));
     }
 
-    private WorldNodeDTO createCity(Campaign campaign, String name) {
+    private WorldNodeDTO createFaction(Campaign campaign, String name) {
+        requireUnused(name, factionsOf(campaign.getId()), Faction::getName, "Eine Fraktion");
+        final Faction faction = new Faction();
+        faction.setName(name);
+        faction.setCampaign(campaign);
+        final Faction saved = gateway(Faction.class).save(faction);
+        return leaf(WorldNodeType.FACTION, saved.getId(), name, saved);
+    }
+
+    private WorldNodeDTO createCity(Campaign campaign, String name, Faction faction) {
         requireUnused(name, gateway(City.class).findAll(), City::getCityName, "Eine Stadt");
         final City city = new City();
         city.setCityName(name);
@@ -110,11 +138,12 @@ public class WorldEntryInteractor {
         final Location location = new Location();
         location.setCity(saved);
         location.setCampaign(campaign);
+        location.setFaction(faction);
         locationGateway.save(location);
         return leaf(WorldNodeType.CITY, saved.getId(), name, saved);
     }
 
-    private WorldNodeDTO createVillage(Campaign campaign, String name) {
+    private WorldNodeDTO createVillage(Campaign campaign, String name, Faction faction) {
         requireUnused(name, gateway(Village.class).findAll(), Village::getName, "Ein Dorf");
         final Village village = new Village();
         village.setName(name);
@@ -122,8 +151,22 @@ public class WorldEntryInteractor {
         final Location location = new Location();
         location.setVillage(saved);
         location.setCampaign(campaign);
+        location.setFaction(faction);
         locationGateway.save(location);
         return leaf(WorldNodeType.VILLAGE, saved.getId(), name, saved);
+    }
+
+    private WorldNodeDTO createSite(Campaign campaign, String name, Faction faction) {
+        requireUnused(name, gateway(Site.class).findAll(), Site::getName, "Ein Ort");
+        final Site site = new Site();
+        site.setName(name);
+        final Site saved = gateway(Site.class).save(site);
+        final Location location = new Location();
+        location.setSite(saved);
+        location.setCampaign(campaign);
+        location.setFaction(faction);
+        locationGateway.save(location);
+        return leaf(WorldNodeType.SITE, saved.getId(), name, saved);
     }
 
     private WorldNodeDTO createShop(Campaign campaign, String name, Location location) {
@@ -160,6 +203,27 @@ public class WorldEntryInteractor {
         return settlementLocator.locate(campaignId, request.parentType(), request.parentId());
     }
 
+    /** Faction of the campaign for parentType FACTION; null for CAMPAIGN or no type (= without faction). */
+    private Faction factionOf(int campaignId, WorldNodeType parentType, Integer parentId) {
+        if (parentType == null || parentType == WorldNodeType.CAMPAIGN) {
+            return null;
+        }
+        if (parentType != WorldNodeType.FACTION || parentId == null) {
+            throw new IllegalArgumentException("Eine Ortschaft gehoert in eine Fraktion.");
+        }
+        final Faction faction = gateway(Faction.class).getById(parentId);
+        if (faction.getCampaign() == null || faction.getCampaign().getId() != campaignId) {
+            throw new IllegalArgumentException("Fraktion nicht in dieser Welt gefunden.");
+        }
+        return faction;
+    }
+
+    private Collection<Faction> factionsOf(int campaignId) {
+        return gateway(Faction.class).findAll().stream()
+                .filter(faction -> faction.getCampaign() != null && faction.getCampaign().getId() == campaignId)
+                .toList();
+    }
+
     static String validName(String name) {
         final String trimmed = name == null ? "" : name.trim();
         if (trimmed.isEmpty()) {
@@ -171,7 +235,8 @@ public class WorldEntryInteractor {
         return trimmed;
     }
 
-    /** Names of cities, villages and clans are unique per user (database); a clear message instead of an error. */
+    /** Names of cities, villages, sites and clans are unique per user, faction names per campaign (database);
+     *  a clear message instead of an error. */
     private static <T> void requireUnused(String name, Collection<T> existing, Function<T, String> nameOf, String what) {
         if (existing.stream().map(nameOf).filter(Objects::nonNull).anyMatch(name::equalsIgnoreCase)) {
             throw new IllegalArgumentException(what + " mit dem Namen " + name + " existiert bereits.");

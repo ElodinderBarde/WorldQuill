@@ -1,5 +1,5 @@
 // Entries of the context menu in the World tree. Pure function: the page passes the actions.
-import { NODE_TYPE, hasNoteSlot, isOwnItem } from './worldTreeConverter.js';
+import { NODE_TYPE, SETTLEMENT_TYPES, hasNoteSlot, isOwnItem } from './worldTreeConverter.js';
 import { isQuestLine } from './questLineIndex.js';
 
 /** Page of an entity in the rest of the application; quests and clans have only their board. */
@@ -15,8 +15,10 @@ export const detailPathOf = (node) => DETAIL_PATHS[node.type]?.(node.id) ?? null
 const SEPARATOR = { separator: true };
 
 const NEW_LABELS = {
+    [NODE_TYPE.FACTION]: 'Neue Fraktion',
     [NODE_TYPE.CITY]: 'Neue Stadt',
     [NODE_TYPE.VILLAGE]: 'Neues Dorf',
+    [NODE_TYPE.SITE]: 'Neuer anderer Ort',
     [NODE_TYPE.SHOP]: 'Neuer Shop',
     [NODE_TYPE.CLAN]: 'Neuer Clan',
     [NODE_TYPE.QUEST]: 'Neue Quest',
@@ -28,12 +30,20 @@ export function newEntryOptions(node) {
     const campaignLevel = (types, parent) => types.map((type) => ({ type, parent }));
     switch (node.type) {
         case NODE_TYPE.CAMPAIGN:
-            return campaignLevel([NODE_TYPE.CITY, NODE_TYPE.VILLAGE, ...IN_SETTLEMENT], null);
+            return campaignLevel([NODE_TYPE.FACTION, ...SETTLEMENT_TYPES, ...IN_SETTLEMENT], null);
+        case NODE_TYPE.FACTION:
+            return campaignLevel(SETTLEMENT_TYPES, { type: node.type, id: node.id });
         case NODE_TYPE.CITY:
         case NODE_TYPE.VILLAGE:
+        case NODE_TYPE.SITE:
             return campaignLevel(IN_SETTLEMENT, { type: node.type, id: node.id });
         case NODE_TYPE.GROUP: {
-            if (node.childType === NODE_TYPE.CITY) return campaignLevel([NODE_TYPE.CITY, NODE_TYPE.VILLAGE], null);
+            if (node.childType === NODE_TYPE.FACTION) return campaignLevel([NODE_TYPE.FACTION], null);
+            if (SETTLEMENT_TYPES.includes(node.childType)) {
+                // "Städte" of a faction: new cities of the faction; "Ohne Fraktion": all kinds without faction.
+                if (node.owner?.type === NODE_TYPE.FACTION) return campaignLevel([node.childType], node.owner);
+                return campaignLevel(node.childType === NODE_TYPE.CITY ? SETTLEMENT_TYPES : [node.childType], null);
+            }
             if (!IN_SETTLEMENT.includes(node.childType)) return [];
             const inSettlement = node.owner && node.owner.type !== NODE_TYPE.CAMPAIGN;
             return campaignLevel([node.childType], inSettlement ? node.owner : null);
@@ -43,10 +53,15 @@ export function newEntryOptions(node) {
     }
 }
 
+function newEntryLabel(type, parent) {
+    if (parent || type === NODE_TYPE.FACTION) return NEW_LABELS[type];
+    return SETTLEMENT_TYPES.includes(type) ? `${NEW_LABELS[type]} (ohne Fraktion)` : `${NEW_LABELS[type]} (ohne Ort)`;
+}
+
 function createItems(node, actions) {
     const items = newEntryOptions(node).map(({ type, parent }) => ({
         id: `new-${type}`,
-        label: parent || type === NODE_TYPE.CITY || type === NODE_TYPE.VILLAGE ? NEW_LABELS[type] : `${NEW_LABELS[type]} (ohne Ort)`,
+        label: newEntryLabel(type, parent),
         onSelect: () => actions.createEntry(type, parent),
     }));
     if (node.type === NODE_TYPE.SHOP || node.type === NODE_TYPE.CLAN) {
