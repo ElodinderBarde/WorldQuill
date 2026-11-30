@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ThemeSettingsPanel from '@/core/ui/theme/ThemeSettingsPanel.jsx';
 import './SettingsMenu.css';
 
@@ -7,8 +7,15 @@ const PANELS = [
     { id: 'theme', label: 'Themes', Panel: ThemeSettingsPanel },
 ];
 
-/** Gear button with a dropdown; an entry opens its settings panel. */
-export default function SettingsMenu() {
+const NO_EXTRA_PANELS = [];
+
+/**
+ * Gear button with a dropdown; an entry opens its settings panel.
+ *
+ * @param {{ extraPanels?: Array<{ id: string, label: string, Panel: import('react').ComponentType<{ onClose: () => void }> }> }} props
+ *   extraPanels: entries from the comproot (e.g. the tour), after the core entries
+ */
+export default function SettingsMenu({ extraPanels = NO_EXTRA_PANELS }) {
     const [open, setOpen] = useState(false);
     const [panelId, setPanelId] = useState(null);
     const menuRef = useRef(null);
@@ -21,7 +28,8 @@ export default function SettingsMenu() {
         return () => document.removeEventListener('mousedown', closeOutside);
     }, [open]);
 
-    const ActivePanel = PANELS.find((panel) => panel.id === panelId)?.Panel;
+    const panels = useMemo(() => [...PANELS, ...extraPanels], [extraPanels]);
+    const ActivePanel = panels.find((panel) => panel.id === panelId)?.Panel;
 
     return (
         <div className="settings-menu" ref={menuRef}>
@@ -37,7 +45,7 @@ export default function SettingsMenu() {
             </button>
             {open && (
                 <ul className="settings-dropdown" role="menu">
-                    {PANELS.map((panel) => (
+                    {panels.map((panel) => (
                         <li key={panel.id}>
                             <button type="button" role="menuitem" onClick={() => { setPanelId(panel.id); setOpen(false); }}>
                                 {panel.label}

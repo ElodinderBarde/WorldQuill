@@ -2,6 +2,12 @@ import { apiClient } from '@/core/framework/http/apiClient.js';
 
 export const getCampaigns = () => apiClient.get('/api/campaigns');
 
+/**
+ * New world from the intro (WorldSetupRequest): { worldName, description, settlement: { type, name,
+ * factionName }, partyName }. Only worldName is required. Answer: the new campaign { id, campaignName }.
+ */
+export const createWorld = (setup) => apiClient.post('/api/campaigns', setup);
+
 /** Tree of one campaign: nodes { type, id, name, noteId, children }. */
 export const getWorldTree = (campaignId) => apiClient.get(`/api/world/campaigns/${campaignId}/tree`);
 

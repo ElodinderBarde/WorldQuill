@@ -2,7 +2,7 @@
 
 ## Zweck
 
-Das Einstellungsmenü passt das Aussehen der App an. Der Spielleiter ändert Schrift, Farben und Hintergrundbild und sieht jede Änderung sofort. Er speichert eigene Themes in der Datenbank oder als JSON-Datei. Aktuell enthält das Menü nur den Eintrag "Themes".
+Das Einstellungsmenü passt das Aussehen der App an. Der Spielleiter ändert Schrift, Farben und Hintergrundbild und sieht jede Änderung sofort. Er speichert eigene Themes in der Datenbank oder als JSON-Datei. Das Menü enthält die Einträge "Themes" und "Tutorial wiederholen". Weitere Einträge gibt die comproot über `extraPanels` mit.
 
 ## User Stories
 
@@ -14,7 +14,8 @@ Das Einstellungsmenü passt das Aussehen der App an. Der Spielleiter ändert Sch
 | THEME-4 | Als Spielleiter möchte ich eigene Themes unter einem Namen in der Datenbank speichern und löschen, damit ich sie später wieder wähle. | umgesetzt |
 | THEME-5 | Als Spielleiter möchte ich ein Theme als JSON exportieren und importieren, damit ich es weitergebe. | umgesetzt |
 | THEME-6 | Als Spielleiter möchte ich das aktive Theme auf jedem Gerät automatisch erhalten, damit ich es nicht pro Browser einstelle. | teilweise |
-| THEME-7 | Als Spielleiter möchte ich weitere Einstellungen im selben Menü finden, damit alle Einstellungen an einem Ort sind. | offen |
+| THEME-7 | Als Spielleiter möchte ich weitere Einstellungen im selben Menü finden, damit alle Einstellungen an einem Ort sind. | teilweise |
+| TOUR-1 | Als Spielleiter möchte ich die Tour aus dem Intro später wiederholen, damit ich nach schnellem Durchklicken nachlesen kann, was jede Seite macht. | umgesetzt |
 
 ## Bedienung
 
