@@ -16,12 +16,15 @@ export function useChatRoom(token, onDenied) {
     const [messages, setMessages] = useState(NONE);
     const [connected, setConnected] = useState(false);
     const [message, setMessage] = useState('');
+    // Newest message id after the first load: later messages count as new (unread) in the chat list.
+    const [historyId, setHistoryId] = useState(null);
     const messagesRef = useRef(NONE);
     messagesRef.current = messages;
 
     const loadMissed = useCallback(async () => {
         const loaded = await getChatMessages(token, lastMessageId(messagesRef.current));
         setMessages((current) => mergeMessages(current, loaded));
+        setHistoryId((current) => current ?? lastMessageId([...messagesRef.current, ...loaded]));
     }, [token]);
 
     useEffect(() => {
@@ -72,6 +75,7 @@ export function useChatRoom(token, onDenied) {
     return {
         room,
         messages,
+        historyId,
         connected,
         message,
         sendText: (text, recipientIds) => run(() => sendChatText(token, text, recipientIds)),

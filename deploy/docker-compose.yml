@@ -52,6 +52,20 @@ services:
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
 
+  adminer:
+    image: adminer:5
+    container_name: worldquill-adminer
+    # Only on demand: docker compose --profile admin up -d adminer; afterwards: docker compose --profile admin stop adminer
+    profiles: ["admin"]
+    restart: "no"
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      # Only on the server itself, never through the tunnel. Access: ssh -N -L 8082:127.0.0.1:8082 <server>
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      - mysql
+
 volumes:
   mysql_data:
     # External: "docker compose down -v" does not delete it. The former server database was lost that way.

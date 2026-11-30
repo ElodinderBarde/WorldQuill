@@ -31,6 +31,65 @@
     gap: 12px;
 }
 
+.chat-app-download {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rq-border-color);
+}
+
+.chat-app-download a {
+    padding: 10px 14px;
+    text-align: center;
+    text-decoration: none;
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-radius: var(--rq-radius);
+}
+
+.chat-app-download p {
+    margin: 0;
+    font-size: 0.9em;
+}
+
+.chat-room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chat-room-list button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+}
+
+.chat-room-list small {
+    color: var(--rq-text-muted-color);
+}
+
+.chat-screen .chat-link {
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--rq-accent-color);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.chat-header__actions {
+    display: flex;
+    gap: 6px;
+}
+
 .chat-join label {
     display: flex;
     flex-direction: column;
@@ -71,6 +130,53 @@
 .chat-info,
 .chat-message__meta span {
     color: var(--rq-text-muted-color);
+}
+
+.chat-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.chat-tabs button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+
+.chat-tabs button.is-active {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+}
+
+.chat-tabs__unread {
+    min-width: 1.4em;
+    padding: 0 0.4em;
+    border-radius: 999px;
+    font-size: 0.8em;
+    line-height: 1.4em;
+    text-align: center;
+    background: var(--rq-danger-color);
+    color: var(--rq-accent-text-color);
+}
+
+.chat-picker {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+}
+
+.chat-picker__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
 }
 
 .chat-messages {

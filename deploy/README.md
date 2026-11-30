@@ -16,6 +16,8 @@ Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
 | Zugang aus dem Internet | Container `worldquill-cloudflared` | Cloudflare Tunnel zu `https://realmquill.com`, Token in `deploy/.env` |
 | Frontend | `/srv/worldquill/www` | Build aus `frontend/dist` |
 | Karten und NPC-Bilder | `/srv/worldquill/assets` | nicht im Git, Nginx liefert sie unter `/Maps/` und `/npc-images/` aus |
+| Android-App der Spieler | `/srv/worldquill/assets/downloads/realmquill-chat.apk` | nicht im Git, Nginx liefert sie unter `/downloads/` aus; Link auf der Seite `/chat` |
+| Datenbank-Oberfläche | Container `worldquill-adminer` | nur bei Bedarf (`--profile admin`), nur `127.0.0.1:8082`, Zugriff per SSH-Tunnel |
 | Hochgeladene Bilder | `/srv/worldquill/images` | `IMAGE_DIRECTORY` |
 | Sicherungen | `/mnt/usb/backup/worldquill` | täglich 03:00, 14 Tage; sonst `~/backup/worldquill` |
 
@@ -125,3 +127,13 @@ die Regel in `convert_for_mysql` ergänzen, dann `import-dump.sh --replace` erne
 
 - Die Firewall (`ufw`) ist nicht geprüft.
 - Im LAN (`http://<server-ip>`) läuft die Verbindung ohne HTTPS.
+
+## Android-App der Spieler aktualisieren
+
+Die App (Projekt `RealmQuillChat`) liegt nicht in diesem Repository. Nach einem neuen Release-Build auf dem PC:
+
+```powershell
+scp app\build\outputs\apk\release\app-release.apk elodin@192.168.1.11:/srv/worldquill/assets/downloads/realmquill-chat.apk
+```
+
+Der Ordner `downloads` muss einmal angelegt sein: `mkdir -p /srv/worldquill/assets/downloads`. Ein Neustart ist nicht nötig. Der Dateiname bleibt bei jeder Version gleich, damit der Link auf `/chat` stimmt.

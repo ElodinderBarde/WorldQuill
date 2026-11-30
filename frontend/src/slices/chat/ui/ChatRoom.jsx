@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useChatRoom } from '../usecase/useChatRoom.js';
 import { useChatImage } from '../usecase/useChatImage.js';
-import { audienceText, formatTime, toggleRecipient } from '../usecase/chatMessages.js';
+import { useChatThreads } from '../usecase/useChatThreads.js';
+import { formatTime, toggleRecipient } from '../usecase/chatMessages.js';
 import './Chat.css';
+
+const NO_SELECTION = [];
 
 function ChatImage({ token, imageKey }) {
     const url = useChatImage(token, imageKey);
@@ -20,14 +23,14 @@ function ChatImage({ token, imageKey }) {
     );
 }
 
-function MessageBubble({ token, message, room }) {
+function MessageBubble({ token, message, ownId }) {
     if (!message.id) return <p className="chat-info">{message.text}</p>;
-    const own = message.senderId === room.participantId;
+    const own = message.senderId === ownId;
     return (
         <div className={`chat-message${own ? ' chat-message--own' : ''}${message.fromGameMaster ? ' chat-message--gm' : ''}`}>
             <div className="chat-message__meta">
                 <strong>{own ? 'Du' : message.senderName}</strong>
-                <span>{audienceText(message, room.participants, room.participantId)} · {formatTime(message.createdAt)}</span>
+                <span>{formatTime(message.createdAt)}</span>
             </div>
             {message.imageKey && <ChatImage token={token} imageKey={message.imageKey} />}
             {message.text && <p className="chat-message__text">{message.text}</p>}
@@ -35,30 +38,83 @@ function MessageBubble({ token, message, room }) {
     );
 }
 
-/** Chat room for players (phone) and DM: messages, recipients ("an alle" or chosen ones), text; DM also pictures. */
+/** Tabs of the chats: room, private chats with unread count, "+ PM". */
+function ChatTabs({ threads, onNewPrivateChat }) {
+    return (
+        <nav className="chat-tabs" aria-label="Chats">
+            {threads.chats.map((chat) => {
+                const unread = threads.unreadOf(chat);
+                return (
+                    <button key={chat.key} type="button" className={chat.key === threads.openChat?.key ? 'is-active' : ''}
+                        onClick={() => threads.select(chat.key)}>
+                        {chat.title}
+                        {unread > 0 && <span className="chat-tabs__unread" aria-label={`${unread} neu`}>{unread}</span>}
+                    </button>
+                );
+            })}
+            <button type="button" onClick={onNewPrivateChat} title="Private Nachricht an eine oder mehrere Personen">+ PM</button>
+        </nav>
+    );
+}
+
+/** Choice of the members of a new private chat (one person: 1:1, several: group). */
+function PrivateChatPicker({ others, onStart, onCancel }) {
+    const [memberIds, setMemberIds] = useState(NO_SELECTION);
+    return (
+        <div className="chat-picker" role="group" aria-label="Neue private Nachricht">
+            <p className="chat-hint">Mit wem? Eine Person oder mehrere für einen Gruppen-Chat.</p>
+            <div className="chat-recipients">
+                {others.map((participant) => (
+                    <button key={participant.id} type="button" className={memberIds.includes(participant.id) ? 'is-active' : ''}
+                        onClick={() => setMemberIds((current) => toggleRecipient(current, participant.id))}>
+                        {participant.name}{participant.gameMaster ? ' (SL)' : ''}
+                    </button>
+                ))}
+                {others.length === 0 && <p className="chat-hint">Noch niemand sonst im Raum.</p>}
+            </div>
+            <div className="chat-picker__buttons">
+                <button type="button" onClick={onCancel}>Abbrechen</button>
+                <button type="button" disabled={!memberIds.length} onClick={() => onStart(memberIds)}>Chat öffnen</button>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Chat room for players (phone) and DM: room chat and private chats (1:1 and group) as tabs; DM also pictures.
+ * The open chat decides the recipients: room = to all, private chat = to its members.
+ */
 export default function ChatRoom({ token, onDenied, header }) {
     const chat = useChatRoom(token, onDenied);
+    const threads = useChatThreads(chat);
     const [text, setText] = useState('');
-    const [recipientIds, setRecipientIds] = useState([]);
     const [caption, setCaption] = useState('');
+    const [picking, setPicking] = useState(false);
     const fileInput = useRef(null);
     const endRef = useRef(null);
+    const openMessages = threads.openChat?.messages ?? [];
 
-    useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [chat.messages.length]);
+    useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [openMessages.length, threads.openChat?.key]);
 
     if (!chat.room) return <div className="chat-screen"><p className="chat-hint">{chat.message || 'Verbinde …'}</p></div>;
-    const others = chat.room.participants.filter((participant) => participant.id !== chat.room.participantId);
+    const ownId = chat.room.participantId;
+    const others = chat.room.participants.filter((participant) => participant.id !== ownId);
 
     const submit = async (event) => {
         event.preventDefault();
         if (!text.trim()) return;
-        if (await chat.sendText(text.trim(), recipientIds)) setText('');
+        if (await chat.sendText(text.trim(), threads.recipientIds)) setText('');
     };
 
     const sendPicture = async (event) => {
         const file = event.target.files?.[0];
         event.target.value = '';
-        if (file && await chat.sendImage(file, caption.trim(), recipientIds)) setCaption('');
+        if (file && await chat.sendImage(file, caption.trim(), threads.recipientIds)) setCaption('');
+    };
+
+    const startPrivateChat = (memberIds) => {
+        threads.startPrivateChat(memberIds);
+        setPicking(false);
     };
 
     return (
@@ -70,39 +126,38 @@ export default function ChatRoom({ token, onDenied, header }) {
                 </div>
                 {header}
             </header>
+            <ChatTabs threads={threads} onNewPrivateChat={() => setPicking(true)} />
 
-            <main className="chat-messages" aria-live="polite">
-                {chat.messages.length === 0 && <p className="chat-hint">Noch keine Nachrichten.</p>}
-                {chat.messages.map((message, index) => (
-                    <MessageBubble key={message.id || `info-${index}`} token={token} message={message} room={chat.room} />
-                ))}
-                <div ref={endRef} />
-            </main>
+            {picking ? (
+                <PrivateChatPicker others={others} onStart={startPrivateChat} onCancel={() => setPicking(false)} />
+            ) : (
+                <>
+                    <main className="chat-messages" aria-live="polite">
+                        {openMessages.length === 0 && <p className="chat-hint">Noch keine Nachrichten.</p>}
+                        {openMessages.map((message, index) => (
+                            <MessageBubble key={message.id || `info-${index}`} token={token} message={message} ownId={ownId} />
+                        ))}
+                        <div ref={endRef} />
+                    </main>
 
-            <footer className="chat-compose">
-                <div className="chat-recipients" role="group" aria-label="Empfänger">
-                    <button type="button" className={recipientIds.length === 0 ? 'is-active' : ''} onClick={() => setRecipientIds([])}>Alle</button>
-                    {others.map((participant) => (
-                        <button key={participant.id} type="button" className={recipientIds.includes(participant.id) ? 'is-active' : ''}
-                            onClick={() => setRecipientIds((current) => toggleRecipient(current, participant.id))}>
-                            {participant.name}{participant.gameMaster ? ' (SL)' : ''}
-                        </button>
-                    ))}
-                </div>
-                {chat.room.gameMaster && (
-                    <div className="chat-picture">
-                        <input value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="Bildtext (optional)" />
-                        <button type="button" onClick={() => fileInput.current?.click()} title="Karte oder NPC-Bild senden">Bild senden</button>
-                        <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={sendPicture} />
-                    </div>
-                )}
-                {chat.message && <p className="chat-error">{chat.message}</p>}
-                <form className="chat-input" onSubmit={submit}>
-                    <input value={text} onChange={(event) => setText(event.target.value)} maxLength={2000}
-                        placeholder={recipientIds.length ? 'Private Nachricht …' : 'Nachricht an alle …'} enterKeyHint="send" />
-                    <button type="submit" disabled={!text.trim()}>Senden</button>
-                </form>
-            </footer>
+                    <footer className="chat-compose">
+                        {chat.room.gameMaster && (
+                            <div className="chat-picture">
+                                <input value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="Bildtext (optional)" />
+                                <button type="button" onClick={() => fileInput.current?.click()} title="Karte oder NPC-Bild in diesen Chat senden">Bild senden</button>
+                                <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={sendPicture} />
+                            </div>
+                        )}
+                        {chat.message && <p className="chat-error">{chat.message}</p>}
+                        <form className="chat-input" onSubmit={submit}>
+                            <input value={text} onChange={(event) => setText(event.target.value)} maxLength={2000}
+                                placeholder={threads.isRoomChat ? 'Nachricht an alle …' : `Private Nachricht an ${threads.openChat.title} …`}
+                                enterKeyHint="send" />
+                            <button type="submit" disabled={!text.trim()}>Senden</button>
+                        </form>
+                    </footer>
+                </>
+            )}
         </div>
     );
 }

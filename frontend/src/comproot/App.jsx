@@ -11,6 +11,7 @@ import NewWorldNavButton from '@/slices/world/ui/NewWorldNavButton.jsx';
 import TourDialog from '@/core/ui/tutorial/TourDialog.jsx';
 import { authRoutes } from '@/slices/auth/comproot/routes.jsx';
 import { chatPublicRoutes } from '@/slices/chat/comproot/routes.jsx';
+import { legalRoutes } from '@/slices/legal/comproot/routes.jsx';
 import { NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
 import { TOUR_STOPS } from './tourStops.js';
@@ -43,7 +44,7 @@ export default function App() {
             <AuthProvider>
                 <BrowserRouter>
                     <Routes>
-                        {[...authRoutes, ...chatPublicRoutes].map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
+                        {[...authRoutes, ...chatPublicRoutes, ...legalRoutes].map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
                         <Route element={<AppLayout />}>
                             {APP_ROUTES.map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
                         </Route>

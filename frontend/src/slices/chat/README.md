@@ -2,7 +2,7 @@
 
 Der Slice enthält zwei Seiten: den Chat der Spieler auf dem Handy (`/chat`) und die Verwaltung der Chaträume durch den Spielleiter (`/chat-manager`). Beide Seiten nutzen dieselbe Komponente `ChatRoom`. Ablauf und Technik beschreibt [CHAT.md](../../../../docs/CHAT.md).
 
-Für die Spieler gibt es zusätzlich eine native Android-App im eigenen Projekt `RealmQuillChat` (ausserhalb dieses Repositorys). Sie spricht direkt mit denselben öffentlichen Endpunkten. Dieses Dokument beschreibt die App nicht.
+Für die Spieler gibt es zusätzlich eine native Android-App im eigenen Projekt `RealmQuillChat` (ausserhalb dieses Repositorys). Sie spricht direkt mit denselben öffentlichen Endpunkten. Dieses Dokument beschreibt die App nicht. Die Seite `/chat` zeigt unter dem Formular den Link **Android-App herunterladen** (`/downloads/realmquill-chat.apk`, Konstante in `usecase/chatApp.js`). Ablage der Datei auf dem Server: siehe [deploy/README.md](../../../../deploy/README.md).
 
 ## Seite 1: Chat der Spieler (`/chat`)
 
@@ -73,6 +73,13 @@ Rechte Spalte (Chat)
 - Zusätzlich: Feld "Bildtext (optional)" und Knopf "Bild senden" (Dateiauswahl PNG, JPEG, WebP). Das Bild geht an die gewählten Empfänger.
 
 Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
+
+## Profil, mehrere Räume, private Chats
+
+- **Profil (`/chat`):** Der Spieler legt einmal einen Namen fest (`chat.name` im localStorage). Jeder Beitritt verwendet diesen Namen. "Name ändern" gilt nur für spätere Beitritte.
+- **Mehrere Räume:** Die Liste der Zugänge steht in `chat.rooms` (`token`, `sessionId`, `sessionName`, `joinCode`). Ein Token gilt nur für seinen Raum. Der alte Einzelzugang (`chat.token`) wird einmal in die Liste übernommen. Verbunden ist nur der geöffnete Raum.
+- **Verlassen** entfernt den Zugang vom Gerät. Der Teilnehmer bleibt im Backend, darum ist derselbe Name in diesem Raum danach belegt.
+- **Private Chats (Spieler und Spielleiter):** Reiter "Raum" (an alle) und ein Reiter pro Gruppe von Teilnehmern. Der Chat einer Nachricht ergibt sich aus Absender und Empfängern ohne den Leser (`usecase/chatThreads.js`); gleiche Teilnehmer = gleicher Chat, für 1:1 und Gruppen. "+ PM" öffnet einen neuen Chat. Die Zahl am Reiter zählt Nachrichten seit dem ersten Laden, die der Leser im Reiter noch nicht gesehen hat. Das Backend ist unverändert.
 
 ## Aufbau im Frontend
 

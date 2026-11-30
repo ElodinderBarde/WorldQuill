@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import LoginBox from './LoginBox.jsx';
 import RegisterBox from './RegisterBox.jsx';
+import PrivacyLink from '@/slices/legal/ui/PrivacyLink.jsx';
 import { useAuth } from '../usecase/authContext.js';
 import './AuthHomePage.css';
 
@@ -25,6 +26,7 @@ export default function AuthHomePage() {
 
                 {dialog === DIALOG.LOGIN && <LoginBox onClose={close} />}
                 {dialog === DIALOG.REGISTER && <RegisterBox onClose={close} />}
+                <PrivacyLink />
             </main>
         </div>
     );
