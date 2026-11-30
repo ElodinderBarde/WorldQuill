@@ -82,7 +82,7 @@ public class EntitySummaryInteractor {
             throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
         });
         switch (type) {
-            case NPC -> gateway(Npc.class).modify(id, npc -> values.forEach((key, value) -> setNpc(npc, key, value)));
+            case NPC -> gateway(Npc.class).modify(id, npc -> values.forEach((key, value) -> setNpc(campaignId, npc, key, value)));
             case SHOP -> gateway(Shop.class).modify(id, shop -> values.forEach((key, value) -> setShop(campaignId, shop, key, value)));
             case CLAN -> gateway(Clan.class).modify(id, clan -> values.forEach((key, value) -> setClan(campaignId, clan, key, value)));
             case QUEST -> gateway(Quest.class).modify(id, quest -> values.forEach((key, value) -> setQuest(campaignId, quest, key, value)));
@@ -114,15 +114,18 @@ public class EntitySummaryInteractor {
                 SummaryField.select("clan", "Clan", npc.getClan() == null ? NONE : String.valueOf(npc.getClan().getId()),
                         clanOptions(campaignId)),
                 SummaryField.text("clanPosition", "Rolle im Clan", Objects.toString(npc.getClan_position(), NONE)),
+                SummaryField.select("place", "Aufenthaltsort", SettlementLocator.keyOf(npc.getLocation()),
+                        settlementOptions(campaignId)),
                 SummaryField.select("shop", "Arbeitsort", shop == null ? NONE : String.valueOf(shop.getShopId()),
                         shopOptions(campaignId)));
     }
 
-    private void setNpc(Npc npc, String key, String value) {
+    private void setNpc(int campaignId, Npc npc, String key, String value) {
         switch (key) {
             case "age" -> npc.setNpc_age(number(value));
             case "clan" -> npc.setClan(isEmpty(value) ? null : gateway(Clan.class).getById(Integer.parseInt(value)));
             case "clanPosition" -> npc.setClan_position(isEmpty(value) ? null : value.trim());
+            case "place" -> npc.setLocation(settlementLocator.locate(campaignId, value));
             case "shop" -> npcWorkplace.assign(npc, isEmpty(value) ? null : Integer.valueOf(value));
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
         }
@@ -224,6 +227,7 @@ public class EntitySummaryInteractor {
 
     private List<SummaryField> factionFields(Faction faction) {
         return List.of(
+                SummaryField.readOnly("coreClan", "Kern-Clan", faction.getCoreClan() == null ? NONE : faction.getCoreClan().noteTitle()),
                 SummaryField.select("kind", "Art", faction.getKind().name(), FACTION_KINDS),
                 SummaryField.select("government", "Regierungsform", governmentKey(faction.getGovernmentType()),
                         governmentOptions()));

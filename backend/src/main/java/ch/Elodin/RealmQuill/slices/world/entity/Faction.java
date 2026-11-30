@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.entity;
 
 import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -34,6 +35,11 @@ public class Faction implements NoteOwner {
     @Enumerated(EnumType.STRING)
     @Column(name = "kind", nullable = false)
     private FactionKind kind = FactionKind.POLITICAL;
+    /** Merged clan: its roles and NPCs stand directly under the faction in the World tree. */
+    @JsonIgnore
+    @OneToOne
+    @JoinColumn(name = "core_clan_id", unique = true)
+    private Clan coreClan;
     @Column(name = "note_id")
     private Long noteId;
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.

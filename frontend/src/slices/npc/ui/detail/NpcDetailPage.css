@@ -7,42 +7,149 @@
     padding: 1rem;
 }
 
-.personality-container,
-.optics-container {
+.npc-card {
     width: 100%;
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     border-radius: var(--rq-radius);
     background-color: var(--rq-surface-color);
     color: var(--rq-surface-text-color);
     font-size: 0.95rem;
     line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
-.personality-container h3,
-.optics-container h3 {
-    margin-bottom: 1rem;
-    font-size: 1.2rem;
+.npc-card h3,
+.npc-card__title {
+    margin: 0 0 0.25rem;
     border-bottom: 1px solid var(--rq-border-color);
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.35rem;
 }
 
-.optics-container h3 {
-    font-size: 2rem;
+.npc-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
 }
 
-.personality-group,
-.optics-group {
-    margin-bottom: 1rem;
-    padding-left: 0.5rem;
+.npc-card__head h3 {
+    flex: 1;
 }
 
-.personality-group p,
-.optics-group p {
-    margin: 0.3rem 0;
+.npc-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
 }
 
-.personality-group strong,
-.optics-group strong {
+.npc-field {
+    display: grid;
+    grid-template-columns: minmax(7rem, 35%) 1fr;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.npc-field__label {
     color: var(--rq-text-muted-color);
     font-weight: bold;
+}
+
+/* The value is a button for the edit, but reads like text. */
+.npc-field__value {
+    all: unset;
+    cursor: pointer;
+    border-radius: var(--rq-radius);
+    padding: 0.05rem 0.25rem;
+    overflow-wrap: anywhere;
+}
+
+.npc-field__value:hover,
+.npc-field__value:focus-visible {
+    background: color-mix(in srgb, var(--rq-surface-color) 80%, var(--rq-text-color));
+    outline: 1px solid var(--rq-border-color);
+}
+
+.npc-field__pen {
+    opacity: 0.35;
+    font-size: 0.85em;
+}
+
+.npc-field__value:hover .npc-field__pen {
+    opacity: 1;
+}
+
+.npc-field--editing {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding: 0.35rem 0;
+}
+
+.npc-field__actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.npc-basics,
+.npc-place--editing,
+.npc-stats__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.npc-basics {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--rq-border-color);
+    padding-top: 0.5rem;
+}
+
+.npc-basics label,
+.npc-place label,
+.npc-stats__form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.npc-place fieldset {
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.npc-place .npc-place__inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.npc-place__roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.npc-stats__form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.npc-stats__form .npc-edit__error,
+.npc-stats__form .npc-field__actions {
+    grid-column: 1 / -1;
+}
+
+.npc-edit__error {
+    color: var(--rq-danger-color);
+    margin: 0;
+}
+
+.npc-edit__banner {
+    padding: 0.5rem 1rem;
 }

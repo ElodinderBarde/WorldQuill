@@ -25,8 +25,8 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<FactionRow> findFactions(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sFactionRow(f.id, f.name, f.noteId, g.name, f.kind)
-                FROM Faction f LEFT JOIN f.governmentType g
+                SELECT new %sFactionRow(f.id, f.name, f.noteId, g.name, f.kind, cc.id)
+                FROM Faction f LEFT JOIN f.governmentType g LEFT JOIN f.coreClan cc
                 WHERE f.campaign.id = :campaignId
                 """.formatted(ROW), FactionRow.class)
                 .setParameter("campaignId", campaignId)
@@ -100,9 +100,9 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     public List<NpcRow> findNpcs(int campaignId) {
         return entityManager.createQuery("""
                 SELECT new %sNpcRow(n.npc_ID, fn.firstname, ln.lastname, n.noteId, k.id, s.shopId,
-                                    n.clan_position, CASE WHEN n.symbol IS NULL THEN false ELSE true END)
+                                    n.clan_position, CASE WHEN n.symbol IS NULL THEN false ELSE true END, l.id)
                 FROM Npc n LEFT JOIN n.firstname fn LEFT JOIN n.lastname ln LEFT JOIN n.clan k
-                     LEFT JOIN n.shop_relations_ID r LEFT JOIN r.shop s
+                     LEFT JOIN n.shop_relations_ID r LEFT JOIN r.shop s LEFT JOIN n.location l
                 WHERE n.campaign.id = :campaignId
                 """.formatted(ROW), NpcRow.class)
                 .setParameter("campaignId", campaignId)

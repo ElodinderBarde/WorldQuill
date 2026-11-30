@@ -37,6 +37,14 @@ export function useOwnNotes(tree, hooks) {
         return note;
     }, 'Notiz konnte nicht angelegt werden.'), [run, tree, hooks]);
 
+    /** New top folder of a faction, renamed at once in the tree. */
+    const newFactionFolder = useCallback((faction) => run(async () => {
+        const folder = await notesGateway.createFactionFolder(NEW_FOLDER_NAME, faction.id);
+        tree.expand(faction.key);
+        setEditingKey(`folder:${folder.id}`);
+        return folder;
+    }, 'Ordner konnte nicht angelegt werden.'), [run, tree]);
+
     const newFolder = useCallback((parent) => run(async () => {
         const folder = await notesGateway.createFolder(NEW_FOLDER_NAME, parent.id);
         tree.expand(parent.key);
@@ -77,6 +85,7 @@ export function useOwnNotes(tree, hooks) {
 
     return {
         editingKey,
+        newFactionFolder,
         startRename: (node) => setEditingKey(node.key),
         cancelRename: () => setEditingKey(null),
         newNote,

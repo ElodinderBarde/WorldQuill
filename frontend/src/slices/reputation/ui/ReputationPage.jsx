@@ -6,6 +6,8 @@ import ReputationMatrix from './ReputationMatrix.jsx';
 import ReputationChangePanel from './ReputationChangePanel.jsx';
 import ReputationHistory from './ReputationHistory.jsx';
 import ClanRelationEditor from './ClanRelationEditor.jsx';
+import RelationGraph from './RelationGraph.jsx';
+import ClanFactionPanel from './ClanFactionPanel.jsx';
 import './Reputation.css';
 
 function Panel({ title, children }) {
@@ -36,6 +38,15 @@ export default function ReputationPage() {
             </GridItem>
             <GridItem id="reputationHistory" x="7" y="6" w="5" h="4">
                 <Panel title="Verlauf"><ReputationHistory reputation={reputation} /></Panel>
+            </GridItem>
+            <GridItem id="relationGraph" x="0" y="10" w="8" h="7">
+                <Panel title="Beziehungen als Grafik">
+                    <RelationGraph clans={reputation.clans} factions={reputation.factions} relations={reputation.relations}
+                                   onSelect={reputation.selectGraphNode} />
+                </Panel>
+            </GridItem>
+            <GridItem id="clanFactions" x="8" y="10" w="4" h="7">
+                <Panel title="Clans und Fraktionen"><ClanFactionPanel reputation={reputation} /></Panel>
             </GridItem>
         </div>
     );

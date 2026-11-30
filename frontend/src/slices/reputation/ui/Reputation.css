@@ -196,3 +196,151 @@
     border-color: var(--rq-danger-color);
     color: var(--rq-danger-color);
 }
+
+.reputation-matrix__kind {
+    font-weight: normal;
+    color: var(--rq-text-muted-color);
+}
+
+/* Filter of the matrix */
+.reputation-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.reputation-filter input[type="search"],
+.reputation-filter select {
+    padding: 3px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.reputation-filter__kinds {
+    display: flex;
+    gap: 2px;
+}
+
+.reputation-filter button {
+    padding: 2px 8px;
+    font-size: 13px;
+}
+
+.reputation-filter__kinds button[aria-pressed="true"] {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
+}
+
+.reputation-filter__values {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+}
+
+/* Graph of the relations */
+.relation-graph {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    min-height: 0;
+}
+
+.relation-graph svg {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+}
+
+.relation-graph__edge {
+    stroke: var(--rq-text-muted-color);
+    transition: opacity 0.15s;
+}
+
+.relation-graph__edge--positive { stroke: var(--rq-success-color); }
+.relation-graph__edge--negative { stroke: var(--rq-danger-color); }
+.relation-graph__edge--member { stroke-dasharray: 6 5; }
+
+.relation-graph__node {
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.relation-graph__node circle,
+.relation-graph__node polygon {
+    fill: var(--rq-surface-color);
+    stroke: var(--rq-text-color);
+    stroke-width: 2;
+}
+
+.relation-graph__node--faction circle {
+    fill: color-mix(in srgb, var(--rq-surface-color) 60%, var(--rq-accent-color));
+    stroke: var(--rq-accent-color);
+}
+
+.relation-graph__node--religion polygon {
+    fill: color-mix(in srgb, var(--rq-surface-color) 60%, var(--rq-danger-color));
+    stroke: var(--rq-danger-color);
+}
+
+.relation-graph__node text {
+    fill: var(--rq-text-color);
+    font-size: 15px;
+    paint-order: stroke;
+    stroke: var(--rq-surface-color);
+    stroke-width: 3px;
+}
+
+.relation-graph__node:hover circle,
+.relation-graph__node:hover polygon,
+.relation-graph__node:focus-visible circle,
+.relation-graph__node:focus-visible polygon {
+    stroke-width: 4;
+}
+
+.relation-graph .is-dimmed {
+    opacity: 0.15;
+}
+
+.relation-graph__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    color: var(--rq-text-muted-color);
+}
+
+.relation-graph__swatch {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+    vertical-align: middle;
+    border-top: 3px solid var(--rq-text-muted-color);
+}
+
+.relation-graph__swatch--positive { border-top-color: var(--rq-success-color); }
+.relation-graph__swatch--negative { border-top-color: var(--rq-danger-color); }
+.relation-graph__swatch--member { border-top-style: dashed; }
+
+.reputation-clan-factions select {
+    width: 100%;
+    padding: 2px 4px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+/* No browser box around a node after a click; the thicker outline of :focus-visible shows the keyboard focus. */
+.relation-graph__node:focus {
+    outline: none;
+}

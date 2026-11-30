@@ -12,11 +12,16 @@ import java.util.List;
 public interface WorldTreeGateway {
 
     /** Faction of the campaign; governmentType: name of the government type or null. */
-    record FactionRow(int id, String name, Long noteId, String governmentType, FactionKind kind) {
+    record FactionRow(int id, String name, Long noteId, String governmentType, FactionKind kind, Integer coreClanId) {
 
         /** For the JPQL projection, which reads the government type as enum. */
-        public FactionRow(int id, String name, Long noteId, EnumRegierungsform governmentType, FactionKind kind) {
-            this(id, name, noteId, governmentType == null ? null : governmentType.name(), kind);
+        public FactionRow(int id, String name, Long noteId, EnumRegierungsform governmentType, FactionKind kind,
+                          Integer coreClanId) {
+            this(id, name, noteId, governmentType == null ? null : governmentType.name(), kind, coreClanId);
+        }
+
+        public FactionRow(int id, String name, Long noteId, String governmentType, FactionKind kind) {
+            this(id, name, noteId, governmentType, kind, null);
         }
 
         public boolean religious() {
@@ -49,8 +54,9 @@ public interface WorldTreeGateway {
     }
 
     /** clanPosition: role in the clan (free text); marked: the NPC has a flag symbol. */
+    /** locationId: place where the NPC lives or stays (independent of the shop). */
     record NpcRow(int id, String firstName, String lastName, Long noteId, Integer clanId, Integer shopId,
-                  String clanPosition, boolean marked) {
+                  String clanPosition, boolean marked, Integer locationId) {
     }
 
     List<FactionRow> findFactions(int campaignId);

@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { previewGeneratedNpc, saveGeneratedNpc } from '@/slices/generator/framework/api/generatorGateway.js';
-import { createWorldEntry, deleteWorldEntry, moveWorldEntry, renameWorldEntry } from '../framework/api/worldGateway.js';
+import {
+    createWorldEntry, deleteWorldEntry, mergeClanIntoFaction, moveWorldEntry, releaseCoreClan, renameWorldEntry,
+} from '../framework/api/worldGateway.js';
 import { NODE_TYPE, entryMoveTarget } from '../adapter/worldTreeConverter.js';
 
 /**
@@ -12,6 +14,7 @@ import { NODE_TYPE, entryMoveTarget } from '../adapter/worldTreeConverter.js';
 export function useWorldEntries(world, onCreated, { onRenamed, onDeleted } = {}) {
     const [pendingEntry, setPendingEntry] = useState(null);
     const [editingKey, setEditingKey] = useState(null);
+    const [mergeTarget, setMergeTarget] = useState(null);
     const [message, setMessage] = useState('');
 
     const run = useCallback(async (action, failure) => {
@@ -70,7 +73,7 @@ export function useWorldEntries(world, onCreated, { onRenamed, onDeleted } = {})
     /** Deletes a faction or settlement after a question that names the consequences. */
     const remove = useCallback((node) => {
         const question = node.type === NODE_TYPE.FACTION
-            ? `"${node.name}" löschen? Ortschaften und Clans bleiben, nur ohne Fraktion.`
+            ? `"${node.name}" löschen? Ortschaften und Clans bleiben, nur ohne Fraktion; eigene Ordner erscheinen unter "Eigene Notizen".`
             : `"${node.name}" löschen? Shops, Clans und Quests bleiben ohne Ort; Notiz und Kartenmarkierungen werden gelöscht.`;
         if (!window.confirm(question)) return null;
         return run(async () => {
@@ -78,6 +81,21 @@ export function useWorldEntries(world, onCreated, { onRenamed, onDeleted } = {})
             onDeleted?.(node);
         }, 'Löschen fehlgeschlagen.');
     }, [run, world, onDeleted]);
+
+    /** Merges the chosen clan into the faction (dialog: startMerge, then confirmMerge). */
+    const confirmMerge = useCallback((clanId) => {
+        const faction = mergeTarget;
+        setMergeTarget(null);
+        return run(async () => {
+            await mergeClanIntoFaction(world.campaignId, faction.id, clanId);
+            onRenamed?.(faction, faction.name);
+        }, 'Zusammenführen fehlgeschlagen.');
+    }, [mergeTarget, run, world, onRenamed]);
+
+    const releaseCore = useCallback((faction) => {
+        if (!window.confirm(`Kern-Clan von "${faction.name}" lösen? Der Clan bleibt ein Clan der Fraktion; die angehängte Notiz bleibt bei der Fraktion.`)) return null;
+        return run(() => releaseCoreClan(world.campaignId, faction.id), 'Lösen fehlgeschlagen.');
+    }, [run, world]);
 
     /** Moves the entries one after the other; false when they cannot go there. */
     const move = useCallback((entries, target) => {
@@ -101,6 +119,11 @@ export function useWorldEntries(world, onCreated, { onRenamed, onDeleted } = {})
         cancelRename: () => setEditingKey(null),
         rename,
         remove,
+        mergeTarget,
+        startMerge: setMergeTarget,
+        cancelMerge: () => setMergeTarget(null),
+        confirmMerge,
+        releaseCore,
         cancelEntry: () => setPendingEntry(null),
         createRandomNpc,
         move,

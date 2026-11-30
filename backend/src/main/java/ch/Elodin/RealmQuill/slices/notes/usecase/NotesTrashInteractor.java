@@ -73,7 +73,8 @@ public class NotesTrashInteractor {
         final AppUser user = currentUserGateway.currentUser();
         final List<WorldNotesFolder> folders = request.folderIds().stream().distinct()
                 .map(id -> findOwnFolder(id, user)).toList();
-        if (folders.stream().anyMatch(folder -> folder.getParentFolder() == null)) {
+        // The root folder cannot go; a top folder of a faction (also without parent) can.
+        if (folders.stream().anyMatch(folder -> folder.getParentFolder() == null && folder.getFactionId() == null)) {
             throw new IllegalArgumentException(ROOT_FOLDER_MESSAGE);
         }
         final Set<Long> selectedFolderIds = folders.stream().map(WorldNotesFolder::getId).collect(Collectors.toSet());

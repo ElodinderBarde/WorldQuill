@@ -76,6 +76,9 @@ class WorldTreeInteractorTest {
         assertEquals(List.of(WorldTreeInteractor.VILLAGES), names(withoutFaction.children()));
         assertEquals(WorldTreeInteractor.WITHOUT_PLACE, withoutFaction.children().get(0).subtype());
         assertEquals(List.of("Alpha"), names(withoutFaction.children().get(0).children()));
+        final WorldNodeDTO village = withoutFaction.children().get(0).children().get(0);
+        assertEquals(List.of(WorldTreeInteractor.RESIDENTS, WorldTreeInteractor.QUESTS), names(village.children()));
+        assertEquals(List.of("Dora"), names(village.children().get(0).children()));
     }
 
     @Test
@@ -98,7 +101,7 @@ class WorldTreeInteractorTest {
         final WorldNodeDTO assigned = allNpcs.children().get(0);
         assertEquals(List.of(WorldTreeInteractor.MARKED, WorldTreeInteractor.UNMARKED), names(assigned.children()));
         assertEquals(List.of("Bea Berg"), names(assigned.children().get(0).children()));
-        assertEquals(List.of("Arn", "Cid"), names(assigned.children().get(1).children()));
+        assertEquals(List.of("Arn", "Cid", "Dora"), names(assigned.children().get(1).children()));
         final WorldNodeDTO unassigned = allNpcs.children().get(1);
         assertEquals(List.of(WorldTreeInteractor.UNMARKED), names(unassigned.children()));
         assertEquals(List.of("NPC 3"), names(unassigned.children().get(0).children()));
@@ -182,10 +185,11 @@ class WorldTreeInteractorTest {
                         new QuestRow(52, "Teil 1", null, null, null, false),
                         new QuestRow(53, "Drache", null, CITY_LOCATION, null, true),
                         new QuestRow(54, "Im Dorf", null, VILLAGE_LOCATION, null, false)),
-                List.of(new NpcRow(1, "Bea", "Berg", null, CLAN_ID, null, " Anführer ", true),
-                        new NpcRow(2, "Arn", null, null, null, SHOP_ID, null, false),
-                        new NpcRow(3, null, null, null, null, null, null, false),
-                        new NpcRow(4, "Cid", null, null, CLAN_ID, null, "", false)),
+                List.of(new NpcRow(1, "Bea", "Berg", null, CLAN_ID, null, " Anführer ", true, null),
+                        new NpcRow(2, "Arn", null, null, null, SHOP_ID, null, false, null),
+                        new NpcRow(3, null, null, null, null, null, null, false, null),
+                        new NpcRow(4, "Cid", null, null, CLAN_ID, null, "", false, null),
+                        new NpcRow(5, "Dora", null, null, null, null, null, false, VILLAGE_LOCATION)),
                 List.of(new PartyRow(9L, "Die Wanderer", 500L)),
                 List.of(new PlayerRow(1L, "Aria", 9L, 600L, 601L), new PlayerRow(2L, "Borin", null, null, null)));
     }

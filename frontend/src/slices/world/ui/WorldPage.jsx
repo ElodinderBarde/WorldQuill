@@ -11,12 +11,13 @@ import { useOwnNotes } from '../usecase/useOwnNotes.js';
 import { useNotesTrash } from '../usecase/useNotesTrash.js';
 import { useWorldEntries } from '../usecase/useWorldEntries.js';
 import { useQuestLines } from '../usecase/useQuestLines.js';
-import { NODE_TYPE, indexByKey } from '../adapter/worldTreeConverter.js';
+import { NODE_TYPE, clansOf, indexByKey } from '../adapter/worldTreeConverter.js';
 import WorldTreePanel from './WorldTreePanel.jsx';
 import WorldNotePanel from './WorldNotePanel.jsx';
 import NoteHitList from './NoteHitList.jsx';
 import TrashPanel from './TrashPanel.jsx';
 import NameDialog from './NameDialog.jsx';
+import ClanMergeDialog from './ClanMergeDialog.jsx';
 import NoteCascade from './NoteCascade.jsx';
 import QuestLineDialog from './QuestLineDialog.jsx';
 import './WorldPage.css';
@@ -94,6 +95,9 @@ export default function WorldPage() {
         createEntry: entries.createEntry,
         renameEntry: entries.startRename,
         deleteEntry: entries.remove,
+        newFactionFolder: ownNotes.newFactionFolder,
+        mergeClan: entries.startMerge,
+        releaseCoreClan: entries.releaseCore,
         createRandomNpc: entries.createRandomNpc,
         editQuestLine: questLines.editOrder,
         writeQuestLineIndex: questLines.writeIndexNote,
@@ -154,6 +158,14 @@ export default function WorldPage() {
                     onSave={questLines.saveOrder}
                     onWriteIndex={questLines.writeIndexNote}
                     onCancel={questLines.cancelOrder}
+                />
+            )}
+            {entries.mergeTarget && (
+                <ClanMergeDialog
+                    faction={entries.mergeTarget}
+                    clans={clansOf(world.nodes)}
+                    onConfirm={entries.confirmMerge}
+                    onCancel={entries.cancelMerge}
                 />
             )}
             {entries.pendingEntry && (

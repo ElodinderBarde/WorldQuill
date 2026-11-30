@@ -44,6 +44,11 @@ public class JpaNpcGateway extends JpaEntityGateway<Npc, Integer> implements Npc
     }
 
     @Override
+    public long countByShopRelationId(int relationId) {
+        return repository.countByShopRelationId(relationId);
+    }
+
+    @Override
     public List<Npc> findByClanId(int clanId) {
         return repository.findByClanId(clanId);
     }

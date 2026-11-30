@@ -16,6 +16,16 @@ export const updateNpcNotes = (npcId, notes) => apiClient.put(`${NPCS_PATH}/${np
 
 export const createNpc = (payload) => apiClient.post(NPCS_PATH, payload);
 
+// NPC page: single values. Each call answers with the changed NPC.
+export const updateNpcAttribute = (npcId, attribute, valueId) =>
+    apiClient.put(`${NPCS_PATH}/${npcId}/attributes/${attribute}`, { valueId });
+
+export const updateNpcBasics = (npcId, basics) => apiClient.put(`${NPCS_PATH}/${npcId}/basics`, basics);
+
+export const updateNpcStats = (npcId, stats) => apiClient.put(`${NPCS_PATH}/${npcId}/stats`, stats);
+
+export const updateNpcPlace = (npcId, place) => apiClient.put(`${NPCS_PATH}/${npcId}/place`, place);
+
 export const getRaceNames = () => apiClient.get(`${NPCS_PATH}/races/names`);
 
 export const getClassNames = () => apiClient.get(`${NPCS_PATH}/classes/names`);

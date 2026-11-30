@@ -9,6 +9,9 @@ export const getFolderTree = () => apiClient.get('/api/folders/tree', options);
 
 export const createFolder = (name, parentId) => apiClient.post('/api/folders', { name, parentId }, options);
 
+/** Top folder of a faction (World tree): no parent folder. */
+export const createFactionFolder = (name, factionId) => apiClient.post('/api/folders', { name, parentId: null, factionId }, options);
+
 export const renameFolder = (folderId, name) => apiClient.patch(`/api/folders/${folderId}`, { name }, options);
 
 export const moveFolder = (folderId, parentId) => apiClient.patch(`/api/folders/${folderId}/parent`, { parentId }, options);

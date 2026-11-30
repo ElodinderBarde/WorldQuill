@@ -38,6 +38,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.TalkingStyle;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Trousers;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.ArrayList;
@@ -127,6 +128,9 @@ public class Npc implements NoteOwner {
     private Beardstyle beardstyle;
     @ManyToOne @JoinColumn(name = "campaign_id")
     private Campaign campaign;
+    // Place where the NPC lives or stays. The workplace is the shop relation.
+    @ManyToOne @JoinColumn(name = "location_id")
+    private Location location;
     @OneToMany(mappedBy = "sourceNpc", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FamilyRelation> familyRelations = new ArrayList<>();
 

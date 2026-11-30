@@ -8,6 +8,10 @@ export const getGenders = () => apiClient.get('/api/genders');
 
 export const getNpcClasses = () => apiClient.get('/api/npc-classes');
 
+export const getLevels = () => apiClient.get('/api/levels');
+
+export const getArmorClasses = () => apiClient.get('/api/armor');
+
 export const getShopEmployeeRoles = () => apiClient.get('/api/shop-employees');
 
 export const getShopCustomerRoles = () => apiClient.get('/api/shop-customers');

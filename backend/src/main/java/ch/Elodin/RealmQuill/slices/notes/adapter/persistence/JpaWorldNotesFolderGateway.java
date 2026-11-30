@@ -28,6 +28,11 @@ public class JpaWorldNotesFolderGateway extends JpaEntityGateway<WorldNotesFolde
     }
 
     @Override
+    public boolean isOwnFaction(int factionId, long userId) {
+        return repository.countOwnFaction(factionId, userId) > 0;
+    }
+
+    @Override
     public Optional<WorldNotesFolder> findByIdAndUser(Long id, AppUser user) {
         return repository.findByIdAndUser(id, user);
     }
@@ -39,7 +44,7 @@ public class JpaWorldNotesFolderGateway extends JpaEntityGateway<WorldNotesFolde
 
     @Override
     public List<WorldNotesFolder> findRootFolders(AppUser user) {
-        return repository.findByUserAndParentFolderIsNull(user);
+        return repository.findByUserAndParentFolderIsNullAndFactionIdIsNull(user);
     }
 
     @Override

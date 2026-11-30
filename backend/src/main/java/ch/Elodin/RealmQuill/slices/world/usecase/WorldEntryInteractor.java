@@ -235,6 +235,45 @@ public class WorldEntryInteractor {
         return faction;
     }
 
+    // Core clan of a faction
+
+    /**
+     * Merges the clan into the faction: the clan stays (NPCs keep clan and role) and becomes the core of the faction,
+     * so its roles and NPCs stand directly under the faction. The note of the clan is appended to the note of the
+     * faction and then deleted.
+     */
+    @Transactional
+    public void mergeClan(int campaignId, int factionId, int clanId) {
+        final Faction faction = factionOf(campaignId, WorldNodeType.FACTION, factionId);
+        final Clan clan = gateway(Clan.class).getById(clanId);
+        if (faction.getCoreClan() != null && faction.getCoreClan().getId() != clanId) {
+            throw new IllegalArgumentException("Die Fraktion hat schon einen Kern-Clan. Zuerst den Kern-Clan loesen.");
+        }
+        final String clanNote = clan.getClanNotes();
+        if (clanNote != null && !clanNote.isBlank()) {
+            noteUpdater.write(faction, mergedNote(faction.getNotes(), clan.noteTitle(), clanNote));
+        }
+        noteUpdater.remove(clan);
+        clan.setFaction(faction);
+        faction.setCoreClan(clan);
+        gateway(Clan.class).save(clan);
+        gateway(Faction.class).save(faction);
+    }
+
+    /** The clan stays a clan of the faction, but no longer its core. */
+    @Transactional
+    public void releaseCoreClan(int campaignId, int factionId) {
+        final Faction faction = factionOf(campaignId, WorldNodeType.FACTION, factionId);
+        faction.setCoreClan(null);
+        gateway(Faction.class).save(faction);
+    }
+
+    /** Note of the faction with the note of the merged clan under its own heading. */
+    static String mergedNote(String factionNote, String clanTitle, String clanNote) {
+        final String start = factionNote == null || factionNote.isBlank() ? "" : factionNote.stripTrailing() + "\n\n";
+        return start + "## Aus dem Clan " + clanTitle + "\n\n" + clanNote.strip() + "\n";
+    }
+
     // Rename and delete (factions and settlements)
 
     /** New name of a faction, city, village or other place; the title of its note follows. */

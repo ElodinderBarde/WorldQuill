@@ -12,6 +12,12 @@ export const previewReputationChange = (change) => apiClient.post(`${REPUTATIONS
 
 export const applyReputationChange = (change) => apiClient.post(`${REPUTATIONS_PATH}/changes`, change);
 
+/** Factions of the World view (political and religious): [{ id, name, kind, campaignId }]. */
+export const getFactions = () => apiClient.get('/api/factions');
+
+/** Places the clan under a faction; factionId null = no faction. */
+export const setClanFaction = (clanId, factionId) => apiClient.put(`/api/factions/clans/${clanId}`, { factionId });
+
 export const deleteReputation = (reputationId) => apiClient.delete(`${REPUTATIONS_PATH}/${reputationId}`);
 
 export const getClanRelations = () => apiClient.get(RELATIONS_PATH);

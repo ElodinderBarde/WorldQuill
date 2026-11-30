@@ -4,7 +4,9 @@ import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { keysUpToDepth } from '@/core/ui/tree/treeKeys.js';
 import { getFolderTree } from '@/slices/notes/framework/api/notesGateway.js';
 import { getCampaigns, getWorldTree } from '../framework/api/worldGateway.js';
-import { indexByKey, toFolderViewModel, toTreeViewModel } from '../adapter/worldTreeConverter.js';
+import {
+    indexByKey, splitFolderRoots, toFolderViewModel, toTreeViewModel, withFactionFolders,
+} from '../adapter/worldTreeConverter.js';
 
 const CAMPAIGN_STORAGE_KEY = 'world.campaignId';
 const NO_TREE = null;
@@ -36,8 +38,9 @@ export function useWorldTree() {
     const { data: folders, reload: reloadFolders } = useResource(getFolderTree, NO_FOLDERS);
 
     const nodes = useMemo(() => {
-        const campaignNode = toTreeViewModel(tree);
-        const folderNodes = (folders ?? NO_FOLDERS).map((root) => toFolderViewModel(root));
+        const { own, byFaction } = splitFolderRoots(folders ?? NO_FOLDERS);
+        const campaignNode = withFactionFolders(toTreeViewModel(tree), byFaction);
+        const folderNodes = own.map((root) => toFolderViewModel(root));
         return campaignNode ? [campaignNode, ...folderNodes] : folderNodes;
     }, [tree, folders]);
     const nodesByKey = useMemo(() => indexByKey(nodes), [nodes]);

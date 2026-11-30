@@ -23,7 +23,7 @@ public class FolderTreeAssembler {
 
     public List<FolderTreeDTO> assemble(List<WorldNotesFolder> folders, List<WorldNotesNote> notes) {
         final Map<Long, FolderTreeDTO> nodes = new HashMap<>();
-        folders.forEach(folder -> nodes.put(folder.getId(), new FolderTreeDTO(folder.getId(), folder.getName())));
+        folders.forEach(folder -> nodes.put(folder.getId(), new FolderTreeDTO(folder.getId(), folder.getName(), folder.getFactionId())));
         addNotes(nodes, notes);
         return linkChildren(nodes, folders);
     }

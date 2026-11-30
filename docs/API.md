@@ -27,16 +27,29 @@ Das Frontend laedt die naechste Seite beim Scrollen (`usePagedResource`, `LoadMo
 
 | Endpunkt | Filter (Query-Parameter) |
 |---|---|
-| `GET /api/npcs` | search, race, npcClass (`__NONE__` = ohne Klasse), subclass, clan, clanPosition, hasPicture, hasShop, symbol, locationId, campaignId |
+| `GET /api/npcs` | search, race, npcClass (`__NONE__` = ohne Klasse), subclass, clan, clanPosition, hasPicture, hasShop, symbol, locationId (Aufenthaltsort oder Shop an diesem Ort), campaignId |
+
+## NPC-Seite: einzelne Werte aendern (neu)
+
+Jeder Aufruf antwortet mit dem geaenderten NPC (`NpcReadDTO`). `NpcReadDTO` enthaelt dafuer `attributeIds`
+(Name des Attributs -> Id des Werts), `clanId`, `locationId`/`locationName` (Aufenthaltsort), `shopId`/`shopName`,
+`shopLocationId`/`shopLocationName`, `employeeRoleId`/`employeeRole`, `customerRoleId`/`customerRole`.
+
+| Endpunkt | Zweck |
+|---|---|
+| `PUT /api/npcs/{id}/attributes/{attribute}` | Body `{ valueId }` (null = leeren). attribute: FIRSTNAME, LASTNAME, RACE, GENDER, LEVEL (Pflicht, nicht leerbar), CLASS, SUBCLASS, ARMOR, BACKGROUND, PERSONALITY, OTHER_DESCRIPTION, LIKES, DISLIKES, IDEALS, FLAW, TALKING_STYLE, ACCENT, CLOTHING_QUALITY, JACKETS, TROUSERS, JEWELLERY, HAIRSTYLE, HAIRCOLOR, BEARDSTYLE. Eine Subklasse setzt ihre Klasse; eine neue Klasse leert eine fremde Subklasse. Name eines anderen NPC: 400 |
+| `PUT /api/npcs/{id}/basics` | Body `{ age, symbol, clanId, clanPosition }` (null = leer). Negatives Alter: 400 |
+| `PUT /api/npcs/{id}/stats` | Body `{ strength, dexterity, constitution, intelligence, wisdom, charisma }`, je 1 bis 30; legt fehlende Stats an |
+| `PUT /api/npcs/{id}/place` | Body `{ locationId, shopId, employeeRoleId, customerRoleId }`. locationId: Aufenthaltsort. Shop mit Rolle als Mitarbeiter oder Kunde (beide Rollen: 400); alles null: kein Arbeitsplatz. Eine Shop-Beziehung, die mehrere NPCs teilen (alte Daten), bleibt fuer die anderen bestehen |
 
 ## World-Ansicht und Notizsuche (neu)
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/world/campaigns/{campaignId}/tree` | Baum der Kampagne: `{ type, id, name, noteId, children }`; type = GROUP, CAMPAIGN, CITY, VILLAGE, SHOP, CLAN, QUEST, NPC. Gruppen haben `childType` (Art der Eintraege), Shops `subtype` (Shop-Typ), Quests `subtype` (Position in der Questreihe, z. B. "Auftakt 2/5"). Unter "Alle Quests" stehen Questreihen als Gruppe `Questreihe: <erste Quest>` (`subtype` QUEST_LINE) in ihrer Reihenfolge. Gruppen: Ortschaften, Alle Quests (alle Quests der Kampagne, zusaetzlich zu den Quests je Ort), Shops/Clans ohne Ort, Alle NPCs |
+| `GET /api/world/campaigns/{campaignId}/tree` | Baum der Kampagne: `{ type, id, name, noteId, children }`; type = GROUP, CAMPAIGN, CITY, VILLAGE, SHOP, CLAN, QUEST, NPC. Gruppen haben `childType` (Art der Eintraege), Shops `subtype` (Shop-Typ), Quests `subtype` (Position in der Questreihe, z. B. "Auftakt 2/5"). Unter "Alle Quests" stehen Questreihen als Gruppe `Questreihe: <erste Quest>` (`subtype` QUEST_LINE) in ihrer Reihenfolge. Gruppen: Ortschaften, Alle Quests (alle Quests der Kampagne, zusaetzlich zu den Quests je Ort), Shops/Clans ohne Ort, Alle NPCs; je Ortschaft Shops, Bewohner (NPCs mit diesem Aufenthaltsort) und Quests |
 | `POST /api/world/campaigns/{campaignId}/entries` | Neuer Eintrag nur mit Namen: Body `{ type: CITY/VILLAGE/SHOP/CLAN/QUEST, name, parentType, parentId }` (Ortschaft eines Shops, Clans oder einer Quest; ohne = ohne Ort). Antwort: neuer Knoten. Name max. 50 Zeichen; Stadt, Dorf und Clan je Benutzer eindeutig (400) |
 | `PUT /api/world/campaigns/{campaignId}/entries/{type}/{id}/parent` | Neuer Platz (Drag and Drop): NPC -> SHOP (arbeitet dort) oder CLAN (Mitglied); SHOP/CLAN/QUEST -> CITY/VILLAGE oder CAMPAIGN (ohne Ort). Body `{ parentType, parentId }`, 204; andere Kombination 400 |
-| `GET /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Steckbrief ueber der Notiz (type = npc, shop, clan, quest, city, village): `{ type, id, fields: [{ key, label, kind: TEXT/NUMBER/SELECT/READONLY, value, options }] }`. NPC: Volk, Geschlecht, Klasse (lesen), Alter, Clan, Rolle im Clan, Arbeitsort; Shop: Typ, Ort; Clan: Ort, Familienclan; Quest: Status, aktiv, Ort, Belohnung, vorherige Quest; Stadt/Dorf: Regierungsform, Ansehen |
+| `GET /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Steckbrief ueber der Notiz (type = npc, shop, clan, quest, city, village): `{ type, id, fields: [{ key, label, kind: TEXT/NUMBER/SELECT/READONLY, value, options }] }`. NPC: Volk, Geschlecht, Klasse (lesen), Alter, Clan, Rolle im Clan, Aufenthaltsort, Arbeitsort; Shop: Typ, Ort; Clan: Ort, Familienclan; Quest: Status, aktiv, Ort, Belohnung, vorherige Quest; Stadt/Dorf: Regierungsform, Ansehen |
 | `PATCH /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Body `{ key: value }` der geaenderten Felder (`""` = leer); Antwort: neuer Steckbrief. Unbekanntes Feld, Kreis in der Questreihe: 400 |
 | `PUT /api/world/campaigns/{campaignId}/quest-lines` | Reihenfolge einer Questreihe: Body `{ questIds }` (mind. 2), jede Quest bekommt die vorherige als `previous_quest_id`; 204 |
 | `PUT /api/world/{type}/{id}/note` | Notiz einer Entitaet anlegen oder aendern (type = city, village, shop, clan, quest, npc); Body `{ "notes": "..." }`, Antwort `{ "noteId": ... }` |

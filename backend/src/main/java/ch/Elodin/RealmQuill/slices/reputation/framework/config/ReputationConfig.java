@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.reputation.framework.config;
 
+import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.clan.usecase.ClanGateway;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterGateway;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationSpread;
@@ -21,9 +22,10 @@ public class ReputationConfig {
     @Bean
     public ReputationInteractor reputationInteractor(ReputationGateway reputationGateway, ReputationEventGateway eventGateway,
                                                      ClanRelationGateway relationGateway, ClanGateway clanGateway,
-                                                     PlayerCharacterGateway playerCharacterGateway) {
+                                                     PlayerCharacterGateway playerCharacterGateway,
+                                                     EntityGatewayCatalog gatewayCatalog) {
         return new ReputationInteractor(reputationGateway, eventGateway, relationGateway, clanGateway,
-                playerCharacterGateway, new ReputationSpread(), Clock.systemUTC());
+                playerCharacterGateway, new ReputationSpread(), Clock.systemUTC(), gatewayCatalog);
     }
 
     @Bean

@@ -46,6 +46,10 @@ public class MapMarker implements NoteOwner {
     @ManyToOne
     @JoinColumn(name = "npc_id")
     private Npc npc;
+    /** Which note the marker shows: its own or the one of the linked shop or NPC. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "note_source", nullable = false)
+    private MarkerNoteSource noteSource = MarkerNoteSource.OWN;
     @Column(name = "note_id")
     private Long noteId;
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
@@ -61,5 +65,22 @@ public class MapMarker implements NoteOwner {
     @Override
     public String noteTitle() {
         return label != null ? label : "Markierung " + id;
+    }
+
+    /**
+     * Owner of the note that the marker shows and edits: the linked shop or NPC when the marker shares its note,
+     * else the marker itself (also when the chosen link is missing).
+     */
+    public NoteOwner shownNoteOwner() {
+        if (noteSource == MarkerNoteSource.SHOP && shop != null) return shop;
+        if (noteSource == MarkerNoteSource.NPC && npc != null) return npc;
+        return this;
+    }
+
+    /** Text of the shown note. */
+    public String shownNotes() {
+        if (noteSource == MarkerNoteSource.SHOP && shop != null) return shop.getNotes();
+        if (noteSource == MarkerNoteSource.NPC && npc != null) return npc.getNotes();
+        return notes;
     }
 }

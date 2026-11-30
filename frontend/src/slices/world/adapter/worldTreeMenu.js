@@ -1,6 +1,6 @@
 // Entries of the context menu in the World tree. Pure function: the page passes the actions.
 import {
-    NODE_TYPE, RELIGION, SETTLEMENT_TYPES, hasNoteSlot, isEditableEntry, isOwnItem, isReligion,
+    NODE_TYPE, RELIGION, SETTLEMENT_TYPES, hasCoreClan, hasNoteSlot, isEditableEntry, isOwnItem, isReligion,
 } from './worldTreeConverter.js';
 import { isQuestLine } from './questLineIndex.js';
 
@@ -85,6 +85,12 @@ function createItems(node, actions) {
             { id: 'questLineOrder', label: 'Reihenfolge bearbeiten', onSelect: () => actions.editQuestLine(node) },
             { id: 'questLineIndex', label: 'Indexnotiz schreiben', onSelect: () => actions.writeQuestLineIndex(node) },
         );
+    }
+    if (node.type === NODE_TYPE.FACTION) {
+        items.push({ id: 'factionFolder', label: 'Neuer Ordner', onSelect: () => actions.newFactionFolder(node) });
+        items.push(hasCoreClan(node)
+            ? { id: 'releaseCoreClan', label: 'Kern-Clan lösen', onSelect: () => actions.releaseCoreClan(node) }
+            : { id: 'mergeClan', label: 'Clan zusammenführen …', onSelect: () => actions.mergeClan(node) });
     }
     if (node.type === NODE_TYPE.GROUP && node.childType === NODE_TYPE.NPC) {
         items.push({ id: 'generator', label: 'Neuer NPC im Generator', onSelect: () => actions.navigate('/generator') });

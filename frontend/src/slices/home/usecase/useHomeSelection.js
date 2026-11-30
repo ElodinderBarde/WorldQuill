@@ -118,6 +118,7 @@ export function useHomeSelection() {
         selectedShop,
         selectShop,
         shopsAtLocation,
+        allShops: shops,
         selectShopById,
         selectNpcById,
         npc,

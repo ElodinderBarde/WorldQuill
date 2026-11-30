@@ -13,7 +13,7 @@ public final class ReputationDTOs {
      * tier: ReputationTier code, the frontend shows the German name.
      */
     public record StandingDTO(Integer id, Integer clanId, String partyName, String locationName, Long playerCharacterId,
-                              String playerCharacterName, int amount, String tier) {
+                              String playerCharacterName, int amount, String tier, Integer factionId) {
     }
 
     /** relation: null for the direct change, else the ClanRelation it spread over. */
@@ -25,7 +25,7 @@ public final class ReputationDTOs {
     }
 
     public record ChangeRequest(Integer reputationId, Integer clanId, Long playerCharacterId, int change, String reason,
-                                boolean spread) {
+                                boolean spread, Integer factionId) {
     }
 
     public record RelationDTO(int sourceClanId, String sourceClanName, int targetClanId, String targetClanName,

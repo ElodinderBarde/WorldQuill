@@ -15,18 +15,18 @@ function StatCell({ label, value, showModifier = true }) {
     );
 }
 
-/** Stats grid of the NPC detail page. */
-export default function NpcStatsGrid({ npc }) {
+/** Stats grid of the NPC detail page. showClass: false where class, subclass and level are shown elsewhere. */
+export default function NpcStatsGrid({ npc, showClass = true }) {
     if (!npc) return <p>Statistiken werden geladen...</p>;
     const stats = npc.stats ?? {};
 
     return (
         <div className="stats-grid">
-            <div className="class-box">
+            {showClass && <div className="class-box">
                 <div><strong>Klasse:</strong> {npc.npcClass ?? '—'}</div>
                 <div><strong>Subklasse:</strong> {npc.subclass ?? '—'}</div>
                 <div><strong>Stufe:</strong> {npc.level ?? '0'}</div>
-            </div>
+            </div>}
 
             <StatCell label="ATK" value={stats.strength} />
             <StatCell label="CON" value={stats.constitution} />
@@ -34,7 +34,7 @@ export default function NpcStatsGrid({ npc }) {
             <StatCell label="CHA" value={stats.charisma} />
             <StatCell label="INT" value={stats.intelligence} />
             <StatCell label="GES" value={stats.dexterity} />
-            <StatCell label="AC" value={npc.armor} showModifier={false} />
+            {showClass && <StatCell label="AC" value={npc.armor} showModifier={false} />}
         </div>
     );
 }

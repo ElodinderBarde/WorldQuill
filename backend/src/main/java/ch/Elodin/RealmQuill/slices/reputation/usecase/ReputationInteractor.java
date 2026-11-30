@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.reputation.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
+import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.clan.usecase.ClanGateway;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterGateway;
@@ -18,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reputation of the party and of the player characters with the clans.
+ * Reputation of the party and of the player characters with the clans and the factions.
  * A change can spread over the clan relations; preview() shows all effects without saving.
  */
 public class ReputationInteractor {
@@ -36,10 +38,13 @@ public class ReputationInteractor {
     private final PlayerCharacterGateway playerCharacterGateway;
     private final ReputationSpread spread;
     private final Clock clock;
+    private final EntityGatewayCatalog gatewayCatalog;
 
     public ReputationInteractor(ReputationGateway reputationGateway, ReputationEventGateway eventGateway,
                                 ClanRelationGateway relationGateway, ClanGateway clanGateway,
-                                PlayerCharacterGateway playerCharacterGateway, ReputationSpread spread, Clock clock) {
+                                PlayerCharacterGateway playerCharacterGateway, ReputationSpread spread, Clock clock,
+                                EntityGatewayCatalog gatewayCatalog) {
+        this.gatewayCatalog = gatewayCatalog;
         this.reputationGateway = reputationGateway;
         this.eventGateway = eventGateway;
         this.relationGateway = relationGateway;
@@ -94,8 +99,8 @@ public class ReputationInteractor {
 
     private List<PlannedChange> plan(ReputationChange request) {
         validate(request);
-        final Reputation direct = request.reputationId() != null
-                ? reputationGateway.getById(request.reputationId())
+        final Reputation direct = request.reputationId() != null ? reputationGateway.getById(request.reputationId())
+                : request.factionId() != null ? factionStanding(request.factionId(), request.playerCharacterId())
                 : standing(request.clanId(), request.playerCharacterId());
         final List<PlannedChange> planned = new ArrayList<>();
         planned.add(new PlannedChange(direct, null, request.change()));
@@ -108,8 +113,8 @@ public class ReputationInteractor {
     }
 
     private void validate(ReputationChange request) {
-        if (request.reputationId() == null && request.clanId() == null) {
-            throw new IllegalArgumentException("Ruf ohne Clan: reputationId oder clanId angeben.");
+        if (request.reputationId() == null && request.clanId() == null && request.factionId() == null) {
+            throw new IllegalArgumentException("Ruf ohne Ziel: reputationId, clanId oder factionId angeben.");
         }
         if (request.change() == 0 || Math.abs(request.change()) > MAX_CHANGE) {
             throw new IllegalArgumentException("Die Aenderung muss zwischen -" + MAX_CHANGE + " und " + MAX_CHANGE
@@ -126,6 +131,16 @@ public class ReputationInteractor {
             final Reputation reputation = new Reputation();
             final Clan clan = clanGateway.getById(clanId);
             reputation.setClan(clan);
+            reputation.setPlayerCharacter(playerCharacterId == null ? null : playerCharacterGateway.getById(playerCharacterId));
+            return reputation;
+        });
+    }
+
+    /** Existing standing with the faction, or a new one at 0 (saved only by apply). */
+    private Reputation factionStanding(int factionId, Long playerCharacterId) {
+        return reputationGateway.findFactionStanding(factionId, playerCharacterId).orElseGet(() -> {
+            final Reputation reputation = new Reputation();
+            reputation.setTargetFaction(gatewayCatalog.<Faction, Integer>gatewayFor(Faction.class).getById(factionId));
             reputation.setPlayerCharacter(playerCharacterId == null ? null : playerCharacterGateway.getById(playerCharacterId));
             return reputation;
         });

@@ -26,6 +26,13 @@ export const renameWorldEntry = (campaignId, type, id, name) =>
 export const deleteWorldEntry = (campaignId, type, id) =>
     apiClient.delete(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}`);
 
+/** The clan becomes the core of the faction (its note is appended to the faction note). */
+export const mergeClanIntoFaction = (campaignId, factionId, clanId) =>
+    apiClient.put(`/api/world/campaigns/${campaignId}/entries/faction/${factionId}/core-clan`, { clanId });
+
+export const releaseCoreClan = (campaignId, factionId) =>
+    apiClient.delete(`/api/world/campaigns/${campaignId}/entries/faction/${factionId}/core-clan`);
+
 /** New place of an entry: NPC -> SHOP/CLAN; SHOP/CLAN/QUEST -> CITY/VILLAGE/CAMPAIGN (= without settlement). */
 export const moveWorldEntry = (campaignId, type, id, parentType, parentId) =>
     apiClient.put(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/parent`, { parentType, parentId });

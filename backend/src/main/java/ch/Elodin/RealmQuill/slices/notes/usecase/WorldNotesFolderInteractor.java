@@ -56,7 +56,15 @@ public class WorldNotesFolderInteractor {
         folder.setCreatedAt(Instant.now());
         folder.setUpdatedAt(Instant.now());
         folder.setVersion(0L);
-        if (request.parentId() != null) {
+        if (request.factionId() != null) {
+            if (request.parentId() != null) {
+                throw new IllegalArgumentException("Ein Ordner einer Fraktion hat keinen uebergeordneten Ordner.");
+            }
+            if (!folderGateway.isOwnFaction(request.factionId(), user.getId())) {
+                throw new IllegalArgumentException("Fraktion nicht gefunden.");
+            }
+            folder.setFactionId(request.factionId());
+        } else if (request.parentId() != null) {
             folder.setParentFolder(findOwnFolder(request.parentId(), user, "Parent folder not found"));
         }
         if (request.categoryId() != null) {
@@ -76,6 +84,9 @@ public class WorldNotesFolderInteractor {
             folder.setCategory(findCategory(request.categoryId()));
         }
         folder.setParentFolder(request.parentId() != null ? newParentOf(folder, request.parentId(), user) : null);
+        if (request.parentId() != null) {
+            folder.setFactionId(null);
+        }
         folder.setUpdatedAt(Instant.now());
         return presenter.apply(folderGateway.save(folder));
     }
@@ -94,6 +105,8 @@ public class WorldNotesFolderInteractor {
             throw new IllegalArgumentException("Cannot move folder inside itself.");
         }
         folder.setParentFolder(newParent);
+        // Inside another folder it no longer is a top folder of a faction.
+        folder.setFactionId(null);
         folder.setUpdatedAt(Instant.now());
         return presenter.apply(folderGateway.save(folder));
     }

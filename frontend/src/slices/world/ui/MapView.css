@@ -570,3 +570,78 @@
     border-color: var(--rq-accent-color);
     background: var(--rq-row-selected-bg-color);
 }
+
+/* Link search of the marker form */
+.map-link-search {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.map-link-search__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.map-link-search__chips button {
+    padding: 1px 8px;
+    font-size: 12px;
+    border-color: var(--rq-accent-color);
+}
+
+.map-link-search input {
+    padding: 4px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.map-link-search__results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.map-link-search__results button {
+    width: 100%;
+    text-align: left;
+    padding: 3px 8px;
+    border: none;
+    border-radius: 0;
+    background: none;
+    font-size: 13px;
+}
+
+.map-link-search__results button:hover,
+.map-link-search__results button.is-selected {
+    background: var(--rq-row-selected-bg-color);
+}
+
+.map-link-search__results small {
+    display: inline-block;
+    min-width: 34px;
+    color: var(--rq-text-muted-color);
+}
+
+.map-note-source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 13px;
+}
+
+.map-note-source label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.map-note-source label.is-disabled {
+    color: var(--rq-text-muted-color);
+}

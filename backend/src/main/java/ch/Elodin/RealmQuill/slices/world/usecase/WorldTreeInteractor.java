@@ -60,6 +60,7 @@ public class WorldTreeInteractor {
     static final String QUESTS_IN_SETTLEMENTS = "In Ortschaften";
     static final String OTHER_QUESTS = "Andere";
     static final String ALL_NPCS = "Alle NPCs";
+    static final String RESIDENTS = "Bewohner";
     static final String ASSIGNED = "Zugeordnet";
     static final String UNASSIGNED = "Nicht zugeordnet";
     static final String MARKED = "Mit Markierung";
@@ -84,6 +85,19 @@ public class WorldTreeInteractor {
         /** Ids of the religious factions: their clans stand under the religion, not under "Clans". */
         Set<Integer> religionIds() {
             return factions.stream().filter(FactionRow::religious).map(FactionRow::id).collect(Collectors.toSet());
+        }
+
+        /** Merged clans: they appear as part of their faction, not as clans of their own. */
+        Set<Integer> coreClanIds() {
+            return factions.stream().map(FactionRow::coreClanId).filter(Objects::nonNull).collect(Collectors.toSet());
+        }
+
+        /** Roles and members of the core clan of the faction (empty without core clan). */
+        List<WorldNodeDTO> coreClanRoles(FactionRow faction) {
+            if (faction.coreClanId() == null) {
+                return List.of();
+            }
+            return roleGroups(npcs.stream().filter(npc -> Objects.equals(npc.clanId(), faction.coreClanId())).toList());
         }
     }
 
@@ -110,8 +124,10 @@ public class WorldTreeInteractor {
         final List<WorldNodeDTO> children = new ArrayList<>();
         addGroup(children, WorldNodeDTO.group(SETTLEMENTS, WorldNodeType.FACTION, settlementsByFaction(rows, linePositions)));
         final Set<Integer> religionIds = rows.religionIds();
+        final Set<Integer> coreClanIds = rows.coreClanIds();
         addGroup(children, WorldNodeDTO.group(RELIGIONS, WorldNodeType.FACTION, RELIGION, religions(rows)));
         addGroup(children, WorldNodeDTO.group(CLANS, WorldNodeType.CLAN, clanNodes(rows.clans().stream()
+                .filter(clan -> !coreClanIds.contains(clan.id()))
                 .filter(clan -> clan.factionId() == null || !religionIds.contains(clan.factionId())).toList(), rows.npcs())));
         addGroup(children, WorldNodeDTO.group(PARTIES, WorldNodeType.PARTY, parties(rows.parties(), rows.players())));
         addGroup(children, WorldNodeDTO.group(ALL_NPCS, WorldNodeType.NPC, allNpcs(rows.npcs())));
@@ -130,16 +146,20 @@ public class WorldTreeInteractor {
      */
     private List<WorldNodeDTO> settlementsByFaction(WorldRows rows, Map<Integer, String> linePositions) {
         final Map<Integer, List<WorldNodeDTO>> npcsByShop = npcNodesBy(rows.npcs(), NpcRow::shopId);
+        final Map<Integer, List<WorldNodeDTO>> residents = npcNodesBy(rows.npcs(), NpcRow::locationId);
         final Function<LocationRow, WorldNodeDTO> settlement = location ->
-                settlement(location, rows.shops(), rows.quests(), npcsByShop, linePositions);
+                settlement(location, rows.shops(), rows.quests(), npcsByShop, residents, linePositions);
 
         final Set<Integer> religionIds = rows.religionIds();
         final List<WorldNodeDTO> nodes = new ArrayList<>(rows.factions().stream()
                 .filter(faction -> !faction.religious())
-                .map(faction -> new WorldNodeDTO(WorldNodeType.FACTION, faction.id(), faction.name(), faction.noteId(),
-                        null, faction.governmentType(),
-                        placeGroups(rows.locations(), location -> Objects.equals(location.factionId(), faction.id()),
-                                settlement, null)))
+                .map(faction -> {
+                    final List<WorldNodeDTO> children = new ArrayList<>(rows.coreClanRoles(faction));
+                    children.addAll(placeGroups(rows.locations(), location -> Objects.equals(location.factionId(), faction.id()),
+                            settlement, null));
+                    return new WorldNodeDTO(WorldNodeType.FACTION, faction.id(), faction.name(), faction.noteId(),
+                            null, faction.governmentType(), children);
+                })
                 .sorted(BY_NAME)
                 .toList());
         final List<WorldNodeDTO> withoutFaction = placeGroups(rows.locations(),
@@ -167,11 +187,14 @@ public class WorldTreeInteractor {
     }
 
     private WorldNodeDTO settlement(LocationRow location, List<ShopRow> shops, List<QuestRow> quests,
-                                    Map<Integer, List<WorldNodeDTO>> npcsByShop, Map<Integer, String> linePositions) {
+                                    Map<Integer, List<WorldNodeDTO>> npcsByShop,
+                                    Map<Integer, List<WorldNodeDTO>> residents, Map<Integer, String> linePositions) {
         final Predicate<Integer> here = id -> id != null && id == location.locationId();
         final List<WorldNodeDTO> children = new ArrayList<>();
         addGroup(children, WorldNodeDTO.group(SHOPS, WorldNodeType.SHOP,
                 shopNodes(shops, shop -> here.test(shop.locationId()), npcsByShop)));
+        addGroup(children, WorldNodeDTO.group(RESIDENTS, WorldNodeType.NPC,
+                residents.getOrDefault(location.locationId(), List.of())));
         addGroup(children, WorldNodeDTO.group(QUESTS, WorldNodeType.QUEST,
                 questNodes(quests, quest -> here.test(quest.locationId()), linePositions)));
 
@@ -197,13 +220,15 @@ public class WorldTreeInteractor {
 
     // Religions
 
-    /** Each religious faction with the clans that belong to it. */
+    /** Each religious faction with the roles of its core clan and the other clans that belong to it. */
     private static List<WorldNodeDTO> religions(WorldRows rows) {
+        final Set<Integer> coreClanIds = rows.coreClanIds();
         return rows.factions().stream()
                 .filter(FactionRow::religious)
                 .map(religion -> {
-                    final List<WorldNodeDTO> children = new ArrayList<>();
+                    final List<WorldNodeDTO> children = new ArrayList<>(rows.coreClanRoles(religion));
                     addGroup(children, WorldNodeDTO.group(CLANS, WorldNodeType.CLAN, clanNodes(rows.clans().stream()
+                            .filter(clan -> !coreClanIds.contains(clan.id()))
                             .filter(clan -> Objects.equals(clan.factionId(), religion.id())).toList(), rows.npcs())));
                     return new WorldNodeDTO(WorldNodeType.FACTION, religion.id(), religion.name(), religion.noteId(), null,
                             RELIGION, children);
@@ -288,7 +313,8 @@ public class WorldTreeInteractor {
 
     /** Assigned = member of a clan or working in a shop; each part split by the flag symbol. */
     private static List<WorldNodeDTO> allNpcs(List<NpcRow> npcs) {
-        final Predicate<NpcRow> assigned = npc -> npc.clanId() != null || npc.shopId() != null;
+        final Predicate<NpcRow> assigned = npc -> npc.clanId() != null || npc.shopId() != null
+                || npc.locationId() != null;
         final List<WorldNodeDTO> groups = new ArrayList<>();
         addGroup(groups, WorldNodeDTO.group(ASSIGNED, WorldNodeType.NPC, byFlag(npcs, assigned)));
         addGroup(groups, WorldNodeDTO.group(UNASSIGNED, WorldNodeType.NPC, byFlag(npcs, assigned.negate())));

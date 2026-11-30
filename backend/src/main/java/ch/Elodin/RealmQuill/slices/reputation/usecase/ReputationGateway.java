@@ -11,5 +11,8 @@ public interface ReputationGateway extends EntityGateway<Reputation, Integer> {
     /** Standing of the party (playerCharacterId null) or of a player character with a clan, without location. */
     Optional<Reputation> findStanding(int clanId, Long playerCharacterId);
 
+    /** Standing of the party (playerCharacterId null) or of a character with a faction. */
+    Optional<Reputation> findFactionStanding(int factionId, Long playerCharacterId);
+
     List<Reputation> findByClanId(int clanId);
 }

@@ -83,8 +83,10 @@ final class NpcSpecifications {
 
     private static void addLocation(List<Predicate> predicates, Root<Npc> root, CriteriaBuilder cb, Integer locationId) {
         if (locationId != null) {
+            // At this place: the NPC lives or stays there, or works in a shop there.
             final Join<?, ?> shop = root.join("shop_relations_ID", JoinType.LEFT).join("shop", JoinType.LEFT);
-            predicates.add(cb.equal(shop.join("location", JoinType.LEFT).get("id"), locationId));
+            predicates.add(cb.or(cb.equal(root.join("location", JoinType.LEFT).get("id"), locationId),
+                    cb.equal(shop.join("location", JoinType.LEFT).get("id"), locationId)));
         }
     }
 

@@ -54,11 +54,13 @@ export default function ReputationChangePanel({ reputation }) {
                         </div>
                         <input type="text" value={draft.reason} maxLength={255} placeholder="Grund (z. B. Karawane gerettet)"
                                onChange={(event) => changeDraft('reason', event.target.value)} />
-                        <label className="reputation-change__spread">
-                            <input type="checkbox" checked={draft.spread}
-                                   onChange={(event) => changeDraft('spread', event.target.checked)} />
-                            Auswirkung auf verbündete und verfeindete Clans
-                        </label>
+                        {selected.spreadable !== false && (
+                            <label className="reputation-change__spread">
+                                <input type="checkbox" checked={draft.spread}
+                                       onChange={(event) => changeDraft('spread', event.target.checked)} />
+                                Auswirkung auf verbündete und verfeindete Clans
+                            </label>
+                        )}
                         <Effects effects={preview} />
                         <button type="button" className="reputation-change__apply" onClick={apply}
                                 disabled={status.busy || preview.length === 0}>

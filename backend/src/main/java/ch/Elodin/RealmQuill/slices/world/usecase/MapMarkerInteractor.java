@@ -6,6 +6,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
+import ch.Elodin.RealmQuill.slices.world.entity.MarkerNoteSource;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapMarkerRequest;
 
 import org.springframework.stereotype.Service;
@@ -57,9 +58,10 @@ public class MapMarkerInteractor {
         return markerGateway.modify(markerId, marker -> apply(marker, request));
     }
 
+    /** Writes the shown note: the own note, or the shared note of the linked shop or NPC. */
     @Transactional
     public MapMarker saveNote(int markerId, String content) {
-        return markerGateway.modify(markerId, marker -> noteUpdater.write(marker, content));
+        return markerGateway.modify(markerId, marker -> noteUpdater.write(marker.shownNoteOwner(), content));
     }
 
     /** The note of the marker goes with it. */
@@ -77,6 +79,7 @@ public class MapMarkerInteractor {
         marker.setFlag(validFlag(request.flag()));
         marker.setShop(request.shopId() == null ? null : gatewayCatalog.<Shop, Integer>gatewayFor(Shop.class).getById(request.shopId()));
         marker.setNpc(request.npcId() == null ? null : gatewayCatalog.<Npc, Integer>gatewayFor(Npc.class).getById(request.npcId()));
+        marker.setNoteSource(request.noteSource() == null ? MarkerNoteSource.OWN : request.noteSource());
     }
 
     private Location location(int locationId) {

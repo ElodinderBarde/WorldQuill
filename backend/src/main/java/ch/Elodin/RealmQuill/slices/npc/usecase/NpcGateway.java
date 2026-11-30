@@ -22,6 +22,9 @@ public interface NpcGateway extends EntityGateway<Npc, Integer> {
 
     List<Npc> findCustomersByShopId(Integer shopId);
 
+    /** Number of NPCs that use this shop relation (old data may share one relation between NPCs). */
+    long countByShopRelationId(int relationId);
+
     List<Npc> findByClanId(int clanId);
 
     List<Npc> findByCampaignId(int campaignId);

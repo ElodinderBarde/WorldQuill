@@ -64,6 +64,6 @@ public class MapMarkerController {
                 marker.getShop() == null ? null : marker.getShop().getName(),
                 marker.getNpc() == null ? null : marker.getNpc().getNpc_ID(),
                 marker.getNpc() == null ? null : marker.getNpc().displayName(),
-                marker.getNoteId(), marker.getNotes());
+                marker.shownNoteOwner().getNoteId(), marker.shownNotes(), marker.getNoteSource().name());
     }
 }

@@ -164,6 +164,26 @@ class WorldEntryInteractorTest {
     }
 
     @Test
+    void mergeClanMakesItTheCoreAndMovesItsNote() {
+        final Clan clan = new Clan();
+        clan.setId(12);
+        clan.setClan("Das Ewige Feuer");
+        clan.setNoteId(55L);
+        clan.setNoteText("Die Flamme erlischt nie.");
+        when(clanGateway.getById(12)).thenReturn(clan);
+        faction.setName("Das Ewige Feuer");
+        faction.setKind(FactionKind.RELIGIOUS);
+
+        interactor.mergeClan(CAMPAIGN_ID, FACTION_ID, 12);
+
+        assertSame(clan, faction.getCoreClan());
+        assertSame(faction, clan.getFaction());
+        verify(noteUpdater).write(faction, "## Aus dem Clan Das Ewige Feuer\n\nDie Flamme erlischt nie.\n");
+        verify(noteUpdater).remove(clan);
+        assertEquals("Alt\n\n## Aus dem Clan X\n\nNeu\n", WorldEntryInteractor.mergedNote("Alt\n", "X", " Neu "));
+    }
+
+    @Test
     void factionOfAnotherCampaignIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> interactor.move(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID,
                 new WorldMoveRequest(WorldNodeType.FACTION, FOREIGN_FACTION_ID)));

@@ -11,6 +11,9 @@ public interface WorldNotesFolderGateway extends EntityGateway<WorldNotesFolder,
 
     List<WorldNotesFolder> findAllByUser(AppUser user);
 
+    /** true when the faction exists and belongs to the user (a folder may only point to an own faction). */
+    boolean isOwnFaction(int factionId, long userId);
+
     Optional<WorldNotesFolder> findByIdAndUser(Long id, AppUser user);
 
     List<WorldNotesFolder> findByParentFolder(WorldNotesFolder parentFolder);

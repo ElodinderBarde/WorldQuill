@@ -81,6 +81,11 @@ public class ReputationPersistenceAdapters {
         }
 
         @Override
+        public Optional<Reputation> findFactionStanding(int factionId, Long playerCharacterId) {
+            return repository.findFactionStandings(factionId, playerCharacterId).stream().findFirst();
+        }
+
+        @Override
         public List<Reputation> findByClanId(int clanId) {
             return repository.findByClanId(clanId);
         }

@@ -20,4 +20,8 @@ public interface ReputationRepository extends JpaRepository<Reputation, Integer>
     @Query("SELECT r FROM Reputation r LEFT JOIN r.playerCharacter pc WHERE r.clan.id = :clanId AND r.location IS NULL "
             + "AND ((:playerCharacterId IS NULL AND pc IS NULL) OR pc.id = :playerCharacterId) ORDER BY r.id")
     List<Reputation> findStandings(@Param("clanId") int clanId, @Param("playerCharacterId") Long playerCharacterId);
+
+    @Query("SELECT r FROM Reputation r LEFT JOIN r.playerCharacter pc WHERE r.targetFaction.id = :factionId "
+            + "AND ((:playerCharacterId IS NULL AND pc IS NULL) OR pc.id = :playerCharacterId) ORDER BY r.id")
+    List<Reputation> findFactionStandings(@Param("factionId") int factionId, @Param("playerCharacterId") Long playerCharacterId);
 }

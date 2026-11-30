@@ -13,4 +13,6 @@ public class ClanDTO {
     private String clanNotes;
     // Neu nach DB-Migration
     private Integer campaignId;
+    /** Faction (World view) above the clan; null = none. */
+    private Integer factionId;
 }

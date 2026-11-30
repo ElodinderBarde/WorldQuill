@@ -24,6 +24,9 @@ export default function MapMarkerDetails({ marker, onSelectShop, onSelectNpc, on
                     NPC zeigen: {marker.npcName}
                 </button>
             )}
+            {marker.noteSource && marker.noteSource !== 'OWN' && (
+                <small>Gemeinsame Notiz mit {marker.noteSource === 'SHOP' ? `Shop ${marker.shopName}` : `NPC ${marker.npcName}`}</small>
+            )}
             {marker.notes
                 ? <MarkdownView value={marker.notes} className="map-marker-details__note" />
                 : <p className="map-panel__hint">Keine Notiz.</p>}

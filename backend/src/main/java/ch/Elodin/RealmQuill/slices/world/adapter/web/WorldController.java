@@ -96,6 +96,25 @@ public class WorldController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Body of PUT .../core-clan. */
+    public record CoreClanRequest(int clanId) {
+    }
+
+    /** Merges the clan into the faction (core clan; the clan note is appended to the faction note), 204. */
+    @PutMapping("/campaigns/{campaignId}/entries/faction/{factionId}/core-clan")
+    public ResponseEntity<Void> mergeClan(@PathVariable int campaignId, @PathVariable int factionId,
+                                          @RequestBody CoreClanRequest request) {
+        entryInteractor.mergeClan(campaignId, factionId, request.clanId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** The core clan becomes an ordinary clan of the faction again, 204. */
+    @DeleteMapping("/campaigns/{campaignId}/entries/faction/{factionId}/core-clan")
+    public ResponseEntity<Void> releaseCoreClan(@PathVariable int campaignId, @PathVariable int factionId) {
+        entryInteractor.releaseCoreClan(campaignId, factionId);
+        return ResponseEntity.noContent().build();
+    }
+
     /** Summary above the note (type: npc, shop, clan, quest, faction, city, village, site). */
     @GetMapping("/campaigns/{campaignId}/entries/{type}/{id}/summary")
     public EntitySummaryDTO getSummary(@PathVariable int campaignId, @PathVariable String type, @PathVariable int id) {

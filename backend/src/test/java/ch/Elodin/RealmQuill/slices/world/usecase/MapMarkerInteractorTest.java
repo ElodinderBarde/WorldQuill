@@ -85,6 +85,24 @@ class MapMarkerInteractorTest {
     }
 
     @Test
+    void sharedNoteGoesToTheLinkedShop() {
+        final MapMarker marker = new MapMarker();
+        marker.setShop(shop);
+        marker.setNoteSource(ch.Elodin.RealmQuill.slices.world.entity.MarkerNoteSource.SHOP);
+        when(markerGateway.modify(org.mockito.ArgumentMatchers.eq(MARKER_ID), any())).thenAnswer(call -> {
+            final java.util.function.Consumer<MapMarker> change = call.getArgument(1);
+            change.accept(marker);
+            return marker;
+        });
+
+        interactor.saveNote(MARKER_ID, "Wirt Bo");
+
+        verify(noteUpdater).write(shop, "Wirt Bo");
+        marker.setShop(null);
+        assertSame(marker, marker.shownNoteOwner(), "without shop the own note is shown");
+    }
+
+    @Test
     void deleteRemovesTheNoteFirst() {
         final MapMarker marker = new MapMarker();
         when(markerGateway.getById(MARKER_ID)).thenReturn(marker);

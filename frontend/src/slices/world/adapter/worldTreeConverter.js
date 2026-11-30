@@ -131,6 +131,43 @@ export function toFolderViewModel(folder, parentPath = []) {
     };
 }
 
+/** Roots of GET /api/folders/tree: own notes (without faction) and the top folders per faction id. */
+export function splitFolderRoots(roots) {
+    const own = [];
+    const byFaction = new Map();
+    (roots ?? []).forEach((root) => {
+        if (root.factionId == null) {
+            own.push(root);
+            return;
+        }
+        byFaction.set(root.factionId, [...(byFaction.get(root.factionId) ?? []), root]);
+    });
+    return { own, byFaction };
+}
+
+/**
+ * Adds the own folders of each faction below the faction node. The path marker makes them ordinary folders
+ * (not a root): they can be renamed, moved and put into the recycle bin like every own folder.
+ */
+export function withFactionFolders(node, byFaction) {
+    if (!node) return node;
+    const children = (node.children ?? []).map((child) => withFactionFolders(child, byFaction));
+    if (node.type !== NODE_TYPE.FACTION || !byFaction.has(node.id)) return { ...node, children };
+    const folders = byFaction.get(node.id).map((folder) => toFolderViewModel(folder, [`faction:${node.id}`])).sort(byName);
+    return { ...node, children: [...children, ...folders] };
+}
+
+/** Faction with a core clan: its role groups stand directly below it. */
+export const hasCoreClan = (node) => node?.type === NODE_TYPE.FACTION
+    && (node.children ?? []).some((child) => child.type === NODE_TYPE.GROUP && child.childType === NODE_TYPE.NPC);
+
+/** All clans of the tree, each once: [{ id, name }] by name. */
+export function clansOf(nodes) {
+    const clans = new Map();
+    indexByKey(nodes).forEach((node) => { if (node.type === NODE_TYPE.CLAN) clans.set(node.id, { id: node.id, name: node.name }); });
+    return [...clans.values()].sort(byName);
+}
+
 /** All nodes by key (for the multiple selection). */
 export function indexByKey(nodes, index = new Map()) {
     (nodes ?? []).forEach((node) => {

@@ -29,7 +29,8 @@ public class ReputationMapper {
                 reputation.getPlayerCharacter() != null ? reputation.getPlayerCharacter().getId() : null,
                 reputation.getPlayerCharacter() != null ? reputation.getPlayerCharacter().getCharacterName() : null,
                 reputation.getAmount(),
-                reputation.tier().name());
+                reputation.tier().name(),
+                reputation.getTargetFaction() != null ? reputation.getTargetFaction().getId() : null);
     }
 
     /** The standing of a preview shows the value before the change; the effect carries the value after it. */
@@ -57,6 +58,6 @@ public class ReputationMapper {
 
     public ReputationChange toChange(ChangeRequest request) {
         return new ReputationChange(request.reputationId(), request.clanId(), request.playerCharacterId(),
-                request.change(), request.reason(), request.spread());
+                request.change(), request.reason(), request.spread(), request.factionId());
     }
 }

@@ -27,6 +27,11 @@ in `BUILDING_FLAGS` (`world/adapter/mapMarkerView.js`) ergänzen. Das Backend br
 - **Vorschau:** Mit der Maus über einer Markierung erscheinen Name, Symbol, Shop, NPC und der Anfang der Notiz.
 - **Filter:** erst Alle, nur Gebäude oder nur NPC, dann ein einzelnes Symbol. Der Filter gilt auch für die kleine
   Karte (Knopf „Filter: … ✕“ hebt ihn auf).
+- **Verknüpfen:** ein Suchfeld für Shops und NPCs. Leer zeigt es Shops und NPCs dieses Ortes, mit Text alle
+  Treffer. Ein Klick verknüpft, die Chips lösen die Verknüpfung wieder.
+- **Notiz der Markierung:** eigene Notiz, Notiz des Shops oder Notiz des NPC. Bei Shop oder NPC teilen Karte und
+  Welt-Ansicht dieselbe Notiz; die eigene Notiz der Markierung bleibt erhalten. Ein Wechsel der Quelle wirkt nach dem
+  Speichern; bis dahin ist das Notizfeld gesperrt, damit keine Notiz versehentlich überschrieben wird.
 - **Namen:** Knopf „Namen“ (kleine Karte) oder Haken „Namen auf der Karte zeigen“ blendet die Beschriftungen aus.
   Filter und Namen bleiben nach dem Neuladen erhalten.
 

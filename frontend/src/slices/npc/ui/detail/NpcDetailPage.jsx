@@ -2,52 +2,86 @@ import { useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { useGridStack } from '@/core/ui/layout/useGridStack.js';
-import { useNpcDetail } from '../../usecase/useNpcDetail.js';
+import { useNpcEditor } from '../../usecase/useNpcEditor.js';
+import { useNpcEditLookups } from '../../usecase/useNpcEditLookups.js';
+import { FIELD_GROUPS } from '../../adapter/npcEditFields.js';
+import { hasBeardstyle } from '../../adapter/npcViewConverter.js';
 import NpcNotes from '../NpcNotes.jsx';
 import NpcPicture from './NpcPicture.jsx';
-import NpcStatsGrid from './NpcStatsGrid.jsx';
-import NpcOptics from './NpcOptics.jsx';
-import NpcPersonality from './NpcPersonality.jsx';
+import NpcStatsEditor from './NpcStatsEditor.jsx';
+import NpcPlaceForm from './NpcPlaceForm.jsx';
+import NpcBasicsForm from './NpcBasicsForm.jsx';
+import EditableField from './EditableField.jsx';
 import './NpcDetailPage.css';
 
 const CENTERED = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
+function FieldCard({ title, attributes, editor, lists }) {
+    return (
+        <section className="npc-card">
+            <h3>{title}</h3>
+            <div className="npc-fields">
+                {attributes.map((attribute) => (
+                    <EditableField key={attribute} attribute={attribute} editor={editor} lists={lists} />
+                ))}
+            </div>
+        </section>
+    );
+}
+
+/** NPC page: every value can be changed on its own (✎ or click on the value). */
 export default function NpcDetailPage() {
     const { npcId } = useParams();
-    const { npc } = useNpcDetail(npcId);
+    const editor = useNpcEditor(npcId);
+    const lists = useNpcEditLookups();
     const gridRef = useRef(null);
     useGridStack(gridRef);
+    const { npc } = editor;
+    // Same rule as the old view: a beard style only for male NPCs.
+    const optics = FIELD_GROUPS.optics.filter((attribute) => attribute !== 'BEARDSTYLE' || hasBeardstyle(npc));
 
     return (
-        <div ref={gridRef} className="grid-stack" style={{ minHeight: '800px' }}>
-            <GridItem x="0" y="0" w="2" h="2" contentStyle={CENTERED}>
-                <div>
-                    {npc ? <h3>{npc.firstname} {npc.lastname}</h3> : <p>npc nicht gefunden</p>}
-                    {npc && <p>{npc.gender}</p>}
-                    {npc && <p>{npc.race}</p>}
-                    {npc && <p>{npc.age} Jahre alt</p>}
-                </div>
-            </GridItem>
+        <>
+            {editor.status.message && <p className="npc-edit__error npc-edit__banner" role="alert">{editor.status.message}</p>}
+            <div ref={gridRef} className="grid-stack" style={{ minHeight: '800px' }}>
+                <GridItem x="0" y="0" w="3" h="5">
+                    {npc ? (
+                        <section className="npc-card">
+                            <h2 className="npc-card__title">{npc.firstname} {npc.lastname}</h2>
+                            <div className="npc-fields">
+                                {FIELD_GROUPS.identity.map((attribute) => (
+                                    <EditableField key={attribute} attribute={attribute} editor={editor} lists={lists} />
+                                ))}
+                            </div>
+                            <NpcBasicsForm editor={editor} lists={lists} />
+                        </section>
+                    ) : <p>{editor.loading ? 'NPC wird geladen …' : 'NPC nicht gefunden'}</p>}
+                </GridItem>
 
-            <GridItem x="6" y="6" w="6" h="6" contentStyle={CENTERED}>
-                {npc ? <NpcNotes npc={npc} className="notes-detail" /> : <p>Lade Notizen...</p>}
-            </GridItem>
+                <GridItem x="3" y="0" w="6" h="5">
+                    {npc && <FieldCard title="Persönlichkeit" attributes={FIELD_GROUPS.personality} editor={editor} lists={lists} />}
+                </GridItem>
 
-            <GridItem x="2" y="0" w="8" h="3" contentStyle={CENTERED}>
-                <NpcPersonality npc={npc} />
-            </GridItem>
+                <GridItem x="9" y="0" w="3" h="5" contentStyle={CENTERED}>
+                    <NpcPicture npc={npc} />
+                </GridItem>
 
-            <GridItem x="10" y="0" w="2" h="3" contentStyle={CENTERED}>
-                <NpcPicture npc={npc} />
-            </GridItem>
+                <GridItem x="0" y="5" w="3" h="4">
+                    <NpcPlaceForm editor={editor} lists={lists} />
+                </GridItem>
 
-            <GridItem x="2" y="3" w="4" h="6" contentStyle={CENTERED}>
-                <NpcStatsGrid npc={npc} />
-            </GridItem>
+                <GridItem x="3" y="5" w="4" h="6">
+                    <NpcStatsEditor editor={editor} lists={lists} />
+                </GridItem>
 
-            <GridItem x="0" y="2" w="2" h="7" contentStyle={CENTERED}>
-                <NpcOptics npc={npc} className="opticsContainer" />
-            </GridItem>
-        </div>
+                <GridItem x="7" y="5" w="5" h="4">
+                    {npc && <FieldCard title="Optik" attributes={optics} editor={editor} lists={lists} />}
+                </GridItem>
+
+                <GridItem x="0" y="11" w="12" h="6" contentStyle={CENTERED}>
+                    {npc ? <NpcNotes npc={npc} className="notes-detail" /> : <p>Lade Notizen...</p>}
+                </GridItem>
+            </div>
+        </>
     );
 }

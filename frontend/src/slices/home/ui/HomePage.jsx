@@ -134,7 +134,7 @@ function RoleplayBoard() {
             </GridItem>
 
             <GridItem x="35" y="80" w="25" h="3">
-                <LocationMap selectedLocation={home.location} shops={home.shopsAtLocation}
+                <LocationMap selectedLocation={home.location} shops={home.shopsAtLocation} allShops={home.allShops}
                              onSelectShop={home.selectShopById} onSelectNpc={home.selectNpcById} />
             </GridItem>
 

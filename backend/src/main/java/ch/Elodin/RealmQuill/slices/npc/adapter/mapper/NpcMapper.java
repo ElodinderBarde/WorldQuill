@@ -29,11 +29,16 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Race;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.TalkingStyle;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Trousers;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcAttribute;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcReadDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
+import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
+import ch.Elodin.RealmQuill.slices.shop.entity.ShopCustomer;
+import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.Location;
 
 import org.springframework.stereotype.Component;
 
@@ -84,6 +89,9 @@ public class NpcMapper {
         dto.setSymbol(npc.getSymbol());
         dto.setCampaignId(valueOf(npc.getCampaign(), Campaign::getId));
         dto.setNoteId(npc.getNoteId());
+        dto.setAttributeIds(NpcAttribute.currentIds(npc));
+        dto.setClanId(valueOf(npc.getClan(), Clan::getId));
+        setPlace(dto, npc);
         if (profile.stats() != null) {
             dto.setStats(toStatsDTO(profile.stats()));
         }
@@ -92,6 +100,24 @@ public class NpcMapper {
 
     public List<NpcReadDTO> toReadDTOs(List<NpcProfile> profiles) {
         return profiles.stream().map(this::toReadDTO).toList();
+    }
+
+    private void setPlace(NpcReadDTO dto, Npc npc) {
+        dto.setLocationId(valueOf(npc.getLocation(), Location::getId));
+        dto.setLocationName(valueOf(npc.getLocation(), Location::toString));
+        final ShopRelations relation = npc.getShop_relations_ID();
+        if (relation == null) {
+            return;
+        }
+        final Shop shop = relation.getShop();
+        dto.setShopId(valueOf(shop, Shop::getShopId));
+        dto.setShopName(valueOf(shop, Shop::getName));
+        dto.setShopLocationId(shop == null ? null : valueOf(shop.getLocation(), Location::getId));
+        dto.setShopLocationName(shop == null ? null : valueOf(shop.getLocation(), Location::toString));
+        dto.setEmployeeRoleId(valueOf(relation.getShopEmployeeRole(), ShopEmployee::getId));
+        dto.setEmployeeRole(valueOf(relation.getShopEmployeeRole(), ShopEmployee::getPosition));
+        dto.setCustomerRoleId(valueOf(relation.getShopCustomerRole(), ShopCustomer::getId));
+        dto.setCustomerRole(valueOf(relation.getShopCustomerRole(), ShopCustomer::getPosition));
     }
 
     private StatsDTO toStatsDTO(Stats stats) {

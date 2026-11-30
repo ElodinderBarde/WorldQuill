@@ -41,6 +41,8 @@ class ReputationInteractorTest {
     private static final int MERCHANTS = 3;
 
     private final ReputationGateway reputationGateway = mock(ReputationGateway.class);
+    private final ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog catalog =
+            mock(ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog.class);
     private final ClanRelationGateway relationGateway = mock(ClanRelationGateway.class);
     private final ClanGateway clanGateway = mock(ClanGateway.class);
     private final List<ReputationEvent> savedEvents = new ArrayList<>();
@@ -50,7 +52,7 @@ class ReputationInteractorTest {
     };
     private final ReputationInteractor interactor = new ReputationInteractor(reputationGateway, eventGateway,
             relationGateway, clanGateway, mock(PlayerCharacterGateway.class), new ReputationSpread(),
-            Clock.fixed(Instant.parse("2026-11-27T19:00:00Z"), ZoneOffset.UTC));
+            Clock.fixed(Instant.parse("2026-11-27T19:00:00Z"), ZoneOffset.UTC), catalog);
 
     private Reputation thievesStanding;
 
@@ -108,6 +110,27 @@ class ReputationInteractorTest {
         assertThrows(IllegalArgumentException.class,
                 () -> interactor.apply(new ReputationChange(null, null, null, 5, null, false)));
         verify(reputationGateway, never()).findStanding(anyInt(), isNull());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void factionStanding_isCreatedAndDoesNotSpread() {
+        final var faction = new ch.Elodin.RealmQuill.slices.world.entity.Faction();
+        faction.setId(7);
+        faction.setName("Ewiges Feuer");
+        final ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway<ch.Elodin.RealmQuill.slices.world.entity.Faction, Integer> factions =
+                mock(ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway.class);
+        when(catalog.<ch.Elodin.RealmQuill.slices.world.entity.Faction, Integer>gatewayFor(ch.Elodin.RealmQuill.slices.world.entity.Faction.class))
+                .thenReturn(factions);
+        when(factions.getById(7)).thenReturn(faction);
+        when(reputationGateway.findFactionStanding(7, null)).thenReturn(Optional.empty());
+
+        final var effects = interactor.apply(new ReputationChange(null, null, null, 30, "Opfergabe", true, 7));
+
+        assertEquals(1, effects.size(), "factions have no clan relations");
+        assertEquals(faction, effects.get(0).reputation().getTargetFaction());
+        assertEquals(30, effects.get(0).reputation().getAmount());
+        assertEquals("Ewiges Feuer", effects.get(0).reputation().partyName());
     }
 
     private static ReputationChange change(int amount, boolean spread) {

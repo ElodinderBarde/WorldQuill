@@ -27,7 +27,7 @@ function filterText(filter) {
  * Map of the selected location with markers. On the home page: small view; a click on a marker with a shop or
  * NPC selects it at once. The large view: marker list (left, by symbol, with filter), map, details and form (right).
  */
-export default function LocationMap({ selectedLocation, shops = [], onSelectShop, onSelectNpc }) {
+export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc }) {
     const imagePath = toLocationMapPath(selectedLocation);
     const locationId = selectedLocation?.locationId ?? null;
     const markerApi = useMapMarkers(imagePath ? locationId : null);
@@ -74,7 +74,7 @@ export default function LocationMap({ selectedLocation, shops = [], onSelectShop
         // The position comes from the map (the marker may have been moved while the form was open).
         const saved = await markerApi.create({ ...draft, ...fields, x: draft.x, y: draft.y });
         if (!saved) return;
-        if (notes.trim()) await markerApi.saveNote(saved, notes);
+        if (notes?.trim()) await markerApi.saveNote(saved, notes);
         setDraft(null);
         setSelectedId(saved.id);
         setMode(MODE.VIEW);
@@ -83,7 +83,8 @@ export default function LocationMap({ selectedLocation, shops = [], onSelectShop
     const saveEdit = async (fields, notes) => {
         const saved = await markerApi.update({ ...selected, ...fields, x: selected.x, y: selected.y });
         if (!saved) return;
-        if (notes !== (selected.notes ?? '')) await markerApi.saveNote(saved, notes);
+        // notes null: the note source changed; the marker shows the other note now, nothing is written.
+        if (notes !== null && notes !== (selected.notes ?? '')) await markerApi.saveNote(saved, notes);
         setMode(MODE.VIEW);
     };
 
@@ -102,7 +103,7 @@ export default function LocationMap({ selectedLocation, shops = [], onSelectShop
                 <>
                     <h3>Neue Markierung</h3>
                     <p className="map-panel__hint">Die Markierung lässt sich auf der Karte noch verschieben.</p>
-                    <MapMarkerForm marker={draft} locationId={locationId} shops={shops} busy={markerApi.status.busy}
+                    <MapMarkerForm marker={draft} locationId={locationId} shops={shops} allShops={allShops} busy={markerApi.status.busy}
                                    onSave={saveNew} onCancel={cancel} />
                 </>
             );
@@ -112,7 +113,7 @@ export default function LocationMap({ selectedLocation, shops = [], onSelectShop
                 <>
                     <h3>Markierung bearbeiten</h3>
                     <p className="map-panel__hint">Zum Verschieben die Markierung auf der Karte ziehen.</p>
-                    <MapMarkerForm marker={selected} locationId={locationId} shops={shops} busy={markerApi.status.busy}
+                    <MapMarkerForm marker={selected} locationId={locationId} shops={shops} allShops={allShops} busy={markerApi.status.busy}
                                    onSave={saveEdit} onCancel={cancel} />
                 </>
             );

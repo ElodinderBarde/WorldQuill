@@ -70,6 +70,7 @@ export const toMarkerRequest = (marker) => ({
     flag: marker.flag || null,
     shopId: marker.shopId ?? null,
     npcId: marker.npcId ?? null,
+    noteSource: marker.noteSource ?? 'OWN',
 });
 
 /** Short text of the links of a marker: "Shop Anker · NPC Bo". */

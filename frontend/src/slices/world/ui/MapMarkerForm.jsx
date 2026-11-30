@@ -50,8 +50,13 @@ function FlagPicker({ value, onChange }) {
     );
 }
 
-/** NPC of the location, or any NPC by name. */
-function NpcPicker({ locationId, value, valueName, onChange }) {
+const SHOP_RESULTS = 8;
+
+/**
+ * One search for shops and NPCs. Empty: the shops and NPCs of this location; with text: all shops and NPCs whose
+ * name contains it. A click links the result; the chips show the links and remove them again.
+ */
+function LinkSearch({ locationId, shops, allShops, draft, onChange }) {
     const [search, setSearch] = useState('');
     const [npcs, setNpcs] = useState([]);
     const query = useDebouncedValue(search.trim());
@@ -65,28 +70,72 @@ function NpcPicker({ locationId, value, valueName, onChange }) {
         return () => { active = false; };
     }, [query, locationId]);
 
-    const options = value && !npcs.some((npc) => npc.npcId === value)
-        ? [{ npcId: value, firstname: valueName ?? `NPC ${value}` }, ...npcs]
-        : npcs;
+    const text = query.toLowerCase();
+    const shopHits = (text ? allShops.filter((shop) => (shop.name ?? '').toLowerCase().includes(text)) : shops).slice(0, SHOP_RESULTS);
+    const npcHits = npcs.slice(0, SHOP_RESULTS);
 
     return (
-        <div className="map-marker-form__npc">
-            <input value={search} onChange={(event) => setSearch(event.target.value)}
-                   placeholder="NPC suchen (leer: NPCs dieses Ortes)" aria-label="NPC suchen" />
-            <select value={value ?? ''} aria-label="NPC"
-                    onChange={(event) => {
-                        const npc = options.find((candidate) => String(candidate.npcId) === event.target.value);
-                        onChange(npc ? { npcId: npc.npcId, npcName: npcName(npc) } : { npcId: null, npcName: null });
-                    }}>
-                <option value="">Kein NPC</option>
-                {options.map((npc) => <option key={npc.npcId} value={npc.npcId}>{npcName(npc)}</option>)}
-            </select>
+        <div className="map-link-search">
+            <div className="map-link-search__chips">
+                {draft.shopId
+                    ? <button type="button" onClick={() => onChange({ shopId: null, shopName: null })} title="Verknüpfung lösen">Shop: {draft.shopName} ✕</button>
+                    : <span className="map-panel__hint">Kein Shop</span>}
+                {draft.npcId
+                    ? <button type="button" onClick={() => onChange({ npcId: null, npcName: null })} title="Verknüpfung lösen">NPC: {draft.npcName} ✕</button>
+                    : <span className="map-panel__hint">Kein NPC</span>}
+            </div>
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+                   placeholder="Shop oder NPC suchen (leer: dieser Ort)" aria-label="Shop oder NPC suchen" />
+            <ul className="map-link-search__results">
+                {shopHits.map((shop) => (
+                    <li key={`shop-${shop.id}`}>
+                        <button type="button" className={draft.shopId === shop.id ? 'is-selected' : ''}
+                                onClick={() => onChange({ shopId: shop.id, shopName: shop.name })}>
+                            <small>Shop</small> {shop.name}{shop.cityName && shop.locationId !== locationId ? ` · ${shop.cityName}` : ''}
+                        </button>
+                    </li>
+                ))}
+                {npcHits.map((npc) => (
+                    <li key={`npc-${npc.npcId}`}>
+                        <button type="button" className={draft.npcId === npc.npcId ? 'is-selected' : ''}
+                                onClick={() => onChange({ npcId: npc.npcId, npcName: npcName(npc) })}>
+                            <small>NPC</small> {npcName(npc)}{npc.shopRelation ? ` · ${npc.shopRelation}` : ''}
+                        </button>
+                    </li>
+                ))}
+                {shopHits.length + npcHits.length === 0 && <li className="map-panel__hint">Keine Treffer.</li>}
+            </ul>
         </div>
     );
 }
 
-/** Fields of a marker: name, flag, shop, NPC and note. */
-export default function MapMarkerForm({ marker, locationId, shops, busy, onSave, onCancel }) {
+const NOTE_SOURCES = [
+    { source: 'OWN', label: 'Eigene Notiz' },
+    { source: 'SHOP', label: 'Notiz des Shops' },
+    { source: 'NPC', label: 'Notiz des NPC' },
+];
+
+/** Which note the marker shows: its own or the shared note of the linked shop or NPC. */
+function NoteSourceChoice({ draft, onChange }) {
+    const available = { OWN: true, SHOP: Boolean(draft.shopId), NPC: Boolean(draft.npcId) };
+    return (
+        <div className="map-note-source" role="radiogroup" aria-label="Notiz der Markierung">
+            {NOTE_SOURCES.map((entry) => (
+                <label key={entry.source} className={available[entry.source] ? '' : 'is-disabled'}>
+                    <input type="radio" name="noteSource" checked={(draft.noteSource ?? 'OWN') === entry.source}
+                           disabled={!available[entry.source]} onChange={() => onChange({ noteSource: entry.source })} />
+                    {entry.label}
+                </label>
+            ))}
+        </div>
+    );
+}
+
+/**
+ * Fields of a marker: name, flag, links to shop and NPC, note source and note. A changed note source shows the other
+ * note only after saving; until then the note field is locked, so no note is overwritten by mistake.
+ */
+export default function MapMarkerForm({ marker, locationId, shops, allShops = shops, busy, onSave, onCancel }) {
     const [draft, setDraft] = useState(marker);
     const [notes, setNotes] = useState(marker.notes ?? '');
     // Only another marker starts the form again; a moved marker keeps the unsaved input.
@@ -94,29 +143,29 @@ export default function MapMarkerForm({ marker, locationId, shops, busy, onSave,
     useEffect(() => { setDraft(marker); setNotes(marker.notes ?? ''); }, [marker.id]);
     const change = (fields) => setDraft((current) => ({ ...current, ...fields }));
     const valid = draft.label?.trim().length > 0;
+    // A link that goes away also ends a shared note with it.
+    const source = (draft.noteSource === 'SHOP' && !draft.shopId) || (draft.noteSource === 'NPC' && !draft.npcId) ? 'OWN' : (draft.noteSource ?? 'OWN');
+    const sourceChanged = source !== (marker.noteSource ?? 'OWN');
 
     return (
-        <form className="map-marker-form" onSubmit={(event) => { event.preventDefault(); if (valid) onSave(draft, notes); }}>
+        <form className="map-marker-form" onSubmit={(event) => {
+            event.preventDefault();
+            if (valid) onSave({ ...draft, noteSource: source }, sourceChanged ? null : notes);
+        }}>
             <label>Name
                 <input value={draft.label ?? ''} maxLength={MAX_LABEL_LENGTH} autoFocus
                        onChange={(event) => change({ label: event.target.value })} placeholder="z. B. Zum Anker" />
             </label>
             <span className="map-marker-form__caption">Flagge</span>
             <FlagPicker value={draft.flag} onChange={(flag) => change({ flag })} />
-            <label>Shop
-                <select value={draft.shopId ?? ''} onChange={(event) => {
-                    const shop = shops.find((candidate) => String(candidate.id) === event.target.value);
-                    change({ shopId: shop?.id ?? null, shopName: shop?.name ?? null });
-                }}>
-                    <option value="">Kein Shop</option>
-                    {shops.map((shop) => <option key={shop.id} value={shop.id}>{shop.name}</option>)}
-                </select>
+            <span className="map-marker-form__caption">Verknüpfen</span>
+            <LinkSearch locationId={locationId} shops={shops} allShops={allShops} draft={draft} onChange={change} />
+            <span className="map-marker-form__caption">Notiz der Markierung</span>
+            <NoteSourceChoice draft={{ ...draft, noteSource: source }} onChange={change} />
+            <label>{source === 'OWN' ? 'Notiz (Markdown)' : `Gemeinsame Notiz mit ${source === 'SHOP' ? draft.shopName : draft.npcName} (Markdown)`}
+                <textarea rows={6} value={notes} disabled={sourceChanged} onChange={(event) => setNotes(event.target.value)} />
             </label>
-            <span className="map-marker-form__caption">NPC</span>
-            <NpcPicker locationId={locationId} value={draft.npcId} valueName={draft.npcName} onChange={change} />
-            <label>Notiz (Markdown)
-                <textarea rows={6} value={notes} onChange={(event) => setNotes(event.target.value)} />
-            </label>
+            {sourceChanged && <p className="map-panel__hint">Nach dem Speichern zeigt die Markierung diese Notiz.</p>}
             <div className="map-marker-form__actions">
                 <button type="submit" disabled={!valid || busy}>Speichern</button>
                 <button type="button" onClick={onCancel}>Abbrechen</button>

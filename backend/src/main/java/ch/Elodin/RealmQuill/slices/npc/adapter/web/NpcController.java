@@ -4,11 +4,17 @@ import ch.Elodin.RealmQuill.core.usecase.model.request.NotesUpdateDTO;
 import ch.Elodin.RealmQuill.core.usecase.model.request.PageQuery;
 import ch.Elodin.RealmQuill.core.usecase.model.response.PageResult;
 import ch.Elodin.RealmQuill.slices.npc.adapter.mapper.NpcMapper;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcAttribute;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcEditInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcQueryInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcWriteInteractor;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcAttributeRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcBasicsRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcPlaceRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcReadDTO;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,12 +31,14 @@ public class NpcController {
 
     private final NpcQueryInteractor npcQueryInteractor;
     private final NpcWriteInteractor npcWriteInteractor;
+    private final NpcEditInteractor npcEditInteractor;
     private final NpcMapper npcMapper;
 
     public NpcController(NpcQueryInteractor npcQueryInteractor, NpcWriteInteractor npcWriteInteractor,
-                         NpcMapper npcMapper) {
+                         NpcEditInteractor npcEditInteractor, NpcMapper npcMapper) {
         this.npcQueryInteractor = npcQueryInteractor;
         this.npcWriteInteractor = npcWriteInteractor;
+        this.npcEditInteractor = npcEditInteractor;
         this.npcMapper = npcMapper;
     }
 
@@ -105,6 +113,33 @@ public class NpcController {
     public ResponseEntity<?> updateNpcNotes(@PathVariable int id, @RequestBody NotesUpdateDTO dto) {
         npcWriteInteractor.updateNotes(id, dto.notes());
         return ResponseEntity.ok().build();
+    }
+
+    /** One lookup value of the NPC page (attribute: name of NpcAttribute). Answers with the changed NPC. */
+    @PutMapping("/{id}/attributes/{attribute}")
+    public NpcReadDTO updateAttribute(@PathVariable int id, @PathVariable NpcAttribute attribute,
+                                      @RequestBody NpcAttributeRequest request) {
+        npcEditInteractor.assignAttribute(id, attribute, request.valueId());
+        return getNpcById(id);
+    }
+
+    @PutMapping("/{id}/basics")
+    public NpcReadDTO updateBasics(@PathVariable int id, @RequestBody NpcBasicsRequest request) {
+        npcEditInteractor.updateBasics(id, request);
+        return getNpcById(id);
+    }
+
+    @PutMapping("/{id}/stats")
+    public NpcReadDTO updateStats(@PathVariable int id, @RequestBody StatsDTO request) {
+        npcEditInteractor.updateStats(id, request);
+        return getNpcById(id);
+    }
+
+    /** Place (where the NPC lives or stays) and workplace (shop with employee or customer role). */
+    @PutMapping("/{id}/place")
+    public NpcReadDTO updatePlace(@PathVariable int id, @RequestBody NpcPlaceRequest request) {
+        npcEditInteractor.updatePlace(id, request);
+        return getNpcById(id);
     }
 
     // Body: NpcReadDTO, only clanPosition is read.

@@ -3,6 +3,8 @@ package ch.Elodin.RealmQuill.slices.npc.usecase.model.response;
 import ch.Elodin.RealmQuill.slices.npc.entity.EnumSymbol;
 import lombok.*;
 
+import java.util.Map;
+
 @Getter @Setter @NoArgsConstructor
 public class NpcReadDTO {
     private int npcId;
@@ -42,4 +44,17 @@ public class NpcReadDTO {
     // Neu nach DB-Migration
     private Integer campaignId;
     private Long noteId;
+    // Ids for the NPC page: current lookup values (NpcAttribute name -> id), clan, place and workplace.
+    private Map<String, Integer> attributeIds;
+    private Integer clanId;
+    private Integer locationId;
+    private String locationName;
+    private Integer shopId;
+    private String shopName;
+    private Integer shopLocationId;
+    private String shopLocationName;
+    private Integer employeeRoleId;
+    private String employeeRole;
+    private Integer customerRoleId;
+    private String customerRole;
 }

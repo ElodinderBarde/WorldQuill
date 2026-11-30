@@ -47,4 +47,11 @@ public class WorldNotesFolder extends BaseEntity {
     @JsonIgnore
     private List<WorldNotesFolder> children = new ArrayList<>();
 
+    /**
+     * Faction (World tree) of a top folder without parent; null for all other folders. Only the id: the notes slice
+     * does not know the World entities; the database checks the reference.
+     */
+    @Column(name = "faction_id")
+    private Integer factionId;
+
 }

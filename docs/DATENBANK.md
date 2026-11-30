@@ -39,6 +39,9 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 16 | Karten-Markierungen: `map_marker` (gehoert zu einer `location`, Position als Anteil des Bildes 0..1 mit CHECK, Flagge a..z, optional Shop und NPC mit ON DELETE SET NULL, Notiz); siehe docs/KARTE.md |
 | 17 | `map_marker.flag` als VARCHAR(40): neben den NPC-Symbolen (a..z) auch Gebaeude-Schluessel wie `taverne` |
 | 18 | Welt: `party.note_id` (Info der Party), `player_character.note_id` (Notizen) und `backstory_note_id` (Backstory), je ON DELETE SET NULL; `faction.kind` (POLITICAL oder RELIGIOUS, CHECK) |
+| 19 | `faction.core_clan_id` (Kern-Clan: zusammengefuehrter Clan, ON DELETE SET NULL), `worldnotes_folder.faction_id` (eigene Ordner einer Fraktion; ohne Fraktion wieder normale Ordner, ON DELETE SET NULL), `reputation.faction_id` (Ruf mit einer Fraktion, ON DELETE CASCADE) |
+| 20 | `map_marker.note_source` (OWN, SHOP oder NPC, CHECK): die Markierung zeigt ihre eigene Notiz oder die gemeinsame Notiz des verknuepften Shops oder NPC |
+| 21 | `npc.location_id` (Aufenthaltsort des NPC, ON DELETE SET NULL); unabhaengig vom Arbeitsplatz (`shop_relations`) |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 
@@ -84,8 +87,8 @@ Danach, gegen denselben Container und dasselbe Backend:
 ## Neue Installation
 
 - Mit Spieldaten (Normalfall): `install.bat` spielt `backend/database/dnd_2.sql` ein; Flyway migriert beim ersten
-  Start des Backends auf den aktuellen Stand (V2 bis V18).
+  Start des Backends auf den aktuellen Stand (V2 bis V21).
 - Nur Struktur: `backend/database/dnd_3.sql` in eine leere Datenbank einspielen und das Backend starten. Die Datei
-  enthaelt das Schema nach V14 und die Flyway-Historie; Flyway fuehrt beim Start nur noch V15 bis V18 aus. Die Kataloge
+  enthaelt das Schema nach V14 und die Flyway-Historie; Flyway fuehrt beim Start nur noch V15 bis V21 aus. Die Kataloge
   (NPC-Attribute, Rassen, Items, Monster) sind leer.
 - `dnd1.sql` ist veraltet und passt nicht zu den Migrationen.

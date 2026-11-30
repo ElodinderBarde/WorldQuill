@@ -5,13 +5,16 @@ import {
     applyReputationChange,
     deleteClanRelation,
     deleteReputation,
+    getFactions,
+    setClanFaction as saveClanFaction,
     getClanRelations,
     getReputationEvents,
     getReputations,
     previewReputationChange,
     setClanRelation,
 } from '../framework/api/reputationGateway.js';
-import { buildColumns, buildRows, toChangeRequest, toSelection } from './reputationMatrix.js';
+import { PARTY_COLUMN, buildColumns, buildRows, toChangeRequest, toSelection } from './reputationMatrix.js';
+import { EMPTY_ROW_FILTER, filterRows } from './reputationFilter.js';
 
 const IDLE = { busy: false, message: '', error: false };
 const NONE = [];
@@ -24,6 +27,8 @@ const asList = (value) => (Array.isArray(value) ? value : NONE);
 export function useReputation() {
     const [standings, setStandings] = useState(NONE);
     const [clans, setClans] = useState(NONE);
+    const [factions, setFactions] = useState(NONE);
+    const [rowFilter, setRowFilter] = useState(EMPTY_ROW_FILTER);
     const [characters, setCharacters] = useState(NONE);
     const [relations, setRelations] = useState(NONE);
     const [selection, setSelection] = useState(null);
@@ -44,11 +49,12 @@ export function useReputation() {
     }, []);
 
     const reload = useCallback(async () => {
-        const [loadedStandings, loadedClans, loadedCharacters, loadedRelations] = await Promise.all([
-            getReputations(), getClans(), getPlayerCharacters(), getClanRelations(),
+        const [loadedStandings, loadedClans, loadedCharacters, loadedRelations, loadedFactions] = await Promise.all([
+            getReputations(), getClans(), getPlayerCharacters(), getClanRelations(), getFactions(),
         ]);
         setStandings(asList(loadedStandings));
         setClans(asList(loadedClans));
+        setFactions(asList(loadedFactions));
         setCharacters(asList(loadedCharacters));
         setRelations(asList(loadedRelations));
     }, []);
@@ -56,15 +62,16 @@ export function useReputation() {
     useEffect(() => { run(reload); }, [reload, run]);
 
     const columns = useMemo(() => buildColumns(characters), [characters]);
-    const rows = useMemo(() => buildRows(clans, standings), [clans, standings]);
+    const allRows = useMemo(() => buildRows(clans, standings, factions), [clans, standings, factions]);
+    const rows = useMemo(() => filterRows(allRows, rowFilter, clans), [allRows, rowFilter, clans]);
 
     // The selection keeps its cell when the standings are reloaded.
     const selected = useMemo(() => {
         if (!selection) return null;
-        const row = rows.find((candidate) => candidate.key === selection.rowKey);
+        const row = allRows.find((candidate) => candidate.key === selection.rowKey);
         const column = columns.find((candidate) => candidate.key === selection.columnKey);
         return row && column ? toSelection(row, column) : null;
-    }, [columns, rows, selection]);
+    }, [columns, allRows, selection]);
 
     const standingId = selected?.standing?.id ?? null;
     useEffect(() => {
@@ -117,6 +124,19 @@ export function useReputation() {
         setRelations(asList(await getClanRelations()));
     }, 'Beziehung gespeichert.'), [run]);
 
+    /** The clan goes under another faction (or none); the graph and the faction filter follow. */
+    const setClanFaction = useCallback((clan, factionId) => run(async () => {
+        await saveClanFaction(clan.id, factionId);
+        setClans(asList(await getClans()));
+    }, `${clan.clan} zugeordnet.`), [run]);
+
+    /** Node of the graph: selects the cell of the whole party in its row (the filter is lifted when it hides the row). */
+    const selectGraphNode = useCallback((node) => {
+        const rowKey = `${node.kind === 'clan' ? 'clan' : 'faction'}-${node.refId}`;
+        if (!rows.some((row) => row.key === rowKey)) setRowFilter(EMPTY_ROW_FILTER);
+        setSelection({ rowKey, columnKey: PARTY_COLUMN.key });
+    }, [rows]);
+
     const removeRelation = useCallback((relation) => run(async () => {
         await deleteClanRelation(relation.sourceClanId, relation.targetClanId);
         setRelations(asList(await getClanRelations()));
@@ -126,7 +146,13 @@ export function useReputation() {
         columns,
         rows,
         clans,
+        factions,
         relations,
+        allRows,
+        rowFilter,
+        setRowFilter,
+        setClanFaction,
+        selectGraphNode,
         selected,
         select: (row, column) => setSelection({ rowKey: row.key, columnKey: column.key }),
         draft,

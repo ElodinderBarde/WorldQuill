@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.reputation.entity;
 
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacter;
+import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
@@ -19,7 +20,7 @@ import lombok.Setter;
 import org.hibernate.annotations.TenantId;
 
 /**
- * Standing of the party (playerCharacter = null) or of one player character with a clan.
+ * Standing of the party (playerCharacter = null) or of one player character with a clan or a faction (targetFaction).
  * Old rows may name a faction as text instead of a clan, and may be bound to a location.
  */
 @Getter @Setter @NoArgsConstructor
@@ -53,6 +54,10 @@ public class Reputation {
     @ManyToOne
     @JoinColumn(name = "player_character_id")
     private PlayerCharacter playerCharacter;
+    /** Faction of the World tree (political or religious) instead of a clan; the old text column is "faction". */
+    @ManyToOne
+    @JoinColumn(name = "faction_id")
+    private Faction targetFaction;
 
     /** Change that would take effect within MIN_AMOUNT..MAX_AMOUNT, without changing the value (preview). */
     public int effectiveChange(int change) {
@@ -72,6 +77,7 @@ public class Reputation {
 
     /** Clan name, or the faction text of old rows. */
     public String partyName() {
-        return clan != null ? clan.getClan() : faction;
+        if (clan != null) return clan.getClan();
+        return targetFaction != null ? targetFaction.getName() : faction;
     }
 }
