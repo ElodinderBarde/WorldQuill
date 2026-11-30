@@ -20,6 +20,8 @@ Hinweis: Der Slice `world` enthält auch die Karte mit Markierungen. Die Karte e
 | WORLD-8 | Als Spielleiter möchte ich gelöschte eigene Notizen und Ordner 24 Stunden lang wiederherstellen, damit ein Fehler nicht zum Verlust führt. | umgesetzt |
 | WORLD-9 | Als Spielleiter möchte ich einen Clan als Kern-Clan in eine Fraktion zusammenführen, damit Fraktion und Clan eine Notiz teilen. | umgesetzt |
 | WORLD-10 | Als Spielleiter möchte ich Shops, NPCs, Clans und Quests direkt in der Welt-Ansicht löschen, damit ich nicht auf die Fachseite wechseln muss. | teilweise |
+| WORLD-11 | Als neuer Spielleiter möchte ich beim ersten Start durch ein Intro geführt werden (Name, Beschreibung, erste Ortschaft, erste Party, Tour), damit ich sofort mit einer Welt arbeiten kann. | umgesetzt |
+| WORLD-12 | Als Spielleiter möchte ich, dass alle Seiten dieselbe aktive Welt verwenden, damit z. B. eine neue Quest in der gewählten Welt landet. | teilweise |
 
 WORLD-10 ist teilweise umgesetzt: Löschen gibt es im Baum nur für Fraktionen und Ortschaften (`isEditableEntry`). Für andere Einträge führt das Kontextmenü auf die Detailseite.
 
@@ -27,7 +29,14 @@ WORLD-10 ist teilweise umgesetzt: Löschen gibt es im Baum nur für Fraktionen u
 
 Baum (links):
 
-- Die Auswahl **Welt** wählt die Kampagne. Die Auswahl bleibt nach dem Neuladen erhalten (`world.campaignId`).
+- Die Auswahl **Welt** wählt die aktive Welt für alle Seiten (`WorldsProvider`, `useWorlds()`). Die Auswahl bleibt nach dem Neuladen erhalten (`world.campaignId`).
+- **+ Neue Welt** öffnet das Intro.
+
+Intro (`WorldIntroDialog`):
+
+- Öffnet sich von selbst, solange der Benutzer keine Welt hat. Nach dem Schliessen zeigt die Navbar **Welt anlegen**.
+- Schritte: Willkommen, Name (Pflicht), Beschreibung, erste Ortschaft (optional mit neuer Fraktion), erste Party, Kurze Tour. Ausser Willkommen und Name ist jeder Schritt überspringbar.
+- **Weiter** im Schritt Party legt alles mit einem Request an (`POST /api/campaigns`, eine Transaktion) und macht die Welt aktiv. Die Tour lässt sich später unter ⚙ → **Tutorial wiederholen** öffnen.
 - Klick öffnet einen Eintrag. Strg+Klick (Cmd auf macOS) wählt mehrere Zeilen.
 - Rechtsklick öffnet das Kontextmenü. Je nach Eintrag: Notiz öffnen, Wiki-Link kopieren, Detailseite öffnen (NPC, Shop, Spieler), Questboard, Clan-Seite oder Spielerseite öffnen, neue Einträge anlegen, alles darunter aufklappen oder zusammenklappen, umbenennen, löschen.
 - Neue Einträge: Fraktion, Religion, Stadt, Dorf, anderer Ort, Shop, Clan, Quest. Ein Dialog fragt nach dem Namen. Der neue Eintrag öffnet sich im Bearbeiten-Modus.
@@ -135,6 +144,9 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md), Architektur: [ARC
 - Frontend: keine. Die reinen Funktionen in `adapter/` haben keine Tests.
 
 ## Offene Punkte
+
+- WORLD-12 teilweise: Die Quest-Erstellung verwendet die aktive Welt. Andere Seiten (z. B. Shops, Clans) filtern noch nicht nach der aktiven Welt.
+- Das Intro speichert nicht im Backend, ob es gesehen wurde. Es öffnet sich nur, solange keine Welt existiert.
 
 - [API.md](../../../../docs/API.md) beschreibt nicht alle Endpunkte, die die Seite verwendet: Umbenennen und Löschen von Einträgen, Kern-Clan sowie die Typen FACTION, SITE, PARTY und PLAYER fehlen dort.
 - Umbenennen und Löschen im Baum gibt es nur für Fraktionen und Ortschaften. Shops, Clans, Quests und NPCs löscht der Spielleiter auf ihrer Fachseite.

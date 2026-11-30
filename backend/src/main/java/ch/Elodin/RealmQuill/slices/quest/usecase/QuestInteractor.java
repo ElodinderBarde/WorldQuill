@@ -16,12 +16,13 @@ import ch.Elodin.RealmQuill.slices.world.entity.Location;
 
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class QuestInteractor {
 
-    private static final int DEFAULT_CAMPAIGN_ID = 1;
+    static final String NO_WORLD = "Lege zuerst eine Welt an.";
 
     private final QuestGateway questGateway;
     private final EntityGatewayCatalog gatewayCatalog;
@@ -51,8 +52,7 @@ public class QuestInteractor {
         quest.setPrice_item(request.getPriceItem());
         quest.setActive(request.isActive());
         quest.setStatus(EnumQuest.fromString(request.getStatus()));
-        final int campaignId = request.getCampaignId() != null ? request.getCampaignId() : DEFAULT_CAMPAIGN_ID;
-        quest.setCampaign(gatewayCatalog.findById(Campaign.class, campaignId).orElse(null));
+        quest.setCampaign(campaignOf(request.getCampaignId()));
         if (request.getQuestlocationId() > 0) {
             quest.setQuestlocation(gatewayCatalog.findById(Location.class, request.getQuestlocationId()).orElse(null));
         }
@@ -61,6 +61,20 @@ public class QuestInteractor {
         }
         noteUpdater.write(quest, request.getNotes());
         return questGateway.save(quest);
+    }
+
+    /**
+     * Every quest belongs to a world. Without an id: the first world of the user
+     * (the gateway sees only the worlds of the current user).
+     */
+    private Campaign campaignOf(Integer campaignId) {
+        final EntityGateway<Campaign, Integer> campaigns = gatewayCatalog.gatewayFor(Campaign.class);
+        if (campaignId != null) {
+            return campaigns.getById(campaignId);
+        }
+        return campaigns.findAll().stream()
+                .min(Comparator.comparingInt(Campaign::getId))
+                .orElseThrow(() -> new IllegalArgumentException(NO_WORLD));
     }
 
     public void updateNotes(int id, String notes) {

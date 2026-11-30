@@ -1,15 +1,19 @@
 package ch.Elodin.RealmQuill.slices.world.entity;
 
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.TenantId;
 import jakarta.persistence.*;
 import lombok.*;
 
+/** World of a user (campaign): all factions, settlements, clans and quests belong to one world. */
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "campaign")
-public class Campaign {
+public class Campaign implements NoteOwner {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "campaign_ID")
     private int id;
+
     @Column(name = "campaign_name")
     private String campaignName;
 
@@ -17,4 +21,22 @@ public class Campaign {
     @TenantId
     @Column(name = "app_user_id", nullable = false, updatable = false)
     private Long appUserId;
+
+    @Column(name = "note_id")
+    private Long noteId;
+
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
+    private String notes;
+
+    @Override
+    public void setNoteText(String noteText) {
+        this.notes = noteText;
+    }
+
+    @Override
+    public String noteTitle() {
+        return campaignName != null ? campaignName : "Welt " + id;
+    }
 }

@@ -6,6 +6,7 @@ import {
     isOpenable, isOwnItem, typeLabel,
 } from '../adapter/worldTreeConverter.js';
 import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
+import { useWorlds } from '../usecase/worldsContext.js';
 
 const DRAG_TYPE = 'application/x-realmquill-tree';
 const PART_TYPES = [NODE_TYPE.PLAYER_BACKSTORY, NODE_TYPE.PLAYER_INVENTORY, NODE_TYPE.PARTY_INVENTORY];
@@ -65,6 +66,7 @@ function findSelectedKey(nodes, matches) {
  * own notes and folders can be dragged into folders (and as [[link]] into the text field).
  */
 export default function WorldTreePanel({ world, selection, ownNotes, entries, messages = [], openedNote, onOpen, menuActions }) {
+    const { startIntro } = useWorlds();
     const [menu, setMenu] = useState(null);
     const draggedRef = useRef([]);
     const closeMenu = useCallback(() => setMenu(null), []);
@@ -143,7 +145,8 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
                         <option key={campaign.id} value={campaign.id}>{campaign.campaignName}</option>
                     ))}
                 </select>
-            </label>
+            </label>{' '}
+            <button type="button" onClick={startIntro} title="Neue Welt mit Intro anlegen">+ Neue Welt</button>
             <p className="world-hint">Strg+Klick: mehrere wählen. Rechtsklick: Aktionen.</p>
             {[ownNotes.message, entries.message, ...messages].filter(Boolean).map((message) => (
                 <p key={message} className="world-message world-message--error">{message}</p>

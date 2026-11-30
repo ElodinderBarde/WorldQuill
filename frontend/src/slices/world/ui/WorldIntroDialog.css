@@ -1,0 +1,61 @@
+.world-intro {
+    width: min(560px, 92vw);
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    box-shadow: var(--rq-shadow);
+}
+
+.world-intro h3 {
+    margin-top: 0;
+}
+
+.world-intro__progress {
+    margin: 0 0 0.25rem;
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
+.world-intro__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.world-intro__body label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.world-intro__body input,
+.world-intro__body select,
+.world-intro__body textarea {
+    padding: 4px 6px;
+    background: var(--rq-input-bg-color);
+    color: var(--rq-input-text-color);
+    border: 1px solid var(--rq-input-border-color);
+    border-radius: var(--rq-radius);
+    font: inherit;
+}
+
+.world-intro__hint {
+    margin: 0;
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+.world-intro__error {
+    color: var(--rq-danger-color);
+}
+
+.world-intro__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 0.75rem;
+}

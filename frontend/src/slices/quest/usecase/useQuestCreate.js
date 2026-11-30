@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
+import { useWorlds } from '@/slices/world/usecase/worldsContext.js';
 import { createQuest, getQuests } from '../framework/api/questGateway.js';
 
-// The application has one campaign so far.
-const DEFAULT_CAMPAIGN_ID = 1;
 const EMPTY_LIST = [];
 
 export const EMPTY_QUEST_FORM = {
@@ -18,10 +17,11 @@ export const EMPTY_QUEST_FORM = {
     questlocationId: '',
     previousQuestId: null,
     notes: '',
-    campaignId: DEFAULT_CAMPAIGN_ID,
 };
 
+/** Form of a new quest. The quest belongs to the active world (WorldsProvider). */
 export function useQuestCreate() {
+    const { activeWorldId } = useWorlds();
     const [quest, setQuest] = useState(EMPTY_QUEST_FORM);
     const { data: previousQuests } = useResource(getQuests, EMPTY_LIST);
 
@@ -32,7 +32,7 @@ export function useQuestCreate() {
 
     const save = async () => {
         try {
-            await createQuest(quest);
+            await createQuest({ ...quest, campaignId: activeWorldId });
             alert('Quest erfolgreich gespeichert');
             setQuest(EMPTY_QUEST_FORM);
         } catch (err) {
