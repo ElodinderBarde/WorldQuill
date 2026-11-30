@@ -1,0 +1,115 @@
+# Server-Betrieb
+
+Dieser Ordner enthält alles, um WorldQuill auf dem Server (Ubuntu mit Docker) aufzubauen und zu aktualisieren.
+Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
+
+## Aufbau auf dem Server
+
+| Teil | Wo | Wie |
+|---|---|---|
+| Datenbank | Container `worldquill-mysql` (MySQL 8.4.9) | Docker Compose, Port nur auf `127.0.0.1:3306` |
+| Daten der Datenbank | Volume `worldquill_mysql` | extern: `docker compose down -v` löscht es nicht |
+| Backend | `/opt/worldquill/backend.jar` | systemd-Service `worldquill-backend`, nur auf `127.0.0.1:8081` |
+| Konfiguration Backend | `/etc/worldquill/backend.env` | Vorlage `backend.env.example`, Rechte 600 |
+| Passwörter Datenbank | `deploy/.env` | Vorlage `.env.example`, Rechte 600, nicht im Git |
+| Webserver | Container `worldquill-nginx` | Host-Netz, Port 80, Konfiguration `nginx/default.conf` |
+| Zugang aus dem Internet | Container `worldquill-cloudflared` | Cloudflare Tunnel zu `https://realmquill.com`, Token in `deploy/.env` |
+| Frontend | `/srv/worldquill/www` | Build aus `frontend/dist` |
+| Karten und NPC-Bilder | `/srv/worldquill/assets` | nicht im Git, Nginx liefert sie unter `/Maps/` und `/npc-images/` aus |
+| Hochgeladene Bilder | `/srv/worldquill/images` | `IMAGE_DIRECTORY` |
+| Sicherungen | `/mnt/usb/backup/worldquill` | täglich 03:00, 14 Tage; sonst `~/backup/worldquill` |
+
+## Skripte
+
+| Skript | Läuft auf | Zweck |
+|---|---|---|
+| `scripts/install-from-local.sh` | PC (Git Bash) | Ersteinrichtung in einem Schritt: lokale Datenbank exportieren, Export und Bilder kopieren, Server-Repository auf `origin/main` setzen, `setup-server.sh` starten |
+| `scripts/setup-server.sh` | Server | Ordner, Passwörter, Datenbank, Import, Backend-Service, Frontend, Nginx, sudo-Regel, Cronjob. Jeder Schritt prüft zuerst seinen Zustand. Das Skript darf mehrmals laufen. |
+| `scripts/deploy.sh` | Server | Aktualisieren: `git pull`, bauen, Datenbank sichern, Backend neu starten, Nginx neu laden |
+| `scripts/backup-db.sh` | Server | Datenbank sichern (gzip), alte Sicherungen löschen |
+| `scripts/import-dump.sh` | Server | Export importieren (MySQL oder MariaDB). Ohne `--replace` nur in eine leere Datenbank. |
+| `scripts/common.sh` | Server | Gemeinsame Pfade und Funktionen |
+
+## Ersteinrichtung
+
+Voraussetzungen auf dem Server: Docker mit Compose, Java 21, Node.js 20, npm, rsync, git mit Zugriff auf GitHub (SSH-Schlüssel).
+Der Benutzer ist in der Gruppe `docker` und darf `sudo` verwenden.
+
+1. In Cloudflare (Plan Free): Domain `realmquill.com` aktiv, Tunnel angelegt, Token bereit (siehe Abschnitt Cloudflare Tunnel).
+2. Alles committen und pushen. Der Server holt den Stand von `origin/main`.
+3. Auf dem PC im Projektordner (Git Bash):
+
+   ```bash
+   bash deploy/scripts/install-from-local.sh
+   ```
+
+   Das Skript liest `DB_URL`, `DB_USERNAME` und `DB_PASSWORD` aus der lokalen `.env`.
+   `sudo` fragt auf dem Server einmal nach dem Passwort. Das Skript fragt nach dem Token des Tunnels. Nur Enter: weiter ohne Tunnel (nur LAN), später das Skript erneut starten.
+   Die Bilder (etwa 650 MB) kopiert das Skript nur beim ersten Mal. Danach: `SKIP_ASSETS=1 bash deploy/scripts/install-from-local.sh`.
+
+Im Router ist nichts zu öffnen. Der Anschluss liegt hinter CGNAT (keine eigene öffentliche IPv4-Adresse),
+darum funktioniert eine Port-Weiterleitung nicht.
+
+## Cloudflare Tunnel
+
+Der Container `cloudflared` baut die Verbindung von innen zu Cloudflare auf. Cloudflare beantwortet die Anfragen an
+`https://realmquill.com` (mit Zertifikat) und leitet sie durch den Tunnel an Nginx weiter.
+
+- DNS von `realmquill.com`: Nameserver bei Cloudflare. Die Domain bleibt bei Hostinger registriert.
+- Tunnel: Cloudflare-Dashboard, Networks, Tunnels. Typ Cloudflared, Umgebung Docker.
+- Public Hostname: `realmquill.com` (und `www`), Service `HTTP`, URL `localhost:80`.
+- Token: nur in `deploy/.env` auf dem Server. Ein neues Token im Dashboard macht das alte ungültig;
+  danach `CLOUDFLARE_TUNNEL_TOKEN` in `deploy/.env` ersetzen und `docker compose --profile tunnel up -d cloudflared` ausführen.
+- Der Chat-Kanal bleibt offen, weil das Backend regelmässig ein Lebenszeichen sendet. Cloudflare trennt
+  Verbindungen ohne Daten nach 100 Sekunden.
+
+Ohne Export (leere Datenbank): auf dem Server `bash ~/WorldQuill/deploy/scripts/setup-server.sh`.
+Flyway legt dann das Schema an. In `/etc/worldquill/backend.env` vorher `DEFAULT_USER_PASSWORD` setzen.
+
+## Aktualisieren
+
+```bash
+bash ~/WorldQuill/deploy/scripts/deploy.sh
+```
+
+Das Skript sichert die Datenbank vor dem Neustart. Neue Flyway-Migrationen laufen beim Start des Backends.
+Es gibt absichtlich keine automatische Aktualisierung: Eine Migration soll nicht unbeaufsichtigt auf echten Daten laufen.
+
+## Sichern und Wiederherstellen
+
+```bash
+bash ~/WorldQuill/deploy/scripts/backup-db.sh
+bash ~/WorldQuill/deploy/scripts/import-dump.sh --replace /mnt/usb/backup/worldquill/worldquill_<datum>.sql.gz
+```
+
+`--replace` sichert zuerst den aktuellen Stand, leert dann die Datenbank und importiert den Export.
+
+## Prüfen und Fehlersuche
+
+| Prüfung | Befehl |
+|---|---|
+| Backend-Log | `journalctl -u worldquill-backend -f` |
+| Backend direkt | `curl -i http://127.0.0.1:8081/api/auth/config` |
+| Über Nginx | `curl -i http://127.0.0.1/api/auth/config` |
+| Über den Tunnel | `curl -i https://realmquill.com/api/auth/config` |
+| Tunnel-Log | `docker logs -f worldquill-cloudflared` |
+| Container | `docker compose --project-directory ~/WorldQuill/deploy ps` |
+| Nginx-Konfiguration | `docker exec worldquill-nginx nginx -t` |
+| Tabellen in der Datenbank | `docker exec worldquill-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "SHOW TABLES" worldquill'` |
+
+Ein Import aus MariaDB scheitert an einer Stelle, die `import-dump.sh` nicht umwandelt: Meldung und Zeilennummer notieren,
+die Regel in `convert_for_mysql` ergänzen, dann `import-dump.sh --replace` erneut ausführen.
+
+## Sicherheit
+
+- Passwörter und Token stehen nur in `deploy/.env` und `/etc/worldquill/backend.env` (Rechte 600), nie im Git.
+- Datenbank und Backend lauschen nur auf `127.0.0.1`. Nginx lauscht auf Port 80 im LAN.
+  Im Router ist kein Port offen; aus dem Internet geht es nur über den Tunnel (HTTPS).
+- Cloudflare sieht den Datenverkehr unverschlüsselt (Ende der HTTPS-Verbindung bei Cloudflare).
+- `docker compose down -v` löscht das Volume der Datenbank nicht (extern). Ein Löschen braucht `docker volume rm worldquill_mysql`.
+- Die sudo-Regel erlaubt ohne Passwort nur `systemctl restart worldquill-backend`.
+
+## Offene Punkte
+
+- Die Firewall (`ufw`) ist nicht geprüft.
+- Im LAN (`http://<server-ip>`) läuft die Verbindung ohne HTTPS.

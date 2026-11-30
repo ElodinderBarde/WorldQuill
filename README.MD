@@ -125,6 +125,7 @@ Details: [ARCHITEKTUR.md](ARCHITEKTUR.md). Konvention und Pfade der API: [docs/A
 | `frontend/src/slices` | Fachbereiche: auth, chat, clan, combat, error, generator, home, item, monster, notes, npc, players, quest, reputation, shop, world |
 | `frontend/public` | Karten, Flaggen, NPC-Bilder, Web-Manifest |
 | `docs` | Fachliche und technische Dokumentation |
+| `deploy` | Server-Betrieb: Docker Compose, Nginx, systemd, Skripte für Einrichtung, Aktualisierung und Sicherung |
 | `tools/endpoints.mjs` | Prüft, ob jeder Aufruf im Frontend einen Endpunkt im Backend hat |
 | `install.bat`, `run.bat` | Einrichtung und Start unter Windows |
 
@@ -170,6 +171,12 @@ npm run dev
 
 Das Frontend liest die Adresse des Backends aus `VITE_API_BASE_URL` (Vorlage: `frontend/.env.example`).
 Ein leerer Wert leitet die Aufrufe über den Vite-Proxy (`VITE_PROXY_TARGET`) an das Backend.
+Der Produktions-Build (`npm run build`) verwendet relative Pfade (`frontend/.env.production`).
+
+### Server
+
+Einrichtung, Aktualisierung und Sicherung auf dem Server: [deploy/README.md](deploy/README.md).
+Die Ersteinrichtung startet ein Skript auf dem PC: `bash deploy/scripts/install-from-local.sh`.
 
 ## Konfiguration
 
@@ -218,6 +225,7 @@ Die Liste der Migrationen und die Regeln stehen in [docs/DATENBANK.md](docs/DATE
 | [docs/KARTE.md](docs/KARTE.md) | Karte mit Markierungen |
 | [docs/CHAT.md](docs/CHAT.md) | Spiel-Chat für das Handy |
 | [docs/REFACTORING.md](docs/REFACTORING.md) | Offene Vorschläge für Refactorings |
+| [deploy/README.md](deploy/README.md) | Server-Betrieb: Aufbau, Skripte, Sicherung, Fehlersuche |
 
 ## Autor und Lizenz
 

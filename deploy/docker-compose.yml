@@ -1,0 +1,59 @@
+# Server stack of WorldQuill: database and web server. The backend runs on the host (systemd).
+# Passwords: deploy/.env (created by scripts/setup-server.sh, not in Git).
+name: worldquill
+
+services:
+  mysql:
+    image: mysql:8.4.9
+    container_name: worldquill-mysql
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    environment:
+      # MySQL reads these values only at the first start with an empty volume.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD fehlt in deploy/.env}
+      MYSQL_DATABASE: worldquill
+      MYSQL_USER: DnD_Tool
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD fehlt in deploy/.env}
+    ports:
+      # Only for the backend on the host, not reachable from the network.
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # TCP instead of the socket: during the first initialisation only the socket answers.
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  nginx:
+    image: nginx:1.30.8-alpine
+    container_name: worldquill-nginx
+    restart: unless-stopped
+    # Host network: nginx reaches the backend on 127.0.0.1:8081, the backend stays closed to the network.
+    network_mode: host
+    volumes:
+      # Directory, not a single file: git replaces the file, a file mount would keep the old version.
+      - ./nginx:/etc/nginx/conf.d:ro
+      - /srv/worldquill/www:/usr/share/nginx/html:ro
+      - /srv/worldquill/assets:/srv/assets:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.7
+    container_name: worldquill-cloudflared
+    restart: unless-stopped
+    # Optional: starts only with "--profile tunnel", that is when deploy/.env has a token.
+    profiles: ["tunnel"]
+    # The tunnel connects outwards to Cloudflare: no open port in the router, works behind CGNAT.
+    # Target in the Cloudflare dashboard: http://localhost:80 (nginx on the host network).
+    network_mode: host
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+
+volumes:
+  mysql_data:
+    # External: "docker compose down -v" does not delete it. The former server database was lost that way.
+    external: true
+    name: worldquill_mysql
