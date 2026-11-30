@@ -1,34 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
-import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { keysUpToDepth } from '@/core/ui/tree/treeKeys.js';
 import { getFolderTree } from '@/slices/notes/framework/api/notesGateway.js';
-import { getCampaigns, getWorldTree } from '../framework/api/worldGateway.js';
+import { getWorldTree } from '../framework/api/worldGateway.js';
+import { useWorlds } from './worldsContext.js';
 import {
     indexByKey, splitFolderRoots, toFolderViewModel, toTreeViewModel, withFactionFolders,
 } from '../adapter/worldTreeConverter.js';
 
-const CAMPAIGN_STORAGE_KEY = 'world.campaignId';
 const NO_TREE = null;
 const NO_FOLDERS = [];
 // Campaign and own notes plus their first level are open at the start.
 const INITIALLY_EXPANDED_DEPTH = 2;
 
 /**
- * Campaign selection (remembered in the browser), the World tree of the selected campaign and the own
+ * Campaign selection (shared through WorldsProvider), the World tree of the selected campaign and the own
  * notes below it. The open rows are kept here, so that a new note can open its folder.
  */
 export function useWorldTree() {
-    const { data: campaigns } = useResource(getCampaigns, []);
-    const [campaignId, setCampaignId] = usePersistedState(CAMPAIGN_STORAGE_KEY);
+    const { worlds: campaigns, activeWorldId: campaignId, selectWorld } = useWorlds();
     const [expanded, setExpanded] = useState(null);
     const [revealTarget, setRevealTarget] = useState(null);
-
-    // Without a valid selection, the first campaign is shown.
-    useEffect(() => {
-        if (!campaigns?.length) return;
-        if (!campaigns.some((campaign) => campaign.id === campaignId)) setCampaignId(campaigns[0].id);
-    }, [campaigns, campaignId, setCampaignId]);
 
     const loadTree = useCallback(
         () => (campaignId ? getWorldTree(campaignId) : Promise.resolve(NO_TREE)),
@@ -49,9 +41,9 @@ export function useWorldTree() {
     const effectiveExpanded = expanded ?? defaultExpanded;
 
     const selectCampaign = useCallback((id) => {
-        setCampaignId(id);
+        selectWorld(id);
         setExpanded(null);
-    }, [setCampaignId]);
+    }, [selectWorld]);
 
     const expand = useCallback((key) => {
         setExpanded((current) => new Set(current ?? defaultExpanded).add(key));

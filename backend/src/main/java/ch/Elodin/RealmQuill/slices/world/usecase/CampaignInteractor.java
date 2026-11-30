@@ -1,6 +1,5 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
-import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 
 import org.springframework.stereotype.Service;
@@ -12,11 +11,9 @@ import java.util.Optional;
 public class CampaignInteractor {
 
     private final CampaignGateway campaignGateway;
-    private final CurrentUserGateway currentUserGateway;
 
-    public CampaignInteractor(CampaignGateway campaignGateway, CurrentUserGateway currentUserGateway) {
+    public CampaignInteractor(CampaignGateway campaignGateway) {
         this.campaignGateway = campaignGateway;
-        this.currentUserGateway = currentUserGateway;
     }
 
     public List<Campaign> getAll() {
@@ -25,14 +22,6 @@ public class CampaignInteractor {
 
     public Optional<Campaign> findById(int id) {
         return campaignGateway.findById(id);
-    }
-
-    /** The new campaign always belongs to the current user, whatever the request says. */
-    public Campaign create(Campaign campaign) {
-        campaign.setId(0);
-        campaign.setAppUserId(currentUserGateway.currentUser().getId());
-        final Campaign saved = campaignGateway.save(campaign);
-        return saved;
     }
 
     public Campaign rename(int id, String campaignName) {

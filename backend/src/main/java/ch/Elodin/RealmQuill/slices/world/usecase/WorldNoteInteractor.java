@@ -11,6 +11,7 @@ import ch.Elodin.RealmQuill.slices.player.entity.PlayerBackstory;
 import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacter;
 import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
+import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
 import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.Site;
@@ -27,6 +28,7 @@ import java.util.Map;
 public class WorldNoteInteractor {
 
     private static final Map<WorldNodeType, Class<? extends NoteOwner>> ENTITY_TYPES = Map.of(
+            WorldNodeType.CAMPAIGN, Campaign.class,
             WorldNodeType.FACTION, Faction.class,
             WorldNodeType.CITY, City.class,
             WorldNodeType.VILLAGE, Village.class,
@@ -46,7 +48,7 @@ public class WorldNoteInteractor {
 
     /**
      * @return id of the note of the entity (null when the entity had no note and the text is empty)
-     * @throws IllegalArgumentException for a node type without note (group, campaign)
+     * @throws IllegalArgumentException for a node type without note (group, inventories)
      */
     @Transactional
     public Long saveNote(WorldNodeType type, int id, String content) {

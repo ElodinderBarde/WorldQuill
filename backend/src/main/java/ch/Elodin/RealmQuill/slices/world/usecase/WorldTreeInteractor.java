@@ -135,7 +135,8 @@ public class WorldTreeInteractor {
                 allQuests(rows.quests(), questLines, linePositions)));
         addGroup(children, WorldNodeDTO.group(SHOPS_WITHOUT_SETTLEMENT, WorldNodeType.SHOP, WITHOUT_PLACE,
                 shopNodes(rows.shops(), shop -> shop.locationId() == null, npcNodesBy(rows.npcs(), NpcRow::shopId))));
-        return WorldNodeDTO.entity(WorldNodeType.CAMPAIGN, campaign.getId(), campaign.getCampaignName(), null, children);
+        return WorldNodeDTO.entity(WorldNodeType.CAMPAIGN, campaign.getId(), campaign.getCampaignName(),
+                campaign.getNoteId(), children);
     }
 
     // Settlements

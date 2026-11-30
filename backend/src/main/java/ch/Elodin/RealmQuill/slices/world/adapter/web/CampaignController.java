@@ -2,6 +2,8 @@ package ch.Elodin.RealmQuill.slices.world.adapter.web;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.usecase.CampaignInteractor;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldSetupInteractor;
+import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldSetupRequest;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,9 +15,11 @@ import java.util.List;
 public class CampaignController {
 
     private final CampaignInteractor campaignInteractor;
+    private final WorldSetupInteractor worldSetupInteractor;
 
-    public CampaignController(CampaignInteractor campaignInteractor) {
+    public CampaignController(CampaignInteractor campaignInteractor, WorldSetupInteractor worldSetupInteractor) {
         this.campaignInteractor = campaignInteractor;
+        this.worldSetupInteractor = worldSetupInteractor;
     }
 
     @GetMapping
@@ -28,9 +32,10 @@ public class CampaignController {
         return ResponseEntity.of(campaignInteractor.findById(id));
     }
 
+    /** New world from the intro: name, optional description, first settlement and first party in one step. */
     @PostMapping
-    public ResponseEntity<Campaign> create(@RequestBody Campaign campaign) {
-        return ResponseEntity.ok(campaignInteractor.create(campaign));
+    public ResponseEntity<Campaign> create(@RequestBody WorldSetupRequest request) {
+        return ResponseEntity.ok(worldSetupInteractor.create(request));
     }
 
     @PutMapping("/{id}")
