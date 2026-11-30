@@ -1,0 +1,144 @@
+# Welt-Ansicht (`/World`)
+
+## Zweck
+
+Die Welt-Ansicht zeigt die ganze Kampagne als Baum, ähnlich wie ein vereinfachtes Obsidian. Der Spielleiter öffnet zu jedem Eintrag (Fraktion, Ortschaft, Shop, Clan, Quest, NPC, Party, Spieler) die Notiz und einen Steckbrief. Er legt Einträge an, verschiebt sie per Drag and Drop und verwaltet eigene Notizen und Ordner. Suche, Rückverweise und Papierkorb stehen rechts.
+
+Hinweis: Der Slice `world` enthält auch die Karte mit Markierungen. Die Karte erscheint aber nicht auf dieser Seite, sondern auf der Startseite (siehe [../home/README.md](../home/README.md) und [KARTE.md](../../../../docs/KARTE.md)).
+
+## User Stories
+
+| ID | User Story | Status |
+|---|---|---|
+| WORLD-1 | Als Spielleiter möchte ich die Kampagne als Baum (Fraktionen, Ortschaften, Shops, Clans, Quests, NPCs, Partys, Spieler) sehen, damit ich die Welt überblicke. | umgesetzt |
+| WORLD-2 | Als Spielleiter möchte ich zu jedem Eintrag eine Markdown-Notiz mit Wiki-Links `[[Titel]]` schreiben, damit ich Wissen verknüpfe. | umgesetzt |
+| WORLD-3 | Als Spielleiter möchte ich über der Notiz einen Steckbrief bearbeiten, damit ich Grunddaten ohne Seitenwechsel ändere. | umgesetzt |
+| WORLD-4 | Als Spielleiter möchte ich neue Einträge nur mit einem Namen anlegen und per Drag and Drop verschieben, damit ich die Welt schnell aufbaue. | umgesetzt |
+| WORLD-5 | Als Spielleiter möchte ich für einen Shop oder Clan einen zufälligen NPC erzeugen, damit ich spontan Figuren habe. | umgesetzt |
+| WORLD-6 | Als Spielleiter möchte ich die Reihenfolge einer Questreihe festlegen und eine Indexnotiz schreiben, damit die Spieler den Ablauf nachlesen können. | umgesetzt |
+| WORLD-7 | Als Spielleiter möchte ich alle Notizen durchsuchen und Rückverweise sehen, damit ich Zusammenhänge finde. | umgesetzt |
+| WORLD-8 | Als Spielleiter möchte ich gelöschte eigene Notizen und Ordner 24 Stunden lang wiederherstellen, damit ein Fehler nicht zum Verlust führt. | umgesetzt |
+| WORLD-9 | Als Spielleiter möchte ich einen Clan als Kern-Clan in eine Fraktion zusammenführen, damit Fraktion und Clan eine Notiz teilen. | umgesetzt |
+| WORLD-10 | Als Spielleiter möchte ich Shops, NPCs, Clans und Quests direkt in der Welt-Ansicht löschen, damit ich nicht auf die Fachseite wechseln muss. | teilweise |
+
+WORLD-10 ist teilweise umgesetzt: Löschen gibt es im Baum nur für Fraktionen und Ortschaften (`isEditableEntry`). Für andere Einträge führt das Kontextmenü auf die Detailseite.
+
+## Bedienung
+
+Baum (links):
+
+- Die Auswahl **Welt** wählt die Kampagne. Die Auswahl bleibt nach dem Neuladen erhalten (`world.campaignId`).
+- Klick öffnet einen Eintrag. Strg+Klick (Cmd auf macOS) wählt mehrere Zeilen.
+- Rechtsklick öffnet das Kontextmenü. Je nach Eintrag: Notiz öffnen, Wiki-Link kopieren, Detailseite öffnen (NPC, Shop, Spieler), Questboard, Clan-Seite oder Spielerseite öffnen, neue Einträge anlegen, alles darunter aufklappen oder zusammenklappen, umbenennen, löschen.
+- Neue Einträge: Fraktion, Religion, Stadt, Dorf, anderer Ort, Shop, Clan, Quest. Ein Dialog fragt nach dem Namen. Der neue Eintrag öffnet sich im Bearbeiten-Modus.
+- Shop und Clan: **Neuer NPC hier (zufällig)** beziehungsweise **Neues Mitglied (zufälliger NPC)** erzeugt einen NPC über den Generator und speichert ihn sofort.
+- Gruppe "NPCs": **Neuer NPC im Generator** öffnet `/generator`.
+- Fraktion: **Neuer Ordner**, **Clan zusammenführen …** (Dialog) oder **Kern-Clan lösen**.
+- Questreihe: **Reihenfolge bearbeiten** (Dialog mit Drag and Drop oder Pfeilen ▲ ▼) und **Indexnotiz schreiben**.
+- Eigene Ordner: **Neue Notiz**, **Neuer Ordner**, **Umbenennen**, **In den Papierkorb**.
+- Mehrfachauswahl: Das Menü bietet nur **In den Papierkorb** für eigene Elemente und **Auswahl aufheben**. Einträge der Welt bleiben unverändert.
+- Tastenkürzel im Baum: F2 benennt um (eigene Elemente, Fraktionen und Ortschaften), Entf legt eigene Elemente in den Papierkorb, Esc hebt die Auswahl auf. Im Umbenennen-Feld: Enter speichert, Esc bricht ab.
+- Drag and Drop: Eigene Notizen und Ordner lassen sich in Ordner ziehen. Einträge der Welt lassen sich an einen neuen Platz ziehen (zum Beispiel NPC auf Shop oder Clan, Shop/Clan/Quest auf Ortschaft). Ein Eintrag mit Notizplatz, in das Textfeld gezogen, wird zum Wiki-Link `[[Name]]`.
+- Ein ✎ zeigt, dass ein Eintrag eine Notiz hat. ⛓ zeigt die Position in einer Questreihe.
+
+Notiz (Mitte):
+
+- **Bearbeiten** und **Lesen** wechseln den Modus. **Speichern** speichert. Strg+S speichert im Editor.
+- Der Editor ist der gemeinsame `MarkdownEditor` (Leiste, Kontextmenü, Tastenkürzel). Nach `[[` erscheinen Titelvorschläge. Ein Klick auf einen Wiki-Link öffnet die Notiz mit diesem Titel.
+- Die Leseansicht erscheint als Pergamentrolle.
+- Über der Notiz steht der Steckbrief des Eintrags. Text und Zahl speichern bei Enter oder beim Verlassen des Felds, eine Auswahl speichert sofort.
+- Eigene Notizen haben unten rechts die Auswahl **Typ**. **Neuer Typ ...** legt einen Typ an.
+- Inventare von Spielern und Partys zeigen statt einer Notiz das Inventar.
+- Ein Eintrag ohne Notiz bekommt die Notiz beim ersten Speichern.
+- Ungespeicherte Änderungen: Beim Wechsel der Notiz und beim Verlassen der Seite erscheint eine Warnung.
+
+Rechte Spalte:
+
+- **Suche** durchsucht Titel und Text aller Notizen des Benutzers, ab 2 Zeichen.
+- **Notiz hinzufügen**: Auswahllisten von oben nach unten (Ortschaft, Art, Shop-Typ, Shop, NPC; Clan; Quest; eigener Ordner). Der tiefste gewählte Eintrag bekommt die Notiz.
+- **Verweise auf diese Notiz** listet Notizen, die mit `[[Titel]]` auf die offene Notiz zeigen.
+- **Papierkorb** (aufklappbar): **Wiederherstellen** oder **Endgültig löschen**. Einträge laufen nach 24 Stunden ab.
+
+## Aufbau im Frontend
+
+| Datei | Schicht | Aufgabe |
+|---|---|---|
+| `comproot/routes.jsx` | Comproot | Route `/World` auf `WorldPage` |
+| `ui/WorldPage.jsx` | UI | Seite mit drei Spalten, Dialoge, Aktionen des Kontextmenüs |
+| `ui/WorldTreePanel.jsx` | UI | Baum, Kontextmenü, Tastenkürzel, Drag and Drop, Umbenennen |
+| `ui/WorldNotePanel.jsx` | UI | Notiz, Steckbrief, Notiztyp, Inventar |
+| `ui/EntitySummary.jsx` | UI | Steckbrief aus Feldliste des Backends |
+| `ui/NoteCascade.jsx`, `ui/NoteHitList.jsx`, `ui/TrashPanel.jsx` | UI | Notiz hinzufügen, Trefferlisten, Papierkorb |
+| `ui/QuestLineDialog.jsx`, `ui/ClanMergeDialog.jsx`, `ui/NameDialog.jsx` | UI | Dialoge |
+| `usecase/useWorldTree.js` | UseCase | Kampagnen, Baum der Kampagne, eigene Ordner, offene Zeilen |
+| `usecase/useWorldNote.js` | UseCase | Offene Notiz, Speichern, Rückverweise, Wiki-Links |
+| `usecase/useOwnNotes.js` | UseCase | Eigene Notizen und Ordner: anlegen, umbenennen, verschieben, Papierkorb |
+| `usecase/useWorldEntries.js` | UseCase | Einträge anlegen, umbenennen, löschen, verschieben, Zufalls-NPC, Kern-Clan |
+| `usecase/useQuestLines.js` | UseCase | Reihenfolge der Questreihe, Indexnotiz |
+| `usecase/useTreeSelection.js`, `usecase/useNoteSearch.js`, `usecase/useNotesTrash.js`, `usecase/useEntitySummary.js`, `usecase/useNoteKind.js` | UseCase | Mehrfachauswahl, Suche, Papierkorb, Steckbrief, Notiztyp |
+| `adapter/worldTreeConverter.js` | Adapter | Baum-ViewModel, Regeln für Verschieben (rein) |
+| `adapter/worldTreeMenu.js` | Adapter | Einträge des Kontextmenüs (reine Funktion) |
+| `adapter/noteTargetCascade.js`, `adapter/questLineIndex.js` | Adapter | Auswahlkette, Indexnotiz (rein) |
+| `framework/api/worldGateway.js` | Framework | HTTP-Aufrufe unter `/api/world`, `/api/campaigns`, Suche, Rückverweise |
+| `framework/api/locationGateway.js`, `framework/api/mapMarkerGateway.js` | Framework | Ortschaften und Kartenmarkierungen (verwendet von der Startseite) |
+| `ui/LocationMap.jsx`, `ui/MapView.jsx`, `usecase/useMapMarkers.js`, `usecase/useMapView.js`, `usecase/mapGeometry.js` | UI, UseCase | Karte (verwendet von der Startseite) |
+
+Die Seite verwendet ausserdem `slices/notes/framework/api/notesGateway.js` (eigene Notizen, Ordner, Papierkorb, Notiztypen) und `slices/generator/framework/api/generatorGateway.js` (Zufalls-NPC).
+
+## Backend und API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/campaigns` | Kampagnen für die Auswahl |
+| GET | `/api/world/campaigns/{campaignId}/tree` | Baum der Kampagne |
+| POST | `/api/world/campaigns/{campaignId}/entries` | Neuer Eintrag mit Namen |
+| PUT | `/api/world/campaigns/{campaignId}/entries/{type}/{id}/parent` | Eintrag verschieben (Drag and Drop) |
+| PUT | `/api/world/campaigns/{campaignId}/entries/{type}/{id}/name` | Fraktion oder Ortschaft umbenennen |
+| DELETE | `/api/world/campaigns/{campaignId}/entries/{type}/{id}` | Fraktion oder Ortschaft löschen |
+| PUT, DELETE | `/api/world/campaigns/{campaignId}/entries/faction/{factionId}/core-clan` | Clan zusammenführen, Kern-Clan lösen |
+| GET, PATCH | `/api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Steckbrief lesen, ändern |
+| PUT | `/api/world/campaigns/{campaignId}/quest-lines` | Reihenfolge einer Questreihe |
+| PUT | `/api/world/{type}/{id}/note` | Notiz eines Eintrags anlegen oder ändern |
+| GET | `/api/notes/search?q=` | Volltextsuche |
+| GET | `/api/notes/{id}/backlinks` | Rückverweise |
+| GET, PUT, PATCH | `/api/notes/{id}` | Notiz lesen, Inhalt oder Typ ändern, umbenennen |
+| GET | `/api/notes/by-title/{title}` | Wiki-Link auflösen |
+| POST | `/api/notes` | Eigene Notiz anlegen (auch Indexnotiz) |
+| PATCH | `/api/notes/{id}/folder` | Notiz verschieben |
+| GET | `/api/folders/tree` | Eigene Ordner |
+| POST, PATCH | `/api/folders`, `/api/folders/{id}`, `/api/folders/{id}/parent` | Ordner anlegen, umbenennen, verschieben |
+| GET, POST | `/api/notes-trash` | Papierkorb lesen, Elemente hineinlegen |
+| POST | `/api/notes-trash/{id}/restore` | Wiederherstellen |
+| DELETE | `/api/notes-trash/{id}` | Endgültig löschen |
+| GET, POST | `/api/categories` | Notiztypen |
+| POST | `/api/npc-generator/previews`, `/api/npc-generator/npcs` | Zufalls-NPC erzeugen und speichern |
+| GET | `/api/inventory-items` | Inventar von Spieler oder Party |
+
+Backend-Slice `world` (`slices/world`): `WorldController` mit `WorldTreeInteractor`, `WorldNoteInteractor`, `WorldEntryInteractor` (Regeln in `WorldMoveRule`), `EntitySummaryInteractor`, `QuestLineInteractor` (Regeln in `QuestLines`). Weitere Controller: `CampaignController`, `LocationController`, `MapMarkerController` (`MapMarkerInteractor`). Notizen kommen aus dem Slice `notes` (`NoteSearchInteractor`, `NotesTrashInteractor`, `WorldNotesNoteInteractor`, `WorldNotesFolderInteractor`, `WorldNotesCategoryInteractor`).
+
+Pfadkonvention und Details: [API.md](../../../../docs/API.md), Architektur: [ARCHITEKTUR.md](../../../../ARCHITEKTUR.md).
+
+## Daten
+
+- Welt: `campaign` (V3 Besitzer), `location`, `city`, `village` (V5 Besitzer, Namen je Besitzer eindeutig), `faction` und `site` (V15), `faction.kind` (V18), `faction.core_clan_id` (V19).
+- Einträge: `shop`, `npc_clan`, `quest`, `npc` mit `note_id` (V4), `npc.location_id` (V21), `quest.is_main_quest` (V15).
+- Spieler im Baum: `party.note_id`, `player_character.note_id`, `player_character.backstory_note_id` (V18).
+- Notizen: `worldnotes_note` (V4 `kind` FREE oder ENTITY), `worldnotes_folder` (V19 `faction_id`), `worldnotes_category`, `notes_trash_item` (V10).
+- Karte: `map_marker` (V16, V17, V20).
+
+Übersicht der Migrationen: [DATENBANK.md](../../../../docs/DATENBANK.md).
+
+## Tests
+
+- Backend: `WorldTreeInteractorTest`, `WorldEntryInteractorTest`, `QuestLinesTest`, `MapMarkerInteractorTest`, `NoteSearchInteractorTest`, `NotesTrashInteractorTest`.
+- Skripte: `backend/database/migration-test/run-trash-test.sh` (Papierkorb), `run-tenant-test.sh` (fremder Baum, fremde Notizen, Suche).
+- Frontend: keine. Die reinen Funktionen in `adapter/` haben keine Tests.
+
+## Offene Punkte
+
+- [API.md](../../../../docs/API.md) beschreibt nicht alle Endpunkte, die die Seite verwendet: Umbenennen und Löschen von Einträgen, Kern-Clan sowie die Typen FACTION, SITE, PARTY und PLAYER fehlen dort.
+- Umbenennen und Löschen im Baum gibt es nur für Fraktionen und Ortschaften. Shops, Clans, Quests und NPCs löscht der Spielleiter auf ihrer Fachseite.
+- Löschen einer Ortschaft löscht auch ihre Notiz und ihre Kartenmarkierungen (Hinweis im Bestätigungsdialog).
+- Bestätigungen und Eingaben verwenden `window.confirm` und `window.prompt` ([REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 4).
+- Verschieben mehrerer eigener Elemente sendet je Element einen eigenen Aufruf. Bei einem Fehler ist ein Teil verschoben (Annahme aus `useOwnNotes.js`, nicht getestet).
+- Die Karte liegt im Slice `world`, erscheint aber nur auf der Startseite. Unklar, ob das so bleiben soll.

@@ -1,0 +1,141 @@
+# Monster (`/monster`, `/monster/testsetup`)
+
+Die Slice hat zwei Seiten: das Monsterboard (`/monster`, Eintrag "Monster" in der Navigation) und eine Testseite für das Board-Layout (`/monster/testsetup`, ohne Eintrag in der Navigation).
+
+## Monsterboard (`/monster`)
+
+### Zweck
+
+Der Spielleiter durchsucht den gemeinsamen Monster-Katalog. Er filtert nach Buch, Herausforderungsgrad und Schlagwort und öffnet die Quellenseiten eines Monsters als PDF. Er legt neue Monster im Katalog an.
+
+### User Stories
+
+| ID | User Story | Status |
+|---|---|---|
+| MONSTER-1 | Als Spielleiter möchte ich alle Monster mit Herausforderungsgrad, Schlagworten und Shiftable sehen, damit ich passende Gegner finde. | umgesetzt |
+| MONSTER-2 | Als Spielleiter möchte ich nach Buch, Herausforderungsgrad und Schlagwort filtern, damit ich Begegnungen schnell plane. | umgesetzt |
+| MONSTER-3 | Als Spielleiter möchte ich nach Name, Herausforderungsgrad, Favorit oder Shiftable sortieren, damit wichtige Monster oben stehen. | umgesetzt |
+| MONSTER-4 | Als Spielleiter möchte ich die Quellenseiten eines Monsters im eigenen PDF des Quellbuchs öffnen, damit ich die Werte nicht im Buch suchen muss. | umgesetzt |
+| MONSTER-5 | Als Spielleiter möchte ich ein neues Monster mit Quelle, Seiten, Schlagwort und Beschreibung anlegen, damit der Katalog meine eigenen Gegner enthält. | teilweise |
+| MONSTER-6 | Als Spielleiter möchte ich ein Monster als Favorit markieren oder die Markierung entfernen, damit ich oft genutzte Monster finde. | teilweise |
+| MONSTER-7 | Als Spielleiter möchte ich nach dem Namen eines Monsters suchen, damit ich ein bekanntes Monster direkt finde. | offen |
+
+Hinweise zu den Stories:
+- MONSTER-5 "teilweise": Das neue Monster erscheint erst nach einem Neuladen der Seite (`MonsterBoardPage` übergibt kein `onCreated`).
+- MONSTER-6 "teilweise": Favorit lässt sich nur beim Anlegen setzen. Das Backend hat `PUT /api/monsters/{id}/favorite`, die Seite verwendet ihn nicht.
+- MONSTER-7: Das Backend kann `GET /api/monsters?name=...`. Die Seite hat kein Suchfeld.
+
+### Bedienung
+
+Formular (links oben):
+- Felder: Name, Herausforderungsgrad (Schritt 0.1), Schlagwort, Buch (Auswahl), Seite 1 bis 3, Shiftable, Favorit, Beschreibung.
+- "Erstellen" speichert das Monster. Unter dem Formular erscheint eine Erfolgs- oder Fehlermeldung. Danach ist das Formular leer.
+
+Filter (links unten):
+- "Buch", "Herausforderungsgrad", "Schlagwort": Auswahl aus den Werten im Katalog. Das Schlagwort passt auch als Teil eines längeren Schlagwort-Texts.
+- "Sortierung": A–Z, Z–A, HG aufsteigend, HG absteigend, Favoriten zuerst, Shiftable zuerst.
+- Ein gewähltes Monster, das der Filter ausblendet, verschwindet auch aus dem Detail.
+
+Liste (Mitte):
+- Spalten: Name, Herausforderungsgrad, Schlagworte, Shiftable.
+- Klick wählt ein Monster. Rechts öffnet sich das Detail.
+- Doppelklick hebt die Auswahl auf.
+- Beim Laden erscheint "Laden...", bei einem Fehler eine Meldung an Stelle der Liste.
+
+Detail (rechts):
+- Zeigt Schlagwort, Herausforderungsgrad, Quelle, Quellenseiten, Shiftable und Beschreibung.
+- "Seiten anzeigen" öffnet den PDF-Dialog.
+
+PDF-Dialog:
+- Zeigt das PDF des Quellbuchs im PDF-Viewer des Browsers auf der ersten Quellenseite.
+- Je Quellenseite gibt es einen Button, der auf diese Seite springt.
+- Fehlt die Datei, nennt der Dialog den Dateinamen (`<Quelle>.pdf`) und den Ordner im Backend.
+- Hat das Monster keine Quelle, erscheint "Das Monster hat keine Quelle."
+
+Tastenkürzel, Drag and Drop und Kontextmenü: keine.
+
+## Testseite Board-Layout (`/monster/testsetup`)
+
+### Zweck
+
+Die Seite zeigt, wie die Kern-Komponenten `BoardLayout`, `BoardForm`, `FilterPanel`, `EntityList` und `DetailPanel` zusammenarbeiten. Sie arbeitet nur mit 55 festen Beispiel-Monstern im Browser und spricht das Backend nicht an. Für das Spiel hat sie keinen Nutzen.
+
+### User Stories
+
+| ID | User Story | Status |
+|---|---|---|
+| MONSTER-8 | Als Entwickler des Tools möchte ich die generischen Board-Komponenten mit Beispieldaten sehen, damit ich das Layout ohne Backend prüfen kann. | umgesetzt |
+| MONSTER-9 | Als Entwickler des Tools möchte ich auf der Testseite Einträge anlegen, filtern und auswählen, damit ich das Zusammenspiel von Formular, Filter, Liste und Detail teste. | umgesetzt |
+| MONSTER-10 | Als Entwickler des Tools möchte ich, dass Testdaten nach dem Neuladen wieder im Ausgangszustand sind, damit kein Test Daten in der Datenbank hinterlässt. | umgesetzt |
+| MONSTER-11 | Als Spielleiter möchte ich die Testseite nicht in der Navigation sehen, damit ich sie nicht mit dem echten Monsterboard verwechsle. | umgesetzt |
+
+### Bedienung
+
+- Formular: Name, HG, Typ (Humanoid, Drache, Untot). Ein neuer Eintrag kommt nur in den Speicher des Browsers.
+- Filter: Typ und HG. Die Filterwerte sind fest (Typ: drei Werte, HG: 1, 2, 10) und decken nicht alle Beispieldaten ab.
+- Liste: Klick wählt, Doppelklick hebt die Auswahl auf.
+- Detail: Name, Herausforderungsgrad, Typ.
+- Die Seite ist nur über die direkte Adresse erreichbar.
+
+## Aufbau im Frontend
+
+| Datei | Schicht | Aufgabe |
+|---|---|---|
+| `comproot/routes.jsx` | Comproot | Routen `/monster` und `/monster/testsetup` |
+| `framework/api/monsterGateway.js` | Framework | HTTP-Aufrufe für Monster, Filterwerte, Quellbücher (PDF als Blob) |
+| `adapter/monsterConverter.js` | Adapter | Formular zu Request, Seitenliste, Anzeige Shiftable |
+| `usecase/useMonsterBoard.js` | UseCase | Laden, Filter, Auswahl, Fehlertext |
+| `usecase/monsterFilter.js` | UseCase | Reiner Filter und Sortierung |
+| `usecase/useMonsterLookups.js` | UseCase | Bücher, Herausforderungsgrade, Schlagworte |
+| `usecase/useMonsterForm.js` | UseCase | Formularzustand und Anlegen |
+| `usecase/usePdfViewer.js` | UseCase | Welches Monster im PDF-Dialog steht |
+| `usecase/useSourceBookPdf.js` | UseCase | PDF laden, Objekt-URL, fehlende Datei erkennen (404) |
+| `usecase/useTestBoard.js`, `testBoardData.js` | UseCase | Zustand und Beispieldaten der Testseite |
+| `ui/MonsterBoardPage.jsx` | UI | Seite Monsterboard |
+| `ui/MonsterForm.jsx`, `MonsterFilterPanel.jsx`, `MonsterList.jsx`, `MonsterDetail.jsx` | UI | Bereiche des Boards |
+| `ui/PdfViewer.jsx` | UI | PDF-Dialog |
+| `ui/TestBoardPage.jsx` | UI | Testseite |
+
+## Backend und API
+
+Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/monster/`. Interactor: `MonsterInteractor`. Port `SourceBookStorage` mit Adapter `FileSystemSourceBookStorage` (Ordner `app.source-books.directory`, Standard `./data/source-books`, Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`).
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/monsters` | Alle Monster |
+| POST | `/api/monsters` | Monster anlegen (201) |
+| GET | `/api/monsters/books` | Bücher aus dem Katalog |
+| GET | `/api/monsters/challenge-ratings` | Herausforderungsgrade aus dem Katalog |
+| GET | `/api/monsters/keywords` | Schlagworte (Spalte mit Komma getrennt, einzeln geliefert) |
+| GET | `/api/monsters/source-books` | `{ books, location }`: vorhandene PDFs und Ordner |
+| GET | `/api/monsters/source-books/{name}` | PDF eines Quellbuchs; fehlt die Datei: 404 |
+
+Nicht verwendet: `GET /api/monsters?name=`, `/by-keyword/{keyword}`, `/by-challenge-rating/{cr}`, `PUT /{id}/favorite`.
+
+Die Testseite verwendet kein Backend.
+
+Siehe [API.md](../../../../docs/API.md), Abschnitt "Quellbuecher (Monster)".
+
+## Daten
+
+- Tabelle `monster` (Baseline V1). Keine eigene Migration ändert die Tabelle.
+- V5: Der Katalog ist für alle Benutzer gemeinsam und hat kein `owner_id`.
+- Die PDF-Dateien liegen nicht in der Datenbank, sondern im Dateisystem des Backends. Dateiname = Name der Quelle + `.pdf`.
+
+Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
+
+## Tests
+
+- Backend: keine Unit-Tests für `MonsterInteractor`, `SourceBookController` oder `FileSystemSourceBookStorage`.
+- `backend/database/migration-test/run-migration-test.sh`: ruft alle GET-Endpunkte ohne Pfadvariable auf (dazu gehören `/api/monsters` und `/api/monsters/source-books`).
+- Frontend: keine.
+
+## Offene Punkte
+
+- Nach "Erstellen" lädt die Liste nicht neu.
+- Kein Suchfeld, obwohl das Backend die Namenssuche kann.
+- Favorit lässt sich nach dem Anlegen nicht ändern.
+- `isShiftable` und `isFavorite` sind Zahlen (0/1), keine Wahrheitswerte.
+- Keine Ändern- und Löschfunktion.
+- `getKeywords`, `getChallengeRatings` und `getBooks` laden den ganzen Katalog.
+- Die Testseite gehört fachlich nicht zur Monster-Slice. Sie ist ein Beispiel für die Kern-Komponenten.

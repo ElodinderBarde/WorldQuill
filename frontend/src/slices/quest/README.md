@@ -1,0 +1,116 @@
+# Questboard (`/quests`)
+
+## Zweck
+
+Der Spielleiter verwaltet alle Quests seiner Welt in einer Tabelle. Er legt Quests an, markiert bis zu zwei Quests als aktiv, schliesst Quests ab, öffnet sie wieder und entfernt sie. Die aktiven Quests erscheinen auf der Startseite.
+
+## User Stories
+
+| ID | User Story | Status |
+|---|---|---|
+| QUEST-1 | Als Spielleiter möchte ich alle Quests mit Status, Gruppe, Belohnung, Beschreibung und Ort in einer Tabelle sehen, damit ich den Stand der Kampagne kenne. | umgesetzt |
+| QUEST-2 | Als Spielleiter möchte ich eine Quest mit Ort, Belohnung, Status, Notiz und vorheriger Quest anlegen, damit ich Questreihen plane. | teilweise |
+| QUEST-3 | Als Spielleiter möchte ich höchstens zwei Quests als aktiv markieren, damit die Startseite nur die laufenden Quests zeigt. | teilweise |
+| QUEST-4 | Als Spielleiter möchte ich eine Quest abschliessen und per Doppelklick wieder öffnen, damit ich Fehler korrigieren kann. | umgesetzt |
+| QUEST-5 | Als Spielleiter möchte ich die Notiz einer Quest in einem Dialog bearbeiten, damit ich den Verlauf festhalte. | umgesetzt |
+| QUEST-6 | Als Spielleiter möchte ich eine Quest mit ihrer Notiz entfernen, ohne die folgende Quest einer Reihe zu verlieren, damit ich alte Quests aufräume. | umgesetzt |
+| QUEST-7 | Als Spielleiter möchte ich nach Name, Reihe, Gruppe, Ort und Status filtern, damit ich bestimmte Quests schnell finde. | umgesetzt |
+| QUEST-8 | Als Spielleiter möchte ich eine Quest als Hauptquest markieren, damit ich die Hauptgeschichte von Nebenquests trenne. | offen |
+
+Hinweise zu den Stories:
+- QUEST-2 "teilweise": Die neue Quest erscheint erst nach einem Neuladen der Seite in der Tabelle. Das Formular setzt die Kampagne fest auf 1 (`DEFAULT_CAMPAIGN_ID`, auch im Backend).
+- QUEST-3 "teilweise": Die Grenze von zwei aktiven Quests prüft nur das Frontend (`MAX_ACTIVE_QUESTS`), und nur über die gefilterte Liste. Das Formular "Neue Quest" und das Backend prüfen sie nicht.
+- QUEST-8: Die Spalte `quest.is_main_quest` existiert seit V15. `QuestDto` und das Questboard verwenden sie nicht.
+
+## Bedienung
+
+Formular "Neue Quest erstellen" (links):
+- Felder: Questname, Vorherige Quest (Auswahl), Questgruppe, Beschreibung, Ortschaft (Städte, Trennlinie, Dörfer), Status (Offen/Abgeschlossen), Item, Gold, Aktiv, Notizen.
+- "Speichern" legt die Quest an. Eine Meldung bestätigt das Ergebnis. Danach ist das Formular leer.
+- Das Formular prüft keine Pflichtfelder.
+
+Filter "Questfilter" (oben):
+- "Name": Auswahl aus den Questnamen.
+- "Reihe": Checkbox, zeigt nur Quests mit vorheriger Quest.
+- "Gruppe": Freitext, Teil des Gruppennamens, ohne Gross-/Kleinschreibung.
+- "Ort": Auswahl aus den Orten der Quests.
+- "Status": Offen oder Abgeschlossen.
+
+Tabelle (rechts):
+- "Status": Button "Abschließen" bei offenen Quests. Bei abgeschlossenen Quests öffnet ein Doppelklick auf "Abgeschlossen" die Quest wieder.
+- "Aktiv": Checkbox bei offenen Quests. Sind schon zwei Quests aktiv, ist die Checkbox der anderen Quests gesperrt.
+- "Reihe": zeigt die Nummer (Id) der vorherigen Quest, zum Beispiel `#12`.
+- "Notizen": Button öffnet den Notiz-Dialog. "Speichern" speichert und schliesst, "Schließen" schliesst ohne Speichern. Danach lädt die Tabelle neu.
+- "✕": entfernt die Quest nach einer Rückfrage endgültig, mit Notiz und NPC-Verknüpfungen.
+- Nach jeder Aktion lädt die Tabelle neu.
+
+Tastenkürzel, Drag and Drop und Kontextmenü: keine. Die Reihenfolge einer Questreihe ändert der Spielleiter in der World-Ansicht (`PUT /api/world/campaigns/{id}/quest-lines`), nicht hier.
+
+## Aufbau im Frontend
+
+| Datei | Schicht | Aufgabe |
+|---|---|---|
+| `comproot/routes.jsx` | Comproot | Route `/quests` |
+| `framework/api/questGateway.js` | Framework | HTTP-Aufrufe für Quests |
+| `adapter/questConverter.js` | Adapter | Zugriffe auf QuestDto, Status, Filteroptionen |
+| `usecase/useQuestBoard.js` | UseCase | Laden, Filter, Aktionen, Notiz-Dialog |
+| `usecase/questFilter.js` | UseCase | Reiner Filter, Regel "höchstens zwei aktive Quests" |
+| `usecase/useQuestCreate.js` | UseCase | Formularzustand und Anlegen |
+| `usecase/useQuestNotes.js` | UseCase | Notiz für Questboard und Startseite |
+| `usecase/useActiveQuests.js` | UseCase | Aktive Quests für die Startseite |
+| `ui/QuestBoardPage.jsx` | UI | Seite und Notiz-Dialog |
+| `ui/QuestCreateForm.jsx` | UI | Formular |
+| `ui/QuestFilterPanel.jsx` | UI | Filter |
+| `ui/QuestList.jsx` | UI | Tabelle mit Aktionen |
+| `ui/ActiveQuestPanel.jsx`, `ui/ActiveQuestNotes.jsx` | UI | Bausteine der Startseite (nicht Teil dieser Seite) |
+
+Fremde Slices: `world` (`useLocations` für die Ortschaften).
+
+## Backend und API
+
+Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/quest/`. Interactor: `QuestInteractor`. `QuestController` nutzt für `GET /{id}` und `/random` den generischen `LookupInteractor`.
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/quests` | Alle Quests (QuestDto) für Tabelle, Filter und Auswahl "Vorherige Quest" |
+| POST | `/api/quests` | Quest anlegen (QuestCreateDTO) |
+| PUT | `/api/quests/{id}/notes` | Notiz speichern |
+| PUT | `/api/quests/{id}/active` | Body `{ active }` |
+| PUT | `/api/quests/{id}/complete` | Status "abgeschlossen" |
+| PUT | `/api/quests/{id}/reopen` | Status "offen" |
+| DELETE | `/api/quests/{id}` | Quest mit NPC-Verknüpfungen und Notiz entfernen (204) |
+| GET | `/api/locations` | Städte und Dörfer für das Formular (Slice `world`) |
+| GET | `/api/quests/active` | Aktive Quests (nur Startseite) |
+
+Nicht verwendet: `GET /api/quests/{id}`, `/api/quests/random`, `/api/quest-npcs` (`QuestNpcController`).
+
+Siehe [API.md](../../../../docs/API.md), Abschnitt "Quests".
+
+## Daten
+
+- Tabellen: `quest`, `quest_npc` (NPCs einer Quest), Notiz in `worldnotes_note`.
+- V4: `quest.note_id` statt Spalte `notes`.
+- V5: `quest.owner_id` (jeder Benutzer sieht nur seine Quests).
+- V6: `quest.questlocation` verweist auf `location.id`.
+- V7: `quest_npc.owner_id`.
+- V15: `quest.is_main_quest` (im Questboard ungenutzt).
+- `quest.previous_quest_id` bildet die Questreihe (siehe World-Ansicht in API.md).
+
+Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
+
+## Tests
+
+- Backend: kein Unit-Test für `QuestInteractor`. `backend/src/test/java/ch/Elodin/RealmQuill/slices/world/usecase/QuestLinesTest.java` testet die Questreihen im World-Slice, nicht diese Seite.
+- `backend/database/migration-test/run-migration-test.sh`: ruft alle GET-Endpunkte ohne Pfadvariable auf (`/api/quests`, `/api/quests/active`).
+- Frontend: keine.
+
+## Offene Punkte
+
+- Nach "Speichern" im Formular laden weder Tabelle noch Auswahl "Vorherige Quest" neu.
+- Die Grenze von zwei aktiven Quests gilt nur im Frontend.
+- Kampagne fest auf 1 in Frontend und Backend. Bei mehreren Kampagnen ist die Zuordnung falsch.
+- Die Spalte "Reihe" zeigt die Id der vorherigen Quest, nicht ihren Namen.
+- Ein Ändern der Questdaten (ausser Notiz, Status, Aktiv) ist auf dieser Seite nicht möglich. Die World-Ansicht bietet dafür den Steckbrief.
+- `QuestCreateDTO` enthält ungenutzte Felder (`questLocation`, `campaign` als Entity). Ein leerer Ort kommt als `""` an das Feld `int questlocationId`; das Verhalten hängt von der Jackson-Konfiguration ab und ist ungeprüft.
+- Altnamen im Modell (`QuestName`, `price_gold`), siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 5.
+- Meldungen verwenden `alert` und `confirm` (REFACTORING.md, Punkt 4).

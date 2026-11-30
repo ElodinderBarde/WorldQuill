@@ -1,405 +1,234 @@
-#  DnD Tool – Webbasiertes Spielleiter-Tool
+# RealmQuill – DnD-Tool für Spielleiter
 
-Dies ist die frühe Ausarbeitung eines webbasierten Spielleiter-Tools zur Verwaltung und Erschaffung 
-einer lebendigen DnD-Spielwelt.  
-Der Prototyp dieses Werkes ward ursprünglich unter [DnD-WebUI](https://github.com/ElodinderBarde/DnD-WebUI) geboren und wird nun
-als **eigenständige Spring Boot Applikation** weitergeführt, um sich von XAMPP zu lösen und 
-ein modular aufgebautes Backend zu etablieren. Zudem soll diese im Späteren Verlauf eine 
-Multiuserapplikation werden, mit eigenem Zugang und Db damit diese nicht mehr lokal laufen muss.
+RealmQuill ist ein webbasiertes Werkzeug für Spielleiter von Dungeons & Dragons (5e).
+Der Spielleiter verwaltet damit seine Kampagne: Ortschaften, Fraktionen, Clans, NPCs, Shops, Items, Monster,
+Quests, Spielercharaktere, Ruf und Notizen. Während der Sitzung unterstützt das Tool den Kampf, die Karte der
+Ortschaft und einen Chat mit den Spielern.
 
----
+Das Projekt ist aus dem PHP-Prototyp [DnD-WebUI](https://github.com/ElodinderBarde/DnD-WebUI) entstanden.
+Es läuft heute als Spring-Boot-Backend mit React-Frontend. Ziel ist ein Online-Server mit mehreren Benutzern:
+Jeder Benutzer sieht nur seine eigene Welt.
 
-##  Projektübersicht
+## Inhalt
 
-Das Tool unterstützt die digitale Verwaltung einer lebendigen DnD-Spielwelt:  
-Charaktere (NPCs/Spieler), Shops, Items, Clans, Quests, Rufsysteme u.v.m.  
-Der Fokus liegt auf **Wartbarkeit**, **Modularität** und klar dokumentierten Schnittstellen.
+- [Funktionen](#funktionen)
+- [Seiten](#seiten)
+- [User Stories (Übersicht)](#user-stories-übersicht)
+- [Technik](#technik)
+- [Architektur](#architektur)
+- [Projektstruktur](#projektstruktur)
+- [Einrichtung](#einrichtung)
+- [Konfiguration](#konfiguration)
+- [Datenbank](#datenbank)
+- [Tests](#tests)
+- [Weitere Dokumentation](#weitere-dokumentation)
+- [Rechtlicher Hinweis](#rechtlicher-hinweis)
 
----
+## Funktionen
 
-## Im Rahmen des Moduls 295 wird die Seite Shops in den Fokus gelegt
+- **Startseite mit zwei Modi:** Im Modus Rollenspiel zeigt die Startseite die gewählte Ortschaft mit Karte,
+  Markierungen, Shops, NPCs und Quests. Im Modus Kampf führt der Spielleiter Initiative, Trefferpunkte und Runden.
+- **Welt:** Eine Ansicht nach dem Vorbild von Obsidian. Ein Baum zeigt die ganze Kampagne (Ortschaften nach
+  Fraktion, Clans, NPCs, Quests) und die eigenen Notizen. Der Markdown-Editor unterstützt Wiki-Links `[[Titel]]`,
+  Hinweisboxen und eine Leseansicht als Pergament. Gelöschte Notizen liegen 24 Stunden im Papierkorb.
+- **NPCs:** Liste mit Filtern und Paging, bearbeitbare Detailseite (Aussehen, Persönlichkeit, Werte,
+  Aufenthaltsort, Arbeitsplatz).
+- **Generator:** Erzeugt zufällige NPCs mit Familie und Stammbaum. Feste Werte bleiben erhalten.
+- **Shops und Items:** Shops je Ortschaft mit Sortiment, Mitarbeitern und Kunden; Item-Katalog.
+- **Monster:** Monsterliste mit Werten.
+- **Clans und Fraktionen:** Clans mit Rollen und Mitgliedern, Fraktionen als politische Einheiten.
+- **Quests:** Questboard mit Hauptquest, Questreihen und Status.
+- **Spieler:** Import von Charakterbögen (PDF von D&D Beyond oder Link), Partys, Geldbörse, Inventar.
+- **Ruf:** Ruf der Gruppe und der Spieler bei Clans und Fraktionen (Skala -1000 bis 1000), Ausbreitung über
+  Beziehungen, Verlauf, Beziehungsgraph.
+- **Chat:** Die Spieler treten mit dem Handy über einen Code bei (ohne Konto). Der Spielleiter schreibt an alle
+  oder an einzelne Spieler. Eine native Android-App für Spieler existiert als eigenes Projekt (`RealmQuillChat`).
+- **Themes:** Farben und Hintergrund sind zentral einstellbar. Eigene Themes speichert das Backend je Benutzer.
+- **Anmeldung:** JWT-Anmeldung; mit `AUTH_ENABLED=false` lokal abschaltbar.
 
-### Anforderungsanalyse
+## Seiten
 
-Im Rahmen dieser Anforderungsanalayse werden die Erwartungen an das DnD_Tool-Backend erfasst. 
-Die Anforderungen orientieren sich an den typischen Aufgaben Nutzer:innen in Form von User Stories, 
-einem Use-Case-Diagramm sowie konkreten funktionalen Anforderungen dokumentiert. 
-Ziel ist es, die zentralen Interaktionen mit dem System nachvollziehbar und  technisch 
-umsetzbar zu beschreiben
+Jede Seite hat eine eigene README mit Zweck, User Stories, Bedienung, Aufbau, API, Daten, Tests und offenen Punkten.
 
+| Seite | Pfad | Navigation | README |
+|---|---|---|---|
+| Startseite (Rollenspiel und Kampf) | `/` | Home | [home](frontend/src/slices/home/README.md) |
+| Generator | `/generator` | Generator | [generator](frontend/src/slices/generator/README.md) |
+| Clans | `/clan` | Clan | [clan](frontend/src/slices/clan/README.md) |
+| Monster | `/monster`, `/monster/testsetup` | Monster | [monster](frontend/src/slices/monster/README.md) |
+| Shops und Shop-Detail | `/shops`, `/shops/:shopId` | Shops | [shop](frontend/src/slices/shop/README.md) |
+| Spieler und Charakter-Detail | `/players`, `/players/:characterId` | Players | [players](frontend/src/slices/players/README.md) |
+| Ruf | `/reputation` | Ruf | [reputation](frontend/src/slices/reputation/README.md) |
+| Questboard | `/quests` | Questboard | [quest](frontend/src/slices/quest/README.md) |
+| NPC-Liste, NPC-Detail, NPC anlegen | `/NpcBoard`, `/npc/:npcId`, `/npc/create` | NPC's | [npc](frontend/src/slices/npc/README.md) |
+| Itemboard | `/itemboard` | Itemboard | [item](frontend/src/slices/item/README.md) |
+| Welt | `/World` | Welt | [world](frontend/src/slices/world/README.md) |
+| Chat-Verwaltung (Spielleiter) | `/chat-manager` | Chat | [chat](frontend/src/slices/chat/README.md) |
+| Chat (Spieler, ohne Anmeldung) | `/chat` | keine | [chat](frontend/src/slices/chat/README.md) |
+| Notizen | `/notes` | keine | [notes](frontend/src/slices/notes/README.md) |
+| Anmeldung | `/login` | keine | [auth](frontend/src/slices/auth/README.md) |
+| Einstellungen und Themes | kein Pfad, Zahnrad in der Navbar | Zahnrad | [settings](frontend/src/core/ui/settings/README.md) |
+| Fehlerseite | alle unbekannten Pfade | keine | [error](frontend/src/slices/error/README.md) |
 
+## User Stories (Übersicht)
 
-### User Stories
+Die einzelnen User Stories mit Status (umgesetzt, teilweise, offen) stehen in der README der jeweiligen Seite.
+Die ID zeigt die Seite: zum Beispiel `NPC-3` steht in der NPC-README. Diese Übersicht fasst sie zu Epics zusammen.
 
-- **User Story 1**: [Shop erstellen ](https://github.com/ElodinderBarde/dnd_tool/issues/1)
-- **User Story 2**: [Shop Item darstellen](https://github.com/ElodinderBarde/dnd_tool/issues/2)
-- **User Story 3**: [Item hinzufügen oder löschen](https://github.com/ElodinderBarde/dnd_tool/issues/3)
+| Epic | Als Spielleiter möchte ich ... | Seiten |
+|---|---|---|
+| Kampagne vorbereiten | ... Ortschaften, Fraktionen, Clans, NPCs und Shops anlegen und verknüpfen, damit meine Welt zusammenhängt. | Welt, NPC, Clan, Shops |
+| Wissen festhalten | ... alle Notizen an einem Ort schreiben, verlinken und wiederfinden, damit ich in der Sitzung nichts suche. | Welt, Notizen |
+| Spontan improvisieren | ... auf Knopfdruck einen NPC mit Familie erzeugen, damit ich auf unerwartete Fragen der Spieler reagieren kann. | Generator, Welt |
+| Sitzung leiten | ... die aktuelle Ortschaft mit Karte, Shops, NPCs und Quests auf einer Seite sehen, damit ich schnell antworte. | Startseite |
+| Kampf führen | ... Initiative, Trefferpunkte und Runden verwalten, damit der Kampf flüssig läuft. | Startseite (Kampf), Monster, Spieler |
+| Spieler verwalten | ... Charakterbögen importieren und Geld und Inventar führen, damit ich den Stand der Gruppe kenne. | Spieler |
+| Folgen zeigen | ... den Ruf der Gruppe bei Clans und Fraktionen ändern und die Ausbreitung sehen, damit Handlungen Folgen haben. | Ruf |
+| Handel abbilden | ... Shops mit Sortiment und Preisen führen, damit Einkäufe nachvollziehbar sind. | Shops, Itemboard |
+| Geheim kommunizieren | ... einzelnen Spielern private Nachrichten auf das Handy senden, damit Geheimnisse geheim bleiben. | Chat |
+| Mehrere Benutzer | ... mich anmelden und nur meine eigene Welt sehen, damit das Tool auf einem Server laufen kann. | Anmeldung, alle |
+| Aussehen anpassen | ... Farben und Hintergrund einstellen und speichern, damit das Tool zu meiner Kampagne passt. | Einstellungen |
 
+## Technik
 
+| Ebene | Technologie |
+|---|---|
+| Backend | Java 21, Spring Boot 3.4, Spring Security mit JWT (jjwt), Spring Data JPA, Lombok, MapStruct |
+| Datenbank | MySQL 8.4, Schema `worldquill`, Migrationen mit Flyway |
+| API | REST mit JSON unter `/api/...`, Server-Sent Events für den Chat, OpenAPI mit springdoc |
+| Import | Apache PDFBox (Charakterbögen) |
+| Frontend | React 19, Vite 6, React Router 7, Tailwind CSS 4, shadcn/Radix, GridStack, react-markdown mit remark-gfm |
 
+## Architektur
 
-### Use-Case
+Backend und Frontend sind getrennte Anwendungen. Die einzige Kopplung ist der HTTP-Vertrag (Pfade und JSON).
+Beide folgen Clean Architecture mit vertikalen Slices je Fachbereich und einem gemeinsamen Kern:
 
-Das Use-Case-Diagramm zeigt die Interaktion mit der Datenbank. Im ersten schritt sollten über 
-die Itempage items erstellt werden, die im Anschluss einem erstellten Shop hinzugefügt werden.
-Es soll ebenfalls dargestellt werden, dass beide Vorgänge unabhängig voneinander funktionieren.. 
+- Schichten je Slice: Entity, UseCase, Adapter, Framework, Comproot.
+- Abhängigkeitsregel: Framework -> Adapter -> UseCase -> Entity. Eine innere Schicht kennt keine äussere Schicht.
+- Backend: Ein Controller ruft nur Interactors auf. Ein Interactor hängt nur von Gateway-Schnittstellen ab.
+- Frontend: Nur `core/framework/http/apiClient.js` und die Gateways in `slices/*/framework/api` rufen das Backend auf.
 
-
-
-![Use Case Diagramm](Dokumente/Bilder/Dokumente/UseCaseDiagramm.png)
-
-
-### Kernaufgaben
-Die nachfolgende Liste dokumentiert die zentralen funktionalen Anforderungen der ShopSeite und ShopDetailSeite. Diese Anforderungen definieren, welche konkreten Fähigkeiten das System bieten muss, um die in den User Stories beschriebenen Anwendungsfälle abzudecken.
-
-| ID | Funktionale Anforderungen                                                                       |
-|:--:|:------------------------------------------------------------------------------------------------|
-| F1 | Die Anwendung soll es ermöglichen, ein Geschäft zu erstellen und dieses an einen Ort zu binden. |
-| F2 | Die Anwendung soll alle gespeicherten Geschäfte darstellen können.                              |
-| F3 | Die Anwendung soll es erlauben, Geschäfte nach Ortschaft und Typ zu filtern                     |
-| F4 | Die Anwendung soll einzelne Geschäfte anhand ihrer ID abrufen.                                  |
-| F5 | Die Anwendung soll es ermöglichen, ein bestehendes Geschäft zu bearbeiten.   (Notizen, Items)   |
-| F6 | Die Anwendung soll es ermöglichen, ein Item, welches an eine ID geknüpft wurde zu löschen.      |
-| F7 | Die Anwendung soll anhand der Presets oder einzeln Items hinzufügen können.                     |
-| F8 | Die REST-API soll im JSON-Format kommunizieren.                                                 |
-
-
-
-
-### Klassendiagramm
-
-Aufgrund der Komplexität und Verwebung der Klassen in der gesammten Anwendung, 
-verwende ich hier nebst der Zugehörigen Klassen ein vereinfachtes Relationsmodell,
-damit viele Redundanzen verhindert werden können. 
-
-
-
-
-Im untenstehenden Klassendiagram sind neun Gruppen dargelegt.
-
-|    Klasse    | Kurzbeschrieb der Klasse in Relation zur DB Tabelle                                                                                                                                 |
-|:------------:|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|     City     | Alle hinterlegten Städte werden in dieser Tabellenklasse hinterlegt. diese werden in Zukunft auf der WorldPage bearbeitbar sein.                                                    |
-|   Village    | Alle hinterlegten Dörfer werden in dieser Tabellenklasse hinterlegt. diese werden in Zukunft auf der WorldPage bearbeitbar sein.                                                    |
-|   Location   | Diese Klasse ist eine Zwischentabelle, die die Location als LocationID aus CityID und VillageID zusammenfässt.                                                                      |
-|   ShopType   | Eine Zwischentabelle die die Typen der Geschäfte zusammenfässt, diese soll erweiterbar sein, wurde jedoch noch nicht implementiert.                                                 |
-|     Shop     | Diese Tabellenklasse ist der Mittelpunkt der Seite. Auf dieser Tabelle werden die Namen, der Typ, die Ortschaft und die Notizen gespeichert                                         |
-|   ShopItem   | Eine Zwischentabellenklasse, die die auf den Shop hinterlegte Items zusammenfässt. hier könnte auch ein Spezialpreeis hinterlegt werden, wurde jedoch noch nicht implementiert.     |
-|     Item     | Eine Tabellenklasse die der Mittelpunkt der ItemPage ist. auf dieser Liste werden alle Items hinterlegt, sowie Preise, Seltenheiten Ressource und weitere Informationen hinterlegt. | 
-| ShopRelation | Eine Zwischentabellenklasse die die Relation von NPC zu Geschäften speichert.                                                                                                       |
-| ShopEmployee | Eine Tabellenklasse, die verschiedene Anstellungspositionen sammelt.                                                                                                                |
-| ShopCustomer | Eine Tabellenklasse, die verschiedene Kundenpositionen sammelt.                                                                                                                     |
-
-
-
-![Klassendiagramm](/Dokumente/Bilder/Dokumente/Klassendiagramm1.png)
-
-
-Zur besseren Lesbarkeit wurden alle Abhängigkeiten als «uses»-Beziehungen gekennzeichnet. 
-Die Pfeile geben jeweils an, welche Klasse eine andere verwendet.
-Das Diagramm bietet damit eine übersichtliche Darstellung der Klassenstruktur und erleichtert 
-das Verständnis für den Aufbau und die Verantwortlichkeiten innerhalb der Anwendung.
-![Klassendiagramm](/Dokumente/Bilder/Dokumente/classDiagrammVereinfacht.png)
-
-
-
-
-## REST-Schnittstellen
-Die entwickelte Applikation stellt eine REST-API zur Verfügung,
-über die alle relevanten Operationen durchgeführt werden können.
-Diese Schnittstellen bilden die zentrale Interaktionsebene für das Frontend sowie potenzielle
-Drittanwendungen.
-Darunter fallen `ShopController`, `ItemController`, `ShopItemController`, `ShopTypeController`, `ShopEmployeeController`
-`ShopRelationsController`, `LocationController`, `CityController`, `VillageController` und `ShopCustomerController`
-
-Der Übersicht und Erweitbarkeitswegen wurden diese Aufgeteilt. Um Redundanzen zu vermeiden lege ich hier den Fokus auf
-`ShopController`, `ShopItemController` und `ItemController`
-
-### Unterstützte Endpunkte
-|     Controller     | Methode  | Pfad                     | Beschreibung                                                       |
-|:------------------:|:--------:|:-------------------------|:-------------------------------------------------------------------|
-|   ShopController   |  `GET`   | "/api/shops"             | Gibt alle verfügbaren Shops zurück                                 |
-|   ShopController   |  `GET`   | "/{id}"                  | Gibt den verfügbaren Shop mit der angegeben ID zurück              |
-|   ShopController   |  `PUT`   | "/{id}"                  | Aktualisiert die Shopnotizen                                       | 
-|   ShopController   |  `POST`  |                          | Erlaubt es über den DTO und Serviceklasse Shops zu erstellen       |
-|   ShopController   | `DELETE` | "/{id}"                  | Ermöglicht das Löschen eines Geschäfts                             |
-|   ShopController   |  `GET`   | "/{shopId}/employees"    | Gibt alle an ShopId gebundenen Mitarbeiter zurück                  |
-|   ShopController   |  `GET`   | "/{shopId}/customers"    | Gibt alle an ShopId gebundenen Kunden zurück                       |
-| ShopItemController |  `GET`   | "/api/shopItems"         | Gibt alle Items zurück, die an ein geschäft verbunden sind         |
-| ShopItemController |  `GET`   | "/shop/{ShopId}"         | Gibt alle Items zurück die an den Shop gebunden sind               |
-| ShopItemController |  `POST`  | "/addItems"              | Erlaubt es ein Item an einen Shop hinzuzufügen                     |
-| ShopItemController |  `PUT`   | "/{shopItemId}/quantity" | Erlaubt es die hinterlegte Itemmenge anzupassen                    |
-|   ItemController   |  `GET`   | "/api/items"             | Gibt alle hinterlegten Items zurück                                |
-|   ItemController   |  `GET`   | "/resources"             | Gibt alle hinterlegten Ressourcen zurück                           |
-|   ItemController   |  `POST`  |                          | Erlaubt es über den DTO un der Serviceklasse ein Item zu erstellen |
-
-
-- **CORS-Konfiguration**: Um Cross-Origin-Anfragen vom Frontend (z. B. `http://localhost:5173`) 
-- zu ermöglichen, wurde die API gezielt für bestimmte Ursprünge freigegeben. Dies geschieht in der 
-- `WebConfig`-Klasse, welche `WebMvcConfigurer` implementiert und die Methode `addCorsMappings()` 
-- überschreibt, um gezielt Pfade freizuschalten.
-
-
-
-## Beispiel für eine Anfrage
->**POST**: `/addItems`
-
-Erstellt eine neue verbindung zwischen einem Item und einem Geschäft basierend auf den übergebenen Daten.
-
-Die Anfrage erwartet ein JSON-Objekt basierend auf dem `ShopItemDTO`.
-
-**Request-Body (JSON)**:
-```json
-{
-  "ShopItemID": 55,
-  "shopId": 25,
-  "ItemID": 5,
-  "quantity": 5,
-  "Item":   {
-    "id": 5,
-    "name": "Weinflasche",
-    "price": 15,
-    "typ": "Lebensmittel",
-    "seltenheit": "Common",
-    "buch": "Eigene",
-    "seite1": null,
-    "seite2": null,
-    "seite3": null,
-    "einstimmung": "N",
-    "beschreibung": null
-  }
-}
-```
-
-## Bedienung
-
-Hierzu bitte die Benutzeranleitung hinzuziehen:
-![Benutzeranleitung](/Dokumente/Bedienungsanleitung%20ShopSeite.md)
-
-
-
-##  Features (Geplant / In Umsetzung)
-
-- **NPC-Verwaltung**: Erstellen, Generieren, Bearbeiten, Notizen speichern
-- **Shops**: Verwaltung von Händlern & Sortiment
-- **Items**: Erstellen und Ressourcen zuweisen
-- **Ortschaften**: Anlegen und verwalten
-- **Monster**: Bestien erzeugen und verwalten
-- **Clans**: Soziale Strukturen mit Rufsystem
-- **Spieler**: Erfassen & verwalten
-- **Quests**: Anlegen, Zuordnen und Verfolgen
-- **Rufsystem**: Beziehungen zwischen Spielern, Clans und NPCs
-
----
-
-##  Tech Stack
-
-| Ebene         | Technologie                          |
-|---------------|--------------------------------------|
-| **Backend**   | Java 21, Spring Boot 3.x, Maven      |
-| **Datenbank** | MySQL (via JDBC, später evtl. JPA)   |
-| **Frontend**  | React, Vite, Tailwind CSS (optional) |
-| **API**       | RESTful, JSON                        |
-
----
+Details: [ARCHITEKTUR.md](ARCHITEKTUR.md). Konvention und Pfade der API: [docs/API.md](docs/API.md).
 
 ## Projektstruktur
 
-```plaintext
-dnd_tool/
-├── backend/       # Spring Boot REST-API
-  └── database      # SqlDatei für Grund-Datenbank
-  └── src
-    └── main
-      └── java
-        └── ch.Elodin.DnD_Tool
-          ├── config
-          ├── controller
-          ├── dto
-          ├── mapper
-          ├── model
-          ├── repository
-          ├── service
-        └──DnDToolApplication.java   #MainDatei
-          
-├── frontend/      # Vite + React Benutzeroberfläche
-  ├──src
-    ├── assets
-    ├── components          #komponenten
-      ├── components_css
-      ├── createNpc
-      ├── items
-      ├── npc-detail-page
-      ├── npcBoard
-      ├── questboard
-      ├── shop-details
-      ├── shops
-    └── navbar.jsx          # Navbarkomponente 
+| Pfad | Inhalt |
+|---|---|
+| `backend/src/main/java/ch/Elodin/RealmQuill/core` | Gemeinsamer Kern: Basistypen, generische Use Cases und Controller, Konfiguration, Security |
+| `backend/src/main/java/ch/Elodin/RealmQuill/slices` | Fachbereiche: auth, chat, clan, family, generator, item, monster, notes, npc, player, quest, reputation, shop, theme, world |
+| `backend/src/main/resources/db/migration` | Flyway-Migrationen V2 bis V21 |
+| `backend/src/test` | Unit-Tests des Backends |
+| `backend/database` | SQL-Abzüge der Datenbank und Skripte für Migrationstests (`migration-test/`) |
+| `frontend/src/comproot` | App, Router, Navigation |
+| `frontend/src/core` | Gemeinsamer Kern: HTTP-Client, generische Hooks, UI-Komponenten, Markdown-Editor, Theme |
+| `frontend/src/slices` | Fachbereiche: auth, chat, clan, combat, error, generator, home, item, monster, notes, npc, players, quest, reputation, shop, world |
+| `frontend/public` | Karten, Flaggen, NPC-Bilder, Web-Manifest |
+| `docs` | Fachliche und technische Dokumentation |
+| `tools/endpoints.mjs` | Prüft, ob jeder Aufruf im Frontend einen Endpunkt im Backend hat |
+| `install.bat`, `run.bat` | Einrichtung und Start unter Windows |
 
-  ├── pages
-  ├── service
+## Einrichtung
 
-└── install.bat
-└── README.md
-└── run.bat
+### Voraussetzungen
 
-```
+- Java JDK 21 (zum Beispiel Temurin)
+- Node.js 18 oder neuer
+- MySQL 8.4
+- Maven ist nicht nötig. Das Backend enthält den Maven Wrapper (`mvnw`).
 
-## Lokale Einrichtung (Entwicklung)
-Voraussetzungen
-Java 21 (Temurin empfohlen)
+### Datenbank anlegen
 
-Node.js (v18+)
+1. `install.bat` ausführen. Das Skript prüft Java und Node.js, fragt die Zugangsdaten des MySQL-Root-Benutzers ab,
+   legt die Datenbank `worldquill` und den Benutzer `DnD_Tool` an und spielt `backend/database/dnd_2.sql` ein.
+2. Danach startet das Skript `run.bat`.
+3. Beim ersten Start des Backends führt Flyway alle Migrationen aus. Vor einer neuen Migration: Datenbank sichern.
 
-MySQL-Datenbank
+Hinweis: `install.bat` zeigt das Root-Passwort bei der Eingabe im Klartext.
 
-Maven
+### Konfiguration anlegen
 
+`.env.example` nach `.env` kopieren und die Werte setzen (siehe [Konfiguration](#konfiguration)).
+`.env` nie einchecken. Auf einem Server die Werte als Umgebungsvariablen setzen.
 
+### Starten
 
-## Installation
-```
-Prüfen, ob Java 21 installiert ist
-Prüfen, ob Node.js installiert ist
-Prüfen, ob Maven installiert ist
-Prüfen, ob MySql Server installiert ist und aktiv ist
-
-
-install.bat ausführen
-
-root Benutzername eintragen
-root Passwort eintragen (Achtung, Passwort wird im klartext dargestellt!)
-
-Nun wird die benötigte DB erstellt und User angelegt
-
-Bei erfolgreichem Import wird run.bat ausgeführt
-
-Wenn Spring Boot Server erfolgreich gestartet wurde:
-Öffne einen beliebigen Browser und besuche die Adresse : localhost:5173
-
-
-```
-
-
-Backend starten
-
-run.bat ausführen 
-
-
-oder 
-
+`run.bat` startet Backend und Frontend in zwei Fenstern. Alternativ einzeln:
 
 ```bash
-
 cd backend
 ./mvnw spring-boot:run
-# Läuft auf: http://localhost:8081
-
+# Backend: http://localhost:8081, API-Dokumentation: http://localhost:8081/swagger-ui.html
 ```
-
-
-Frontend starten
 
 ```bash
 cd frontend
 npm install
 npm run dev
-# Läuft auf: http://localhost:5173
-``` 
-
-
-API Proxy (in vite.config.js)
-
+# Frontend: http://localhost:5173
 ```
 
-server: {
-  proxy: {
-    '/api':
-      {
-      target: 'http://localhost:8081',
-      changeOrigin: true,
-      rewrite: path => path.replace(/^\/api/, '')
-    }
-  }
-}
+Das Frontend liest die Adresse des Backends aus `VITE_API_BASE_URL` (Vorlage: `frontend/.env.example`).
+Ein leerer Wert leitet die Aufrufe über den Vite-Proxy (`VITE_PROXY_TARGET`) an das Backend.
 
-```
+## Konfiguration
 
-## Hilfestellungen
-Während der Entwicklung dieses Projekts habe ich auf verschiedene externe Hilfsmittel zurückgegriffen,
-um gezielt Unterstützung bei der Umsetzung, Strukturierung und Dokumentation zu erhalten.  
-Sie trugen dazu bei, fachliche Unsicherheiten zu klären, bewährte Vorgehensweisen zu übernehmen 
-und die Qualität der Lösung zu verbessern. Darunter auch das Programm  [DnD-WebUI](https://github.com/ElodinderBarde/DnD-WebUI) welches fast 
-ausschliesslich (ausser die DB) mit GPT erstellt wurde und wie bereits im ersten Abschnitt beschrieben 
-als Prototyp diente. Da diese jedoch mit PHP geschrieben wurde sehe ich kein Plagiat, sondern 
-nur eine Ausarbeitung einer Idee. Zudem musste für die Implementierung von Spring Boot die Datenbank 
-weitflächig angepasst werden.
+Das Backend liest die Werte aus Umgebungsvariablen oder aus `.env` im Projekt- oder Backend-Ordner.
 
+| Variable | Zweck | Standardwert |
+|---|---|---|
+| `SERVER_PORT` | Port des Backends | `8081` |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Verbindung zur Datenbank | siehe `application.properties` |
+| `AUTH_ENABLED` | Anmeldung ein oder aus | `true` |
+| `DEFAULT_USER_PASSWORD` | Passwort des Default-Benutzers beim ersten Start | leer |
+| `JWT_SECRET` | Schlüssel für JWT, mindestens 256 Bit, Base64 | kein Standardwert |
+| `JWT_EXPIRATION` | Gültigkeit eines Tokens in Millisekunden | `86400000` (24 Stunden) |
+| `CORS_ALLOWED_ORIGINS` | Erlaubte Adressen des Frontends | lokale Vite-Ports |
+| `IMAGE_DIRECTORY` | Ablage für hochgeladene Bilder | `./data/images` |
+| `SOURCE_BOOKS_DIRECTORY` | Ablage für Quellbücher | `./data/source-books` |
+| `NOTES_TRASH_RETENTION` | Aufbewahrung im Papierkorb der Notizen | `PT24H` |
+| `PORTRAIT_PROVIDER` | Anbieter für KI-Porträts | `none` |
+| `UPLOAD_MAX_FILE_SIZE` | Maximale Grösse eines Uploads | `10MB` |
 
-### Frontend Stil empfehlungen
+Passwörter speichert das Backend nur als Hash. Geheimnisse stehen nie im Code.
+Das Profil `local` (`spring.profiles.active=local`) verwendet eine lokale MySQL auf Port 3309.
 
-Im Bereich Darstellung wurde mir GridStack.js von Patrick Meier empfohlen, welches 
-implementiert wurde, nachdem das Designem des ItemBoard suboptimal verlief.
+## Datenbank
 
-Die Verwendung dieses Tools hat vieles vereinfacht und mir viel Zeit erspart. zudem soll in zukunft die
-Indexseite / Mainpage Modular und bearbeitbar aufgebaut werden, was mit Gridstack sehr vereinfacht wird. 
+MySQL 8.4, Schema `worldquill`, Zeichensatz `utf8mb4`. Flyway verwaltet alle Änderungen am Schema.
+Jede Tabelle mit Weltdaten hat eine Spalte `owner_id`: Jeder Benutzer sieht nur seine Daten.
+Die Liste der Migrationen und die Regeln stehen in [docs/DATENBANK.md](docs/DATENBANK.md).
 
+## Tests
 
-### ChatGPT
-ChatGPT wurde punktuell als Unterstützung eingesetzt, insbesondere in folgenden Bereichen:
+- Backend-Unit-Tests: `cd backend && ./mvnw test`.
+- Migrationstests mit Docker (nur synthetische Daten, MySQL auf Port 33999, Backend auf Port 18081):
+  `backend/database/migration-test/run-migration-test.sh` sowie die Skripte für Generator, Spieler, Ruf,
+  Mandanten und Papierkorb im selben Ordner. Ausführen mit Git Bash aus dem Projektordner.
+- Vertrag zwischen Frontend und Backend: `node tools/endpoints.mjs .`
 
+## Weitere Dokumentation
 
+| Datei | Inhalt |
+|---|---|
+| [ARCHITEKTUR.md](ARCHITEKTUR.md) | Schichten, Regeln, umgesetzte Bausteine |
+| [docs/API.md](docs/API.md) | Namenskonvention und Pfade der REST-API, Paging |
+| [docs/DATENBANK.md](docs/DATENBANK.md) | Flyway, Migrationen, Sicherung |
+| [docs/KAMPF.md](docs/KAMPF.md) | Kampfmodus der Startseite |
+| [docs/KARTE.md](docs/KARTE.md) | Karte mit Markierungen |
+| [docs/CHAT.md](docs/CHAT.md) | Spiel-Chat für das Handy |
+| [docs/REFACTORING.md](docs/REFACTORING.md) | Offene Vorschläge für Refactorings |
 
+## Autor und Lizenz
 
-**Rechtschreib- und Stilkorrektur** sowie Hilfestellung beim Verfassen von 
-Textabschnitten der Projektdokumentation
+Autor: Elodin (GitHub: [ElodinderBarde](https://github.com/ElodinderBarde)).
+Eine Lizenz ist noch nicht festgelegt. Das Projekt ist aktuell für die private Nutzung bestimmt.
 
-**Punktuelle Fehlerfindung** bei längerem stockendem Arbeitsverlauf. 
+## Rechtlicher Hinweis
 
-**Rückfrage nach Best Practice** anfänglich zur sicherstellung sowie empfehlung der verwendung von Lombok,
-welches mit Rücksprache des Dozenten erlaubt wurde. 
+Dieses Tool verwendet Teile des **Dungeons & Dragons 5e System Reference Document (SRD 5.1)** von
+**Wizards of the Coast** unter der **Creative Commons Attribution 4.0 International License (CC-BY-4.0)**.
+[SRD 5.1](https://dnd.wizards.com/resources/systems-reference-document)
 
-**Rechtlicher Hinweis** wurde via GPT angefragt, da Offizielle Daten von Wizard of The Coast verwendet werden. 
-
-
-
-
-### SideQuests M 295
-Die im Rahmen des Moduls 295 bereitgestellten SideQuests dienten als wertvolle Orientierungshilfe und Grundlage für die Umsetzung:
-
-- Beispiele und Lösungsansätze in den Übungsaufgaben gaben Struktur vor
-- Technische Vorgaben und empfohlene Herangehensweisen konnten direkt übernommen oder angepasst werden
-
-
- Entwicklungsstand
- Dieses Projekt befindet sich in einem frühen Stadium.
-Die Architektur wird fortlaufend modularisiert, das Datenmodell verfeinert und eine vollständige API aufgebaut.
-
-Autor
-Elodin, Webzauberer & Spielleiter aus der Schweiz
-GitHub: ElodinderBarde
-
- Lizenz
-Lizenzierung folgt im weiteren Verlauf der Entwicklung.
-Aktuell private Nutzung. Kein öffentlicher Rollout vorgesehen.
-
-
-##  Rechtlicher Hinweis
-
-Dieses Tool verwendet Teile der **Dungeons & Dragons 5e System Reference Document (SRD 5.1)**, veröffentlicht von **Wizards of the Coast** unter der **Creative Commons Attribution 4.0 International License (CC-BY-4.0)**.
-
-[Link zur SRD 5.1](https://dnd.wizards.com/resources/systems-reference-document)
-
-Alle Rechte an Dungeons & Dragons, den zugehörigen Namen, Marken, Welten und Charakteren verbleiben bei Wizards of the Coast.  
-Dieses Projekt ist ein **inoffizielles Fanprojekt** und steht in **keiner offiziellen Verbindung** zu Wizards of the Coast.
-
-
-Zukunftsideen (Vision)
-Nutzerverwaltung & Sessions
-
-Export/Import von Welten & NPCs
-
-Admin-Dashboard für Live-Spielleitung
-
-Mobile-optimierte Companion-Ansicht für Spieler
-
+Alle Rechte an Dungeons & Dragons und den zugehörigen Namen, Marken, Welten und Charakteren bleiben bei
+Wizards of the Coast. Dieses Projekt ist ein inoffizielles Fanprojekt ohne Verbindung zu Wizards of the Coast.

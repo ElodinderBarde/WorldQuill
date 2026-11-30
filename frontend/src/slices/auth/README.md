@@ -1,0 +1,105 @@
+# Login (`/login`)
+
+## Zweck
+
+Die Login-Seite schützt die Daten des Spielleiters. Der Spielleiter meldet sich mit Benutzername oder E-Mail und Passwort an und erhält ein JWT. Neue Benutzer registrieren sich auf derselben Seite. Das Backend entscheidet mit dem Schalter `AUTH_ENABLED`, ob der Login aktiv ist.
+
+## User Stories
+
+| ID | User Story | Status |
+|---|---|---|
+| AUTH-1 | Als Spielleiter möchte ich mich mit Benutzername oder E-Mail und Passwort anmelden, damit nur ich meine Welt sehe. | umgesetzt |
+| AUTH-2 | Als Spielleiter möchte ich mich registrieren und sofort sehen, ob Benutzername und E-Mail frei sind, damit die Registrierung nicht erst beim Absenden scheitert. | umgesetzt |
+| AUTH-3 | Als Spielleiter möchte ich nach dem Login auf die Seite kommen, die ich zuerst öffnen wollte, damit ich nicht neu navigieren muss. | umgesetzt |
+| AUTH-4 | Als Spielleiter möchte ich bei abgelaufenem oder ungültigem Token automatisch abgemeldet werden, damit ich nicht mit einer kaputten Sitzung arbeite. | umgesetzt |
+| AUTH-5 | Als Spielleiter möchte ich lokal ohne Login arbeiten (`AUTH_ENABLED=false`), damit die Entwicklung einfach bleibt. | umgesetzt |
+| AUTH-6 | Als Spielleiter möchte ich mich abmelden, damit niemand an meinem Gerät weiterarbeitet. | umgesetzt |
+| AUTH-7 | Als Spielleiter möchte ich nach der Registrierung eine Bestätigung sehen oder direkt angemeldet sein, damit ich weiss, dass das Konto existiert. | offen |
+
+## Bedienung
+
+Startbereich
+- Die Seite zeigt "Willkommen" und zwei Knöpfe: "Zum Login" und "Registrieren".
+- Jeder Knopf öffnet ein Modal-Fenster. Ein Klick auf den Hintergrund oder auf das Schliessen-Symbol schliesst das Fenster.
+
+Login-Fenster
+- Felder: "Username oder Email" und "Password". Beide Felder sind Pflicht.
+- Enthält die Eingabe ein `@`, sucht das Backend nach der E-Mail, sonst nach dem Benutzernamen.
+- Enter im Formular sendet den Login. Während der Anfrage zeigt der Knopf "Logging in...".
+- Bei Erfolg navigiert die App zur ursprünglich gewünschten Seite (von `ProtectedRoute` übergeben), sonst zu `/`.
+- Bei einem Fehler zeigt das Fenster "Login fehlgeschlagen! Bitte überprüfe deine Eingaben."
+
+Registrieren-Fenster
+- Felder: "Username", "Email", "Password".
+- 400 ms nach der letzten Eingabe prüft die App, ob Benutzername (ab 3 Zeichen) und E-Mail (ab 5 Zeichen) frei sind. Die App zeigt "verfügbar" oder "bereits vergeben".
+- Der Knopf "Registrieren" ist gesperrt, solange ein Feld leer ist oder ein Wert vergeben ist.
+- Bei Erfolg schliesst sich das Fenster ohne Meldung. Der Benutzer meldet sich danach selbst an.
+
+Navbar (ausserhalb der Seite)
+- Der Knopf "Abmelden" erscheint nur, wenn der Login aktiv ist und ein Benutzer angemeldet ist. Er löscht das Token im Browser.
+
+Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
+
+## Aufbau im Frontend
+
+| Datei | Schicht | Aufgabe |
+|---|---|---|
+| `comproot/routes.jsx` | comproot | Route `/login`, ausserhalb von App-Layout und `ProtectedRoute` |
+| `comproot/authPaths.js` | comproot | Pfad der Login-Seite und Standardziel nach dem Login |
+| `comproot/configureAuth.js` | comproot | Meldet den Token-Speicher beim `apiClient` an; ein 401 löscht das Token und meldet ab |
+| `ui/AuthHomePage.jsx` | ui | Login-Seite mit den zwei Knöpfen |
+| `ui/LoginBox.jsx` | ui | Login-Fenster (Modal), Navigation zum Ziel |
+| `ui/RegisterBox.jsx` | ui | Registrieren-Fenster mit Hinweisen zur Verfügbarkeit |
+| `ui/AuthProvider.jsx` | ui | Hält Benutzer und `loginRequired` im Kontext |
+| `ui/ProtectedRoute.jsx` | ui | Leitet auf `/login` um, wenn der Login aktiv ist und kein Benutzer angemeldet ist |
+| `ui/LogoutButton.jsx` | ui | Knopf "Abmelden" in der Navbar |
+| `usecase/authService.js` | usecase | Login, Logout, Registrierung, Prüfung der Verfügbarkeit |
+| `usecase/useAuthConfig.js` | usecase | Liest den Schalter vom Backend; bei Fehler gilt der Login als aktiv (fail closed) |
+| `usecase/useLoginForm.js`, `usecase/useRegisterForm.js` | usecase | Zustand der Formulare |
+| `framework/api/authGateway.js` | framework | HTTP-Aufrufe an `/api/auth` (Timeout 5 s) |
+| `framework/authTokenStore.js` | framework | Token im `localStorage` (Schlüssel `authToken`) |
+| `framework/authEvents.js` | framework | Browser-Ereignis `auth:unauthorized` vom `apiClient` an den `AuthProvider` |
+
+## Backend und API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/api/auth/config` | Schalter des Logins: `{ enabled }` |
+| POST | `/api/auth/login` | Login mit `{ usernameOrEmail, password }`; Antwort mit JWT, Benutzerdaten, Rolle und Lebensdauer |
+| POST | `/api/auth/register` | Neuer Benutzer mit Rolle `USER` |
+| GET | `/api/auth/check-username/{username}` | Benutzername frei? `{ available, message }` |
+| GET | `/api/auth/check-email/{email}` | E-Mail frei? `{ available, message }` |
+| GET | `/api/auth/test`, `/api/auth/debug` | Erreichbarkeit des Controllers; das Frontend nutzt sie nicht |
+
+- Backend-Slice: `slices/auth` (`AuthController`, `AuthInteractor`, `UserAccountInteractor`, `SecurityContextCurrentUserGateway`).
+- `AuthInteractor`: Login (BCrypt-Vergleich, Token über den Port `TokenIssuer`), Registrierung, Verfügbarkeit. Nach der Registrierung erzeugt der Port `NewUserInitializer` die Startdaten des Benutzers.
+- `UserAccountInteractor`: legt beim Start den Default-User an und ersetzt Klartext-Passwörter durch BCrypt-Hashes (aufgerufen von `core/framework/config/DataInitializer`).
+- Sicherheit im Kern: `core/framework/config/SecurityConfig` (zustandslos, öffentliche Pfade `/api/auth/**`, `/api/chat/public/**`, Swagger), `JwtAuthenticationFilter`, `JwtService` (HS256, Claim `role`).
+- Konfiguration über Umgebungsvariablen: `AUTH_ENABLED` (Standard: an), `DEFAULT_USER_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRATION`.
+- Ist der Login aus, laufen alle Anfragen als Default-User. Ohne `DEFAULT_USER_PASSWORD` erhält der Default-User ein Zufallspasswort und kann sich nicht anmelden.
+
+Weitere Details: [API.md](../../../../docs/API.md), [ARCHITEKTUR.md](../../../../ARCHITEKTUR.md).
+
+## Daten
+
+- Tabelle `app_users` (Benutzername, E-Mail, BCrypt-Hash, Rolle, Version). Sie stammt aus dem Bestandsschema; Flyway übernimmt dieses Schema als Baseline (V1). Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
+- V3, V5 und V7 verknüpfen fachliche Tabellen über `owner_id` mit `app_users`.
+- Im Browser: `localStorage`-Schlüssel `authToken`.
+
+## Tests
+
+- `backend/src/test/.../slices/auth/framework/security/SecurityContextCurrentUserGatewayTest.java`: anonyme Anfrage bei aktivem und bei ausgeschaltetem Login, angemeldeter Benutzer in beiden Modi.
+- `backend/src/test/.../slices/auth/usecase/UserAccountInteractorTest.java`: Hashen von Klartext-Passwörtern, Default-User mit und ohne Passwort.
+- Für `AuthInteractor`, `AuthController` und das Frontend gibt es keine Tests.
+- `backend/database/migration-test/synthetic.sql` legt für den Migrationstest einen Default-User mit Klartext-Passwort an. Ob der Test das Hashen beim Start explizit prüft, ist unklar; das Skript prüft nur die Antworten der GET-Endpunkte.
+
+## Offene Punkte
+
+- Nach der Registrierung zeigt die Seite keine Erfolgsmeldung und meldet nicht automatisch an.
+- Ein angemeldeter Benutzer kann `/login` weiterhin öffnen. Die Seite leitet nicht weiter, auch nicht bei ausgeschaltetem Login.
+- Nach dem Neuladen kennt das Frontend nur das Token, nicht den Benutzernamen.
+- Das Frontend nutzt die Lebensdauer des Tokens aus der Login-Antwort nicht. Ein abgelaufenes Token führt erst beim nächsten 401 zur Abmeldung.
+- Das Frontend prüft die Längen aus `RegisterRequestDTO` nicht (Benutzername 3 bis 20, E-Mail 5 bis 50, Passwort 6 bis 100 Zeichen). Erst das Backend meldet den Fehler.
+- `AuthController` fängt `Exception` selbst ab und gibt die Fehlermeldung im Antworttext zurück. Siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 2.
+- Die Endpunkte `/api/auth/test` und `/api/auth/debug` sind öffentlich und ohne Zweck für das Frontend.
+- Beschriftungen sind gemischt Deutsch und Englisch ("Password", "Logging in...").
