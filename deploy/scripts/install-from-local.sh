@@ -58,8 +58,9 @@ export_database() {
         echo
     fi
     log "Datenbank $database exportieren ($host:$port, Benutzer $user)"
+    # --no-tablespaces: the application user has no PROCESS privilege, and the tables need no tablespace data.
     MYSQL_PWD="$password" "$dump_tool" -h"$host" -P"$port" -u"$user" --single-transaction --routines \
-        --triggers --default-character-set=utf8mb4 "$database" > "$target"
+        --triggers --no-tablespaces --default-character-set=utf8mb4 "$database" > "$target"
 }
 
 copy_to_server() {
@@ -92,14 +93,35 @@ run_setup_on_server() {
         bash deploy/scripts/setup-server.sh ~/$REMOTE_IMPORT_DIR/worldquill.sql"
 }
 
+# Without an agent, ssh asks for the key passphrase at every connection (five times in this script).
+start_ssh_agent() {
+    if ssh-add -l >/dev/null 2>&1; then
+        return 0
+    fi
+    eval "$(ssh-agent -s)" >/dev/null
+    STARTED_AGENT_PID="$SSH_AGENT_PID"
+    log "Passphrase des SSH-Schluessels einmal eingeben"
+    ssh-add
+}
+
+# Global, not local: the EXIT trap runs after main has returned.
+WORK_DIR=""
+STARTED_AGENT_PID=""
+
+clean_up() {
+    # The export holds personal data: never leave it in the temp folder.
+    [[ -n "$WORK_DIR" ]] && rm -rf "$WORK_DIR"
+    [[ -n "$STARTED_AGENT_PID" ]] && kill "$STARTED_AGENT_PID" 2>/dev/null
+    return 0
+}
+
 main() {
     check_pushed
-    local work_dir
-    work_dir="$(mktemp -d)"
-    # The export holds personal data: never leave it in the temp folder.
-    trap 'rm -rf "$work_dir"' EXIT
-    export_database "$work_dir/worldquill.sql"
-    copy_to_server "$work_dir/worldquill.sql"
+    trap clean_up EXIT
+    start_ssh_agent
+    WORK_DIR="$(mktemp -d)"
+    export_database "$WORK_DIR/worldquill.sql"
+    copy_to_server "$WORK_DIR/worldquill.sql"
     run_setup_on_server
 }
 
