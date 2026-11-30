@@ -21,8 +21,8 @@ export function isAuthenticated() {
     return Boolean(getAuthToken());
 }
 
-export function registerUser(username, email, password) {
-    return authGateway.register(username, email, password);
+export function registerUser(username, email, password, registrationCode) {
+    return authGateway.register(username, email, password, registrationCode);
 }
 
 /** @returns {Promise<{ available: boolean }|null>} null when the input is too short or the check fails */

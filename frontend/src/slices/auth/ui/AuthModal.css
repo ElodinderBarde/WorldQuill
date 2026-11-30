@@ -56,3 +56,9 @@
 .modal-content button[type="submit"]:hover {
     background: var(--rq-button-hover-bg-color);
 }
+
+.modal-content .hint {
+    margin: 4px 0 0;
+    font-size: 0.85em;
+    color: var(--rq-text-muted-color);
+}

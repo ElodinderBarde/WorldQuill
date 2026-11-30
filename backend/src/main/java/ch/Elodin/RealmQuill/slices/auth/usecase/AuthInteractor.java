@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.auth.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.security.TokenIssuer;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
 import ch.Elodin.RealmQuill.slices.auth.entity.RoleEnum;
@@ -22,17 +23,22 @@ public class AuthInteractor {
     private static final long TOKEN_LIFETIME_MS = 86_400_000L;
     private static final String EMAIL_MARKER = "@";
 
+    static final String REGISTRATION_CLOSED = "Die Registrierung ist geschlossen.";
+    static final String REGISTRATION_CODE_INVALID = "Der Registrierungscode ist ungültig.";
+
     private final AppUserGateway userGateway;
     private final PasswordEncoder passwordEncoder;
     private final TokenIssuer tokenIssuer;
     private final NewUserInitializer newUserInitializer;
+    private final RegistrationAccess registrationAccess;
 
     public AuthInteractor(AppUserGateway userGateway, PasswordEncoder passwordEncoder, TokenIssuer tokenIssuer,
-                          NewUserInitializer newUserInitializer) {
+                          NewUserInitializer newUserInitializer, RegistrationAccess registrationAccess) {
         this.userGateway = userGateway;
         this.passwordEncoder = passwordEncoder;
         this.tokenIssuer = tokenIssuer;
         this.newUserInitializer = newUserInitializer;
+        this.registrationAccess = registrationAccess;
     }
 
     /** Empty when the user does not exist or the password is wrong. */
@@ -42,7 +48,9 @@ public class AuthInteractor {
                 .map(this::toLoginResponse);
     }
 
+    /** Checks the code first, so a request without the code learns nothing about existing accounts. */
     public AppUser register(RegisterRequestDTO request) {
+        requireRegistrationCode(request.getRegistrationCode());
         if (userGateway.existsByUsername(request.getUsername())) {
             throw new IllegalArgumentException("Username already taken");
         }
@@ -60,12 +68,25 @@ public class AuthInteractor {
         return savedUser;
     }
 
+    public boolean isRegistrationOpen() {
+        return registrationAccess.isOpen();
+    }
+
     public boolean isUsernameAvailable(String username) {
         return !userGateway.existsByUsername(username);
     }
 
     public boolean isEmailAvailable(String email) {
         return !userGateway.existsByEmail(email);
+    }
+
+    private void requireRegistrationCode(String registrationCode) {
+        if (!registrationAccess.isOpen()) {
+            throw new ForbiddenException(REGISTRATION_CLOSED);
+        }
+        if (!registrationAccess.accepts(registrationCode)) {
+            throw new ForbiddenException(REGISTRATION_CODE_INVALID);
+        }
     }
 
     private Optional<AppUser> findByUsernameOrEmail(String usernameOrEmail) {

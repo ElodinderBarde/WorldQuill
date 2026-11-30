@@ -11,13 +11,14 @@ function initialUser() {
 
 export default function AuthProvider({ children }) {
     const [user, setUser] = useState(initialUser);
-    const { loginRequired } = useAuthConfig();
+    const { loginRequired, registrationOpen } = useAuthConfig();
 
     useEffect(() => onUnauthorized(() => setUser(null)), []);
 
     const value = useMemo(() => ({
         user,
         loginRequired,
+        registrationOpen,
         login: async (usernameOrEmail, password) => {
             const data = await loginUser(usernameOrEmail, password);
             setUser({ username: data.username, token: data.token });
@@ -26,7 +27,7 @@ export default function AuthProvider({ children }) {
             logoutUser();
             setUser(null);
         },
-    }), [user, loginRequired]);
+    }), [user, loginRequired, registrationOpen]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

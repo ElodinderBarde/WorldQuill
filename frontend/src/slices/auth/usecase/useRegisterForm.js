@@ -23,6 +23,7 @@ export function useRegisterForm(onSuccess) {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [registrationCode, setRegistrationCode] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
 
     const usernameAvailable = useAvailability(username, checkUsernameAvailable);
@@ -31,19 +32,21 @@ export function useRegisterForm(onSuccess) {
     const submit = async (event) => {
         event.preventDefault();
         try {
-            await registerUser(username, email, password);
+            await registerUser(username, email, password, registrationCode);
             onSuccess();
         } catch (err) {
             setErrorMessage(err.message || 'Registrierung fehlgeschlagen.');
         }
     };
 
-    const canSubmit = usernameAvailable !== false && emailAvailable !== false && username && email && password;
+    const canSubmit = usernameAvailable !== false && emailAvailable !== false
+        && username && email && password && registrationCode;
 
     return {
         username, setUsername,
         email, setEmail,
         password, setPassword,
+        registrationCode, setRegistrationCode,
         usernameAvailable,
         emailAvailable,
         errorMessage,

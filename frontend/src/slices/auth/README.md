@@ -15,11 +15,13 @@ Die Login-Seite schützt die Daten des Spielleiters. Der Spielleiter meldet sich
 | AUTH-5 | Als Spielleiter möchte ich lokal ohne Login arbeiten (`AUTH_ENABLED=false`), damit die Entwicklung einfach bleibt. | umgesetzt |
 | AUTH-6 | Als Spielleiter möchte ich mich abmelden, damit niemand an meinem Gerät weiterarbeitet. | umgesetzt |
 | AUTH-7 | Als Spielleiter möchte ich nach der Registrierung eine Bestätigung sehen oder direkt angemeldet sein, damit ich weiss, dass das Konto existiert. | offen |
+| AUTH-8 | Als Betreiber möchte ich, dass nur Personen mit dem Registrierungscode ein Konto anlegen, damit nur eingeladene Beta-Tester Zugang erhalten. | umgesetzt |
 
 ## Bedienung
 
 Startbereich
-- Die Seite zeigt "Willkommen" und zwei Knöpfe: "Zum Login" und "Registrieren".
+- Die Seite zeigt "Willkommen" und die Knöpfe "Zum Login" und "Registrieren".
+- "Registrieren" erscheint nur, wenn der Server einen Registrierungscode hat (`registrationOpen` aus `/api/auth/config`).
 - Jeder Knopf öffnet ein Modal-Fenster. Ein Klick auf den Hintergrund oder auf das Schliessen-Symbol schliesst das Fenster.
 
 Login-Fenster
@@ -30,9 +32,10 @@ Login-Fenster
 - Bei einem Fehler zeigt das Fenster "Login fehlgeschlagen! Bitte überprüfe deine Eingaben."
 
 Registrieren-Fenster
-- Felder: "Username", "Email", "Password".
+- Felder: "Username", "Email", "Password", "Registrierungscode" (verdeckt, Hinweis: Code vom Spielleiter).
 - 400 ms nach der letzten Eingabe prüft die App, ob Benutzername (ab 3 Zeichen) und E-Mail (ab 5 Zeichen) frei sind. Die App zeigt "verfügbar" oder "bereits vergeben".
 - Der Knopf "Registrieren" ist gesperrt, solange ein Feld leer ist oder ein Wert vergeben ist.
+- Ein fehlender oder falscher Code ergibt "Der Registrierungscode ist ungültig." (HTTP 403). Das Backend prüft den Code vor allen anderen Werten.
 - Bei Erfolg schliesst sich das Fenster ohne Meldung. Der Benutzer meldet sich danach selbst an.
 
 Navbar (ausserhalb der Seite)
@@ -64,15 +67,15 @@ Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/auth/config` | Schalter des Logins: `{ enabled }` |
+| GET | `/api/auth/config` | Schalter: `{ enabled, registrationOpen }` |
 | POST | `/api/auth/login` | Login mit `{ usernameOrEmail, password }`; Antwort mit JWT, Benutzerdaten, Rolle und Lebensdauer |
-| POST | `/api/auth/register` | Neuer Benutzer mit Rolle `USER` |
+| POST | `/api/auth/register` | Neuer Benutzer mit Rolle `USER`; Body mit `registrationCode` |
 | GET | `/api/auth/check-username/{username}` | Benutzername frei? `{ available, message }` |
 | GET | `/api/auth/check-email/{email}` | E-Mail frei? `{ available, message }` |
 | GET | `/api/auth/test`, `/api/auth/debug` | Erreichbarkeit des Controllers; das Frontend nutzt sie nicht |
 
 - Backend-Slice: `slices/auth` (`AuthController`, `AuthInteractor`, `UserAccountInteractor`, `SecurityContextCurrentUserGateway`).
-- `AuthInteractor`: Login (BCrypt-Vergleich, Token über den Port `TokenIssuer`), Registrierung, Verfügbarkeit. Nach der Registrierung erzeugt der Port `NewUserInitializer` die Startdaten des Benutzers.
+- `AuthInteractor`: Login (BCrypt-Vergleich, Token über den Port `TokenIssuer`), Registrierung mit Code (Port `RegistrationAccess`), Verfügbarkeit. Nach der Registrierung erzeugt der Port `NewUserInitializer` die Startdaten des Benutzers.
 - `UserAccountInteractor`: legt beim Start den Default-User an und ersetzt Klartext-Passwörter durch BCrypt-Hashes (aufgerufen von `core/framework/config/DataInitializer`).
 - Sicherheit im Kern: `core/framework/config/SecurityConfig` (zustandslos, öffentliche Pfade `/api/auth/**`, `/api/chat/public/**`, Swagger), `JwtAuthenticationFilter`, `JwtService` (HS256, Claim `role`).
 - Konfiguration über Umgebungsvariablen: `AUTH_ENABLED` (Standard: an), `DEFAULT_USER_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRATION`.
@@ -90,7 +93,9 @@ Weitere Details: [API.md](../../../../docs/API.md), [ARCHITEKTUR.md](../../../..
 
 - `backend/src/test/.../slices/auth/framework/security/SecurityContextCurrentUserGatewayTest.java`: anonyme Anfrage bei aktivem und bei ausgeschaltetem Login, angemeldeter Benutzer in beiden Modi.
 - `backend/src/test/.../slices/auth/usecase/UserAccountInteractorTest.java`: Hashen von Klartext-Passwörtern, Default-User mit und ohne Passwort.
-- Für `AuthInteractor`, `AuthController` und das Frontend gibt es keine Tests.
+- `AuthInteractorRegisterTest`: Registrierung geschlossen, falscher und fehlender Code, richtiger Code.
+- `framework/config/RegistrationPropertiesTest`: Code leer oder nur Leerzeichen, exakter Vergleich, `toString` ohne Code.
+- Für den Login im `AuthInteractor`, den `AuthController` und das Frontend gibt es keine Tests.
 - `backend/database/migration-test/synthetic.sql` legt für den Migrationstest einen Default-User mit Klartext-Passwort an. Ob der Test das Hashen beim Start explizit prüft, ist unklar; das Skript prüft nur die Antworten der GET-Endpunkte.
 
 ## Offene Punkte
@@ -100,6 +105,7 @@ Weitere Details: [API.md](../../../../docs/API.md), [ARCHITEKTUR.md](../../../..
 - Nach dem Neuladen kennt das Frontend nur das Token, nicht den Benutzernamen.
 - Das Frontend nutzt die Lebensdauer des Tokens aus der Login-Antwort nicht. Ein abgelaufenes Token führt erst beim nächsten 401 zur Abmeldung.
 - Das Frontend prüft die Längen aus `RegisterRequestDTO` nicht (Benutzername 3 bis 20, E-Mail 5 bis 50, Passwort 6 bis 100 Zeichen). Erst das Backend meldet den Fehler.
-- `AuthController` fängt `Exception` selbst ab und gibt die Fehlermeldung im Antworttext zurück. Siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 2.
+- Beim Login fängt `AuthController` `Exception` selbst ab und gibt die Fehlermeldung im Antworttext zurück. Siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 2. Die Registrierung nutzt seit dem Registrierungscode den `GlobalExceptionHandler`.
+- Es gibt keine Begrenzung der Versuche. Ein Angreifer kann Codes ohne Pause ausprobieren.
 - Die Endpunkte `/api/auth/test` und `/api/auth/debug` sind öffentlich und ohne Zweck für das Frontend.
 - Beschriftungen sind gemischt Deutsch und Englisch ("Password", "Logging in...").

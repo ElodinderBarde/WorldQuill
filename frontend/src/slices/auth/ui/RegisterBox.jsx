@@ -33,6 +33,18 @@ export default function RegisterBox({ onClose }) {
                 <label>Password</label>
                 <br />
                 <input type="password" value={form.password} onChange={(event) => form.setPassword(event.target.value)} required />
+                <br />
+                <br />
+                <label>Registrierungscode</label>
+                <br />
+                <input
+                    type="password"
+                    autoComplete="off"
+                    value={form.registrationCode}
+                    onChange={(event) => form.setRegistrationCode(event.target.value)}
+                    required
+                />
+                <p className="hint">Den Code erhältst du vom Spielleiter.</p>
                 <button type="submit" disabled={!form.canSubmit}>Registrieren</button>
             </form>
         </Modal>

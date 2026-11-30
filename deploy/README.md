@@ -75,6 +75,18 @@ bash ~/WorldQuill/deploy/scripts/deploy.sh
 Das Skript sichert die Datenbank vor dem Neustart. Neue Flyway-Migrationen laufen beim Start des Backends.
 Es gibt absichtlich keine automatische Aktualisierung: Eine Migration soll nicht unbeaufsichtigt auf echten Daten laufen.
 
+## Registrierungscode
+
+Neue Konten brauchen den Code aus `REGISTRATION_CODE` in `/etc/worldquill/backend.env`.
+Ohne Code ist die Registrierung geschlossen, und die Login-Seite zeigt den Knopf "Registrieren" nicht.
+
+```bash
+nano /etc/worldquill/backend.env      # Zeile REGISTRATION_CODE=... setzen oder ändern
+sudo systemctl restart worldquill-backend
+```
+
+Einen Code nur an Beta-Tester weitergeben und nach der Beta ändern oder leeren.
+
 ## Sichern und Wiederherstellen
 
 ```bash

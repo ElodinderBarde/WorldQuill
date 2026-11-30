@@ -24,9 +24,11 @@ public class RegisterRequestDTO {
 
    @NotBlank(message = "Password cannot be blank")
    @Size(min = 6, max = 100, message = "Password must be at least 6 characters long")
+   @ToString.Exclude
    private String password;
 
-
-
-
+    // No @NotBlank: the interactor decides and answers with a clear message (closed or wrong code).
+    @Size(max = 100, message = "Registration code must be at most 100 characters")
+    @ToString.Exclude
+    private String registrationCode;
 }

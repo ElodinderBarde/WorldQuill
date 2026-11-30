@@ -188,6 +188,7 @@ Das Backend liest die Werte aus Umgebungsvariablen oder aus `.env` im Projekt- o
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Verbindung zur Datenbank | siehe `application.properties` |
 | `AUTH_ENABLED` | Anmeldung ein oder aus | `true` |
 | `DEFAULT_USER_PASSWORD` | Passwort des Default-Benutzers beim ersten Start | leer |
+| `REGISTRATION_CODE` | Code, den neue Benutzer bei der Registrierung eingeben (Beta-Tester). Leer: Registrierung geschlossen | leer |
 | `JWT_SECRET` | Schlüssel für JWT, mindestens 256 Bit, Base64 | kein Standardwert |
 | `JWT_EXPIRATION` | Gültigkeit eines Tokens in Millisekunden | `86400000` (24 Stunden) |
 | `CORS_ALLOWED_ORIGINS` | Erlaubte Adressen des Frontends | lokale Vite-Ports |

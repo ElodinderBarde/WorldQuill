@@ -36,10 +36,12 @@ public class AuthController {
         this.authenticationMode = authenticationMode;
     }
 
-    /** The frontend asks this before it shows the login, so the switch exists only in the backend. */
+    /** The frontend asks this before it shows the login, so the switches exist only in the backend. */
     @GetMapping("/config")
     public Map<String, Boolean> config() {
-        return Map.of("enabled", authenticationMode.isEnforced());
+        return Map.of(
+                "enabled", authenticationMode.isEnforced(),
+                "registrationOpen", authInteractor.isRegistrationOpen());
     }
 
     @PostMapping("/login")
@@ -55,16 +57,13 @@ public class AuthController {
         }
     }
 
+    /**
+     * Errors go to GlobalExceptionHandler: its body has the field "message" that the frontend shows
+     * (403 for a missing or wrong registration code, 400 for a taken name or email).
+     */
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequestDTO request) {
-        try {
-            return ResponseEntity.ok(registerResponseMapper.toResponse(authInteractor.register(request)));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(errorBody(e.getMessage()));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(errorBody("Internal server error: " + e.getMessage()));
-        }
+        return ResponseEntity.ok(registerResponseMapper.toResponse(authInteractor.register(request)));
     }
 
     @GetMapping("/check-username/{username}")
@@ -89,12 +88,6 @@ public class AuthController {
     @GetMapping("/debug")
     public String debug() {
         return " AuthController is working!";
-    }
-
-    private Map<String, String> errorBody(String message) {
-        final Map<String, String> error = new HashMap<>();
-        error.put(ERROR_KEY, message);
-        return error;
     }
 
     private Map<String, Object> availability(boolean available, String availableText, String takenText) {
