@@ -1,11 +1,11 @@
-import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
-
-const SELECTED_PARTY_KEY = 'home.partyId';
-
-/** Party chosen on the home page (role play and combat use the same one). null: all player characters. */
+/**
+ * Active party of the user (saved in the database): home page and combat show only its members.
+ * No active party: all player characters.
+ *
+ * @param parties result of useParties (parties and activate)
+ */
 export function usePartySelection(parties, characters) {
-    const [partyId, setPartyId] = usePersistedState(SELECTED_PARTY_KEY);
-    const party = parties.find((candidate) => candidate.id === partyId) ?? null;
+    const party = parties.parties.find((candidate) => candidate.active) ?? null;
     const members = party ? characters.filter((character) => character.partyId === party.id) : characters;
-    return { party, members, selectParty: setPartyId };
+    return { party, members, selectParty: parties.activate };
 }

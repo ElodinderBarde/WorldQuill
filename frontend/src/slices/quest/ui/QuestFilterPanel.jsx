@@ -11,10 +11,10 @@ const STATUS_OPTIONS = [
 export default function QuestFilterPanel({ options, values, onChange }) {
     const fields = [
         { name: 'name', label: 'Name:', options: toOptions(options.names) },
-        { name: 'questreihe', label: 'Reihe:', type: FILTER_FIELD_TYPE.CHECKBOX },
+        { name: 'questreihe', label: 'Questreihe:', options: options.lines },
         { name: 'gruppe', label: 'Gruppe:', type: FILTER_FIELD_TYPE.TEXT },
         { name: 'ort', label: 'Ort:', options: toOptions(options.locations) },
-        { name: 'status', label: 'Status:', options: STATUS_OPTIONS },
+        { name: 'status', label: 'Status:', options: STATUS_OPTIONS, keepOrder: true },
     ];
 
     return (

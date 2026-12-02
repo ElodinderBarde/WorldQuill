@@ -65,6 +65,7 @@ Der Spielleiter sieht einen Shop mit Ort, Notiz, Warenbestand, Mitarbeitenden un
 | SHOP-11 | Als Spielleiter möchte ich die Menge eines Items mit "+" und "-" ändern, damit Käufe der Spieler sofort im Bestand stehen. | umgesetzt |
 | SHOP-12 | Als Spielleiter möchte ich Mitarbeitende und Kund:innen des Shops sehen und per Doppelklick den NPC öffnen, damit ich die Figuren im Laden spielen kann. | umgesetzt |
 | SHOP-13 | Als Spielleiter möchte ich die Notiz des Shops bearbeiten und vor ungespeicherten Änderungen gewarnt werden, damit kein Text verloren geht. | umgesetzt |
+| SHOP-15 | Als Spielleiter möchte ich Innenansichten eines Shops hochladen, damit ich den Spielern den Laden zeigen kann. | umgesetzt |
 | SHOP-14 | Als Spielleiter möchte ich Sonderpreis oder Rabatt je Item setzen, damit Händler unterschiedliche Preise haben. | offen |
 
 Hinweise zu den Stories:
@@ -92,6 +93,8 @@ Mitarbeitende (links unten) und Kund:innen (rechts):
 - Doppelklick öffnet die NPC-Detailseite.
 
 Tastenkürzel, Drag and Drop und Kontextmenü: keine. Das Raster setzt `staticGrid: false`, aber Ziehen und Grössenänderung bleiben über `disableDrag`/`disableResize` gesperrt. Ob Elemente verschiebbar sein sollen, ist unklar.
+
+Innenansichten: Das Panel "Interior" der Detailseite zeigt die Bilder des Shops (Slice `gallery`, Thema `SHOP_INTERIOR`). Hochladen mit Bildtext, Löschen mit Rückfrage.
 
 ## Aufbau im Frontend
 

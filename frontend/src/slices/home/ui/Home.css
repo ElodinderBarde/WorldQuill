@@ -5,14 +5,3 @@
     gap: 4px;
 }
 
-/* Same size as the navigation links. */
-.home-mode-switch button {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.9rem;
-}
-
-.home-mode-switch button[aria-pressed="true"] {
-    background: var(--rq-accent-color);
-    color: var(--rq-accent-text-color);
-    border-color: var(--rq-accent-color);
-}

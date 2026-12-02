@@ -36,7 +36,7 @@ export default function ClanMembersTable({ clan }) {
 
     return (
         <>
-            <h4>Clanmitglieder</h4>
+            <h3>Clanmitglieder</h3>
 
             {members.members.length === 0 ? (
                 <p style={{ opacity: 0.6 }}>Keine Mitglieder gefunden.</p>

@@ -1,5 +1,6 @@
 import { COMBATANT_KIND } from '../usecase/combat.js';
 import InitiativeRow from './InitiativeRow.jsx';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 /** Player characters in the combat: take over the party, enter the initiative the players rolled. */
 export default function CombatPlayersPanel({ combat, actions, parties, selection }) {
@@ -12,7 +13,7 @@ export default function CombatPlayersPanel({ combat, actions, parties, selection
                 <select value={selection.party?.id ?? ''} aria-label="Party"
                     onChange={(event) => selection.selectParty(event.target.value ? Number(event.target.value) : null)}>
                     <option value="">Alle Spieler</option>
-                    {parties.map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}
+                    {sortedByLabel(parties, (party) => party.name).map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}
                 </select>
                 <button type="button" onClick={() => actions.addPlayers(selection.members)} disabled={selection.members.length === 0}>
                     Übernehmen

@@ -39,3 +39,13 @@ export function sortedText(values) {
         .slice()
         .sort((left, right) => compareText(left, right));
 }
+
+/** Order of the entries in a dropdown: German alphabet, numbers by value ("Stufe 2" before "Stufe 10"), case ignored. */
+export function compareLabels(left, right) {
+    return compareText(left, right, 'de', { numeric: true, sensitivity: 'base' });
+}
+
+/** Copy of the entries in alphabetical order of their label (see compareLabels). */
+export function sortedByLabel(entries, labelOf = (entry) => entry) {
+    return [...(entries ?? [])].sort((left, right) => compareLabels(labelOf(left), labelOf(right)));
+}

@@ -41,8 +41,7 @@ export default function ChatManagerPage() {
 
     return (
         <div ref={gridRef} className="grid-stack chat-manager">
-            <GridItem x="0" y="0" w="3" h="12" contentClassName="chat-manager__rooms">
-                <h2>Spiel-Chat</h2>
+            <GridItem x="0" y="0" w="2" h="13" contentClassName="chat-manager__rooms">
                 <form onSubmit={open} className="chat-manager__open">
                     <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Name, z. B. Sitzung 12" maxLength={100} />
                     <button type="submit" disabled={!name.trim()}>Chatraum öffnen</button>
@@ -67,7 +66,7 @@ export default function ChatManagerPage() {
                     </div>
                 )}
             </GridItem>
-            <GridItem x="3" y="0" w="9" h="12" contentClassName="chat-manager__chat">
+            <GridItem x="2" y="0" w="10" h="13" contentClassName="chat-manager__chat">
                 {access
                     ? <ChatRoom key={access.token} token={access.token} onDenied={() => setAccess(null)} />
                     : <p className="chat-hint">Chatraum öffnen oder links wählen.</p>}

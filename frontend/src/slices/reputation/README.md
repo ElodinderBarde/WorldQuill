@@ -18,6 +18,7 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
 | REP-6 | Als Spielleiter möchte ich die Beziehungen als Grafik sehen, damit ich die politische Lage überblicke. | umgesetzt |
 | REP-7 | Als Spielleiter möchte ich Clans einer Fraktion oder Religion zuordnen, damit Grafik und Filter die Struktur zeigen. | umgesetzt |
 | REP-8 | Als Spielleiter möchte ich die Tabelle nach Name, Art, Fraktion und vorhandenem Ruf filtern, damit ich in grossen Welten schnell finde. | umgesetzt |
+| REP-9 | Als Spielleiter möchte ich eine einzelne falsche Buchung im Verlauf löschen, damit ich einen Fehler korrigiere, ohne den ganzen Ruf zu verlieren. | umgesetzt |
 
 ## Bedienung
 
@@ -37,7 +38,7 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
 - "Beziehungen zwischen Clans" (Mitte links):
   - Liste der Beziehungen. Das Auswahlfeld ändert die Art sofort (Verbündet, Freundlich, Neutral, Rivalisierend, Verfeindet). Daneben der Anteil in Prozent und der alte Freitext. "Entfernen" löscht die Beziehung.
   - Formular: Clan, Beziehung, anderer Clan, Notiz, "Hinzufügen". Gleiche Clans sind gesperrt.
-- "Verlauf" (Mitte rechts): Änderungen der gewählten Zelle, neueste zuerst, mit Betrag, neuem Wert, Grund und Zeitpunkt. Folgeänderungen aus der Ausbreitung sind markiert. "Eintrag entfernen" löscht den Ruf mit Verlauf (mit Rückfrage).
+- "Verlauf" (Mitte rechts): Änderungen der gewählten Zelle, neueste zuerst, mit Betrag, neuem Wert, Grund und Zeitpunkt. Folgeänderungen aus der Ausbreitung sind markiert. "Eintrag entfernen" löscht den Ruf mit Verlauf (mit Rückfrage). "✕" in einer Zeile löscht nur diese Buchung (mit Rückfrage). Folgebuchungen bei verbundenen Clans werden mitgelöscht. Danach rechnet das Backend die Werte aus den restlichen Buchungen neu (mit den Grenzen −1000 bis 1000).
 - "Beziehungen als Grafik" (unten links): SVG mit Clans, Fraktionen und Religionen. Mauszeiger auf einem Knoten hebt seine Nachbarn hervor. Klick wählt in der Tabelle die Zelle "Gruppe" dieser Zeile. Verdeckt der Filter die Zeile, hebt die Seite den Filter auf.
 - "Clans und Fraktionen" (unten rechts): je Clan ein Auswahlfeld für die Fraktion. Eine Änderung speichert sofort.
 - Das Raster ist statisch. Tastenkürzel, Drag and Drop und Kontextmenüs gibt es nicht.
@@ -50,7 +51,7 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
 | `ui/ReputationMatrix.jsx` | UI | Tabelle Parteien x Gruppe/Charaktere |
 | `ui/ReputationFilter.jsx` | UI | Filter der Tabelle |
 | `ui/ReputationChangePanel.jsx` | UI | Änderung mit Vorschau |
-| `ui/ReputationHistory.jsx` | UI | Verlauf, Eintrag entfernen |
+| `ui/ReputationHistory.jsx` | UI | Verlauf, Buchung oder Eintrag entfernen |
 | `ui/ClanRelationEditor.jsx` | UI | Beziehungen zwischen Clans |
 | `ui/RelationGraph.jsx` | UI | Grafik der Beziehungen (SVG) |
 | `ui/ClanFactionPanel.jsx` | UI | Clan einer Fraktion zuordnen |
@@ -72,6 +73,7 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
 | POST | `/api/reputations/changes/preview` | Wirkungen einer Änderung, ohne Speichern. Body `{ reputationId, clanId, factionId, playerCharacterId, change, reason, spread }` |
 | POST | `/api/reputations/changes` | Änderung speichern mit Verlauf |
 | DELETE | `/api/reputations/{id}` | Ruf-Eintrag entfernen |
+| DELETE | `/api/reputations/events/{eventId}` | Eine Buchung mit ihren Folgebuchungen entfernen, Werte neu berechnen |
 | GET | `/api/clan-relations` | Beziehungen zwischen Clans mit Anteil in Prozent |
 | PUT | `/api/clan-relations` | Beziehung anlegen oder ersetzen (eine je Clan-Paar) |
 | DELETE | `/api/clan-relations/{a}/{b}` | Beziehung entfernen |

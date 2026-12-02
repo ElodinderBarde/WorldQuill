@@ -105,6 +105,7 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
 | NPC-11 | Als Spielleiter möchte ich die sechs Attributwerte ändern, damit der NPC im Kampf passende Werte hat. | umgesetzt |
 | NPC-12 | Als Spielleiter möchte ich das Bild des NPC vergrössert sehen, damit ich es den Spielern zeigen kann. | umgesetzt |
 | NPC-13 | Als Spielleiter möchte ich ein Bild für den NPC hochladen, damit jeder NPC ein eigenes Bild hat. | offen |
+| NPC-21 | Als Spielleiter möchte ich den Stammbaum des NPC sehen und per Klick zu einem Verwandten wechseln, damit ich Familien im Spiel nutzen kann. | umgesetzt |
 
 ### Bedienung
 
@@ -118,6 +119,10 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
   - Ein Link "Zum Shop ..." öffnet `/shops/{shopId}`.
 - Kampfwerte (Mitte): Klasse, Subklasse, Stufe, Rüstungsklasse als Einzelwerte. Die Schaltfläche "Attributwerte ändern" öffnet ein Formular für die sechs Werte (1 bis 30, mit Prüfung).
 - Optik (Mitte rechts): Kleidungsqualität, Oberteil, Beinkleid, Schmuck, Haarstil, Haarfarbe, Bartstil (nur bei männlichen NPCs).
+- Stammbaum (über den Notizen): Verwandte aus `GET /api/family-trees/{npcId}` mit Alter. Das Diagramm kommt aus dem Slice `generator` (`FamilyTreeDiagram`). Ein Klick auf einen Verwandten öffnet dessen NPC-Seite. Ohne Verwandte erscheint ein Hinweis auf den Generator.
+- Verwandtschaft bearbeiten (im Stammbaum, aufklappbar): einen bestehenden NPC suchen, die Rolle wählen ("Lia ist Geschwister von diesem NPC") und hinzufügen; Einträge entfernen. `POST /api/family-trees/{npcId}/relatives` speichert beide Richtungen. Ein Paar hat eine Verwandtschaft: eine neue Rolle ersetzt die alte. `DELETE /api/family-trees/{npcId}/relatives/{relativeId}` entfernt beide Richtungen.
+- NPC erstellen, Abschnitt "Verwandtschaft": die Einträge bleiben im Formular (`relativeDraft.js`), bis der NPC gespeichert ist. `POST /api/npcs` antwortet mit dem neuen NPC; danach verknüpft die Seite die Verwandten.
+- Gemeinsame Bausteine: `ui/relatives/RelativeForm.jsx` (Suche über `useNpcSearch`, Rolle aus `RELATION_OPTIONS`) und `ui/relatives/RelativeList.jsx`.
 - Einzelwert ändern: Klick auf den Wert oder auf ✎ öffnet das Feld.
   - Freitextfeld mit Vorschlagsliste (`datalist`). Ein neuer Text legt einen neuen Eintrag in der Nachschlagetabelle an. Leerer Text entfernt den Wert.
   - Feste Liste als Auswahlfeld mit "— keine Angabe —".

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useInventory } from '../usecase/useInventory.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 /**
  * Inventory of a character or of the party. New entries: an item of the catalog (suggestions) or a free text.
@@ -51,7 +52,7 @@ export default function InventoryPanel({ holder, title = 'Inventar', targets = [
             <form className="inventory-panel__add" onSubmit={submit}>
                 <input list={listId} value={text} onChange={(event) => setText(event.target.value)} placeholder="Item suchen oder freier Text" />
                 <datalist id={listId}>
-                    {inventory.catalog.map((item) => <option key={item.id} value={item.itemName ?? item.name} />)}
+                    {sortedByLabel(inventory.catalog, (item) => item.itemName ?? item.name).map((item) => <option key={item.id} value={item.itemName ?? item.name} />)}
                 </datalist>
                 <input type="number" min={1} value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
                     aria-label="Menge" />

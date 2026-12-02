@@ -4,6 +4,10 @@ import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { toLocationDisplayName, toLocationMapPath } from '../adapter/locationConverter.js';
 import { MARKER_FILTER_ALL, filterMarkers, flagLabel, linkText } from '../adapter/mapMarkerView.js';
 import { useMapMarkers } from '../usecase/useMapMarkers.js';
+import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js';
+import { useGalleryImages } from '@/slices/gallery/usecase/useGalleryImages.js';
+import { useGalleryImageUrl } from '@/slices/gallery/usecase/useGalleryImageUrl.js';
+import ImageUploadButton from '@/slices/gallery/ui/ImageUploadButton.jsx';
 import MapView from './MapView.jsx';
 import MapMarkerForm from './MapMarkerForm.jsx';
 import MapMarkerDetails from './MapMarkerDetails.jsx';
@@ -28,8 +32,11 @@ function filterText(filter) {
  * NPC selects it at once. The large view: marker list (left, by symbol, with filter), map, details and form (right).
  */
 export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc }) {
-    const imagePath = toLocationMapPath(selectedLocation);
     const locationId = selectedLocation?.locationId ?? null;
+    // An uploaded map (gallery) wins over the old file in public/Maps.
+    const uploadedMap = useGalleryImages(IMAGE_SUBJECT.LOCATION_MAP, locationId);
+    const uploadedMapUrl = useGalleryImageUrl(uploadedMap.images[0]?.id ?? null);
+    const imagePath = uploadedMapUrl ?? toLocationMapPath(selectedLocation);
     const markerApi = useMapMarkers(imagePath ? locationId : null);
     const [selectedId, setSelectedId] = useState(null);
     const [mode, setMode] = useState(MODE.VIEW);
@@ -41,8 +48,19 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
     const filter = storedFilter ?? MARKER_FILTER_ALL;
     const showLabels = storedLabels ?? true;
 
+    const mapUpload = (label) => (
+        <ImageUploadButton label={label} disabled={uploadedMap.status.busy || locationId == null}
+                           onFiles={(files) => uploadedMap.upload(files)} />
+    );
+
     if (!imagePath) {
-        return <div className="map-panel__hint map-panel__empty">Keine Karte verfügbar</div>;
+        return (
+            <div className="map-panel__hint map-panel__empty">
+                <span>Keine Karte verfügbar</span>
+                {locationId != null && mapUpload('Karte hochladen')}
+                {uploadedMap.status.error && <span className="map-panel__error">{uploadedMap.status.error}</span>}
+            </div>
+        );
     }
 
     const selected = markerApi.markers.find((marker) => marker.id === selectedId) ?? null;
@@ -175,7 +193,11 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
                             <h2>{toLocationDisplayName(selectedLocation)}</h2>
                             <button type="button" onClick={() => { cancel(); setExpanded(false); }} title="Schliessen">✖</button>
                         </div>
-                        <div className="map-toolbar">{placeButton}</div>
+                        <div className="map-toolbar">
+                            {placeButton}
+                            {mapUpload('Karte ersetzen')}
+                        </div>
+                        {uploadedMap.status.error && <p className="map-panel__error">{uploadedMap.status.error}</p>}
                         {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
                         {panel()}
                     </aside>

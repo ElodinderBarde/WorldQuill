@@ -12,8 +12,9 @@ const NO_EXTRA_PANELS = [];
 /**
  * Gear button with a dropdown; an entry opens its settings panel.
  *
- * @param {{ extraPanels?: Array<{ id: string, label: string, Panel: import('react').ComponentType<{ onClose: () => void }> }> }} props
- *   extraPanels: entries from the comproot (e.g. the tour), after the core entries
+ * @param {{ extraPanels?: Array<{ id: string, label: string, Panel?: import('react').ComponentType<{ onClose: () => void }>, onSelect?: () => void }> }} props
+ *   extraPanels: entries from the comproot (e.g. the tour), after the core entries.
+ *   An entry with onSelect runs this action instead of opening a panel.
  */
 export default function SettingsMenu({ extraPanels = NO_EXTRA_PANELS }) {
     const [open, setOpen] = useState(false);
@@ -47,7 +48,7 @@ export default function SettingsMenu({ extraPanels = NO_EXTRA_PANELS }) {
                 <ul className="settings-dropdown" role="menu">
                     {panels.map((panel) => (
                         <li key={panel.id}>
-                            <button type="button" role="menuitem" onClick={() => { setPanelId(panel.id); setOpen(false); }}>
+                            <button type="button" role="menuitem" onClick={() => { setOpen(false); if (panel.onSelect) panel.onSelect(); else setPanelId(panel.id); }}>
                                 {panel.label}
                             </button>
                         </li>

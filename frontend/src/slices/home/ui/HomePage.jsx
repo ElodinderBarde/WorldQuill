@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import SelectList from '@/core/ui/select-list/SelectList.jsx';
-import { useGridStack } from '@/core/ui/layout/useGridStack.js';
+import { PANEL_MARGIN, singleColumnOnNarrowScreens, useGridStack } from '@/core/ui/layout/useGridStack.js';
 import Flag from '@/slices/npc/ui/flag/Flag.jsx';
 import NpcPicture from '@/slices/npc/ui/detail/NpcPicture.jsx';
 import NpcSummaryCard from '@/slices/npc/ui/summary/NpcSummaryCard.jsx';
@@ -17,12 +17,38 @@ import { useActiveQuests } from '@/slices/quest/usecase/useActiveQuests.js';
 import CityNameSelector from '@/slices/world/ui/CityNameSelector.jsx';
 import LocationMap from '@/slices/world/ui/LocationMap.jsx';
 import LocationSelectorModal from '@/slices/world/ui/LocationSelectorModal.jsx';
+import { useRecentLocations } from '@/slices/world/usecase/useRecentLocations.js';
 import CombatBoard from '@/slices/combat/ui/CombatBoard.jsx';
 import { NPC_VIEW_MODE, useHomeSelection } from '../usecase/useHomeSelection.js';
 import { HOME_MODE, useHomeMode } from '../usecase/useHomeMode.js';
+import { LAYOUT_PAGE } from '@/slices/layout/framework/api/layoutGateway.js';
+import { useGridLayout } from '@/slices/layout/usecase/useGridLayout.js';
+import { clearArrangeRequest, useArrangeRequest } from '@/slices/layout/usecase/arrangeRequest.js';
+import GridLayoutToolbar from '@/slices/layout/ui/GridLayoutToolbar.jsx';
 
-// The home page uses a fine 100-column grid without static mode.
-const HOME_GRID_OPTIONS = { column: 100, cellHeight: 100, margin: 4, disableResize: true, disableDrag: true };
+const HOME_COLUMNS = 100;
+
+// The home page uses a fine 100-column grid without static mode, so the user can arrange it ("Anordnen").
+const HOME_GRID_OPTIONS = {
+    column: HOME_COLUMNS, cellHeight: 100, margin: PANEL_MARGIN, disableResize: true, disableDrag: true, columnOpts: singleColumnOnNarrowScreens(HOME_COLUMNS),
+};
+// Default layout (grid units). The user can arrange the panels; the layout is stored per user (slice layout).
+const HOME_LAYOUT = [
+    { id: 'npcPicture', x: 80, y: 1, w: 20, h: 7 },
+    { id: 'npcSummary', x: 60, y: 1, w: 20, h: 10 },
+    { id: 'npcStats', x: 60, y: 0, w: 40, h: 1 },
+    { id: 'partyOverview', x: 80, y: 8, w: 20, h: 3 },
+    { id: 'shopNpcs', x: 35, y: 0, w: 25, h: 2 },
+    { id: 'shops', x: 25, y: 0, w: 10, h: 4 },
+    { id: 'shopTypes', x: 15, y: 0, w: 10, h: 4 },
+    { id: 'shopItem', x: 35, y: 4, w: 25, h: 2 },
+    { id: 'shopInventory', x: 35, y: 2, w: 25, h: 2 },
+    { id: 'locationMap', x: 35, y: 6, w: 25, h: 5 },
+    { id: 'activeQuestNotes', x: 15, y: 4, w: 20, h: 7 },
+    { id: 'activeQuests', x: 0, y: 4, w: 15, h: 7 },
+    { id: 'citySelector', x: 0, y: 0, w: 15, h: 1 },
+    { id: 'reputation', x: 0, y: 1, w: 15, h: 3 },
+];
 const FLAG_SIZE = 80;
 
 function SelectedShopItem({ shopItem, onDecrement }) {
@@ -39,15 +65,22 @@ function SelectedShopItem({ shopItem, onDecrement }) {
     );
 }
 
-/** Role play mode: location, shops, NPCs, quests and party. */
-function RoleplayBoard() {
-    const gridRef = useRef(null);
+/** Grid of the role play mode; at(id) gives the position of a panel. */
+function RoleplayGrid({ gridRef, at }) {
     useGridStack(gridRef, HOME_GRID_OPTIONS);
     const navigate = useNavigate();
     const { openNpc } = useNpcNavigation();
     const [locationModalOpen, setLocationModalOpen] = useState(false);
     const home = useHomeSelection();
     const activeQuests = useActiveQuests();
+    const recentLocations = useRecentLocations();
+
+    // The previous location goes into the quick choice too, so a switch back takes one click.
+    const chooseLocation = (location) => {
+        recentLocations.remember(home.location);
+        recentLocations.remember(location);
+        home.selectLocation(location);
+    };
 
     const openShop = (shop) => {
         home.selectShop(shop.id);
@@ -56,25 +89,26 @@ function RoleplayBoard() {
 
     return (
         <div className="grid-stack" ref={gridRef}>
-            <LocationSelectorModal open={locationModalOpen} setOpen={setLocationModalOpen} onSelectLocation={home.selectLocation} />
+            <LocationSelectorModal open={locationModalOpen} setOpen={setLocationModalOpen} selectedLocation={home.location}
+                recentLocations={recentLocations.recent} onSelectLocation={chooseLocation} />
 
-            <GridItem x="80" y="10" w="20" h="4">
+            <GridItem {...at('npcPicture')}>
                 <NpcPicture npc={home.npc} />
             </GridItem>
 
-            <GridItem x="60" y="10" w="20" h="7">
+            <GridItem {...at('npcSummary')}>
                 <NpcSummaryCard npc={home.npc} media={<Flag symbol={home.npc?.symbol} size={FLAG_SIZE} />} />
             </GridItem>
 
-            <GridItem x="80" y="0" w="40" h="1">
+            <GridItem {...at('npcStats')}>
                 <NpcStatsRow npc={home.npc} />
             </GridItem>
 
-            <GridItem x="80" y="50" w="20" h="3">
+            <GridItem {...at('partyOverview')}>
                 <PartyOverview />
             </GridItem>
 
-            <GridItem x="35" y="40" w="25" h="2">
+            <GridItem {...at('shopNpcs')}>
                 <button style={{ width: '100%' }} type="button" onClick={home.toggleViewMode}>
                     {home.viewMode === NPC_VIEW_MODE.EMPLOYEE ? 'Mitarbeiter' : 'Kunden'}
                 </button>
@@ -97,7 +131,7 @@ function RoleplayBoard() {
                 </div>
             </GridItem>
 
-            <GridItem x="25" y="40" w="10" h="4">
+            <GridItem {...at('shops')}>
                 <SelectList
                     items={home.shopsOfType}
                     activeId={home.selectedShop ? home.selectedShop.id : null}
@@ -108,7 +142,7 @@ function RoleplayBoard() {
                 />
             </GridItem>
 
-            <GridItem x="15" y="40" w="10" h="4">
+            <GridItem {...at('shopTypes')}>
                 <SelectList
                     items={home.shopTypes}
                     activeId={home.shopType ? home.shopType.id : null}
@@ -118,12 +152,12 @@ function RoleplayBoard() {
                 />
             </GridItem>
 
-            <GridItem x="35" y="70" w="25" h="2"
+            <GridItem {...at('shopItem')}
                 contentStyle={{ display: 'flex', flexDirection: 'column', padding: '0.75rem', gap: '0.5rem' }}>
                 <SelectedShopItem shopItem={home.selectedShopItem} onDecrement={home.decrementShopItem} />
             </GridItem>
 
-            <GridItem x="35" y="42" w="25" h="2" contentStyle={{ display: 'flex', alignItems: 'left', boxSizing: 'border-box' }}>
+            <GridItem {...at('shopInventory')} contentStyle={{ display: 'flex', alignItems: 'left', boxSizing: 'border-box' }}>
                 <div style={{ flex: 1, overflowY: 'auto', width: '100%', minWidth: 250 }}>
                     <ShopInventorySelect
                         shopId={home.selectedShop?.id}
@@ -133,16 +167,16 @@ function RoleplayBoard() {
                 </div>
             </GridItem>
 
-            <GridItem x="35" y="80" w="25" h="3">
+            <GridItem {...at('locationMap')}>
                 <LocationMap selectedLocation={home.location} shops={home.shopsAtLocation} allShops={home.allShops}
                              onSelectShop={home.selectShopById} onSelectNpc={home.selectNpcById} />
             </GridItem>
 
-            <GridItem x="15" y="80" w="20" h="4">
+            <GridItem {...at('activeQuestNotes')}>
                 <ActiveQuestNotes quest={activeQuests.activeQuest} onSaved={activeQuests.keepSavedNotes} />
             </GridItem>
 
-            <GridItem x="0" y="100" w="15" h="4">
+            <GridItem {...at('activeQuests')}>
                 <ActiveQuestPanel
                     quests={activeQuests.quests}
                     activeQuest={activeQuests.activeQuest}
@@ -150,14 +184,36 @@ function RoleplayBoard() {
                 />
             </GridItem>
 
-            <GridItem x="0" y="0" w="15" h="1">
+            <GridItem {...at('citySelector')}>
                 <CityNameSelector selectedLocation={home.location} onOpen={() => setLocationModalOpen(true)} />
             </GridItem>
 
-            <GridItem x="0" y="1" w="15" h="3">
+            <GridItem {...at('reputation')}>
                 <ReputationSliders />
             </GridItem>
         </div>
+    );
+}
+
+/** Role play mode: location, shops, NPCs, quests and party. The grid starts after the saved layout is loaded. */
+function RoleplayBoard() {
+    const gridRef = useRef(null);
+    const layout = useGridLayout(LAYOUT_PAGE.HOME, HOME_LAYOUT, HOME_COLUMNS, gridRef);
+    const arrangeRequested = useArrangeRequest();
+    const { ready, startArranging } = layout;
+
+    // "Startseite anordnen" in the settings menu; the grid exists after ready (RoleplayGrid mounts first).
+    useEffect(() => {
+        if (!arrangeRequested || !ready) return;
+        clearArrangeRequest();
+        startArranging();
+    }, [arrangeRequested, ready, startArranging]);
+
+    return (
+        <>
+            {(layout.arranging || layout.status.error) && <GridLayoutToolbar layout={layout} />}
+            {layout.ready && <RoleplayGrid gridRef={gridRef} at={layout.positionOf} />}
+        </>
     );
 }
 
@@ -166,7 +222,7 @@ export default function HomePage() {
     const [mode] = useHomeMode();
 
     return (
-        <main style={{ padding: '1rem' }}>
+        <main>
             {mode === HOME_MODE.COMBAT ? <CombatBoard /> : <RoleplayBoard />}
         </main>
     );

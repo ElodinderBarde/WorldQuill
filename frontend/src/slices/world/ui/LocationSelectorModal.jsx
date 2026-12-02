@@ -1,59 +1,95 @@
-import { IconMapPin } from '@tabler/icons-react';
-import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
-import { Separator } from '@/core/ui/shadcn/separator';
-import { DialogContent, DialogTitle, DialogDescription } from '@/core/ui/shadcn/dialog';
-import {
-    Command,
-    CommandDialog,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-} from '@/core/ui/shadcn/command';
+import { useMemo, useState } from 'react';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/core/ui/shadcn/dialog';
 import { useLocations } from '../usecase/useLocations.js';
+import { isFactionOpenByDefault, locationNameOf, toLocationGroups } from '../usecase/locationGroups.js';
+import './LocationSelector.css';
 
-function LocationGroup({ heading, locations, getLabel, onSelect }) {
+function LocationButton({ location, selectedId, onSelect }) {
+    const selected = location.locationId === selectedId;
     return (
-        <CommandGroup heading={heading}>
-            <Separator className="my-2" />
-            {locations.map((location) => (
-                <CommandItem key={location.locationId} onSelect={() => onSelect(location)}>
-                    <IconMapPin className="mr-2 h-5 w-5" />
-                    {getLabel(location)}
-                </CommandItem>
-            ))}
-        </CommandGroup>
+        <li>
+            <button type="button" className={`location-selector__entry${selected ? ' is-selected' : ''}`}
+                aria-current={selected ? 'true' : undefined} onClick={() => onSelect(location)}>
+                {locationNameOf(location)}
+                {selected && <span className="location-selector__check" aria-label="gewählt">✓</span>}
+            </button>
+        </li>
     );
 }
 
-export default function LocationSelectorModal({ open, setOpen, onSelectLocation }) {
-    const { cities, villages } = useLocations();
+function FactionGroup({ group, open, onToggle, selectedId, onSelect }) {
+    return (
+        <details className="location-selector__faction" open={open} onToggle={(event) => onToggle(group.key, event.currentTarget.open)}>
+            <summary>
+                {group.label}
+                <span className="location-selector__count">{group.count}</span>
+            </summary>
+            {group.kinds.map((kind) => (
+                <details key={kind.kind} className="location-selector__kind" open>
+                    <summary>{kind.label} <span className="location-selector__count">{kind.locations.length}</span></summary>
+                    <ul>
+                        {kind.locations.map((location) => (
+                            <LocationButton key={location.locationId} location={location} selectedId={selectedId} onSelect={onSelect} />
+                        ))}
+                    </ul>
+                </details>
+            ))}
+        </details>
+    );
+}
 
-    const handleSelect = (location) => {
+/** Location selection of the home page: search, last chosen locations, then factions with cities, villages and other places. */
+export default function LocationSelectorModal({ open, setOpen, selectedLocation, recentLocations = [], onSelectLocation }) {
+    const selectedId = selectedLocation?.locationId;
+    const { locations } = useLocations();
+    const [searchText, setSearchText] = useState('');
+    // Factions the user opened or closed; the others follow isFactionOpenByDefault.
+    const [toggledFactions, setToggledFactions] = useState({});
+
+    const searching = searchText.trim() !== '';
+    const groups = useMemo(() => toLocationGroups(locations, searchText), [locations, searchText]);
+    const recentOthers = recentLocations.filter((location) => location.locationId !== selectedId);
+
+    const isOpen = (group) => searching
+        || (toggledFactions[group.key] ?? isFactionOpenByDefault(group, { searching, selectedId, groupCount: groups.length }));
+    const toggleFaction = (key, nowOpen) => {
+        if (!searching) setToggledFactions((previous) => ({ ...previous, [key]: nowOpen }));
+    };
+
+    const choose = (location) => {
         onSelectLocation(location);
+        setSearchText('');
         setOpen(false);
     };
 
     return (
-        <CommandDialog open={open} onOpenChange={setOpen}>
-            <VisuallyHidden>
-                <DialogTitle>Ortschaft auswählen</DialogTitle>
-                <DialogDescription>Suche und wähle eine Stadt oder ein Dorf aus.</DialogDescription>
-            </VisuallyHidden>
-            <DialogContent className="overflow-hidden p-0 w-[90vw] max-w-[900px] max-h-[80vh]">
-                <Command className="flex h-full w-full flex-col">
-                    <div className="pt-6" />
-                    <CommandInput placeholder="Stadt oder Dorf suchen…" className="border-b mb-3" />
-                    <div className="flex-1 overflow-y-auto" onWheel={(event) => event.stopPropagation()}>
-                        <CommandList className="max-h-none">
-                            <CommandEmpty>Keine Ergebnisse gefunden.</CommandEmpty>
-                            <LocationGroup heading="Städte" locations={cities} getLabel={(city) => city.cityName} onSelect={handleSelect} />
-                            <LocationGroup heading="Dörfer" locations={villages} getLabel={(village) => village.villageName} onSelect={handleSelect} />
-                        </CommandList>
-                    </div>
-                </Command>
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="location-selector">
+                <DialogTitle>Ortschaft wählen</DialogTitle>
+                <DialogDescription className="location-selector__hint">Nach Fraktion geordnet. Suche über alle Orte.</DialogDescription>
+
+                <input type="search" className="location-selector__search" placeholder="Stadt, Dorf oder Ort suchen …" autoFocus
+                    value={searchText} onChange={(event) => setSearchText(event.target.value)} />
+
+                {!searching && recentOthers.length > 0 && (
+                    <section className="location-selector__recent" aria-label="Zuletzt gewählt">
+                        <h4>Zuletzt gewählt</h4>
+                        <div>
+                            {recentOthers.map((location) => (
+                                <button key={location.locationId} type="button" onClick={() => choose(location)}>{locationNameOf(location)}</button>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                <div className="location-selector__groups" onWheel={(event) => event.stopPropagation()}>
+                    {groups.length === 0 && <p className="location-selector__hint">Keine Ortschaft gefunden.</p>}
+                    {groups.map((group) => (
+                        <FactionGroup key={group.key} group={group} open={isOpen(group)} onToggle={toggleFaction}
+                            selectedId={selectedId} onSelect={choose} />
+                    ))}
+                </div>
             </DialogContent>
-        </CommandDialog>
+        </Dialog>
     );
 }

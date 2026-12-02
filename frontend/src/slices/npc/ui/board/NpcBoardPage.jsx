@@ -17,11 +17,7 @@ export default function NpcBoardPage() {
 
     return (
         <div ref={gridRef} className="grid-stack">
-            <main style={{ padding: '2rem' }}>
-                <h2>NPC Page</h2>
-            </main>
-
-            <GridItem id="npcDetail" x="9" y="6" w="3" h="6">
+            <GridItem id="npcDetail" x="9" y="0" w="3" h="6">
                 <NpcDetail npc={board.selected} />
             </GridItem>
 
@@ -29,7 +25,7 @@ export default function NpcBoardPage() {
                 <NpcFilterPanel filters={board.filters} onChange={board.changeFilter} onCreateNpc={openNpcCreate} />
             </GridItem>
 
-            <GridItem id="npcList" x="0" y="1" w="9" h="7.5">
+            <GridItem id="npcList" x="0" y="1" w="9" h="10">
                 <NpcList
                     npcs={board.npcs}
                     totalItems={board.totalItems}
@@ -42,7 +38,7 @@ export default function NpcBoardPage() {
                 />
             </GridItem>
 
-            <GridItem id="npcNotes" x="9" y="6" w="3" h="2.5">
+            <GridItem id="npcNotes" x="9" y="6" w="3" h="5">
                 <NpcNotes npc={board.selected} />
             </GridItem>
         </div>

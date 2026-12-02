@@ -1,0 +1,93 @@
+/* Family tree (SVG). Own file: the NPC page shows the diagram too and does not load Generator.css. */
+
+.family-tree__node {
+    cursor: pointer;
+}
+
+.family-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    min-width: 0;
+}
+
+.family-tree__canvas {
+    overflow: auto;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    background: var(--rq-surface-color);
+}
+
+.family-tree__canvas svg {
+    display: block;
+    margin: 0 auto;
+}
+
+.family-tree__edge {
+    fill: none;
+    stroke: var(--rq-text-muted-color);
+    stroke-width: 1.5;
+}
+
+.family-tree__edge--union {
+    stroke: var(--rq-accent-color);
+    stroke-width: 3;
+}
+
+.family-tree__node rect {
+    fill: var(--rq-input-bg-color);
+    stroke: var(--rq-border-color);
+    stroke-width: 1;
+}
+
+.family-tree__node--source rect {
+    stroke: var(--rq-accent-color);
+    stroke-width: 3;
+}
+
+.family-tree__node--partner rect {
+    stroke: var(--rq-accent-color);
+}
+
+.family-tree__node--in-law rect {
+    stroke-dasharray: 4 3;
+}
+
+.family-tree__name,
+.family-tree__detail {
+    text-anchor: middle;
+    font-family: var(--rq-font-family);
+    fill: var(--rq-input-text-color);
+}
+
+.family-tree__name {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.family-tree__detail {
+    font-size: 11px;
+    fill: var(--rq-text-muted-color);
+}
+
+.family-tree__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+    font-weight: normal;
+}
+
+.family-tree__swatch {
+    display: inline-block;
+    width: 22px;
+    vertical-align: middle;
+    border-top: 2px solid var(--rq-text-muted-color);
+}
+
+.family-tree__swatch--indirect {
+    border-top-style: dashed;
+}

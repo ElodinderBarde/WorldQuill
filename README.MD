@@ -65,6 +65,8 @@ Jede Seite hat eine eigene README mit Zweck, User Stories, Bedienung, Aufbau, AP
 | Welt | `/World` | Welt | [world](frontend/src/slices/world/README.md) |
 | Chat-Verwaltung (Spielleiter) | `/chat-manager` | Chat | [chat](frontend/src/slices/chat/README.md) |
 | Chat (Spieler, ohne Anmeldung) | `/chat` | keine | [chat](frontend/src/slices/chat/README.md) |
+| Info (In Arbeit, Vorschläge und Fehler) | `/info` | Info | [info](frontend/src/slices/info/README.md) |
+| Layout der Startseite (ohne eigene Seite) | `/` | Home | [layout](frontend/src/slices/layout/README.md) |
 | Notizen | `/notes` | keine | [notes](frontend/src/slices/notes/README.md) |
 | Anmeldung | `/login` | keine | [auth](frontend/src/slices/auth/README.md) |
 | Einstellungen und Themes | kein Pfad, Zahnrad in der Navbar | Zahnrad | [settings](frontend/src/core/ui/settings/README.md) |
@@ -194,6 +196,7 @@ Das Backend liest die Werte aus Umgebungsvariablen oder aus `.env` im Projekt- o
 | `CORS_ALLOWED_ORIGINS` | Erlaubte Adressen des Frontends | lokale Vite-Ports |
 | `IMAGE_DIRECTORY` | Ablage für hochgeladene Bilder | `./data/images` |
 | `SOURCE_BOOKS_DIRECTORY` | Ablage für Quellbücher | `./data/source-books` |
+| `SOURCE_ACCESS_FILE` | JSON-Datei: welcher Benutzer welche Quellbücher sieht (Monster, Items, PDF). Admin und Betrieb ohne Login sehen alles | `./data/source-access.json` |
 | `NOTES_TRASH_RETENTION` | Aufbewahrung im Papierkorb der Notizen | `PT24H` |
 | `PORTRAIT_PROVIDER` | Anbieter für KI-Porträts | `none` |
 | `UPLOAD_MAX_FILE_SIZE` | Maximale Grösse eines Uploads | `10MB` |

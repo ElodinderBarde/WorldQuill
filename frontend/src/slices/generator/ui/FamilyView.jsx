@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { groupByRelation, toFullName } from '../adapter/relationLabels.js';
 import { familyMemberCount } from '../usecase/generatorForm.js';
+import { SOURCE_NODE_KEY } from '../usecase/familyTreeLayout.js';
 import FamilyTreeDiagram from './FamilyTreeDiagram.jsx';
 
 const ABILITY_KEYS = [['STR', 'strength'], ['DEX', 'dexterity'], ['CON', 'constitution'],
@@ -12,7 +13,7 @@ const statsText = (draft) => ABILITY_KEYS
     .map(([label, key]) => `${label} ${draft[key]}`)
     .join(' · ');
 
-function RelativeGroups({ relatives }) {
+function RelativeGroups({ relatives, viewedKey, onView }) {
     return (
         <div className="generator-family__groups">
             {groupByRelation(relatives).map((group) => (
@@ -20,7 +21,8 @@ function RelativeGroups({ relatives }) {
                     <caption>{group.label}</caption>
                     <tbody>
                     {group.members.map((relative) => (
-                        <tr key={relative.key}>
+                        <tr key={relative.key} onClick={() => onView(relative.key)} title="Charakterblatt anzeigen"
+                            className={`generator-family__row${relative.key === viewedKey ? ' generator-family__row--viewed' : ''}`}>
                             <td>{relative.name}</td>
                             <td>{relative.age != null ? `${relative.age} J.` : ''}</td>
                             <td className="generator-family__stats" title="Zufällige Werte (4W6, die drei höchsten)">
@@ -35,7 +37,7 @@ function RelativeGroups({ relatives }) {
     );
 }
 
-/** Generated relatives of the previewed NPC: list by role and drawn family tree. */
+/** Generated relatives of the previewed NPC: list by role and drawn family tree. A click shows the character sheet of a relative. */
 export default function FamilyView({ generator }) {
     const { generated, family, status, form } = generator;
 
@@ -70,8 +72,9 @@ export default function FamilyView({ generator }) {
                 ? <p className="generator-panel__empty">Keine Verwandten erzeugt.</p>
                 : (
                     <div className="generator-family">
-                        <RelativeGroups relatives={relatives} />
-                        <FamilyTreeDiagram source={source} relatives={relatives} />
+                        <RelativeGroups relatives={relatives} viewedKey={generator.viewedRelative?.key} onView={generator.viewRelative} />
+                        <FamilyTreeDiagram source={source} relatives={relatives}
+                            onSelectNode={(key) => (key === SOURCE_NODE_KEY ? generator.viewGeneratedNpc() : generator.viewRelative(key))} />
                     </div>
                 )}
             <div className="generator-panel__actions">

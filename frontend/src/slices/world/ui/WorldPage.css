@@ -7,6 +7,26 @@
     flex-shrink: 0;
 }
 
+/* Right column (search, new note, links, trash): clear distance between the sections, fields and buttons
+   use the full width of the column. */
+.world-page .world-side-column {
+    gap: 1.25rem;
+}
+
+.world-side-column section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.world-side-column h3 {
+    margin: 0;
+}
+
+.world-side-column input[type="search"] {
+    width: 100%;
+}
+
 .world-note {
     display: flex;
     flex-direction: column;
@@ -117,11 +137,6 @@
     gap: 4px;
 }
 
-.world-trash__actions button {
-    padding: 2px 6px;
-    font-size: 0.8em;
-}
-
 .world-danger {
     color: var(--rq-danger-color);
 }
@@ -163,14 +178,6 @@
     gap: 4px;
 }
 
-.world-dialog input {
-    padding: 4px 6px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
-}
-
 .world-dialog__buttons {
     display: flex;
     justify-content: flex-end;
@@ -183,7 +190,7 @@
 .world-cascade form {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
 .world-cascade label {
@@ -197,16 +204,11 @@
 .world-cascade select,
 .world-cascade input {
     min-width: 0;
-    padding: 2px 4px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .world-cascade button {
-    align-self: flex-start;
-    margin-top: 4px;
+    width: 100%;
+    margin-top: 2px;
 }
 
 /* Summary above the note of an entry */
@@ -233,8 +235,9 @@
 }
 
 .world-summary dt {
-    font-size: 0.85em;
+    font-size: var(--rq-label-size);
     color: var(--rq-text-muted-color);
+    font-weight: 600;
 }
 
 .world-summary dd {
@@ -246,11 +249,6 @@
 .world-note-kind select {
     width: 100%;
     min-width: 0;
-    padding: 1px 4px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .world-note-kind {

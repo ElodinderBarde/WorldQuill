@@ -69,6 +69,24 @@ class PartyAndInventoryTest {
     }
 
     @Test
+    void activate_leavesExactlyOneActiveParty_andNullDeactivatesAll() {
+        final Party rogues = party(2L, "Schurken");
+        rogues.setActive(true);
+        when(partyGateway.findAllOrderedByName()).thenReturn(List.of(heroes, rogues));
+
+        parties.activate(1L);
+
+        assertTrue(heroes.isActive());
+        assertFalse(rogues.isActive());
+        assertTrue(parties.getAll().getFirst().active());
+
+        parties.activate(null);
+
+        assertFalse(heroes.isActive());
+        assertFalse(rogues.isActive());
+    }
+
+    @Test
     void partyListsItsMembers_andNamesAreUnique() {
         final PartyDTO dto = parties.getAll().getFirst();
 

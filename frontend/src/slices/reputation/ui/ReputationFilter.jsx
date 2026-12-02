@@ -1,4 +1,5 @@
 import { EMPTY_ROW_FILTER, ROW_KIND, isFiltered } from '../usecase/reputationFilter.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const KINDS = [
     { kind: ROW_KIND.ALL, label: 'Alle' },
@@ -24,7 +25,7 @@ export default function ReputationFilter({ filter, onChange, factions, shown, to
             </div>
             <select value={filter.factionId} aria-label="Fraktion" onChange={(event) => change({ factionId: event.target.value })}>
                 <option value="">Alle Fraktionen</option>
-                {factions.map((faction) => <option key={faction.id} value={faction.id}>{faction.name}</option>)}
+                {sortedByLabel(factions, (faction) => faction.name).map((faction) => <option key={faction.id} value={faction.id}>{faction.name}</option>)}
             </select>
             <label className="reputation-filter__values">
                 <input type="checkbox" checked={filter.onlyWithValues} onChange={(event) => change({ onlyWithValues: event.target.checked })} />

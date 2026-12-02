@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import Navbar from '@/core/ui/navigation/Navbar.jsx';
 import AuthProvider from '@/slices/auth/ui/AuthProvider.jsx';
@@ -11,6 +12,10 @@ import NewWorldNavButton from '@/slices/world/ui/NewWorldNavButton.jsx';
 import TourDialog from '@/core/ui/tutorial/TourDialog.jsx';
 import { authRoutes } from '@/slices/auth/comproot/routes.jsx';
 import { chatPublicRoutes } from '@/slices/chat/comproot/routes.jsx';
+import ChatImageShareMenu from '@/slices/chat/ui/ChatImageShareMenu.jsx';
+import { useArrangeHomeEntry } from '@/slices/layout/usecase/useArrangeHomeEntry.js';
+import { useArrangePageDraftEntry } from '@/slices/layout/usecase/usePageDraft.js';
+import PageDraftBar from '@/slices/layout/ui/PageDraftBar.jsx';
 import { legalRoutes } from '@/slices/legal/comproot/routes.jsx';
 import { NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
@@ -23,15 +28,24 @@ function TourPanel({ onClose }) {
 const SETTINGS_PANELS = [{ id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel }];
 
 // WorldsProvider inside ProtectedRoute: the worlds are loaded only after the login.
+// ChatImageShareMenu only here: the public chat page (/chat) has no login and no DM rights.
 function AppLayout() {
+    const arrangeHomeEntry = useArrangeHomeEntry();
+    // TEMPORARY: layout draft on every page, until the new default layouts are in the code.
+    const pageDraftEntry = useArrangePageDraftEntry();
+    const settingsEntries = useMemo(() => [arrangeHomeEntry, pageDraftEntry, ...SETTINGS_PANELS], [arrangeHomeEntry, pageDraftEntry]);
     return (
         <ProtectedRoute>
             <WorldsProvider tourStops={TOUR_STOPS}>
                 <Navbar
                     links={NAVIGATION_LINKS}
-                    actions={<><NewWorldNavButton /><HomeModeSwitch /><SettingsMenu extraPanels={SETTINGS_PANELS} /><LogoutButton /></>}
+                    actions={<><NewWorldNavButton /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
                 />
-                <Outlet />
+                <PageDraftBar />
+                <div className="app-page">
+                    <Outlet />
+                </div>
+                <ChatImageShareMenu />
             </WorldsProvider>
         </ProtectedRoute>
     );

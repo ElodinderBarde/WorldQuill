@@ -6,6 +6,7 @@ import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterGateway;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationSpread;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ClanRelationGateway;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ClanRelationInteractor;
+import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationClanRemoval;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationEventGateway;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationGateway;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationInteractor;
@@ -26,6 +27,12 @@ public class ReputationConfig {
                                                      EntityGatewayCatalog gatewayCatalog) {
         return new ReputationInteractor(reputationGateway, eventGateway, relationGateway, clanGateway,
                 playerCharacterGateway, new ReputationSpread(), Clock.systemUTC(), gatewayCatalog);
+    }
+
+    @Bean
+    public ReputationClanRemoval reputationClanRemoval(ReputationGateway reputationGateway,
+                                                       ClanRelationGateway relationGateway) {
+        return new ReputationClanRemoval(reputationGateway, relationGateway);
     }
 
     @Bean

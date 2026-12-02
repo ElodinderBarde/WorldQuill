@@ -1,8 +1,11 @@
 import { useId, useState } from 'react';
 import Flag from '../flag/Flag.jsx';
 import { basicsDraftOf } from '../../adapter/npcEditFields.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const toId = (value) => (value === '' ? null : Number(value));
+// Same size as on the home page; the default size of Flag covers the fields of the detail page.
+const FLAG_SIZE = 80;
 
 /** Free values: age, symbol, clan and role in the clan. Shown as text; "Ändern" opens the form. */
 export default function NpcBasicsForm({ editor, lists }) {
@@ -17,7 +20,7 @@ export default function NpcBasicsForm({ editor, lists }) {
             <div className="npc-basics">
                 <div className="npc-field"><span className="npc-field__label">Alter</span><span>{npc.age != null ? `${npc.age} Jahre` : '—'}</span></div>
                 <div className="npc-field"><span className="npc-field__label">Symbol</span>
-                    <span>{npc.symbol ? <><Flag symbol={npc.symbol} /> {npc.symbol}</> : '—'}</span></div>
+                    <span>{npc.symbol ? <><Flag symbol={npc.symbol} size={FLAG_SIZE} /> {npc.symbol}</> : '—'}</span></div>
                 <div className="npc-field"><span className="npc-field__label">Clan</span><span>{npc.clan ?? '—'}</span></div>
                 <div className="npc-field"><span className="npc-field__label">Position</span><span>{npc.clanPosition ?? '—'}</span></div>
                 <button type="button" onClick={() => setDraft(basicsDraftOf(npc))}>Alter, Symbol, Clan ändern</button>
@@ -39,19 +42,19 @@ export default function NpcBasicsForm({ editor, lists }) {
             <label>Symbol
                 <select value={draft.symbol} onChange={(event) => change({ symbol: event.target.value })}>
                     <option value="">— ohne —</option>
-                    {lists.symbols.map((symbol) => <option key={symbol} value={symbol}>{symbol}</option>)}
+                    {sortedByLabel(lists.symbols).map((symbol) => <option key={symbol} value={symbol}>{symbol}</option>)}
                 </select>
             </label>
             <label>Clan
                 <select value={draft.clanId ?? ''} onChange={(event) => change({ clanId: toId(event.target.value) })}>
                     <option value="">— ohne Clan —</option>
-                    {lists.clans.map((clan) => <option key={clan.id} value={clan.id}>{clan.clan}</option>)}
+                    {sortedByLabel(lists.clans, (clan) => clan.clan).map((clan) => <option key={clan.id} value={clan.id}>{clan.clan}</option>)}
                 </select>
             </label>
             <label>Position im Clan
                 <input value={draft.clanPosition} list={positionsId} onChange={(event) => change({ clanPosition: event.target.value })} />
                 <datalist id={positionsId}>
-                    {lists.clanPositions.map((position) => <option key={position} value={position} />)}
+                    {sortedByLabel(lists.clanPositions).map((position) => <option key={position} value={position} />)}
                 </datalist>
             </label>
             <div className="npc-field__actions">

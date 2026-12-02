@@ -7,6 +7,7 @@ import { useQuestBoardNotes } from '../usecase/useQuestNotes.js';
 import QuestFilterPanel from './QuestFilterPanel.jsx';
 import QuestList from './QuestList.jsx';
 import QuestCreateForm from './QuestCreateForm.jsx';
+import QuestLinePanel from './QuestLinePanel.jsx';
 import './QuestBoard.css';
 
 function QuestNotesModal({ quest, onClose }) {
@@ -39,11 +40,11 @@ export default function QuestBoardPage() {
     return (
         <>
             <div className="grid-stack" ref={gridRef}>
-                <GridItem x="3" y="0" w="9" h="1">
+                <GridItem x="1" y="0" w="9" h="1">
                     <QuestFilterPanel options={board.filterOptions} values={board.filters} onChange={board.setFilter} />
                 </GridItem>
 
-                <GridItem x="3" y="2" w="9" h="7">
+                <GridItem x="1" y="1" w="9" h="10">
                     <QuestList
                         quests={board.quests}
                         onToggleActive={board.toggleActive}
@@ -54,7 +55,11 @@ export default function QuestBoardPage() {
                     />
                 </GridItem>
 
-                <GridItem x="0" y="0" w="3" h="8">
+                <GridItem x="10" y="0" w="2" h="11" contentStyle={{ overflowY: 'auto' }}>
+                    <QuestLinePanel lines={board.lines} selectedLineId={board.selectedLineId} onSelect={board.selectLine} />
+                </GridItem>
+
+                <GridItem x="0" y="0" w="1" h="11">
                     <QuestCreateForm />
                 </GridItem>
             </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPresetEntry, getPresetEntries } from '@/slices/npc/framework/api/npcLookupGateway.js';
 import { PRESET_FIELDS, toPresetSelection } from '@/slices/npc/adapter/presetFieldConfig.js';
 import { resolveOrCreateId } from '@/slices/npc/usecase/resolveOrCreateId.js';
@@ -17,6 +17,8 @@ import {
     changeAbility,
     changeField,
     familyMemberCount,
+    npcClassGeneration,
+    relativeClassGeneration,
     newEntryFieldsFor,
     pendingTexts,
     resolvePendingIds,
@@ -65,7 +67,13 @@ export function useNpcGenerator() {
     const [portrait, setPortrait] = useState({ available: false, imageUrl: null, busy: false });
     const [status, setStatus] = useState(IDLE);
     const [presetField, setPresetField] = useState(null);
+    // Relative whose character sheet the preview shows; null = the generated NPC itself.
+    const [viewedRelativeKey, setViewedRelativeKey] = useState(null);
     const lookups = useGeneratorLookups(form.classId);
+    const viewedRelative = useMemo(
+        () => family.find((relative) => relative.key === viewedRelativeKey) ?? null,
+        [family, viewedRelativeKey]
+    );
 
     useEffect(() => {
         getPortraitConfig()
@@ -84,29 +92,31 @@ export function useNpcGenerator() {
         }
     }, []);
 
-    const loadFamily = useCallback(async (source, count) => {
+    const loadFamily = useCallback(async (source, count, relativeClasses) => {
         if (count === 0) {
+            setViewedRelativeKey(null);
             setFamily(NO_FAMILY);
             return;
         }
         // Relatives take over the last name; a new last name exists only as text until saving.
         const inheritedTexts = source.pending.filter(({ field }) => field === LASTNAME_FIELD);
-        const relatives = await previewFamily(source.draft, count);
+        const relatives = await previewFamily(source.draft, count, relativeClasses);
+        setViewedRelativeKey(null);
         setFamily(relatives.map((relative, index) => ({ key: String(index), ...applyPendingTexts(relative, inheritedTexts) })));
     }, []);
 
     const generate = useCallback(() => run(async () => {
         const pending = pendingTexts(form);
-        const result = applyPendingTexts(await previewGeneratedNpc(toFixedValues(form)), pending);
+        const result = applyPendingTexts(await previewGeneratedNpc(toFixedValues(form), npcClassGeneration(form)), pending);
         const source = { ...result, pending, saved: false };
         setGenerated(source);
         setPortrait((current) => ({ ...current, imageUrl: null }));
-        await loadFamily(source, familyMemberCount(form));
+        await loadFamily(source, familyMemberCount(form), relativeClassGeneration(form));
     }), [form, loadFamily, run]);
 
     const regenerateFamily = useCallback(() => {
         if (!generated) return undefined;
-        return run(() => loadFamily(generated, familyMemberCount(form)));
+        return run(() => loadFamily(generated, familyMemberCount(form), relativeClassGeneration(form)));
     }, [form, generated, loadFamily, run]);
 
     const save = useCallback(() => {
@@ -147,6 +157,9 @@ export function useNpcGenerator() {
         lookups,
         generated,
         family,
+        viewedRelative,
+        viewRelative: setViewedRelativeKey,
+        viewGeneratedNpc: () => setViewedRelativeKey(null),
         portrait,
         status,
         changeField: (name, value) => setForm((current) => changeField(current, name, value)),

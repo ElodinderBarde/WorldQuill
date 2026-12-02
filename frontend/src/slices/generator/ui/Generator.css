@@ -24,8 +24,9 @@
 
 .generator-panel__hint {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .generator-panel__status {
@@ -86,12 +87,6 @@
 .generator-field input,
 .generator-field select {
     min-width: 0;
-    padding: 3px 5px;
-    font-family: var(--rq-font-family);
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .generator-field__input-with-button {
@@ -114,10 +109,14 @@
     color: var(--rq-accent-color);
 }
 
+/* Separated from the class fields above (Stufe): the values are their own group. */
 .generator-abilities {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rq-border-color);
 }
 
 .generator-abilities label {
@@ -167,8 +166,9 @@
     background: var(--rq-surface-color);
     border: 1px solid var(--rq-border-color);
     border-radius: var(--rq-radius);
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .generator-preview__frame img {
@@ -198,8 +198,9 @@
 }
 
 .generator-preview__prompt {
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .generator-preview__prompt summary {
@@ -250,8 +251,9 @@
 
 .generator-family__groups caption {
     text-align: left;
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .generator-family__groups td {
@@ -259,91 +261,24 @@
     border-bottom: 1px solid var(--rq-border-color);
 }
 
-/* Family tree (SVG) */
-
-.family-tree {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin: 0;
-    min-width: 0;
+.generator-family__row {
+    cursor: pointer;
 }
 
-.family-tree__canvas {
-    overflow: auto;
-    border: 1px solid var(--rq-border-color);
-    border-radius: var(--rq-radius);
-    background: var(--rq-surface-color);
+.generator-family__row:hover,
+.generator-family__row--viewed {
+    background: color-mix(in srgb, transparent, var(--rq-accent-color) 25%);
 }
 
-.family-tree__canvas svg {
-    display: block;
-    margin: 0 auto;
-}
-
-.family-tree__edge {
-    fill: none;
-    stroke: var(--rq-text-muted-color);
-    stroke-width: 1.5;
-}
-
-.family-tree__edge--union {
-    stroke: var(--rq-accent-color);
-    stroke-width: 3;
-}
-
-.family-tree__node rect {
-    fill: var(--rq-input-bg-color);
-    stroke: var(--rq-border-color);
-    stroke-width: 1;
-}
-
-.family-tree__node--source rect {
-    stroke: var(--rq-accent-color);
-    stroke-width: 3;
-}
-
-.family-tree__node--partner rect {
-    stroke: var(--rq-accent-color);
-}
-
-.family-tree__node--in-law rect {
-    stroke-dasharray: 4 3;
-}
-
-.family-tree__name,
-.family-tree__detail {
-    text-anchor: middle;
-    font-family: var(--rq-font-family);
-    fill: var(--rq-input-text-color);
-}
-
-.family-tree__name {
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.family-tree__detail {
-    font-size: 11px;
-    fill: var(--rq-text-muted-color);
-}
-
-.family-tree__legend {
+/* Character sheet of a relative: role and the way back above the name. */
+.generator-preview__relative {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    font-size: 12px;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 4px 8px;
+    border-left: 3px solid var(--rq-accent-color);
     color: var(--rq-text-muted-color);
-}
-
-.family-tree__swatch {
-    display: inline-block;
-    width: 22px;
-    vertical-align: middle;
-    border-top: 2px solid var(--rq-text-muted-color);
-}
-
-.family-tree__swatch--indirect {
-    border-top-style: dashed;
 }

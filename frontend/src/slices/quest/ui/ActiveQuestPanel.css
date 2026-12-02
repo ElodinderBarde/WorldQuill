@@ -14,10 +14,6 @@
 
 .quest-switch button {
     flex: 1;
-    border: 1px solid var(--rq-button-border-color);
-    background: var(--rq-button-bg-color);
-    color: var(--rq-button-text-color);
-    padding: 0.3rem;
     cursor: pointer;
 }
 

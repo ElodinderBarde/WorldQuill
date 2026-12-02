@@ -16,20 +16,13 @@
     margin-top: 0;
 }
 
+/* Larger than the other buttons on purpose: the main action of the panel (look of the button before step 46). */
 .block-content button {
     width: min(16rem, 100%);
     height: 40px;
-    background-color: var(--rq-button-bg-color);
-    color: var(--rq-button-text-color);
-    border: 1px solid var(--rq-button-border-color);
-    border-radius: var(--rq-radius);
+    flex-shrink: 0;
     font-size: 16px;
-    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.block-content button:hover {
-    border-color: var(--rq-accent-color);
 }

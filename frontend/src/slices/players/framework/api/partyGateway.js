@@ -6,7 +6,7 @@ const CHARACTERS_PATH = '/api/player-characters';
 // Update of a whole party: one D&D Beyond request per member.
 const PARTY_REFRESH_TIMEOUT_MS = 120000;
 
-/** [{ id, name, purse, members: [{ id, characterName, playerName }] }] */
+/** [{ id, name, purse, members: [{ id, characterName, playerName }], active }] */
 export const getParties = () => apiClient.get(PARTIES_PATH);
 
 export const createParty = (name) => apiClient.post(PARTIES_PATH, { name });
@@ -14,6 +14,9 @@ export const createParty = (name) => apiClient.post(PARTIES_PATH, { name });
 export const renameParty = (partyId, name) => apiClient.put(`${PARTIES_PATH}/${partyId}`, { name });
 
 export const deleteParty = (partyId) => apiClient.delete(`${PARTIES_PATH}/${partyId}`);
+
+/** partyId null: no active party, home and combat show all player characters. */
+export const setActiveParty = (partyId) => apiClient.put(`${PARTIES_PATH}/active`, { partyId });
 
 export const updatePartyPurse = (partyId, purse) => apiClient.put(`${PARTIES_PATH}/${partyId}/purse`, purse);
 

@@ -4,15 +4,17 @@ import { useParties } from '../usecase/useParties.js';
 import { usePartySelection } from '../usecase/usePartySelection.js';
 import HitPointBar from './HitPointBar.jsx';
 import './Players.css';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 /**
  * Short info of the player characters for the home page: name, hit points, armor class.
- * A chosen party shows only its members; "Aktualisieren" loads all members with a D&D Beyond link again.
+ * The active party (also chosen on the players page) shows only its members; "Aktualisieren" loads all members
+ * with a D&D Beyond link again.
  */
 export default function PartyOverview() {
     const players = usePlayerCharacters();
     const parties = useParties(players.reload);
-    const { party, members: shown, selectParty } = usePartySelection(parties.parties, players.characters);
+    const { party, members: shown, selectParty } = usePartySelection(parties, players.characters);
     const navigate = useNavigate();
 
     return (
@@ -22,7 +24,7 @@ export default function PartyOverview() {
                     <select value={party?.id ?? ''} onChange={(event) => selectParty(event.target.value ? Number(event.target.value) : null)}
                         aria-label="Party auf der Startseite">
                         <option value="">Alle Spieler</option>
-                        {parties.parties.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+                        {sortedByLabel(parties.parties, (candidate) => candidate.name).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
                     </select>
                     {party && <button type="button" onClick={() => parties.refresh(party)} title="Alle Mitglieder neu laden">Aktualisieren</button>}
                 </div>

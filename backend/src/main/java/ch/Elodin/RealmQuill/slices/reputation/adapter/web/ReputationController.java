@@ -52,6 +52,13 @@ public class ReputationController {
         return reputationInteractor.apply(mapper.toChange(request)).stream().map(mapper::toDTO).toList();
     }
 
+    /** One booking of the history; the bookings it caused at related clans are removed too. */
+    @DeleteMapping("/events/{eventId}")
+    public ResponseEntity<Void> deleteBooking(@PathVariable long eventId) {
+        reputationInteractor.deleteBooking(eventId);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         reputationInteractor.delete(id);

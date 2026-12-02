@@ -20,9 +20,9 @@
 
 /* Scoped: NpcStatsRow uses the same class names with other sizes. */
 .stats-grid .stat-label {
-    font-weight: bold;
+    font-weight: 600;
     margin-bottom: 5px;
-    font-size: 0.9rem;
+    font-size: var(--rq-label-size);
     color: var(--rq-text-muted-color);
 }
 

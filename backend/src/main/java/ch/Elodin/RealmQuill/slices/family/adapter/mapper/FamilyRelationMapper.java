@@ -21,7 +21,8 @@ public class FamilyRelationMapper {
                 relative.getNpc_ID(),
                 firstname + " " + lastname,
                 relation.getRelationType().name(),
-                relative.getPicture() != null ? relative.getPicture().getPicture() : null);
+                relative.getPicture() != null ? relative.getPicture().getPicture() : null,
+                relative.getNpc_age());
     }
 
     public List<FamilyRelationDTO> toDTOs(List<FamilyRelation> relations) {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatAttack, formatBonus, groupActions, toClassLine } from '../adapter/playerCharacterView.js';
 import HitPointBar from './HitPointBar.jsx';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const DEFAULT_CHANGE = '5';
 
@@ -60,7 +61,7 @@ function PartySelect({ character, parties, onAssign }) {
             Party:
             <select value={character.partyId ?? ''} onChange={(event) => onAssign(character.id, event.target.value ? Number(event.target.value) : null)}>
                 <option value="">keine</option>
-                {parties.map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}
+                {sortedByLabel(parties, (party) => party.name).map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}
             </select>
         </label>
     );

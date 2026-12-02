@@ -14,6 +14,7 @@ public interface FamilyRelationRepository extends JpaRepository<FamilyRelation, 
     // The web layer maps name and picture of the relative after the transaction; the fetch join loads them here.
     @Query("SELECT r FROM FamilyRelation r JOIN FETCH r.relatedNpc WHERE r.sourceNpc = :sourceNpc")
     List<FamilyRelation> findBySourceNpc(@Param("sourceNpc") Npc sourceNpc);
+    List<FamilyRelation> findBySourceNpcAndRelatedNpc(Npc sourceNpc, Npc relatedNpc);
     boolean existsBySourceNpcAndRelatedNpcAndRelationType(
             Npc sourceNpc, Npc relatedNpc, RelationType relationType);
 }

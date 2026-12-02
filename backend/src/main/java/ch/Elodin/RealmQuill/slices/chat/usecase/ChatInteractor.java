@@ -133,6 +133,32 @@ public class ChatInteractor {
         if (!sender.isGameMaster()) {
             throw new ChatAccessDeniedException("Nur der Spielleiter verschickt Bilder.");
         }
+        return sendImageFrom(sender, image, caption, recipientIds);
+    }
+
+    /**
+     * Participants of an own open room, for sending a picture from any page. Works with the login, because a new
+     * DM token would end the connection of an open chat page.
+     */
+    @Transactional(readOnly = true)
+    public List<ChatParticipantDTO> participantsOf(long ownerId, long sessionId) {
+        final ChatSession session = ownOpenSession(ownerId, sessionId);
+        return gateway.findParticipants(session.getId()).stream()
+                .map(member -> new ChatParticipantDTO(member.getId(), member.getName(), member.isGameMaster()))
+                .toList();
+    }
+
+    /** Picture from any page of the DM into an own open room (login instead of token, see participantsOf). */
+    @Transactional
+    public ChatMessageDTO sendImageAsGameMaster(long ownerId, long sessionId, StoredImage image, String caption,
+                                                List<Long> recipientIds) {
+        final ChatSession session = ownOpenSession(ownerId, sessionId);
+        final ChatParticipant gameMaster = gateway.findGameMaster(session.getId())
+                .orElseThrow(() -> new IllegalStateException("Chatraum ohne Spielleiter"));
+        return sendImageFrom(gameMaster, image, caption, recipientIds);
+    }
+
+    private ChatMessageDTO sendImageFrom(ChatParticipant sender, StoredImage image, String caption, List<Long> recipientIds) {
         final ChatMessage message = newMessage(sender, recipientIds);
         message.setImageKey(imageStorage.store(image));
         if (caption != null && !caption.isBlank()) {
@@ -216,6 +242,14 @@ public class ChatInteractor {
     private ChatSession ownSession(long ownerId, long sessionId) {
         return gateway.findSessionOfOwner(sessionId, ownerId)
                 .orElseThrow(() -> new IllegalArgumentException("Chatraum nicht gefunden: " + sessionId));
+    }
+
+    private ChatSession ownOpenSession(long ownerId, long sessionId) {
+        final ChatSession session = ownSession(ownerId, sessionId);
+        if (session.isClosed()) {
+            throw new IllegalArgumentException("Der Chatraum ist geschlossen.");
+        }
+        return session;
     }
 
     private String freeCode() {

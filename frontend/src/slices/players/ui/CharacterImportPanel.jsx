@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-/** Import of a character: character sheet PDF of D&D Beyond, or link to a public D&D Beyond character. */
+/** Import of a character (footer of the player list, opened with +): character sheet PDF of D&D Beyond, or link to a public D&D Beyond character. */
 export default function CharacterImportPanel({ players }) {
     const [link, setLink] = useState('');
     const fileRef = useRef(null);
@@ -20,8 +20,7 @@ export default function CharacterImportPanel({ players }) {
     };
 
     return (
-        <div className="players-panel players-import">
-            <h2>Spieler</h2>
+        <div className="players-import">
             <form className="players-import__row" onSubmit={importLink}>
                 <input type="url" value={link} placeholder="https://www.dndbeyond.com/characters/…"
                        onChange={(event) => setLink(event.target.value)} aria-label="D&D-Beyond-Link" />

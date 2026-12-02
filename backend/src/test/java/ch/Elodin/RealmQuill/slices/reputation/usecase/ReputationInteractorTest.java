@@ -46,15 +46,38 @@ class ReputationInteractorTest {
     private final ClanRelationGateway relationGateway = mock(ClanRelationGateway.class);
     private final ClanGateway clanGateway = mock(ClanGateway.class);
     private final List<ReputationEvent> savedEvents = new ArrayList<>();
+    // In-memory history, newest first like the database query.
     private final ReputationEventGateway eventGateway = new ReputationEventGateway() {
-        @Override public ReputationEvent save(ReputationEvent event) { savedEvents.add(event); return event; }
-        @Override public List<ReputationEvent> findByReputationId(int id) { return savedEvents; }
+        private long nextId = 1;
+
+        @Override public ReputationEvent save(ReputationEvent event) {
+            if (event.getId() == null) {
+                event.setId(nextId++);
+                savedEvents.add(event);
+            }
+            return event;
+        }
+
+        @Override public List<ReputationEvent> findByReputationId(int id) {
+            return savedEvents.stream().filter(event -> event.getReputation().getId() == id).toList().reversed();
+        }
+
+        @Override public ReputationEvent getById(long eventId) {
+            return savedEvents.stream().filter(event -> event.getId() == eventId).findFirst().orElseThrow();
+        }
+
+        @Override public List<ReputationEvent> findCausedBy(long eventId) {
+            return savedEvents.stream().filter(event -> event.getCausedBy() != null && event.getCausedBy().getId() == eventId).toList();
+        }
+
+        @Override public void delete(ReputationEvent event) { savedEvents.remove(event); }
     };
     private final ReputationInteractor interactor = new ReputationInteractor(reputationGateway, eventGateway,
             relationGateway, clanGateway, mock(PlayerCharacterGateway.class), new ReputationSpread(),
             Clock.fixed(Instant.parse("2026-11-27T19:00:00Z"), ZoneOffset.UTC), catalog);
 
     private Reputation thievesStanding;
+    private int lastStandingId;
 
     @BeforeEach
     void setUp() {
@@ -63,7 +86,7 @@ class ReputationInteractorTest {
         when(reputationGateway.findStanding(GUARD, null)).thenReturn(Optional.empty());
         when(reputationGateway.findStanding(MERCHANTS, null)).thenReturn(Optional.empty());
         when(clanGateway.getById(anyInt())).thenAnswer(call -> clan(call.getArgument(0)));
-        when(reputationGateway.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(reputationGateway.save(any())).thenAnswer(call -> withId(call.getArgument(0)));
         when(relationGateway.findAll()).thenReturn(List.of(
                 relation(THIEVES, GUARD, ClanRelation.ENEMY), relation(MERCHANTS, THIEVES, ClanRelation.FRIENDLY)));
     }
@@ -131,6 +154,41 @@ class ReputationInteractorTest {
         assertEquals(faction, effects.get(0).reputation().getTargetFaction());
         assertEquals(30, effects.get(0).reputation().getAmount());
         assertEquals("Ewiges Feuer", effects.get(0).reputation().partyName());
+    }
+
+    @Test
+    void deleteBooking_removesItsSpread_andCalculatesTheStandingsAgain() {
+        final List<ReputationEffect> first = interactor.apply(change(20, true));
+        interactor.apply(change(-5, false));
+        final Reputation guardStanding = first.get(1).reputation();
+        final ReputationEvent laterBooking = savedEvents.get(savedEvents.size() - 1);
+
+        interactor.deleteBooking(savedEvents.get(0).getId());
+
+        assertEquals(5, thievesStanding.getAmount(), "start 10, only the -5 booking is left");
+        assertEquals(5, laterBooking.getAmountAfter());
+        assertEquals(0, guardStanding.getAmount(), "the spread booking is gone too");
+        assertEquals(List.of(laterBooking), savedEvents);
+    }
+
+    @Test
+    void deleteBooking_ofASpreadBooking_keepsItsCause() {
+        interactor.apply(change(20, true));
+        final ReputationEvent cause = savedEvents.get(0);
+
+        interactor.deleteBooking(savedEvents.get(1).getId());
+
+        assertEquals(30, thievesStanding.getAmount());
+        assertEquals(2, savedEvents.size());
+        assertTrue(savedEvents.contains(cause));
+    }
+
+    /** Gives a new standing an id, like the database does on insert. */
+    private Reputation withId(Reputation reputation) {
+        if (reputation.getId() == 0) {
+            reputation.setId(++lastStandingId);
+        }
+        return reputation;
     }
 
     private static ReputationChange change(int amount, boolean spread) {

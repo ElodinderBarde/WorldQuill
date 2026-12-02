@@ -15,17 +15,20 @@
 
 .nav {
     display: flex;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
     gap: 0.5rem;
 }
 
 .nav a {
-    padding: 0.4rem 0.8rem;
+    padding: var(--rq-control-padding);
     background-color: var(--rq-nav-link-bg-color);
     border: 1px solid var(--rq-border-color);
     border-radius: var(--rq-radius);
     color: var(--rq-nav-link-text-color);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: var(--rq-control-font-size);
     font-family: var(--rq-font-family);
     transition: background-color 0.2s ease, transform 0.1s ease;
 }
@@ -35,6 +38,33 @@
     transform: scale(1.02);
 }
 
+/* Current page: same look as a pressed button (index.css, button.is-active). */
+.nav a.is-active {
+    background-color: var(--rq-accent-color);
+    border-color: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+}
+
 .nav a:active {
     background-color: color-mix(in srgb, var(--rq-nav-link-bg-color) 60%, var(--rq-accent-color));
+}
+
+/* Phone and narrow window (same width as SINGLE_COLUMN_WIDTH in useGridStack.js): smaller links, and the bar
+   scrolls away with the page, because the wrapped links would cover a large part of a small screen. */
+@media (max-width: 700px) {
+    .navbar {
+        position: static;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .nav {
+        gap: 0.3rem;
+    }
+
+    .nav a {
+        padding: 0.3rem 0.5rem;
+        font-size: 0.8rem;
+    }
 }

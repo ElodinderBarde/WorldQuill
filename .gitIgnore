@@ -86,3 +86,8 @@ frontend/public/npc-images/*.png
 
 frontend/public/Maps/*
 frontend/public/Maps/ *.clip
+
+# =========================
+# Work in progress: layout drafts (Seite anordnen, Entwurf)
+# =========================
+/layout/

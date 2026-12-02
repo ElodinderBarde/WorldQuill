@@ -40,6 +40,10 @@ public class Party implements NoteOwner {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** Home page and combat show only the members of the active party (at most one per user). */
+    @Column(name = "active", nullable = false)
+    private boolean active;
+
     /** Info note of the party in the World view. */
     @Column(name = "note_id")
     private Long noteId;

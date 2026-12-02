@@ -29,6 +29,8 @@ Das Frontend laedt die naechste Seite beim Scrollen (`usePagedResource`, `LoadMo
 |---|---|
 | `GET /api/npcs` | search, race, npcClass (`__NONE__` = ohne Klasse), subclass, clan, clanPosition, hasPicture, hasShop, symbol, locationId (Aufenthaltsort oder Shop an diesem Ort), campaignId |
 
+`POST /api/npcs` antwortet mit dem erstellten NPC (`NpcReadDTO` mit `npcId`). Die Erstellseite verknuepft damit die Verwandten.
+
 ## NPC-Seite: einzelne Werte aendern (neu)
 
 Jeder Aufruf antwortet mit dem geaenderten NPC (`NpcReadDTO`). `NpcReadDTO` enthaelt dafuer `attributeIds`
@@ -91,7 +93,7 @@ und beide Richtungen jeder Beziehung in einer Transaktion.
 
 | Endpunkt | Zweck |
 |---|---|
-| `POST /api/npc-generator/previews` | Body: `NpcWriteDTO` mit den festen Werten (alle anderen Felder `null` = zufaellig). Antwort `{ npc: NpcReadDTO, draft: NpcWriteDTO, portraitPrompt }` |
+| `POST /api/npc-generator/previews` | Body: `NpcWriteDTO` mit den festen Werten (alle anderen Felder `null` = zufaellig). Query `classGeneration`: `RANDOM` (Standard) oder `NONE` (ohne Klasse, wenn keine fest ist). Antwort `{ npc: NpcReadDTO, draft: NpcWriteDTO, portraitPrompt }` |
 | `POST /api/npc-generator/family-previews` | Body `{ source: draft, memberCount }` (1 bis 20). Antwort `[{ relationType, npc, draft }]`; relationType = Rolle des Verwandten fuer den NPC |
 | `POST /api/npc-generator/npcs` | Body `{ npc: draft, family: [{ relationType, npc: draft }] }`. Antwort: gespeicherter NPC (`NpcReadDTO`) |
 | `GET /api/npc-generator/portraits/config` | `{ available }`: ist ein KI-Bildgenerator konfiguriert (`PORTRAIT_PROVIDER`) |
@@ -122,6 +124,7 @@ Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemei
 |---|---|
 | `GET/POST /api/parties`, `PUT/DELETE /api/parties/{id}` | Partys (Body `{ name }`); Aufloesen laesst die Spieler bestehen, loescht das Gruppeninventar |
 | `PUT /api/parties/{id}/purse` | Gruppenkasse `{ copper, silver, electrum, gold, platinum }` |
+| `PUT /api/parties/active` | Aktive Party `{ partyId }` (null = keine); `GET /api/parties` liefert je Party `active` |
 | `POST /api/parties/{id}/refresh` | Alle Mitglieder mit D&D-Beyond-Link neu laden; Antwort je Mitglied `{ characterId, characterName, ok, message }` |
 | `PUT /api/player-characters/{id}/party` | `{ partyId }` (null = keine Party) |
 | `PATCH /api/player-characters/{id}/player-name` | `{ playerName }`; leer = Name aus dem Bogen beim naechsten Import |
@@ -135,6 +138,37 @@ Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemei
 ## Spiel-Chat
 
 Siehe `docs/CHAT.md` (oeffentliche Pfade `/api/chat/public/**` mit Token, Raeume des DM unter `/api/chat/sessions`).
+
+## Bilder (Galerie)
+
+Bilder zu Monstern (`MONSTER`), Shops (`SHOP_INTERIOR`), Clans (`CLAN_CREST`, ein Bild) und Orten (`LOCATION_MAP`, ein Bild).
+Tabelle `gallery_image` (Flyway V24), Dateien über den Port `ImageStorage`.
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/gallery-images?subject=&subjectId=` | Bilder einer Entität; ohne `subjectId` alle Bilder des Themas; `[{ id, subject, subjectId, caption, createdAt }]` |
+| `POST /api/gallery-images` | Multipart `subject`, `subjectId`, `file` (PNG, JPEG, WebP, max. 10 MB), `caption` (max. 200); bei `CLAN_CREST` und `LOCATION_MAP` ersetzt das neue Bild das alte |
+| `GET /api/gallery-images/{id}/content` | Bilddaten |
+| `DELETE /api/gallery-images/{id}` | Bild und Datei löschen |
+
+Eine unbekannte oder gesperrte Entität (Monster aus einem gesperrten Quellbuch) antwortet mit 404.
+
+## Info (Reiter "Info")
+
+Ohne Mandantentrennung: alle angemeldeten Benutzer sehen dieselben Inhalte. Moderator = ADMIN (ohne Login: der einzige Benutzer).
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET/PUT /api/info/texts/IN_WORK` | Text "In Arbeit" `{ content, updatedAt, editable }`; `PUT { content }` nur ADMIN (403) |
+| `GET/POST /api/info/feedback` | Vorschläge und Fehler (neueste 200); `POST { kind: SUGGESTION oder BUG, text }` (max. 2000) |
+| `DELETE /api/info/feedback/{id}` | Verfasser oder ADMIN, sonst 403 |
+
+Details: `frontend/src/slices/info/README.md`.
+
+## Layout je Benutzer
+
+`GET/PUT/DELETE /api/layouts/HOME`: Anordnung der Startseite (`[{ id, x, y, w, h }]`, 100 Spalten), in der Tabelle
+`grid_layout` je Benutzer. Details: `frontend/src/slices/layout/README.md`.
 
 ## Eigene Themes
 
@@ -150,6 +184,7 @@ Schluessel = Theme-Token, Werte ohne `<`, max. 5 MB), `DELETE /api/themes/{id}`.
 | `POST /api/reputations/changes/preview` | Body `{ reputationId \| clanId, playerCharacterId, change, reason, spread }`: alle Wirkungen, nichts wird gespeichert |
 | `POST /api/reputations/changes` | Wie Vorschau, speichert Werte und Verlauf |
 | `DELETE /api/reputations/{id}` | Ruf-Eintrag entfernen |
+| `DELETE /api/reputations/events/{eventId}` | Eine Buchung entfernen, mit ihren Folgebuchungen; die Werte werden aus den restlichen Buchungen neu berechnet |
 | `GET /api/clan-relations` | Beziehungen zwischen Clans mit Anteil in Prozent |
 | `PUT /api/clan-relations` | Body `{ sourceClanId, targetClanId, relation, notes }`: anlegen oder ersetzen (eine Beziehung je Paar) |
 | `DELETE /api/clan-relations/{a}/{b}` | Beziehung entfernen |
@@ -218,14 +253,18 @@ Spalte "FE": x = vom Frontend verwendet. "-" = im Frontend nicht verwendet, im B
 | `POST /api/clan/createClan` | `POST /api/clans` | - |
 | `GET /api/clan/GetClanNotes/{clanId}` | `GET /api/clans/{id}/notes` (Text) | x |
 | `PUT /api/clan/updateNotes/{clanId}`, Body `{clanNotes}` | `PUT /api/clans/{id}/notes`, Body `{notes}` | x |
+| (neu) | `PUT /api/clans/{id}`, Body `{ name, isFamilyClan, locationId }` | x |
+| (neu) | `DELETE /api/clans/{id}` (NPCs bleiben ohne Clan; Ruf und Beziehungen des Clans werden gelöscht) | x |
 
 ### family
 
 | Alt | Neu | FE |
 |---|---|---|
 | `POST /api/family-tree/{npcId}/generate?count=n` | `POST /api/family-trees/{npcId}`, Body `{count}` | - |
-| `GET /api/family-tree/{npcId}` | `GET /api/family-trees/{npcId}` (Fehler 500 behoben: Fetch-Join) | - |
+| `GET /api/family-tree/{npcId}` | `GET /api/family-trees/{npcId}` (Fehler 500 behoben: Fetch-Join); je Verwandter `{ relatedNpcId, relatedNpcName, relationType, pictureUrl, age }`, NPC-Seite (Stammbaum) | x |
 | `DELETE /api/family-tree/{npcId}/relations` | `DELETE /api/family-trees/{npcId}` | - |
+| - | `POST /api/family-trees/{npcId}/relatives`, Body `{ relativeId, relationType }`: relativeId hat die Rolle für npcId; speichert beide Richtungen, ersetzt eine ältere Rolle des Paars; Antwort wie ein Eintrag von GET | x |
+| - | `DELETE /api/family-trees/{npcId}/relatives/{relativeId}`: entfernt die Verwandtschaft in beiden Richtungen (204) | x |
 
 ### item
 

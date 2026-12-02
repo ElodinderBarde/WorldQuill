@@ -18,6 +18,7 @@ function PartyCard({ party, parties }) {
                 ) : (
                     <h3 onDoubleClick={() => setEditingName(true)} title="Doppelklick: umbenennen">{party.name}</h3>
                 )}
+                {party.active && <span className="party-card__active" title="Home und Kampf zeigen nur diese Party">Aktiv</span>}
                 <span className="players-panel__hint">{party.members.length} Mitglieder · Kasse {formatPurse(party.purse)}</span>
             </header>
             <p className="party-card__members">
@@ -27,6 +28,10 @@ function PartyCard({ party, parties }) {
                 <button type="button" onClick={() => parties.refresh(party)} disabled={party.members.length === 0}
                     title="Alle Mitglieder mit D&D-Beyond-Link neu laden">Gruppe aktualisieren</button>
                 <button type="button" onClick={() => setOpen((current) => !current)}>{open ? 'Kasse/Inventar schliessen' : 'Kasse und Inventar'}</button>
+                <button type="button" onClick={() => parties.activate(party.active ? null : party.id)}
+                    title="Home und Kampf zeigen nur die Mitglieder der aktiven Party">
+                    {party.active ? 'Nicht mehr aktiv' : 'Als aktive Party'}
+                </button>
                 <button type="button" onClick={() => parties.remove(party)}>Auflösen</button>
             </div>
             {results && (

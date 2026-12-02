@@ -1,4 +1,5 @@
-@import "tailwindcss/preflight";
+/* Layer base: the element styles of index.css (unlayered) win over the reset (buttons, fields, headings). */
+@import "tailwindcss/preflight" layer(base);
 
 @plugin "tailwindcss-animate";
 
@@ -14,6 +15,7 @@
     width: 100%;
     border-collapse: collapse;
     color: inherit;
+    background: var(--rq-table-bg);
     font-size: var(--rq-table-font-size);
 }
 
@@ -35,11 +37,23 @@
     font-weight: 600;
 }
 
+/*
+ * Scroll container of a growing table (EntityList): fills the rest of a flex column (panel) and scrolls only the rows.
+ * The sticky header needs this element as its scroll container; padding here would let rows show above the header.
+ */
+.rq-table-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: auto;
+}
+
 .rq-table caption {
     text-align: left;
     padding: 2px 0;
-    font-size: 0.85em;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .rq-table tbody tr:nth-child(even) {
@@ -63,7 +77,29 @@
     background: var(--rq-grid-bg-color);
     width: 100%;
     height: 100vh;
-    padding: 1rem;
+    /*
+     * GridStack writes the item margin as inline variables (option margin). !important lets the theme win,
+     * so a theme change applies at once and every page has the same gap.
+     */
+    --gs-item-margin-top: calc(var(--rq-panel-gap) / 2) !important;
+    --gs-item-margin-bottom: calc(var(--rq-panel-gap) / 2) !important;
+    --gs-item-margin-left: calc(var(--rq-panel-gap) / 2) !important;
+    --gs-item-margin-right: calc(var(--rq-panel-gap) / 2) !important;
+}
+
+/*
+ * Frame of every page below the navigation (AppLayout). Padding on .grid-stack has no effect:
+ * GridStack places the items absolutely.
+ */
+.app-page {
+    padding: var(--rq-page-padding);
+}
+
+/* Phone: less frame around the board, so the single column keeps more width for the content. */
+@media (max-width: 700px) {
+    .app-page {
+        padding: 0.25rem;
+    }
 }
 
 .grid-stack-item-content {
@@ -78,8 +114,7 @@
     justify-content: flex-start;
     padding: 10px;
     box-sizing: border-box;
-    width: 100%;
-    height: 100%;
+    /* No width/height: GridStack sizes the content with top/right/bottom/left (panel gap); height 100% removed the gap below. */
     overflow: auto;
 }
 

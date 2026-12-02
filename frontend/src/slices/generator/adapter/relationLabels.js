@@ -13,6 +13,9 @@ const RELATION_TEXTS = [
     [RELATION.CHILD_IN_LAW, 'Schwiegerkind', 'Schwiegerkinder'],
 ];
 
+/** Options of a role select, in the order of the family groups: [{ value, label }]. */
+export const RELATION_OPTIONS = RELATION_TEXTS.map(([value, singular]) => ({ value, label: singular }));
+
 const SINGULAR = Object.fromEntries(RELATION_TEXTS.map(([type, singular]) => [type, singular]));
 
 export function toRelationLabel(relationType) {

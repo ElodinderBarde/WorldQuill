@@ -36,29 +36,18 @@
 
 .input-group input {
     width: 100%;
-    padding: 7px;
-    border-radius: var(--rq-radius);
-    border: 1px solid var(--rq-input-border-color);
 }
 
 /* Scoped to the modal: the former global button[type="submit"] rule changed every form of the app. */
 .modal-content button[type="submit"] {
     margin-top: 1rem;
     width: 100%;
-    padding: 10px;
-    border: none;
-    background: var(--rq-button-bg-color);
-    color: var(--rq-button-text-color);
-    border-radius: var(--rq-radius);
     cursor: pointer;
-}
-
-.modal-content button[type="submit"]:hover {
-    background: var(--rq-button-hover-bg-color);
 }
 
 .modal-content .hint {
     margin: 4px 0 0;
-    font-size: 0.85em;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -90,6 +91,29 @@ public class ReputationInteractor {
             effects.add(new ReputationEffect(saved, planned.relation(), before, applied));
         }
         return effects;
+    }
+
+    /**
+     * Removes one booking and the bookings it caused at related clans. The affected standings are calculated
+     * again from their remaining bookings, so the values and the history stay consistent.
+     */
+    @Transactional
+    public void deleteBooking(long eventId) {
+        final ReputationEvent booking = eventGateway.getById(eventId);
+        eventGateway.findCausedBy(eventId).forEach(this::removeAndRecalculate);
+        removeAndRecalculate(booking);
+    }
+
+    private void removeAndRecalculate(ReputationEvent booking) {
+        final Reputation reputation = booking.getReputation();
+        final List<ReputationEvent> bookingsOldestFirst = new ArrayList<>(eventGateway.findByReputationId(reputation.getId()));
+        Collections.reverse(bookingsOldestFirst);
+        final int start = bookingsOldestFirst.isEmpty() ? 0 : bookingsOldestFirst.get(0).amountBefore();
+        bookingsOldestFirst.removeIf(candidate -> candidate.getId().equals(booking.getId()));
+        eventGateway.delete(booking);
+        reputation.replay(start, bookingsOldestFirst);
+        bookingsOldestFirst.forEach(eventGateway::save);
+        reputationGateway.save(reputation);
     }
 
     @Transactional

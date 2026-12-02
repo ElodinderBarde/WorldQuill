@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.family.adapter.web;
 import ch.Elodin.RealmQuill.slices.family.adapter.mapper.FamilyRelationMapper;
 import ch.Elodin.RealmQuill.slices.family.usecase.FamilyTreeInteractor;
 import ch.Elodin.RealmQuill.slices.family.usecase.model.request.FamilyGenerationDTO;
+import ch.Elodin.RealmQuill.slices.family.usecase.model.request.RelativeLinkDTO;
 import ch.Elodin.RealmQuill.slices.family.usecase.model.response.FamilyRelationDTO;
 
 import org.springframework.http.ResponseEntity;
@@ -34,6 +35,18 @@ public class FamilyTreeController {
             return ResponseEntity.badRequest().build();
         }
         return ResponseEntity.ok(relationMapper.toDTOs(familyTreeInteractor.generateFamilyFor(npcId, count)));
+    }
+
+    /** Adds a relative that already exists as NPC; answers with the relation as seen from npcId. */
+    @PostMapping("/{npcId}/relatives")
+    public FamilyRelationDTO addRelative(@PathVariable int npcId, @RequestBody RelativeLinkDTO request) {
+        return relationMapper.toDTO(familyTreeInteractor.addRelative(npcId, request.relativeId(), request.relationType()));
+    }
+
+    @DeleteMapping("/{npcId}/relatives/{relativeId}")
+    public ResponseEntity<Void> removeRelative(@PathVariable int npcId, @PathVariable int relativeId) {
+        familyTreeInteractor.removeRelative(npcId, relativeId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{npcId}")

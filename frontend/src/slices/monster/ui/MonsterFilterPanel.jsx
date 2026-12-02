@@ -14,9 +14,9 @@ const SORT_OPTIONS = [
 export default function MonsterFilterPanel({ lookups, values, onChange }) {
     const fields = [
         { name: 'source_book', label: 'Buch', options: toOptions(uniqueSorted(lookups.books)) },
-        { name: 'challenge_rating', label: 'Herausforderungsgrad', options: toOptions(uniqueSorted(lookups.challengeRatings)) },
+        { name: 'challenge_rating', label: 'Herausforderungsgrad', options: toOptions(uniqueSorted(lookups.challengeRatings)), keepOrder: true },
         { name: 'keyword', label: 'Schlagwort', options: toOptions(uniqueSorted(lookups.keywords)) },
-        { name: 'sort', label: 'Sortierung', emptyLabel: 'Keine', options: SORT_OPTIONS },
+        { name: 'sort', label: 'Sortierung', emptyLabel: 'Keine', options: SORT_OPTIONS, keepOrder: true },
     ];
 
     return <FilterPanel title="Filter" fields={fields} values={values} onChange={onChange} />;

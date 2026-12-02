@@ -53,7 +53,8 @@
 
 .npc-field__label {
     color: var(--rq-text-muted-color);
-    font-weight: bold;
+    font-weight: 600;
+    font-size: var(--rq-label-size);
 }
 
 /* The value is a button for the edit, but reads like text. */
@@ -152,4 +153,14 @@
 
 .npc-edit__banner {
     padding: 0.5rem 1rem;
+}
+
+.npc-family-tree__edit {
+    margin-top: 0.75rem;
+}
+
+.npc-family-tree__edit > summary {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
 }

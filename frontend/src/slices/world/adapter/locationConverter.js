@@ -9,7 +9,7 @@ export function splitLocations(locations) {
 }
 
 export function toLocationDisplayName(location) {
-    return location.cityName ?? location.villageName;
+    return location.cityName ?? location.villageName ?? location.siteName;
 }
 
 /** Public image path of the location map; the backend stores Windows separators. */

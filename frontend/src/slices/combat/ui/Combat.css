@@ -11,7 +11,6 @@
 
 .combat-panel h2 {
     margin: 0;
-    font-size: 1.2rem;
 }
 
 .combat-panel__row {
@@ -28,8 +27,9 @@
 
 .combat-panel__hint {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .combat-panel__error {
@@ -98,8 +98,9 @@
 .combat-monster-form__numbers label {
     display: flex;
     flex-direction: column;
-    font-size: 12px;
+    font-size: var(--rq-label-size);
     color: var(--rq-text-muted-color);
+    font-weight: 600;
 }
 
 .combat-monster-form input,
@@ -108,10 +109,6 @@
     box-sizing: border-box;
     min-width: 0;
     padding: 4px 6px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .combat-order__head {

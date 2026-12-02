@@ -1,18 +1,19 @@
 import { useItemForm } from '../usecase/useItemForm.js';
 import './ItemForm.css';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 function OptionList({ values, emptyLabel }) {
     return (
         <>
             <option value="">{emptyLabel}</option>
-            {values.map((value) => <option key={value} value={value}>{value}</option>)}
+            {sortedByLabel(values).map((value) => <option key={value} value={value}>{value}</option>)}
         </>
     );
 }
 
-function FormRow({ label, htmlFor, children }) {
+function FormRow({ label, htmlFor, grow = false, children }) {
     return (
-        <div className="item-form__row">
+        <div className={`item-form__row${grow ? ' item-form__row--grow' : ''}`}>
             <label htmlFor={htmlFor}>{label}</label>
             {children}
         </div>
@@ -63,7 +64,7 @@ export default function ItemForm({ lookups }) {
                     </label>
                 </span>
             </FormRow>
-            <FormRow label="Beschreibung" htmlFor="item-description">
+            <FormRow label="Beschreibung" htmlFor="item-description" grow>
                 <textarea id="item-description" name="description" value={item.description} onChange={handleChange} rows={4} />
             </FormRow>
             <div className="item-form__actions">

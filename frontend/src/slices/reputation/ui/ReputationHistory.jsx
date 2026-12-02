@@ -1,8 +1,8 @@
 import { formatChange } from '../adapter/reputationView.js';
 
-/** Changes of the selected standing, newest first; the standing can be removed as a whole. */
+/** Changes of the selected standing, newest first; one booking or the standing as a whole can be removed. */
 export default function ReputationHistory({ reputation }) {
-    const { selected, history, removeStanding, status } = reputation;
+    const { selected, history, removeStanding, removeBooking, status } = reputation;
 
     if (!selected?.standing) {
         return <p className="reputation-panel__hint">Kein Verlauf für diese Zelle.</p>;
@@ -22,6 +22,8 @@ export default function ReputationHistory({ reputation }) {
                     <span>→ {event.amountAfter}</span>
                     <span className="reputation-history__reason">{event.reason ?? '—'}</span>
                     <time dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleString('de-CH')}</time>
+                    <button type="button" className="reputation-history__remove-booking" disabled={status.busy}
+                        onClick={() => removeBooking(event)} title="Diese Buchung löschen" aria-label="Buchung löschen">✕</button>
                 </li>
             ))}
         </ul>

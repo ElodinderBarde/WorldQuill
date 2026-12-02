@@ -2,6 +2,8 @@ package ch.Elodin.RealmQuill.slices.item.usecase;
 
 import ch.Elodin.RealmQuill.slices.item.entity.Item;
 import ch.Elodin.RealmQuill.slices.item.usecase.model.response.ItemDTO;
+import ch.Elodin.RealmQuill.slices.sourceaccess.entity.SourceGrant;
+import ch.Elodin.RealmQuill.slices.sourceaccess.usecase.SourceAccessInteractor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -18,12 +20,36 @@ import static org.mockito.Mockito.when;
 class ItemInteractorTest {
 
     private ItemGateway itemGateway;
+    private SourceAccessInteractor sourceAccess;
     private ItemInteractor itemInteractor;
 
     @BeforeEach
     void setUp() {
         itemGateway = mock(ItemGateway.class);
-        itemInteractor = new ItemInteractor(itemGateway);
+        sourceAccess = mock(SourceAccessInteractor.class);
+        when(sourceAccess.mayRead(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        when(sourceAccess.visible(org.mockito.ArgumentMatchers.<List<Item>>any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(call -> call.getArgument(0));
+        itemInteractor = new ItemInteractor(itemGateway, sourceAccess);
+    }
+
+    @Test
+    void getAll_hidesItemsOfSourcesWithoutGrant_butKeepsOwnItems() {
+        final Item fromBook = item("Flammenschwert", "Dungeon Master's Guide");
+        final Item homebrew = item("Rabenfeder", null);
+        final SourceGrant grant = SourceGrant.of(List.of(), List.of());
+        when(itemGateway.findAll()).thenReturn(List.of(fromBook, homebrew));
+        when(sourceAccess.visible(org.mockito.ArgumentMatchers.<List<Item>>any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(call -> call.<List<Item>>getArgument(0).stream().filter(entry -> grant.allows(entry.getSourceBook())).toList());
+
+        assertEquals(List.of(homebrew), itemInteractor.getAll());
+    }
+
+    private static Item item(String name, String sourceBook) {
+        final Item item = new Item();
+        item.setItemName(name);
+        item.setSourceBook(sourceBook);
+        return item;
     }
 
     @Test

@@ -34,24 +34,11 @@
 .field-row textarea,
 .field-row select {
     flex: 1;
-    padding: 5px;
-    font-size: 14px;
-    font-family: var(--rq-font-family);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
     min-height: 26px;
 }
 
 .field-row button {
-    padding: 4px 10px;
-    font-size: 14px;
     cursor: pointer;
-    border: 1px solid var(--rq-button-border-color);
-    border-radius: var(--rq-radius);
-}
-
-.field-row button:hover {
-    background: var(--rq-button-hover-bg-color);
 }
 
 /* Scoped to the create page: NpcStatsGrid (detail page) uses the same class names. */
@@ -95,7 +82,6 @@
     resize: vertical;
 }
 
-
 #npc_lvl{
 width: 30px
 }
@@ -110,10 +96,10 @@ width: 30px
     color: var(--rq-surface-text-color);
 }
 
-
 .npc-placeholder-img {
-    width: 300px;
-    height: 300px;
+    /* Square that grows with the width of the panel (the card has no fixed height). */
+    width: 100%;
+    aspect-ratio: 1;
     object-fit: cover;
     border-radius: 8px;
     display: block;
@@ -123,4 +109,15 @@ width: 30px
     margin-top: 8px;
     display: flex;
     gap: 8px;
+}
+.npc-create__relatives {
+    margin-top: 1rem;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.npc-create__relatives > legend {
+    padding: 0 0.35rem;
+    font-weight: 700;
 }

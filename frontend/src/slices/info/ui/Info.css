@@ -1,0 +1,108 @@
+.info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.75rem;
+}
+
+.info-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.info-panel__header h3 {
+    margin: 0;
+}
+
+.info-panel__muted {
+    margin: 0;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+    font-weight: normal;
+}
+
+.info-panel__error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}
+
+.info-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.info-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.info-form__row {
+    display: flex;
+    gap: 1rem;
+}
+
+.info-form__row label {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.info-form__buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.info-feedback {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.info-feedback__entry {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--rq-border-color);
+    border-left-width: 4px;
+    border-radius: var(--rq-radius);
+}
+
+.info-feedback__entry--suggestion {
+    border-left-color: var(--rq-accent-color);
+}
+
+.info-feedback__entry--bug {
+    border-left-color: var(--rq-danger-color);
+}
+
+.info-feedback__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+    font-weight: normal;
+}
+
+.info-feedback__kind {
+    font-weight: 600;
+}
+
+.info-feedback__remove {
+    margin-left: auto;
+}
+
+/* User text: line breaks stay, no Markdown and no HTML. */
+.info-feedback__text {
+    margin: 0.3rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

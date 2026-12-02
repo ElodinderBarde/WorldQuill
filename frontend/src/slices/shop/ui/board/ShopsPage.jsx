@@ -52,7 +52,7 @@ export default function ShopsPage() {
                 <FilterPanel fields={filterFields} values={filters} onChange={setFilter} className="shop-filter" />
             </GridItem>
 
-            <GridItem x="6" y="0" w="6" h="8" contentStyle={{ flexDirection: 'column', alignItems: 'flex-start', overflowY: 'auto' }}>
+            <GridItem x="6" y="0" w="6" h="11" contentStyle={{ flexDirection: 'column', alignItems: 'flex-start', overflowY: 'auto' }}>
                 <SelectList
                     items={filtered}
                     activeId={selected ? selected.id : null}
@@ -63,11 +63,11 @@ export default function ShopsPage() {
                 />
             </GridItem>
 
-            <GridItem x="0" y="2" w="6" h="3">
+            <GridItem x="0" y="1" w="6" h="2">
                 <ShopCreateForm cities={cities} shopTypes={shopTypes} />
             </GridItem>
 
-            <GridItem x="0" y="4" w="6" h="4">
+            <GridItem x="0" y="3" w="6" h="8">
                 {selected ? (
                     <ShopNotes shop={selected} />
                 ) : (

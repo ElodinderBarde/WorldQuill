@@ -1,6 +1,7 @@
 import { useLocations } from '@/slices/world/usecase/useLocations.js';
 import { QUEST_STATUS } from '../adapter/questConverter.js';
 import { useQuestCreate } from '../usecase/useQuestCreate.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 function TextField({ label, name, quest, onChange, type = 'text' }) {
     return (
@@ -25,7 +26,7 @@ export default function QuestCreateForm() {
                 <label>Vorherige Quest:</label>
                 <select name="previousQuestId" value={quest.previousQuestId || ''} onChange={handleChange}>
                     <option value="">Bitte wählen...</option>
-                    {previousQuests.map((previous) => (
+                    {sortedByLabel(previousQuests, (previous) => previous.questName).map((previous) => (
                         <option key={previous.questID} value={previous.questID}>{previous.questName}</option>
                     ))}
                 </select>
@@ -38,9 +39,9 @@ export default function QuestCreateForm() {
                 <label>Ortschaft:</label>
                 <select name="questlocationId" value={quest.questlocationId} onChange={handleChange}>
                     <option value="">Bitte wählen...</option>
-                    {cities.map((city) => <option key={city.locationId} value={city.locationId}>{city.cityName}</option>)}
+                    {sortedByLabel(cities, (city) => city.cityName).map((city) => <option key={city.locationId} value={city.locationId}>{city.cityName}</option>)}
                     <option disabled>──────────</option>
-                    {villages.map((village) => <option key={village.locationId} value={village.locationId}>{village.villageName}</option>)}
+                    {sortedByLabel(villages, (village) => village.villageName).map((village) => <option key={village.locationId} value={village.locationId}>{village.villageName}</option>)}
                 </select>
             </div>
 

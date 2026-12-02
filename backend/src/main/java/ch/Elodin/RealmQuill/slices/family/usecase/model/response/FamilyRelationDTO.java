@@ -4,6 +4,8 @@ public record FamilyRelationDTO(
         int relatedNpcId,
         String relatedNpcName,
         String relationType,
-        String pictureUrl
+        String pictureUrl,
+        // Shown in the family tree of the NPC page; null when the age is unknown.
+        Integer age
 ) {
 }

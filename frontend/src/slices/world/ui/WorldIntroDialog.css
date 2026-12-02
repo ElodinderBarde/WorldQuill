@@ -32,17 +32,6 @@
     gap: 4px;
 }
 
-.world-intro__body input,
-.world-intro__body select,
-.world-intro__body textarea {
-    padding: 4px 6px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
-    font: inherit;
-}
-
 .world-intro__hint {
     margin: 0;
     font-size: 0.9em;

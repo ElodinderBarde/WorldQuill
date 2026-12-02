@@ -3,11 +3,11 @@ import { toNpcImagePath } from '../../adapter/npcViewConverter.js';
 
 export default function NpcPicture({ npc }) {
     return (
-        <div style={{ textAlign: 'center' }}>
+        <div className="image-fill">
             <ImageWithZoom
                 src={toNpcImagePath(npc)}
                 alt={`Bild von ${npc?.firstname ?? 'NPC'}`}
-                imageStyle={{ maxWidth: '100%', maxHeight: '300px', objectFit: 'cover' }}
+                className="image-fill__img"
             />
         </div>
     );

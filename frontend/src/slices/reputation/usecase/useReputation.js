@@ -5,6 +5,7 @@ import {
     applyReputationChange,
     deleteClanRelation,
     deleteReputation,
+    deleteReputationEvent,
     getFactions,
     setClanFaction as saveClanFaction,
     getClanRelations,
@@ -15,6 +16,7 @@ import {
 } from '../framework/api/reputationGateway.js';
 import { PARTY_COLUMN, buildColumns, buildRows, toChangeRequest, toSelection } from './reputationMatrix.js';
 import { EMPTY_ROW_FILTER, filterRows } from './reputationFilter.js';
+import { formatChange } from '../adapter/reputationView.js';
 
 const IDLE = { busy: false, message: '', error: false };
 const NONE = [];
@@ -119,6 +121,18 @@ export function useReputation() {
         }, `Ruf-Eintrag entfernt: ${label}.`);
     }, [reload, run, selected]);
 
+    /** Deletes one booking of the history (a wrong entry); its spread to related clans goes with it. */
+    const removeBooking = useCallback((event) => {
+        const question = event.spread
+            ? `Buchung ${formatChange(event.change)} löschen?`
+            : `Buchung ${formatChange(event.change)} löschen? Ihre Folgebuchungen bei verbundenen Clans werden auch gelöscht.`;
+        if (!window.confirm(`${question} Die Ruf-Werte werden danach neu berechnet.`)) return undefined;
+        return run(async () => {
+            await deleteReputationEvent(event.id);
+            await reload();
+        }, 'Buchung entfernt.');
+    }, [reload, run]);
+
     const saveRelation = useCallback((relation) => run(async () => {
         await setClanRelation(relation);
         setRelations(asList(await getClanRelations()));
@@ -162,6 +176,7 @@ export function useReputation() {
         status,
         apply,
         removeStanding,
+        removeBooking,
         saveRelation,
         removeRelation,
     };

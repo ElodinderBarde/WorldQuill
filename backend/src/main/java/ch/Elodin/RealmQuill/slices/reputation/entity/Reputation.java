@@ -19,6 +19,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.TenantId;
 
+import java.util.List;
+
 /**
  * Standing of the party (playerCharacter = null) or of one player character with a clan or a faction (targetFaction).
  * Old rows may name a faction as text instead of a clan, and may be bound to a location.
@@ -69,6 +71,18 @@ public class Reputation {
         final int effective = effectiveChange(change);
         amount += effective;
         return effective;
+    }
+
+    /**
+     * Sets the value back to start and applies the bookings again, oldest first. Used after a booking was removed:
+     * every later booking gets its new value after, and the limits apply again.
+     */
+    public void replay(int start, List<ReputationEvent> bookingsOldestFirst) {
+        amount = Math.max(MIN_AMOUNT, Math.min(MAX_AMOUNT, start));
+        for (final ReputationEvent booking : bookingsOldestFirst) {
+            applyChange(booking.getAmountChange());
+            booking.setAmountAfter(amount);
+        }
     }
 
     public ReputationTier tier() {

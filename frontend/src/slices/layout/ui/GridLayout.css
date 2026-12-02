@@ -1,0 +1,37 @@
+.grid-layout-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.grid-layout-toolbar__hint {
+    margin-right: auto;
+    color: var(--rq-text-muted-color);
+    font-size: var(--rq-hint-size);
+    font-weight: normal;
+}
+
+.grid-layout-toolbar__error {
+    color: var(--rq-danger-color);
+}
+
+/* TEMPORARY (layout draft on every page): shows that the panels are movable. The class comes from gridDraft.js. */
+.grid-stack--draft > .grid-stack-item > .grid-stack-item-content {
+    outline: 2px dashed var(--rq-accent-color);
+    outline-offset: -2px;
+    cursor: move;
+}
+
+.grid-stack--draft > .grid-stack-item.ui-resizable-autohide > .ui-resizable-handle {
+    display: block;
+}
+
+/* Phone: one column, no arranging (same width as SINGLE_COLUMN_WIDTH in useGridStack.js). */
+@media (max-width: 700px) {
+    .grid-layout-toolbar {
+        display: none;
+    }
+}

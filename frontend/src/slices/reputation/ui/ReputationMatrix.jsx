@@ -13,6 +13,7 @@ export default function ReputationMatrix({ reputation }) {
         <>
         <ReputationFilter filter={rowFilter} onChange={setRowFilter} factions={factions} shown={rows.length} total={allRows.length} />
         {rows.length === 0 && <p className="reputation-panel__hint">Keine Zeile passt zum Filter.</p>}
+        <div className="rq-table-scroll">
         <table className="rq-table reputation-matrix">
             <thead>
             <tr>
@@ -48,6 +49,7 @@ export default function ReputationMatrix({ reputation }) {
             ))}
             </tbody>
         </table>
+        </div>
         </>
     );
 }

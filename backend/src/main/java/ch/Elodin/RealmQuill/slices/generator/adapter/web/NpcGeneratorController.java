@@ -19,6 +19,7 @@ import ch.Elodin.RealmQuill.slices.npc.adapter.mapper.NpcMapper;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGeneratorInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcQueryInteractor;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.ClassGeneration;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcReadDTO;
@@ -30,11 +31,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * NPC generator. Previews are never saved; only POST /npcs saves the confirmed result.
@@ -72,8 +75,9 @@ public class NpcGeneratorController {
     }
 
     @PostMapping("/previews")
-    public GeneratedNpcDTO preview(@RequestBody NpcWriteDTO fixedValues) {
-        final NpcProfile profile = generatorInteractor.generate(fixedValues);
+    public GeneratedNpcDTO preview(@RequestBody NpcWriteDTO fixedValues,
+                                   @RequestParam(defaultValue = "RANDOM") ClassGeneration classGeneration) {
+        final NpcProfile profile = generatorInteractor.generate(fixedValues, classGeneration);
         return new GeneratedNpcDTO(npcMapper.toReadDTO(profile), draftMapper.toDraft(profile),
                 promptBuilder.build(profile.npc()));
     }
@@ -87,7 +91,8 @@ public class NpcGeneratorController {
             throw new IllegalArgumentException("Anzahl Familienmitglieder: " + MIN_FAMILY_MEMBERS
                     + " bis " + MAX_FAMILY_MEMBERS);
         }
-        return familyTreeInteractor.previewFamily(request.source(), request.memberCount()).stream()
+        final ClassGeneration relativeClasses = Objects.requireNonNullElse(request.relativeClasses(), ClassGeneration.RANDOM);
+        return familyTreeInteractor.previewFamily(request.source(), request.memberCount(), relativeClasses).stream()
                 .map(relative -> new GeneratedRelativeDTO(relative.role().name(),
                         npcMapper.toReadDTO(relative.relative()), draftMapper.toDraft(relative.relative())))
                 .toList();

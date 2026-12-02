@@ -30,16 +30,7 @@
 }
 
 .details-btn {
-    padding: 0.4rem 0.8rem;
-    background: var(--rq-button-bg-color);
-    color: var(--rq-button-text-color);
-    border: 1px solid var(--rq-button-border-color);
-    border-radius: var(--rq-radius);
     cursor: pointer;
-}
-
-.details-btn:hover {
-    background: var(--rq-button-hover-bg-color);
 }
 
 /* Rechte Seite (Notizen) */
@@ -64,4 +55,42 @@
     overflow-y: auto;
     white-space: pre-wrap;
 
+}
+
+/* Edit dialog */
+.clan-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 320px;
+}
+
+.clan-edit label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.clan-edit .clan-edit__check {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.clan-edit__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* Delete stands apart on the left, so it is not clicked instead of "Speichern". */
+.clan-edit__buttons .clan-edit__delete {
+    margin-right: auto;
+    border-color: var(--rq-danger-color);
+    color: var(--rq-danger-color);
+}
+
+.clan-edit__error {
+    margin: 0;
+    color: var(--rq-danger-color);
 }

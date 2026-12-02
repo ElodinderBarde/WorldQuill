@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.reputation.adapter.persistence;
 
 import ch.Elodin.RealmQuill.core.adapter.persistence.JpaEntityGateway;
+import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.slices.reputation.entity.Reputation;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationConflict;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationEvent;
@@ -37,6 +38,22 @@ public class ReputationPersistenceAdapters {
             @Override
             public List<ReputationEvent> findByReputationId(int reputationId) {
                 return repository.findByReputationIdOrderByCreatedAtDescIdDesc(reputationId);
+            }
+
+            @Override
+            public ReputationEvent getById(long eventId) {
+                return repository.findById(eventId)
+                        .orElseThrow(() -> new NotFoundException(ReputationEvent.class.getSimpleName(), eventId));
+            }
+
+            @Override
+            public List<ReputationEvent> findCausedBy(long eventId) {
+                return repository.findByCausedById(eventId);
+            }
+
+            @Override
+            public void delete(ReputationEvent event) {
+                repository.delete(event);
             }
         };
     }

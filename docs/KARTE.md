@@ -35,6 +35,13 @@ in `BUILDING_FLAGS` (`world/adapter/mapMarkerView.js`) ergänzen. Das Backend br
 - **Namen:** Knopf „Namen“ (kleine Karte) oder Haken „Namen auf der Karte zeigen“ blendet die Beschriftungen aus.
   Filter und Namen bleiben nach dem Neuladen erhalten.
 
+## Eigene Karte hochladen
+
+- Ohne Karte zeigt die Startseite "Karte hochladen". In der grossen Karte ersetzt "Karte ersetzen" das Bild.
+- Eine hochgeladene Karte (Slice `gallery`, Thema `LOCATION_MAP`, ein Bild je Ort) hat Vorrang vor dem Pfad
+  `location.location_map` (Bilder in `frontend/public`).
+- Die Markierungen bleiben beim Ersetzen an ihrer relativen Position (siehe unten).
+
 ## Unterschiedliche Bildformen
 
 Die Position einer Markierung ist ein Anteil des Bildes (0 = linker/oberer Rand, 1 = rechter/unterer Rand),

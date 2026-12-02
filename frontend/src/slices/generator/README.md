@@ -23,8 +23,10 @@ Der Generator erzeugt einen zufälligen NPC. Der Spielleiter legt einzelne Werte
 
 - Formular (oben links, "NPC-Generator"):
   - Gruppe "Person": Volk, Geschlecht, Vorname, Nachname, Alter.
-  - Gruppe "Klasse und Werte": Klasse, Subklasse (erst nach Klasse aktiv), Stufe, sechs Attributwerte (Platzhalter "W" = gewürfelt).
-  - Gruppe "Zugehörigkeit und Familie": Clan, Clanrolle, Symbol, Kontrollkästchen "Hat Familie", Anzahl "Mitglieder" (Standard 4).
+  - Gruppe "Klasse und Werte": Kontrollkästchen "Mit Klasse" (Standard an), Klasse, Subklasse (erst nach Klasse aktiv), Stufe, sechs Attributwerte (Platzhalter "W" = gewürfelt).
+    Ohne "Mit Klasse" sind Klasse und Subklasse leer und gesperrt; der NPC erhält keine Klasse.
+  - Gruppe "Zugehörigkeit und Familie": Clan, Clanrolle, Symbol, Kontrollkästchen "Hat Familie", Anzahl "Mitglieder" (Standard 4),
+    Kontrollkästchen "Familie mit Klasse" (Standard aus: die Verwandten erhalten keine Klasse).
   - Gruppen "Persönlichkeit" und "Aussehen": Textfelder mit Schaltfläche "…".
   - Leeres Feld zeigt "zufällig". Ein ausgefülltes Feld trägt die Markierung "fest" und bleibt bei jeder neuen Erzeugung gleich.
   - Schaltfläche "…" öffnet die Vorlagen-Tabelle mit Suchfeld (gleiches Fenster wie auf `/npc/create`). Klick auf eine Zeile übernimmt den Eintrag.
@@ -53,7 +55,7 @@ Der Generator erzeugt einen zufälligen NPC. Der Spielleiter legt einzelne Werte
 | `ui/GeneratorOptions.jsx` | UI | Formular mit festen und zufälligen Feldern |
 | `ui/GeneratedNpcPreview.jsx` | UI | Vorschau, Porträt, Speichern |
 | `ui/FamilyView.jsx` | UI | Verwandte nach Rolle |
-| `ui/FamilyTreeDiagram.jsx` | UI | Stammbaum als SVG, Export als SVG-Datei |
+| `ui/FamilyTreeDiagram.jsx` | UI | Stammbaum als SVG, Export als SVG-Datei; auch auf der NPC-Seite (Styles in `ui/FamilyTree.css`) |
 | `usecase/useNpcGenerator.js` | Use Case | Zustand: Erzeugen, Familie, Speichern, Porträt |
 | `usecase/generatorForm.js` | Use Case | Formularregeln (rein): feste Werte, offene Texte, Anzahl Verwandte |
 | `usecase/familyTreeLayout.js` | Use Case | Layout des Stammbaums (rein): Generationen als Zeilen, Kanten |
@@ -68,8 +70,8 @@ Der Slice nutzt Teile des Slices `npc`: `PresetModal`, `presetFieldConfig`, `res
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| POST | `/api/npc-generator/previews` | NPC erzeugen ohne Speichern. Body: feste Werte (`NpcWriteDTO`). Antwort `{ npc, draft, portraitPrompt }` |
-| POST | `/api/npc-generator/family-previews` | Verwandte erzeugen ohne Speichern. Body `{ source, memberCount }` |
+| POST | `/api/npc-generator/previews?classGeneration=RANDOM\|NONE` | NPC erzeugen ohne Speichern. Body: feste Werte (`NpcWriteDTO`). `classGeneration` (Standard `RANDOM`) gilt nur ohne feste Klasse. Antwort `{ npc, draft, portraitPrompt }` |
+| POST | `/api/npc-generator/family-previews` | Verwandte erzeugen ohne Speichern. Body `{ source, memberCount, relativeClasses }`; `relativeClasses` `RANDOM` oder `NONE` (fehlt: `RANDOM`) |
 | POST | `/api/npc-generator/npcs` | NPC, Verwandte und beide Richtungen jeder Beziehung in einer Transaktion speichern |
 | GET | `/api/npc-generator/portraits/config` | `{ available }`: Bildgenerator vorhanden |
 | POST | `/api/npc-generator/portraits` | Porträt erzeugen. Antwort `{ imageDataUrl }`, 503 ohne Anbieter |
@@ -82,7 +84,7 @@ Backend-Slices:
 - `npc`: `NpcGeneratorInteractor` (erzeugt ohne Speichern, feste Werte bleiben), `LookupCandidates` (freie Namenspaare), `AbilityScoreRoller` (4W6, die drei höchsten), `NpcDraftMapper`.
 - `family`: `FamilyTreeInteractor` (`previewFamily`, `link`), `RelativeAgeRule` (Alter je Rolle).
 
-Die Endpunkte `/api/families` und `/api/family-trees/{npcId}` des Slices `family` nutzt das Frontend nicht.
+Den Endpunkt `/api/families` nutzt das Frontend nicht. `/api/family-trees/{npcId}` nutzt das Slice `npc` (Stammbaum und Verwandtschaft der NPC-Seite).
 
 ## Daten
 

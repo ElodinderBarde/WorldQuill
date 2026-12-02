@@ -6,6 +6,14 @@ const TOKEN_HEADER = 'X-Chat-Token';
 // Players have no login: the requests carry the token of the chat room, never the login token.
 const withToken = (token) => ({ auth: false, headers: { [TOKEN_HEADER]: token } });
 
+function imageForm(file, caption, recipientIds) {
+    const form = new FormData();
+    form.append('file', file);
+    if (caption) form.append('caption', caption);
+    recipientIds.forEach((id) => form.append('recipientIds', String(id)));
+    return form;
+}
+
 /** Answer { token, participantId, participantName, gameMaster, sessionId, sessionName, joinCode, participants }. */
 export const joinChat = (code, name) => apiClient.post(`${PUBLIC_PATH}/join`, { code, name }, { auth: false });
 
@@ -20,11 +28,7 @@ export const sendChatText = (token, text, recipientIds) =>
 
 /** Only the DM: picture (map, NPC) to all or to the recipients. */
 export function sendChatImage(token, file, caption, recipientIds) {
-    const form = new FormData();
-    form.append('file', file);
-    if (caption) form.append('caption', caption);
-    recipientIds.forEach((id) => form.append('recipientIds', String(id)));
-    return apiClient.post(`${PUBLIC_PATH}/images`, form, withToken(token));
+    return apiClient.post(`${PUBLIC_PATH}/images`, imageForm(file, caption, recipientIds), withToken(token));
 }
 
 export const getChatImage = (token, key) =>
@@ -42,3 +46,11 @@ export const openChatSession = (name) => apiClient.post(SESSIONS_PATH, { name })
 export const getGameMasterAccess = (sessionId) => apiClient.post(`${SESSIONS_PATH}/${sessionId}/game-master-access`);
 
 export const closeChatSession = (sessionId) => apiClient.put(`${SESSIONS_PATH}/${sessionId}/closed`);
+
+/** Participants of an own open room; works with the login, so the token of an open chat page stays valid. */
+export const getChatSessionParticipants = (sessionId) => apiClient.get(`${SESSIONS_PATH}/${sessionId}/participants`);
+
+/** Picture from any page of the DM; recipientIds empty = to all. */
+export function sendChatImageAsGameMaster(sessionId, file, caption, recipientIds) {
+    return apiClient.post(`${SESSIONS_PATH}/${sessionId}/images`, imageForm(file, caption, recipientIds));
+}

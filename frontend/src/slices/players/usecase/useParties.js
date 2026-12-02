@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-    assignParty, createParty, deleteParty, getParties, refreshParty, renameParty, updatePartyPurse,
+    assignParty, createParty, deleteParty, getParties, refreshParty, renameParty, setActiveParty, updatePartyPurse,
 } from '../framework/api/partyGateway.js';
 
 const NONE = [];
@@ -36,6 +36,8 @@ export function useParties(onMembersChanged) {
         },
         assign: (characterId, partyId) => run(async () => { await assignParty(characterId, partyId); onMembersChanged?.(); }),
         savePurse: (party, purse) => run(() => updatePartyPurse(party.id, purse)),
+        /** partyId null: no active party. Saved per user, so every device shows the same party. */
+        activate: (partyId) => run(() => setActiveParty(partyId)),
         refresh: (party) => run(async () => {
             setRefreshResults({ partyId: party.id, results: await refreshParty(party.id) });
             onMembersChanged?.();

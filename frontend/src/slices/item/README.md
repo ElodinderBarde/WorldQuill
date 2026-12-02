@@ -75,6 +75,16 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/item/`. Intera
 
 Siehe [API.md](../../../../docs/API.md).
 
+## Datenschutz der Quellbücher
+
+Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der Slice `sourceaccess` (Backend) filtert alle Lese-Endpunkte:
+
+- Benutzer mit Rolle ADMIN (der Default-Benutzer) und der Betrieb ohne Login sehen alles.
+- Andere Benutzer sehen nur die Quellbücher, die ihnen die Zugriffsdatei (`SOURCE_ACCESS_FILE`, Vorlage `deploy/source-access.example.json`) freigibt. `"*"` gibt alle Bücher frei.
+- Einträge ohne Quellbuch (eigene Inhalte, Homebrew) und die Bücher unter `publicSources` sehen alle.
+- Ein gesperrtes PDF antwortet mit 404 wie ein fehlendes PDF.
+- Fehlt die Datei oder ist sie defekt, gelten nur die eigenen Inhalte. Änderungen an der Datei gelten ohne Neustart.
+
 ## Daten
 
 - Tabelle `items` (Baseline V1). Keine eigene Migration ändert die Tabelle.

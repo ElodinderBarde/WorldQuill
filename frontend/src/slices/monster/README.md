@@ -67,6 +67,7 @@ Die Seite zeigt, wie die Kern-Komponenten `BoardLayout`, `BoardForm`, `FilterPan
 | MONSTER-8 | Als Entwickler des Tools möchte ich die generischen Board-Komponenten mit Beispieldaten sehen, damit ich das Layout ohne Backend prüfen kann. | umgesetzt |
 | MONSTER-9 | Als Entwickler des Tools möchte ich auf der Testseite Einträge anlegen, filtern und auswählen, damit ich das Zusammenspiel von Formular, Filter, Liste und Detail teste. | umgesetzt |
 | MONSTER-10 | Als Entwickler des Tools möchte ich, dass Testdaten nach dem Neuladen wieder im Ausgangszustand sind, damit kein Test Daten in der Datenbank hinterlässt. | umgesetzt |
+| MONSTER-12 | Als Spielleiter möchte ich Bilder zu einem Monster hochladen, damit ich den Spielern das Monster zeigen kann. | umgesetzt |
 | MONSTER-11 | Als Spielleiter möchte ich die Testseite nicht in der Navigation sehen, damit ich sie nicht mit dem echten Monsterboard verwechsle. | umgesetzt |
 
 ### Bedienung
@@ -76,6 +77,8 @@ Die Seite zeigt, wie die Kern-Komponenten `BoardLayout`, `BoardForm`, `FilterPan
 - Liste: Klick wählt, Doppelklick hebt die Auswahl auf.
 - Detail: Name, Herausforderungsgrad, Typ.
 - Die Seite ist nur über die direkte Adresse erreichbar.
+
+Bilder: Unter der Beschreibung steht die Galerie des Monsters (Slice `gallery`, Thema `MONSTER`). Ein Monster aus einem gesperrten Quellbuch hat auch keine sichtbaren Bilder (404).
 
 ## Aufbau im Frontend
 
@@ -115,6 +118,16 @@ Nicht verwendet: `GET /api/monsters?name=`, `/by-keyword/{keyword}`, `/by-challe
 Die Testseite verwendet kein Backend.
 
 Siehe [API.md](../../../../docs/API.md), Abschnitt "Quellbuecher (Monster)".
+
+## Datenschutz der Quellbücher
+
+Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der Slice `sourceaccess` (Backend) filtert alle Lese-Endpunkte:
+
+- Benutzer mit Rolle ADMIN (der Default-Benutzer) und der Betrieb ohne Login sehen alles.
+- Andere Benutzer sehen nur die Quellbücher, die ihnen die Zugriffsdatei (`SOURCE_ACCESS_FILE`, Vorlage `deploy/source-access.example.json`) freigibt. `"*"` gibt alle Bücher frei.
+- Einträge ohne Quellbuch (eigene Inhalte, Homebrew) und die Bücher unter `publicSources` sehen alle.
+- Ein gesperrtes PDF antwortet mit 404 wie ein fehlendes PDF.
+- Fehlt die Datei oder ist sie defekt, gelten nur die eigenen Inhalte. Änderungen an der Datei gelten ohne Neustart.
 
 ## Daten
 

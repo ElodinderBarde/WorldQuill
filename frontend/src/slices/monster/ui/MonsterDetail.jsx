@@ -1,5 +1,7 @@
 import DetailPanel from '@/core/ui/detail/DetailPanel.jsx';
 import { toShiftableLabel, toSourcePagesText } from '../adapter/monsterConverter.js';
+import ImageGallery from '@/slices/gallery/ui/ImageGallery.jsx';
+import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js';
 
 export default function MonsterDetail({ monster, onOpenPdf }) {
     const fields = [
@@ -26,7 +28,9 @@ export default function MonsterDetail({ monster, onOpenPdf }) {
             fields={fields}
             emptyText="Wähle ein Monster, um Details anzuzeigen."
         >
-            <p>{monster?.description ? monster.description : <em>Keine Beschreibung vorhanden.</em>}</p>
+            <p className="board-detail-text">{monster?.description ? monster.description : <em>Keine Beschreibung vorhanden.</em>}</p>
+            <ImageGallery subject={IMAGE_SUBJECT.MONSTER} subjectId={monster?.id ?? null} title="Bilder"
+                emptyText="Keine Bilder. Eigene Bilder ergänzen das PDF." />
         </DetailPanel>
     );
 }

@@ -14,6 +14,7 @@ function renderCell(column, row, index) {
  * column: { key, label, render?: (row, index) => node, className? }
  * renderExpandedRow: optional second row under the row whose key equals expandedRowKey.
  * onLoadMore: with hasMore, the list loads the next page when the user scrolls to its end.
+ * The wrapper always scrolls (rq-table-scroll): it fills the rest of the panel and the header stays on top.
  */
 export default function EntityList({
     rows = [],
@@ -36,7 +37,7 @@ export default function EntityList({
     const safeRows = Array.isArray(rows) ? rows : [];
 
     return (
-        <div className={className}>
+        <div className={`rq-table-scroll ${className}`.trim()}>
             <table className={`rq-table ${tableClassName}`.trim()}>
                 <thead>
                     <tr>

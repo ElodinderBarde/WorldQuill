@@ -28,16 +28,11 @@
 
 .markdown-editor__input textarea {
     flex: 1;
-    padding: 0.75rem;
     resize: none;
     font-family: ui-monospace, Consolas, monospace;
     font-size: 13px;
     line-height: 1.5;
     tab-size: 4;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .markdown-editor__panes > .md-view {

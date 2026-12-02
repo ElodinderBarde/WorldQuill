@@ -26,10 +26,6 @@ export default function NpcCreatePage() {
 
     return (
         <div ref={gridRef} className="grid-stack">
-            <main style={{ padding: '2rem' }}>
-                <h2>NPC Create</h2>
-            </main>
-
             <GridItem id="createOption" x="0" y="0" w="9" h="8">
                 <CreateOptions npcCreate={npcCreate} />
             </GridItem>

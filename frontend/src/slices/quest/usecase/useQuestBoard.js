@@ -4,13 +4,18 @@ import { useFilter } from '@/core/adapter/hooks/useFilter.js';
 import { completeQuest, deleteQuest, getQuests, reopenQuest, setQuestActive } from '../framework/api/questGateway.js';
 import { getQuestDisplayName, toQuestFilterOptions } from '../adapter/questConverter.js';
 import { EMPTY_QUEST_FILTERS, filterQuests } from './questFilter.js';
+import { toQuestLineOptions, toQuestLines } from './questLines.js';
 
 const EMPTY_LIST = [];
 
 export function useQuestBoard() {
     const { data: quests, reload } = useResource(getQuests, EMPTY_LIST);
     const { filters, setFilter, filtered } = useFilter(quests, filterQuests, EMPTY_QUEST_FILTERS);
-    const filterOptions = useMemo(() => toQuestFilterOptions(quests ?? EMPTY_LIST), [quests]);
+    const lines = useMemo(() => toQuestLines(quests ?? EMPTY_LIST), [quests]);
+    const filterOptions = useMemo(
+        () => ({ ...toQuestFilterOptions(quests ?? EMPTY_LIST), lines: toQuestLineOptions(lines) }),
+        [quests, lines],
+    );
     const [notesQuest, setNotesQuest] = useState(null);
 
     const runAndReload = useCallback(async (action, failureMessage) => {
@@ -41,6 +46,9 @@ export function useQuestBoard() {
         filters,
         setFilter,
         filterOptions,
+        lines,
+        selectedLineId: filters.questreihe,
+        selectLine: (headQuestId) => setFilter('questreihe', headQuestId == null ? '' : String(headQuestId)),
         toggleActive,
         complete,
         reopen,

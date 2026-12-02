@@ -91,6 +91,10 @@ Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 | `ui/ChatRoom.jsx` | ui | Nachrichtenliste, Empfänger, Textfeld; für den Spielleiter auch Bilder |
 | `usecase/useChatRoom.js` | usecase | Lädt Raum und Nachrichten, hält die SSE-Verbindung, verbindet nach 3 s neu |
 | `usecase/useChatImage.js` | usecase | Lädt ein Bild mit Token als Blob (ein `<img>` kann keinen Header senden) |
+| `ui/ChatImageShareMenu.jsx` | ui | Rechtsklick auf ein Bild jeder DM-Seite: "Bild an Chat senden" (im App-Layout eingebunden) |
+| `ui/ChatImageShareDialog.jsx` | ui | Raum, Empfänger und Bildtext wählen, senden |
+| `usecase/useChatImageShare.js` | usecase | Offene Räume und Teilnehmer laden (Login, nicht DM-Token), Bild als Datei senden |
+| `usecase/imageShare.js` | usecase | Reine Funktionen: erlaubte Formate, Datei aus Blob, Bild unter dem Rechtsklick |
 | `usecase/chatMessages.js` | usecase | Reine Funktionen: Nachrichten zusammenführen, Empfänger umschalten, Anzeigetexte |
 | `framework/api/chatGateway.js` | framework | HTTP-Aufrufe; öffentliche Pfade mit Header `X-Chat-Token`, ohne Login-Token |
 

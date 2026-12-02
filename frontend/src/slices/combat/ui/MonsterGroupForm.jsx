@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const MAX_COUNT = 30;
 const EMPTY_GROUP = { name: '', count: '1', armorClass: '', maxHitPoints: '', initiativeBonus: '' };
@@ -32,7 +33,7 @@ export default function MonsterGroupForm({ monsters, onAdd }) {
         <form className="combat-monster-form" onSubmit={submit}>
             <input list={DATALIST_ID} placeholder="Monster, z. B. Goblin" maxLength={100} aria-label="Monster" {...field('name')} />
             <datalist id={DATALIST_ID}>
-                {monsters.map((monster) => <option key={monster.id} value={monster.name} />)}
+                {sortedByLabel(monsters, (monster) => monster.name).map((monster) => <option key={monster.id} value={monster.name} />)}
             </datalist>
             {known && (
                 <small className="combat-panel__hint">

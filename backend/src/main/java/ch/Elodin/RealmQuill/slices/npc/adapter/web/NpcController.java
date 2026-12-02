@@ -95,8 +95,9 @@ public class NpcController {
     @PostMapping
     public ResponseEntity<?> createNpc(@RequestBody NpcWriteDTO dto) {
         try {
-            npcWriteInteractor.createNpc(dto);
-            return ResponseEntity.ok().build();
+            // The answer carries the id: the create page links relatives to the new NPC.
+            final int npcId = npcWriteInteractor.createNpc(dto).getNpc_ID();
+            return ResponseEntity.ok(npcMapper.toReadDTO(npcQueryInteractor.getById(npcId)));
         } catch (Exception e) {
             LOG.error("Fehler beim Erstellen des NPCs: {}", e.getMessage(), e);
             return ResponseEntity.badRequest().body("Fehler: " + e.getMessage());

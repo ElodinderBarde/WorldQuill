@@ -1,0 +1,7 @@
+{
+  "publicSources": ["Homebrew"],
+  "users": {
+    "Spielername": ["Monster Manual", "Player's Handbook"],
+    "Mitspielleiter": ["*"]
+  }
+}

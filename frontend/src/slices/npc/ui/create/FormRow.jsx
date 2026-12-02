@@ -1,3 +1,5 @@
+import { sortedByLabel } from '@/core/usecase/sorting.js';
+
 /** Label, text input and optional preset button of the NPC create form. */
 export function PresetInputRow({ label, name, form, onChange, onOpenPreset, disabled = false, presetDisabled = false }) {
     return (
@@ -18,7 +20,7 @@ export function SelectRow({ label, name, value, onChange, emptyLabel, options, d
             <label>{label}</label>
             <select name={name} value={value ?? ''} onChange={onChange} disabled={disabled}>
                 <option value="">{emptyLabel}</option>
-                {options.map((option) => <option key={option.key ?? option.value} value={option.value}>{option.label}</option>)}
+                {sortedByLabel(options, (option) => option.label).map((option) => <option key={option.key ?? option.value} value={option.value}>{option.label}</option>)}
             </select>
         </div>
     );

@@ -32,6 +32,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.TalkingStyle;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Trousers;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGateway.NameKey;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.ClassGeneration;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
 
@@ -67,8 +68,8 @@ public class NpcGeneratorInteractor {
         this.abilityScoreRoller = abilityScoreRoller;
     }
 
-    public NpcProfile generate(NpcWriteDTO fixedValues) {
-        return generateAll(List.of(fixedValues), Set.of()).getFirst();
+    public NpcProfile generate(NpcWriteDTO fixedValues, ClassGeneration classGeneration) {
+        return generate(fixedValues, candidatesWithout(Set.of()), null, classGeneration);
     }
 
     /**
@@ -77,7 +78,9 @@ public class NpcGeneratorInteractor {
      */
     public List<NpcProfile> generateAll(List<NpcWriteDTO> fixedValuesPerNpc, Set<NameKey> reservedNames) {
         final LookupCandidates candidates = candidatesWithout(reservedNames);
-        return fixedValuesPerNpc.stream().map(fixedValues -> generate(fixedValues, candidates, null)).toList();
+        return fixedValuesPerNpc.stream()
+                .map(fixedValues -> generate(fixedValues, candidates, null, ClassGeneration.RANDOM))
+                .toList();
     }
 
     /**
@@ -86,16 +89,19 @@ public class NpcGeneratorInteractor {
      * A relative without any free name of the race is empty in the result.
      */
     public List<Optional<NpcProfile>> generateRelatives(List<NpcWriteDTO> fixedValuesPerNpc, Integer familyLastnameId,
-                                                        Set<NameKey> reservedNames) {
+                                                        Set<NameKey> reservedNames, ClassGeneration classGeneration) {
         final LookupCandidates candidates = candidatesWithout(reservedNames);
         final Lastname familyLastname = candidates.chosen(Lastname.class, familyLastnameId).orElse(null);
-        return fixedValuesPerNpc.stream().map(fixedValues -> generateIfNameLeft(fixedValues, candidates, familyLastname)).toList();
+        return fixedValuesPerNpc.stream()
+                .map(fixedValues -> generateIfNameLeft(fixedValues, candidates, familyLastname, classGeneration))
+                .toList();
     }
 
     /** Empty when the race has no free name pair left: the family gets the other relatives, not an error. */
-    private Optional<NpcProfile> generateIfNameLeft(NpcWriteDTO fixed, LookupCandidates candidates, Lastname familyLastname) {
+    private Optional<NpcProfile> generateIfNameLeft(NpcWriteDTO fixed, LookupCandidates candidates, Lastname familyLastname,
+                                                    ClassGeneration classGeneration) {
         try {
-            return Optional.of(generate(fixed, candidates, familyLastname));
+            return Optional.of(generate(fixed, candidates, familyLastname, classGeneration));
         } catch (IllegalArgumentException noFreeName) {
             return Optional.empty();
         }
@@ -107,10 +113,11 @@ public class NpcGeneratorInteractor {
         return new LookupCandidates(catalog, takenNames);
     }
 
-    private NpcProfile generate(NpcWriteDTO fixed, LookupCandidates candidates, Lastname preferredLastname) {
+    private NpcProfile generate(NpcWriteDTO fixed, LookupCandidates candidates, Lastname preferredLastname,
+                                ClassGeneration classGeneration) {
         final Npc npc = new Npc();
         setIdentity(npc, fixed, candidates, preferredLastname);
-        setClass(npc, fixed, candidates);
+        setClass(npc, fixed, candidates, classGeneration);
         setPersonality(npc, fixed, candidates);
         setAppearance(npc, fixed, candidates);
         npc.setLevel(candidates.chosen(Level.class, fixed.getLevelId())
@@ -213,7 +220,11 @@ public class NpcGeneratorInteractor {
         return "Alle passenden Namen sind vergeben. Bitte Vorlagen ergänzen oder weniger Familienmitglieder wählen.";
     }
 
-    private void setClass(Npc npc, NpcWriteDTO fixed, LookupCandidates candidates) {
+    private void setClass(Npc npc, NpcWriteDTO fixed, LookupCandidates candidates, ClassGeneration classGeneration) {
+        final boolean classIsFixed = fixed.getClassId() != null || fixed.getSubclassId() != null;
+        if (classGeneration == ClassGeneration.NONE && !classIsFixed) {
+            return;
+        }
         final Optional<Subclass> fixedSubclass = candidates.chosen(Subclass.class, fixed.getSubclassId());
         final NpcClass npcClass = candidates.chosen(NpcClass.class, fixed.getClassId())
                 .or(() -> fixedSubclass.map(Subclass::getNpcClass))

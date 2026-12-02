@@ -22,12 +22,6 @@
 }
 
 .form-input2 {
-  background-color: var(--rq-input-bg-color);
-  color: var(--rq-input-text-color);
-  border: 1px solid var(--rq-input-border-color);
-  border-radius: var(--rq-radius);
-  font-size: 0.9rem;
-  padding: 0.4rem 0.6rem;
   min-height: 100px;
   width: 100%;
   min-width: 575px;
@@ -35,29 +29,13 @@
 
 .form-input,
 .form-select {
-  background-color: var(--rq-input-bg-color);
-  color: var(--rq-input-text-color);
-  border: 1px solid var(--rq-input-border-color);
-  border-radius: var(--rq-radius);
-  font-size: 0.9rem;
-  padding: 0.4rem 0.6rem;
   width: 100%;
   max-width: 400px;
 }
 
 .form-button {
-  background-color: var(--rq-button-bg-color);
-  color: var(--rq-button-text-color);
-  padding: 0.5rem 1rem;
-  border-radius: var(--rq-radius);
-  font-weight: bold;
   cursor: pointer;
-  transition: background-color 0.2s ease;
   width: 100%;
-}
-
-.form-button:hover {
-  background-color: var(--rq-button-hover-bg-color);
 }
 
 .form-row {
@@ -66,4 +44,62 @@
   gap: 1rem;
   width: 100%;
   justify-content: space-between;
+}
+
+/* Shop erstellen (ShopsPage): fits two grid rows; only the notes field grows with the panel. */
+.shop-create {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+  min-height: 0;
+}
+
+.shop-create__title {
+  margin: 0;
+}
+
+.shop-create__fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.shop-create__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.shop-create__field .form-input,
+.shop-create__field .form-select {
+  max-width: none;
+}
+
+.shop-create__submit {
+  width: auto;
+}
+
+.shop-create__notes {
+  flex: 1;
+  min-height: 2rem;
+  max-width: none;
+  resize: none;
+}
+
+/* Shop detail: the name grows with the width of its panel (container query), up to 1.5 times the theme value "Name (NPC, Shop)". */
+.shop-header {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.shop-header__name {
+    margin: 0;
+    font-size: clamp(1.1rem, 12cqi, calc(var(--rq-entity-name-size) * 1.5));
+    overflow-wrap: anywhere;
 }

@@ -43,15 +43,15 @@
 }
 
 .mod-pos {
-    background-color: var(--rq-success-color);
+    background-color: var(--rq-stat-mod-positive-color);
 }
 
 .mod-neg {
-    background-color: var(--rq-danger-color);
+    background-color: var(--rq-stat-mod-negative-color);
 }
 
 .mod-zero {
-    background-color: var(--rq-text-muted-color);
+    background-color: var(--rq-stat-mod-zero-color);
 }
 
 /* === AC Box === */
@@ -107,8 +107,6 @@
 }
 
 .npc-section-title {
-    font-size: 1.2rem;
-    font-weight: 600;
     margin-top: 1.5rem;
     margin-bottom: 0.4rem;
 }

@@ -8,6 +8,9 @@ import { SHOP_NPC_KIND, useShopDetail } from '../../usecase/useShopDetail.js';
 import { useShopDetailNotes } from '../../usecase/useShopNotes.js';
 import ShopItemsPanel from './ShopItemsPanel.jsx';
 import ShopNpcList from './ShopNpcList.jsx';
+import ImageGallery from '@/slices/gallery/ui/ImageGallery.jsx';
+import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js';
+import '../Shops.css';
 
 // The detail page grid is not static (as before).
 const DETAIL_GRID_OPTIONS = { ...STATIC_GRID_OPTIONS, staticGrid: false };
@@ -17,9 +20,9 @@ function ShopHeader({ shopId }) {
     if (!shop) return <p>Bitte versuche es nochmals...</p>;
 
     return (
-        <div>
-            <h2>{shop.name}</h2>
-            <h3>{shop?.locationName ?? 'Ort unbekannt'}</h3>
+        <div className="shop-header">
+            <h2 className="rq-entity-name shop-header__name">{shop.name}</h2>
+            <strong className="shop-header__location">{shop.locationName ?? 'Ort unbekannt'}</strong>
         </div>
     );
 }
@@ -40,23 +43,27 @@ export default function ShopDetailPage() {
     useGridStack(gridRef, DETAIL_GRID_OPTIONS);
 
     return (
-        <main style={{ padding: '1rem' }}>
+        <main>
             <div className="grid-stack" ref={gridRef}>
-                <GridItem id="shopDetail" x="0" y="0" w="4" h="2">
+                <GridItem id="shopDetail" x="0" y="0" w="2" h="1">
                     <ShopHeader shopId={resolvedShopId} />
                 </GridItem>
-                <GridItem id="shopItems" x="4" y="0" w="6" h="9">
+                <GridItem id="shopItems" x="2" y="0" w="6" h="11">
                     <ShopItemsPanel shopId={resolvedShopId} />
                 </GridItem>
-                <GridItem id="shopEmployees" x="0" y="10" w="4" h="3">
+                <GridItem id="shopEmployees" x="0" y="3" w="2" h="3">
                     <ShopNpcList shopId={resolvedShopId} kind={SHOP_NPC_KIND.EMPLOYEES}
                         title="Mitarbeitende" emptyText="Keine Mitarbeitenden gefunden." />
                 </GridItem>
-                <GridItem id="shopCustomers" x="10" y="0" w="2" h="9">
+                <GridItem id="shopCustomers" x="0" y="6" w="2" h="5">
                     <ShopNpcList shopId={resolvedShopId} kind={SHOP_NPC_KIND.CUSTOMERS}
                         title="Kund:innen" emptyText="Keine Kunden gefunden." />
                 </GridItem>
-                <GridItem id="ShopNotes" x="0" y="6" w="4" h="4">
+                <GridItem id="shopInterior" x="0" y="1" w="2" h="2" contentStyle={{ padding: '0.75rem', overflowY: 'auto' }}>
+                    <ImageGallery subject={IMAGE_SUBJECT.SHOP_INTERIOR} subjectId={resolvedShopId == null ? null : Number(resolvedShopId)}
+                        title="Interior" emptyText="Noch keine Bilder vom Innenraum." />
+                </GridItem>
+                <GridItem id="ShopNotes" x="8" y="0" w="4" h="11">
                     <ShopDetailNotes shopId={resolvedShopId} />
                 </GridItem>
             </div>

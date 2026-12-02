@@ -23,7 +23,7 @@ export default function CombatBoard() {
     const combat = useCombat();
     const players = usePlayerCharacters();
     const parties = useParties(players.reload);
-    const selection = usePartySelection(parties.parties, players.characters);
+    const selection = usePartySelection(parties, players.characters);
     const { data: monsters } = useResource(getMonsters, NO_MONSTERS);
     const charactersById = useMemo(
         () => new Map(players.characters.map((character) => [character.id, character])),

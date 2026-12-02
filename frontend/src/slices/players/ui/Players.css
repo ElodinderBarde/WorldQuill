@@ -18,8 +18,9 @@
 
 .players-panel__hint {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .players-panel__status {
@@ -32,6 +33,39 @@
     color: var(--rq-danger-color);
 }
 
+/* Player list: only the cards scroll; the import (opened with +) and the + button stay at the bottom right. */
+.players-characters {
+    overflow: hidden;
+}
+
+.players-characters__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.players-characters__footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.players-import {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.players-characters__toggle {
+    flex-shrink: 0;
+    width: var(--rq-control-height);
+    padding: 0;
+    font-size: 1.2rem;
+}
+
 .players-import__row {
     display: flex;
     flex-wrap: wrap;
@@ -42,11 +76,6 @@
 .players-import__row input[type="url"] {
     flex: 1;
     min-width: 260px;
-    padding: 4px 6px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .players-import__or {
@@ -98,8 +127,9 @@
 
 .character-card__meta {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .character-card__hp-controls {
@@ -110,10 +140,6 @@
 .character-card__hp-controls input {
     width: 60px;
     text-align: center;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .character-card__values {
@@ -151,8 +177,8 @@
 }
 
 .character-card__label {
-    font-size: 12px;
-    font-weight: bold;
+    font-size: var(--rq-label-size);
+    font-weight: 600;
     color: var(--rq-text-muted-color);
 }
 
@@ -243,8 +269,9 @@
 }
 
 .party-overview__ac {
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 /* Parties, purse, inventory */
@@ -254,20 +281,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-}
-
-.party-panel__create input,
-.inventory-panel__add input,
-.inventory-panel select,
-.purse-editor input,
-.party-card__header input,
-.character-card__party select,
-.character-card__player input {
-    padding: 2px 6px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .inventory-panel__add input[type="number"] {
@@ -397,4 +410,13 @@
     align-items: center;
     margin-bottom: 4px;
     font-size: 12px;
+}
+
+/* Marker of the active party (home page and combat show only its members). */
+.party-card__active {
+    padding: 0 8px;
+    border-radius: var(--rq-radius);
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    font-size: 0.8rem;
 }

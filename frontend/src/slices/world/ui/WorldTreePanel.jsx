@@ -7,6 +7,7 @@ import {
 } from '../adapter/worldTreeConverter.js';
 import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 import { useWorlds } from '../usecase/worldsContext.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const DRAG_TYPE = 'application/x-realmquill-tree';
 const PART_TYPES = [NODE_TYPE.PLAYER_BACKSTORY, NODE_TYPE.PLAYER_INVENTORY, NODE_TYPE.PARTY_INVENTORY];
@@ -141,7 +142,7 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
             <label>
                 Welt{' '}
                 <select value={world.campaignId ?? ''} onChange={(event) => world.selectCampaign(Number(event.target.value))}>
-                    {(world.campaigns ?? []).map((campaign) => (
+                    {sortedByLabel(world.campaigns, (campaign) => campaign.campaignName).map((campaign) => (
                         <option key={campaign.id} value={campaign.id}>{campaign.campaignName}</option>
                     ))}
                 </select>

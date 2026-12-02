@@ -49,4 +49,9 @@ public class ReputationEvent {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    /** Value of the standing before this booking. */
+    public int amountBefore() {
+        return amountAfter - amountChange;
+    }
 }

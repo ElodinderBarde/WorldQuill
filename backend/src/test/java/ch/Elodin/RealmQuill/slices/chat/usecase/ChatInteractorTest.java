@@ -8,6 +8,7 @@ import ch.Elodin.RealmQuill.slices.chat.entity.ChatParticipant;
 import ch.Elodin.RealmQuill.slices.chat.entity.ChatSession;
 import ch.Elodin.RealmQuill.slices.chat.usecase.model.ChatJoinDTO;
 import ch.Elodin.RealmQuill.slices.chat.usecase.model.ChatMessageDTO;
+import ch.Elodin.RealmQuill.slices.chat.usecase.model.ChatParticipantDTO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -143,5 +144,32 @@ class ChatInteractorTest {
         assertThrows(ChatAccessDeniedException.class, () -> chat.messages(anna.token(), 0));
         assertThrows(IllegalArgumentException.class, () -> chat.join(dm.joinCode(), "Cara"));
         assertThrows(IllegalArgumentException.class, () -> chat.closeSession(OWNER + 1, dm.sessionId()));
+    }
+
+    @Test
+    void gameMasterSendsImageWithLogin_withoutNewToken() {
+        when(imageStorage.store(any())).thenReturn("wappen.png");
+        final StoredImage crest = new StoredImage(new byte[] {3}, ImageType.PNG);
+
+        assertEquals(List.of(dm.participantId(), anna.participantId(), bo.participantId()),
+                chat.participantsOf(OWNER, dm.sessionId()).stream().map(ChatParticipantDTO::id).toList());
+        final ChatMessageDTO sent = chat.sendImageAsGameMaster(OWNER, dm.sessionId(), crest, "Wappen", List.of(anna.participantId()));
+
+        assertEquals(dm.participantId(), sent.senderId());
+        assertEquals(List.of(dm.participantId(), anna.participantId()), List.copyOf(pushed.getLast()));
+        // The open chat page of the DM keeps its token.
+        assertEquals(3, chat.me(dm.token()).participants().size());
+    }
+
+    @Test
+    void imageWithLogin_onlyIntoAnOwnOpenRoom() {
+        final StoredImage crest = new StoredImage(new byte[] {3}, ImageType.PNG);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> chat.sendImageAsGameMaster(OWNER + 1, dm.sessionId(), crest, null, List.of()));
+        chat.closeSession(OWNER, dm.sessionId());
+        assertThrows(IllegalArgumentException.class, () -> chat.participantsOf(OWNER, dm.sessionId()));
+        assertThrows(IllegalArgumentException.class,
+                () -> chat.sendImageAsGameMaster(OWNER, dm.sessionId(), crest, null, List.of()));
     }
 }

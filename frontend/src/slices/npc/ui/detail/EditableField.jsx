@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { LIST_TEXT, NPC_FIELDS, displayValue } from '../../adapter/npcEditFields.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 /**
  * One value of the NPC page. A click on ✎ (or on the value) opens the edit; Enter saves, Escape cancels.
@@ -67,7 +68,7 @@ export default function EditableField({ attribute, editor, lists }) {
                 <select id={suggestionsId + '-input'} value={choice} autoFocus onKeyDown={onKeyDown}
                         onChange={(event) => setChoice(event.target.value)}>
                     {!field.required && <option value="">— keine Angabe —</option>}
-                    {options.map((entry) => (
+                    {sortedByLabel(options, LIST_TEXT[field.list]).map((entry) => (
                         <option key={entry.id} value={entry.id}>{LIST_TEXT[field.list](entry)}</option>
                     ))}
                 </select>

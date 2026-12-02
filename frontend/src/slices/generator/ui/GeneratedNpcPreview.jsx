@@ -1,5 +1,5 @@
 import { toGenderLabel } from '@/slices/npc/adapter/npcViewConverter.js';
-import { toFullName } from '../adapter/relationLabels.js';
+import { toFullName, toRelationLabel } from '../adapter/relationLabels.js';
 
 const STAT_ROWS = [
     [['STR', 'strength'], ['DEX', 'dexterity']],
@@ -56,9 +56,19 @@ function Portrait({ portrait, onCreate, disabled }) {
     );
 }
 
-/** Generated NPC before saving. */
+/** Line above the name while a relative is shown: its role and the way back to the generated NPC. */
+function RelativeBanner({ relative, sourceNpc, onBack }) {
+    return (
+        <div className="generator-preview__relative">
+            <span>{toRelationLabel(relative.relationType)} von {toFullName(sourceNpc)}</span>
+            <button type="button" onClick={onBack}>Zurück zu {toFullName(sourceNpc)}</button>
+        </div>
+    );
+}
+
+/** Generated NPC before saving, or the character sheet of one of its generated relatives. */
 export default function GeneratedNpcPreview({ generator }) {
-    const { generated, portrait, status, family } = generator;
+    const { generated, portrait, status, family, viewedRelative } = generator;
 
     if (!generated) {
         return (
@@ -68,11 +78,14 @@ export default function GeneratedNpcPreview({ generator }) {
         );
     }
 
-    const { npc } = generated;
+    const npc = viewedRelative ? viewedRelative.npc : generated.npc;
     const saveLabel = family.length > 0 ? `Speichern (mit ${family.length} Verwandten)` : 'Speichern';
 
     return (
         <div className="generator-panel generator-preview">
+            {viewedRelative && (
+                <RelativeBanner relative={viewedRelative} sourceNpc={generated.npc} onBack={generator.viewGeneratedNpc} />
+            )}
             <div className="generator-preview__header">
                 <div>
                     <h2 className="generator-preview__name">{toFullName(npc)}</h2>
@@ -81,7 +94,7 @@ export default function GeneratedNpcPreview({ generator }) {
                     </p>
                     {npc.clan && <p className="generator-preview__meta">Clan: {npc.clan}{npc.clanPosition ? ` (${npc.clanPosition})` : ''}</p>}
                 </div>
-                <Portrait portrait={portrait} onCreate={generator.createPortrait} disabled={status.busy} />
+                {!viewedRelative && <Portrait portrait={portrait} onCreate={generator.createPortrait} disabled={status.busy} />}
             </div>
 
             <Section>
@@ -116,10 +129,12 @@ export default function GeneratedNpcPreview({ generator }) {
 
             <StatsTable npc={npc} />
 
-            <details className="generator-preview__prompt">
-                <summary>Bild-Prompt</summary>
-                {generated.portraitPrompt}
-            </details>
+            {!viewedRelative && (
+                <details className="generator-preview__prompt">
+                    <summary>Bild-Prompt</summary>
+                    {generated.portraitPrompt}
+                </details>
+            )}
 
             <div className="generator-panel__actions">
                 <button type="button" className="generator-button--primary" onClick={generator.generate} disabled={status.busy}>

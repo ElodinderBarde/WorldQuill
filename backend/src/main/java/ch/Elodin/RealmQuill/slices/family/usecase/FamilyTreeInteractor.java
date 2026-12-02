@@ -14,6 +14,7 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGateway;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGateway.NameKey;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGeneratorInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.StatsGateway;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.ClassGeneration;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
 
@@ -71,7 +72,7 @@ public class FamilyTreeInteractor {
     }
 
     /** Relatives of a generated, not yet saved NPC. Nothing is saved. */
-    public List<GeneratedRelative> previewFamily(NpcWriteDTO sourceDraft, int memberCount) {
+    public List<GeneratedRelative> previewFamily(NpcWriteDTO sourceDraft, int memberCount, ClassGeneration classGeneration) {
         final Race race = catalog.<Race, Integer>findById(Race.class, sourceDraft.getRaceId())
                 .orElseThrow(() -> new IllegalArgumentException("Volk nicht gefunden: " + sourceDraft.getRaceId()));
         final Lastname lastname = sourceDraft.getLastnameId() == null ? null
@@ -81,7 +82,7 @@ public class FamilyTreeInteractor {
                 ? Set.of(new NameKey(sourceDraft.getFirstnameId(), sourceDraft.getLastnameId()))
                 : Set.of();
         return generateRelatives(new FamilySource(race, lastname, ageOrAdult(sourceDraft.getNpc_age(), race)),
-                memberCount, reservedNames);
+                memberCount, reservedNames, classGeneration);
     }
 
     /** Generates relatives with the race and last name of a saved NPC and saves both directions. */
@@ -90,7 +91,8 @@ public class FamilyTreeInteractor {
         final Npc sourceNpc = npcGateway.getById(sourceNpcId);
         final FamilySource source = new FamilySource(sourceNpc.getRace(), sourceNpc.getLastname(),
                 ageOrAdult(sourceNpc.getNpc_age(), sourceNpc.getRace()));
-        return generateRelatives(source, memberCount, Set.of()).stream()
+        // Family of a saved NPC (NPC page): the relatives keep the random class of the time before the option.
+        return generateRelatives(source, memberCount, Set.of(), ClassGeneration.RANDOM).stream()
                 .map(relative -> link(sourceNpc, saveProfile(relative.relative()), relative.role()))
                 .toList();
     }
@@ -106,6 +108,30 @@ public class FamilyTreeInteractor {
         return relation(sourceNpc, relative, role);
     }
 
+    /**
+     * Adds a relation between two saved NPCs (entered by the user): the relative has the role for the NPC.
+     * A pair has one relation: an older relation of the pair is replaced, so the user can correct a role.
+     */
+    @Transactional
+    public FamilyRelation addRelative(int npcId, int relativeId, RelationType role) {
+        if (npcId == relativeId) {
+            throw new IllegalArgumentException("Ein NPC kann nicht mit sich selbst verwandt sein.");
+        }
+        if (role == null) {
+            throw new IllegalArgumentException("Die Verwandtschaft fehlt.");
+        }
+        final Npc npc = npcGateway.getById(npcId);
+        final Npc relative = npcGateway.getById(relativeId);
+        deleteRelationsBetween(npc, relative);
+        return link(npc, relative, role);
+    }
+
+    /** Removes the relation between two NPCs in both directions. */
+    @Transactional
+    public void removeRelative(int npcId, int relativeId) {
+        deleteRelationsBetween(npcGateway.getById(npcId), npcGateway.getById(relativeId));
+    }
+
     public List<FamilyRelation> getFamilyTree(int npcId) {
         return relationGateway.findBySourceNpc(npcGateway.getById(npcId));
     }
@@ -114,11 +140,12 @@ public class FamilyTreeInteractor {
         relationGateway.deleteAll(relationGateway.findBySourceNpc(npcGateway.getById(npcId)));
     }
 
-    private List<GeneratedRelative> generateRelatives(FamilySource source, int memberCount, Set<NameKey> reservedNames) {
+    private List<GeneratedRelative> generateRelatives(FamilySource source, int memberCount, Set<NameKey> reservedNames,
+                                                      ClassGeneration classGeneration) {
         final List<PlannedRelative> plan = planRelatives(source, memberCount);
         final List<Optional<NpcProfile>> relatives = npcGenerator.generateRelatives(plan.stream()
                 .map(planned -> fixedValuesOfRelative(source, planned.ageRange()))
-                .toList(), source.lastname() == null ? null : source.lastname().getId(), reservedNames);
+                .toList(), source.lastname() == null ? null : source.lastname().getId(), reservedNames, classGeneration);
         // Relatives without a free name are left out; the others still form the family.
         return IntStream.range(0, plan.size())
                 .filter(index -> relatives.get(index).isPresent())
@@ -164,6 +191,11 @@ public class FamilyTreeInteractor {
             statsGateway.save(profile.stats());
         }
         return saved;
+    }
+
+    private void deleteRelationsBetween(Npc npc, Npc relative) {
+        relationGateway.deleteAll(relationGateway.findBetween(npc, relative));
+        relationGateway.deleteAll(relationGateway.findBetween(relative, npc));
     }
 
     private void saveRelation(Npc source, Npc related, RelationType type) {

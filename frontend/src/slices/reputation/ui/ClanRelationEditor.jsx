@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { RELATIONS, toRelationLabel } from '../adapter/reputationView.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const EMPTY_FORM = { sourceClanId: '', targetClanId: '', relation: 'ALLY', notes: '' };
 
@@ -24,11 +25,21 @@ export default function ClanRelationEditor({ reputation }) {
         setForm(EMPTY_FORM);
     };
 
-    const clanOptions = clans.map((clan) => <option key={clan.id} value={clan.id}>{clan.clan}</option>);
+    const clanOptions = sortedByLabel(clans, (clan) => clan.clan).map((clan) => <option key={clan.id} value={clan.id}>{clan.clan}</option>);
 
     return (
         <div className="reputation-relations">
+            <div className="rq-table-scroll">
             <table className="rq-table">
+                <thead>
+                    <tr>
+                        <th>Clan</th>
+                        <th>Beziehung</th>
+                        <th>Clan</th>
+                        <th>Wirkung</th>
+                        <th aria-label="Aktion" />
+                    </tr>
+                </thead>
                 <tbody>
                 {relations.map((relation) => (
                     <tr key={`${relation.sourceClanId}-${relation.targetClanId}`}>
@@ -47,6 +58,7 @@ export default function ClanRelationEditor({ reputation }) {
                 ))}
                 </tbody>
             </table>
+            </div>
 
             <form className="reputation-relations__add" onSubmit={add}>
                 <select value={form.sourceClanId} onChange={(event) => change('sourceClanId', event.target.value)} aria-label="Clan">

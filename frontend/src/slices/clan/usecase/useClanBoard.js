@@ -5,7 +5,7 @@ import { getClanById, getClans } from '../framework/api/clanGateway.js';
 const EMPTY_LIST = [];
 
 export function useClanBoard() {
-    const { data: clans } = useResource(getClans, EMPTY_LIST);
+    const { data: clans, reload } = useResource(getClans, EMPTY_LIST);
     const [selectedClan, setSelectedClan] = useState(null);
 
     const refreshClan = useCallback(async (clanId) => {
@@ -16,5 +16,11 @@ export function useClanBoard() {
         setSelectedClan(await getClanById(clanId));
     }, []);
 
-    return { clans: clans ?? EMPTY_LIST, selectedClan, selectClan: setSelectedClan, refreshClan };
+    /** After an edit the list shows the new name; after a delete nothing is selected. */
+    const clanChanged = useCallback((changedClan) => {
+        reload();
+        setSelectedClan(changedClan ?? null);
+    }, [reload]);
+
+    return { clans: clans ?? EMPTY_LIST, selectedClan, selectClan: setSelectedClan, refreshClan, clanChanged };
 }

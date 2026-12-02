@@ -9,7 +9,7 @@ Das Einstellungsmenü passt das Aussehen der App an. Der Spielleiter ändert Sch
 | ID | User Story | Status |
 |---|---|---|
 | THEME-1 | Als Spielleiter möchte ich Farben, Schrift und Hintergrund ändern und die Wirkung sofort sehen, damit ich die App an meine Kampagne anpasse. | umgesetzt |
-| THEME-2 | Als Spielleiter möchte ich eine Vorlage (Standard, Hell, Pergament, Nacht) wählen, damit ich schnell ein stimmiges Aussehen erhalte. | umgesetzt |
+| THEME-2 | Als Spielleiter möchte ich eine Vorlage (Standard, Hell, Pergament, Nacht, Wald, Glut, Meer, Hoher Kontrast) wählen, damit ich schnell ein stimmiges Aussehen erhalte. | umgesetzt |
 | THEME-3 | Als Spielleiter möchte ich ein eigenes Hintergrundbild hochladen oder per Pfad/URL angeben, damit die App zu meiner Welt passt. | umgesetzt |
 | THEME-4 | Als Spielleiter möchte ich eigene Themes unter einem Namen in der Datenbank speichern und löschen, damit ich sie später wieder wähle. | umgesetzt |
 | THEME-5 | Als Spielleiter möchte ich ein Theme als JSON exportieren und importieren, damit ich es weitergebe. | umgesetzt |

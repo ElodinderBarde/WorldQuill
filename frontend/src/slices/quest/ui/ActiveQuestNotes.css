@@ -6,9 +6,6 @@
 
 .quest-notes-textarea {
     flex: 1;
-    border: 1px solid var(--rq-input-border-color);
-    padding: 0.75rem;
-    font-size: 0.95rem;
     width: 100%;
     resize: none;
 }

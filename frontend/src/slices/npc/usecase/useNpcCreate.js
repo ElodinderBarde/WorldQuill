@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { createNpc, getSubclassesByClassId } from '../framework/api/npcGateway.js';
+import { addNpcRelative, createNpc, getSubclassesByClassId } from '../framework/api/npcGateway.js';
 import { createPresetEntry, getDefaultStats, getPresetEntries } from '../framework/api/npcLookupGateway.js';
 import { PRESET_FIELDS, toPresetSelection } from '../adapter/presetFieldConfig.js';
 import { toCreateNpcPayload, toNpcDraftViewModel } from '../adapter/npcCreateConverter.js';
@@ -17,6 +17,7 @@ import { shopTypesAtLocation, shopsAtLocationOfType } from './npcLocationRules.j
 import { resolveOrCreateId } from './resolveOrCreateId.js';
 import { newEntryFieldsFor, presetText } from './presetText.js';
 import { useNpcCreateLookups } from './useNpcCreateLookups.js';
+import { withRelative, withoutRelative } from './relativeDraft.js';
 
 const PRESET_GATEWAY = { getEntries: getPresetEntries, createEntry: createPresetEntry };
 const EMPTY_LIST = [];
@@ -32,6 +33,10 @@ function contextFilterFor(field, form) {
     if (field === 'nachname') return (entry) => raceOf(entry) === Number(form.raceId);
     return undefined;
 }
+
+// The new NPC exists only after the save: its relatives are linked afterwards.
+const linkRelatives = (npcId, relatives) =>
+    Promise.all(relatives.map((relative) => addNpcRelative(npcId, relative.npcId, relative.relationType)));
 
 async function resolvePresetIds(form) {
     const ids = {};
@@ -57,6 +62,7 @@ export function useNpcCreate() {
     const [stats, setStats] = useState(INITIAL_NPC_STATS);
     const [subclasses, setSubclasses] = useState(EMPTY_LIST);
     const [presetField, setPresetField] = useState(null);
+    const [relatives, setRelatives] = useState(EMPTY_LIST);
     const lookups = useNpcCreateLookups();
 
     useEffect(() => {
@@ -97,17 +103,29 @@ export function useNpcCreate() {
             return;
         }
 
+        let created;
         try {
             const presetIds = await resolvePresetIds(form);
-            await createNpc(toCreateNpcPayload(form, stats, presetIds));
-            alert('NPC erfolgreich erstellt!');
-            setForm(INITIAL_NPC_FORM);
-            setStats(resetStatsAfterCreate);
+            created = await createNpc(toCreateNpcPayload(form, stats, presetIds));
         } catch (err) {
             console.error(err);
             alert('Fehler beim Erstellen des NPCs.');
+            return;
         }
-    }, [form, stats]);
+        setForm(INITIAL_NPC_FORM);
+        setStats(resetStatsAfterCreate);
+        setRelatives(EMPTY_LIST);
+        try {
+            await linkRelatives(created.npcId, relatives);
+            alert('NPC erfolgreich erstellt!');
+        } catch (err) {
+            console.error(err);
+            alert('NPC erstellt. Die Verwandtschaft ist nicht vollständig gespeichert: bitte auf der NPC-Seite prüfen.');
+        }
+    }, [form, stats, relatives]);
+
+    const addRelative = useCallback((entry) => setRelatives((current) => withRelative(current, entry)), []);
+    const removeRelative = useCallback((npcId) => setRelatives((current) => withoutRelative(current, npcId)), []);
 
     const availableShopTypes = useMemo(
         () => shopTypesAtLocation(lookups.shopTypes, lookups.shops, form.location),
@@ -131,6 +149,7 @@ export function useNpcCreate() {
         changeStat,
         rollStats,
         submit,
+        relatives: { entries: relatives, add: addRelative, remove: removeRelative },
         preset: {
             field: presetField,
             open: setPresetField,

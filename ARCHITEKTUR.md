@@ -79,7 +79,7 @@ Regeln:
 Umgesetzte Ergaenzungen:
 - Slices: home, shop, item, npc, generator, clan, monster, quest, notes, auth, world, players, error.
 - Kern-Hooks: `useResource`, `useFilter`, `useSelection`, `useNotesDraft`, `useUnsavedChangesWarning`.
-- Kern-UI: `NotesEditor`, `NotesModal`, `FilterPanel` (Feldkonfiguration), `EntityList`, `DetailPanel`, `Modal`, `SelectList`, `BoardLayout`, `BoardForm`, `GridItem`/`useGridStack`, `ImageWithZoom`, `Navbar`.
+- Kern-UI: `NotesEditor`, `NotesModal`, `FilterPanel` (Feldkonfiguration), `EntityList`, `DetailPanel`, `Modal`, `SelectList`, `BoardLayout`, `BoardForm`, `GridItem`/`useGridStack` (unter 700 px eine Spalte, `singleColumnOnNarrowScreens(columns)`; `columnMax` ist Pflicht, sonst nutzt GridStack 12 Spalten), `ImageWithZoom`, `Navbar`.
 - `apiClient` wirft `ApiError`; die Auth-Slice registriert die Token-Quelle ueber `configureApiAuth`.
 - Basis-URL: `.env.example`. Leerer Wert = Aufrufe ueber den Vite-Proxy.
 
@@ -172,3 +172,6 @@ Umgesetzte Ergaenzungen:
 - Bedienung: Zahnrad in der Navbar -> "Themes" -> Seitenleiste, Aenderungen wirken sofort.
 - Globale Element-Styles nur in `core/ui/styles/index.css`, die Gridstack-Regel nur in `core/ui/styles/main.css`;
   shadcn-Variablen sind auf die rq-Tokens abgebildet.
+- Abstaende auf jeder Seite gleich: `--rq-page-padding` (Rand um die Seite, `.app-page` in AppLayout) und
+  `--rq-panel-gap` (Abstand zwischen Kacheln). main.css ueberschreibt damit die Inline-Variablen
+  `--gs-item-margin-*` von GridStack. Seiten setzen kein eigenes Padding um das Raster.

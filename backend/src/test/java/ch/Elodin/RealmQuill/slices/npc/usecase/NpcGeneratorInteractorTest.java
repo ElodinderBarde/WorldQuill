@@ -10,7 +10,9 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Gender;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Jackets;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Lastname;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Level;
+import ch.Elodin.RealmQuill.slices.npc.entity.attribute.NpcClass;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Race;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.ClassGeneration;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +28,7 @@ import java.util.function.ToIntFunction;
 import java.util.random.RandomGenerator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -88,6 +91,8 @@ class NpcGeneratorInteractorTest {
     private final Firstname secondFemaleElf = firstname(5, "Nai", elf, female);
     private final Lastname humanName = lastname(1, "Stein", human);
     private final Lastname elfName = lastname(2, "Laubwind", elf);
+    private final NpcClass fighter = npcClass(1, "Kämpfer");
+    private final NpcClass wizard = npcClass(2, "Magier");
 
     private final InMemoryCatalog catalog = new InMemoryCatalog()
             .with(Race.class, Race::getId, List.of(human, elf))
@@ -95,6 +100,7 @@ class NpcGeneratorInteractorTest {
             .with(Firstname.class, Firstname::getId, List.of(maleHuman, femaleElf, secondFemaleElf))
             .with(Lastname.class, Lastname::getId, List.of(humanName, elfName))
             .with(Level.class, Level::getId, List.of(level()))
+            .with(NpcClass.class, NpcClass::getId, List.of(fighter, wizard))
             .with(Jackets.class, Jackets::getId, List.of(jacket(1, EnumClothes.Male), jacket(2, EnumClothes.Female)))
             .with(Beardstyle.class, Beardstyle::getId, List.of(beard()));
 
@@ -113,7 +119,7 @@ class NpcGeneratorInteractorTest {
     void takenName_isSkipped() {
         usedNames.add(new NpcGateway.NameKey(femaleElf.getId(), elfName.getId()));
 
-        assertEquals(secondFemaleElf, generator.generate(femaleElfValues()).npc().getFirstname());
+        assertEquals(secondFemaleElf, generator.generate(femaleElfValues(), ClassGeneration.RANDOM).npc().getFirstname());
     }
 
     @Test
@@ -131,7 +137,7 @@ class NpcGeneratorInteractorTest {
     void raceWithoutFreeName_isNotChosen_whenRaceIsOpen() {
         usedNames.add(new NpcGateway.NameKey(maleHuman.getId(), humanName.getId()));
 
-        assertEquals(elf, generator.generate(new NpcWriteDTO()).npc().getRace());
+        assertEquals(elf, generator.generate(new NpcWriteDTO(), ClassGeneration.RANDOM).npc().getRace());
     }
 
     @Test
@@ -140,7 +146,7 @@ class NpcGeneratorInteractorTest {
         elfRelative.setRaceId(elf.getId());
 
         final List<java.util.Optional<NpcProfile>> relatives = generator.generateRelatives(
-                List.of(elfRelative, elfRelative, elfRelative), elfName.getId(), Set.of());
+                List.of(elfRelative, elfRelative, elfRelative), elfName.getId(), Set.of(), ClassGeneration.RANDOM);
 
         assertEquals(elfName, relatives.get(0).orElseThrow().npc().getLastname());
         assertEquals(elfName, relatives.get(1).orElseThrow().npc().getLastname());
@@ -156,7 +162,7 @@ class NpcGeneratorInteractorTest {
         fixed.setStrength(FIXED_STRENGTH);
         fixed.setClan_position("Wache");
 
-        final NpcProfile profile = generator.generate(fixed);
+        final NpcProfile profile = generator.generate(fixed, ClassGeneration.RANDOM);
 
         assertEquals(elf, profile.npc().getRace());
         assertEquals(female, profile.npc().getGender());
@@ -173,7 +179,7 @@ class NpcGeneratorInteractorTest {
         final NpcWriteDTO fixed = new NpcWriteDTO();
         fixed.setFirstnameId(femaleElf.getId());
 
-        final NpcProfile profile = generator.generate(fixed);
+        final NpcProfile profile = generator.generate(fixed, ClassGeneration.RANDOM);
 
         assertEquals(elf, profile.npc().getRace());
         assertEquals(female, profile.npc().getGender());
@@ -186,7 +192,7 @@ class NpcGeneratorInteractorTest {
         fixed.setGenderId(female.getId());
         fixed.setRaceId(elf.getId());
 
-        final NpcProfile profile = generator.generate(fixed);
+        final NpcProfile profile = generator.generate(fixed, ClassGeneration.RANDOM);
 
         assertEquals(EnumClothes.Female, profile.npc().getJackets().getGender());
         assertNull(profile.npc().getBeardstyle());
@@ -194,7 +200,7 @@ class NpcGeneratorInteractorTest {
 
     @Test
     void ageWithoutFixedValue_isAtLeastTheAdultAgeOfTheRace() {
-        final NpcProfile profile = generator.generate(new NpcWriteDTO());
+        final NpcProfile profile = generator.generate(new NpcWriteDTO(), ClassGeneration.RANDOM);
 
         assertTrue(profile.npc().getNpc_age() >= human.getAdultAge());
     }
@@ -205,7 +211,7 @@ class NpcGeneratorInteractorTest {
         fixed.setFirstnameId(maleHuman.getId());
         fixed.setRaceId(elf.getId());
 
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(fixed));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(fixed, ClassGeneration.RANDOM));
     }
 
     @Test
@@ -213,7 +219,39 @@ class NpcGeneratorInteractorTest {
         final NpcWriteDTO fixed = new NpcWriteDTO();
         fixed.setRaceId(99);
 
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(fixed));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(fixed, ClassGeneration.RANDOM));
+    }
+
+    @Test
+    void randomClassGeneration_givesAClass() {
+        assertNotNull(generator.generate(new NpcWriteDTO(), ClassGeneration.RANDOM).npc().getNpcClass());
+    }
+
+    @Test
+    void noClassGeneration_givesNoClass() {
+        final NpcProfile profile = generator.generate(new NpcWriteDTO(), ClassGeneration.NONE);
+
+        assertNull(profile.npc().getNpcClass());
+        assertNull(profile.npc().getSubclass());
+    }
+
+    @Test
+    void fixedClass_staysWithoutClassGeneration() {
+        final NpcWriteDTO fixed = new NpcWriteDTO();
+        fixed.setClassId(wizard.getId());
+
+        assertEquals(wizard, generator.generate(fixed, ClassGeneration.NONE).npc().getNpcClass());
+    }
+
+    @Test
+    void relativesWithoutClassGeneration_getNoClass() {
+        final NpcWriteDTO elfRelative = new NpcWriteDTO();
+        elfRelative.setRaceId(elf.getId());
+
+        final List<Optional<NpcProfile>> relatives = generator.generateRelatives(
+                List.of(elfRelative), elfName.getId(), Set.of(), ClassGeneration.NONE);
+
+        assertNull(relatives.getFirst().orElseThrow().npc().getNpcClass());
     }
 
     private NpcWriteDTO femaleElfValues() {
@@ -254,6 +292,13 @@ class NpcGeneratorInteractorTest {
         lastname.setLastname(name);
         lastname.setRace(race);
         return lastname;
+    }
+
+    private static NpcClass npcClass(int id, String name) {
+        final NpcClass npcClass = new NpcClass();
+        npcClass.setId(id);
+        npcClass.setClassname(name);
+        return npcClass;
     }
 
     private static Level level() {

@@ -1,6 +1,8 @@
 import { STAT_KEYS, ROLE } from '../../usecase/npcCreateForm.js';
 import { PresetInputRow, SelectRow } from './FormRow.jsx';
 import PresetModal from './PresetModal.jsx';
+import RelativeForm from '../relatives/RelativeForm.jsx';
+import RelativeList from '../relatives/RelativeList.jsx';
 import './CreateNpc.css';
 
 const PERSONALITY_FIELDS = [
@@ -93,8 +95,18 @@ function DetailsColumn({ npcCreate }) {
     );
 }
 
+function RelativesSection({ relatives }) {
+    return (
+        <fieldset className="npc-create__relatives">
+            <legend>Verwandtschaft</legend>
+            <RelativeForm onAdd={relatives.add} />
+            <RelativeList relatives={relatives.entries} onRemove={relatives.remove} />
+        </fieldset>
+    );
+}
+
 function PersonalityColumn({ npcCreate }) {
-    const { form, handleChange, preset } = npcCreate;
+    const { form, handleChange, preset, relatives } = npcCreate;
 
     return (
         <div className="middle-column">
@@ -106,6 +118,7 @@ function PersonalityColumn({ npcCreate }) {
                 <br />
                 <label>Notizen:</label>
                 <textarea name="notes" className="notizfeld" value={form.notes} onChange={handleChange} />
+                <RelativesSection relatives={relatives} />
             </div>
         </div>
     );

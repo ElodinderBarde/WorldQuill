@@ -21,6 +21,7 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 | PLAYER-6 | Als Spielleiter möchte ich alle Mitglieder einer Party auf einmal aktualisieren, damit ich vor der Sitzung aktuelle Werte habe. | umgesetzt |
 | PLAYER-7 | Als Spielleiter möchte ich eine Gruppenkasse und ein Gruppeninventar führen, damit ich Beute der Gruppe festhalte. | umgesetzt |
 | PLAYER-8 | Als Spielleiter möchte ich den Spielernamen eines Charakters ändern, damit ich weiss, wer ihn spielt. | umgesetzt |
+| PLAYER-9 | Als Spielleiter möchte ich eine aktive Party wählen, damit Home und Kampf nur deren Spieler zeigen, auf jedem Gerät gleich. | umgesetzt |
 
 ### Bedienung
 
@@ -43,6 +44,7 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
   - Je Party: Name (Doppelklick zum Umbenennen, Enter speichert, Escape bricht ab), Anzahl Mitglieder, Gruppenkasse, Liste der Mitglieder.
   - "Gruppe aktualisieren": lädt alle Mitglieder mit D&D-Beyond-Link neu. Die Seite zeigt das Ergebnis je Mitglied.
   - "Kasse und Inventar": öffnet Gruppenkasse (fünf Münzarten, "Speichern") und Gruppeninventar.
+  - "Als aktive Party" / "Nicht mehr aktiv": Home (Party-Übersicht) und Kampf zeigen nur die Mitglieder der aktiven Party. Die aktive Party trägt die Marke "Aktiv". Es gibt höchstens eine aktive Party; ohne aktive Party erscheinen alle Spieler. Das Auswahlfeld auf Home setzt dieselbe aktive Party. Die Wahl liegt in der DB (vorher nur im Browser).
   - "Auflösen" (mit Rückfrage): die Spieler bleiben, das Gruppeninventar wird gelöscht.
 - Inventar (Gruppe):
   - Feld "Item suchen oder freier Text" mit Vorschlägen aus dem Item-Katalog, Menge, "Hinzufügen".
@@ -83,6 +85,7 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 | GET, POST | `/api/parties` | Partys lesen und anlegen |
 | PUT, DELETE | `/api/parties/{id}` | Umbenennen, auflösen |
 | PUT | `/api/parties/{id}/purse` | Gruppenkasse |
+| PUT | `/api/parties/active` | Aktive Party setzen, Body `{ partyId }` (null = keine) |
 | POST | `/api/parties/{id}/refresh` | Alle Mitglieder neu laden |
 | GET | `/api/inventory-items?partyId=` | Gruppeninventar |
 | POST | `/api/inventory-items` | Eintrag hinzufügen (gleiches Katalog-Item: Menge wird addiert) |
@@ -97,6 +100,7 @@ Backend-Slice: `slices/player`. Controller: `PlayerCharacterController`, `PartyC
 - V8: `player_character`, `player_character_action` (je mit `owner_id`), `race.race_ID` mit `AUTO_INCREMENT` (Import legt neue Völker an).
 - V12: `party` (Name je Benutzer eindeutig, Gruppenkasse), `player_character.party_id`, Geldbörse je Charakter, `player_name_custom`, `inventory_item` (gehört genau einem Charakter oder einer Party).
 - V18: `party.note_id`, `player_character.note_id`, `player_character.backstory_note_id` (Notizen der World-Ansicht).
+- V23: `party.active` (aktive Party, höchstens eine je Benutzer; die Regel hält `PartyInteractor.activate`).
 - Nachschlagetabellen von NPCs (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) sind gemeinsam.
 
 ### Tests

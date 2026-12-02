@@ -46,6 +46,16 @@ Die Handys rufen das Frontend über die IP-Adresse des PCs auf, nicht über `loc
 - Bilder: über den Port `ImageStorage` (Ordner `app.images.directory`). Jeder Teilnehmer sieht nur die Bilder,
   die er sehen darf.
 
+## Bild aus jeder Seite senden
+
+- Rechtsklick auf ein Bild einer DM-Seite (nicht `/chat`): Menü "Bild an Chat senden". Der Dialog zeigt die offenen
+  Räume, die Spieler (keine Auswahl = an alle) und einen Bildtext.
+- Shift + Rechtsklick zeigt das Menü des Browsers. Eine Komponente mit eigenem Kontextmenü ruft `preventDefault`
+  auf; dann bleibt das Chat-Menü zu.
+- Nur PNG, JPEG und WebP. Andere Formate (zum Beispiel SVG-Flaggen) lehnt der Dialog ab.
+- Die Endpunkte arbeiten mit dem Login, nicht mit dem DM-Token. Grund: `game-master-access` erzeugt einen neuen
+  Token, und eine offene Chat-Manager-Seite würde dann die Verbindung verlieren.
+
 ## Schnittstellen
 
 | Endpunkt | Zugang | Zweck |
@@ -53,6 +63,8 @@ Die Handys rufen das Frontend über die IP-Adresse des PCs auf, nicht über `loc
 | `GET/POST /api/chat/sessions` | Login (DM) | eigene Räume; `POST { name }` öffnet einen Raum (Antwort mit Code und DM-Token) |
 | `POST /api/chat/sessions/{id}/game-master-access` | Login | neuer DM-Token (der alte gilt nicht mehr) |
 | `PUT /api/chat/sessions/{id}/closed` | Login | Raum schliessen |
+| `GET /api/chat/sessions/{id}/participants` | Login | Teilnehmer eines eigenen offenen Raums |
+| `POST /api/chat/sessions/{id}/images` | Login | Bild als DM in einen eigenen offenen Raum: Multipart `file`, `caption`, `recipientIds` (max. 8 MB) |
 | `POST /api/chat/public/join` | offen | `{ code, name }`, Antwort mit Token |
 | `GET /api/chat/public/me` | Token | Raum und Teilnehmer |
 | `GET /api/chat/public/messages?after=` | Token | sichtbare Nachrichten ab ID |

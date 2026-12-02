@@ -25,6 +25,26 @@ class ReputationRulesTest {
     }
 
     @Test
+    void replay_appliesTheRemainingBookingsWithinTheRange() {
+        final Reputation reputation = new Reputation();
+        final ReputationEvent up = booking(reputation, 50);
+        final ReputationEvent down = booking(reputation, -30);
+
+        reputation.replay(990, List.of(up, down));
+
+        assertEquals(Reputation.MAX_AMOUNT, up.getAmountAfter());
+        assertEquals(970, down.getAmountAfter());
+        assertEquals(970, reputation.getAmount());
+    }
+
+    private static ReputationEvent booking(Reputation reputation, int change) {
+        final ReputationEvent event = new ReputationEvent();
+        event.setReputation(reputation);
+        event.setAmountChange(change);
+        return event;
+    }
+
+    @Test
     void tiers() {
         assertEquals(ReputationTier.HATED, ReputationTier.of(-1000));
         assertEquals(ReputationTier.HATED, ReputationTier.of(-600));

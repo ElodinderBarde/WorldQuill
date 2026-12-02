@@ -19,8 +19,9 @@
 
 .reputation-panel__hint {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .reputation-panel__status {
@@ -44,10 +45,6 @@
 /* Matrix */
 
 /* Narrow matrix: the shared table style would stretch it over the whole item. */
-.rq-table.reputation-matrix {
-    width: auto;
-}
-
 .reputation-matrix th,
 .reputation-matrix td {
     text-align: center;
@@ -111,15 +108,13 @@
     color: var(--rq-accent-color);
 }
 
-.reputation-change input[type="text"],
-.reputation-change__quick input,
-.reputation-relations select,
-.reputation-relations input {
-    padding: 3px 5px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
+/* Relations: the table scrolls (rq-table-scroll), the add form stays visible below. */
+.reputation-relations {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
 }
 
 .reputation-change__spread {
@@ -134,7 +129,6 @@
     color: var(--rq-success-color);
 }
 
-
 /* History */
 
 .reputation-history {
@@ -146,7 +140,8 @@
 
 .reputation-history li {
     display: grid;
-    grid-template-columns: 44px 52px 1fr auto;
+    grid-template-columns: 44px 52px 1fr auto auto;
+    align-items: center;
     gap: 6px;
     padding: 3px 0;
     border-bottom: 1px solid var(--rq-border-color);
@@ -161,8 +156,9 @@
 }
 
 .reputation-history time {
-    font-size: 11px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 /* Relations */
@@ -197,6 +193,18 @@
     color: var(--rq-danger-color);
 }
 
+.reputation-history__remove-booking {
+    padding: 0 6px;
+    line-height: 1.4;
+    border-color: transparent;
+    background: transparent;
+    color: var(--rq-danger-color);
+}
+
+.reputation-history__remove-booking:hover:not(:disabled) {
+    border-color: var(--rq-danger-color);
+}
+
 .reputation-matrix__kind {
     font-weight: normal;
     color: var(--rq-text-muted-color);
@@ -211,29 +219,9 @@
     margin-bottom: 8px;
 }
 
-.reputation-filter input[type="search"],
-.reputation-filter select {
-    padding: 3px 6px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
-}
-
 .reputation-filter__kinds {
     display: flex;
     gap: 2px;
-}
-
-.reputation-filter button {
-    padding: 2px 8px;
-    font-size: 13px;
-}
-
-.reputation-filter__kinds button[aria-pressed="true"] {
-    background: var(--rq-accent-color);
-    color: var(--rq-accent-text-color);
-    border-color: var(--rq-accent-color);
 }
 
 .reputation-filter__values {
@@ -315,8 +303,9 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 12px;
+    font-size: var(--rq-hint-size);
     color: var(--rq-text-muted-color);
+    font-weight: normal;
 }
 
 .relation-graph__swatch {
@@ -333,11 +322,6 @@
 
 .reputation-clan-factions select {
     width: 100%;
-    padding: 2px 4px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 /* No browser box around a node after a click; the thicker outline of :focus-visible shows the keyboard focus. */

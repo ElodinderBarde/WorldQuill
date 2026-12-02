@@ -1,6 +1,7 @@
 import { apiClient } from '@/core/framework/http/apiClient.js';
 
 const NPCS_PATH = '/api/npcs';
+const FAMILY_TREES_PATH = '/api/family-trees';
 
 // The filter values are query parameters. The backend answers with one page: { items, page, size, totalItems }.
 export const NPC_PAGE_SIZE = 50;
@@ -14,6 +15,7 @@ export const getNpcsByClan = (clanId) => apiClient.get(`${NPCS_PATH}/by-clan/${c
 
 export const updateNpcNotes = (npcId, notes) => apiClient.put(`${NPCS_PATH}/${npcId}/notes`, { notes });
 
+/** Answer: the created NPC (NpcReadDTO with npcId). */
 export const createNpc = (payload) => apiClient.post(NPCS_PATH, payload);
 
 // NPC page: single values. Each call answers with the changed NPC.
@@ -36,3 +38,13 @@ export const getSubclassNamesByClass = (npcClass) =>
     apiClient.get(`${NPCS_PATH}/subclasses/names`, { query: { npcClass } });
 
 export const getSubclassesByClassId = (classId) => apiClient.get(`/api/subclasses/by-class/${classId}`);
+
+/** Relatives of an NPC: [{ relatedNpcId, relatedNpcName, relationType, pictureUrl, age }]. */
+export const getNpcFamilyTree = (npcId) => apiClient.get(`${FAMILY_TREES_PATH}/${npcId}`);
+
+/** The NPC relativeId has the role relationType for npcId. The backend saves both directions and replaces an older role. */
+export const addNpcRelative = (npcId, relativeId, relationType) =>
+    apiClient.post(`${FAMILY_TREES_PATH}/${npcId}/relatives`, { relativeId, relationType });
+
+export const removeNpcRelative = (npcId, relativeId) =>
+    apiClient.delete(`${FAMILY_TREES_PATH}/${npcId}/relatives/${relativeId}`);

@@ -26,9 +26,15 @@ Modus wechseln:
 - Die Knöpfe **Rollenspiel** und **Kampf** stehen in der Navigation links vom Zahnrad. Sie erscheinen nur auf der Startseite (`HomeModeSwitch`).
 - Der Modus bleibt nach dem Neuladen erhalten (Browser-Speicher, Schlüssel `home.mode`).
 
+Modus Rollenspiel, Anordnung:
+
+- Zahnrad-Menü, "Startseite anordnen": Panels ziehen und in der Grösse ändern, "Speichern" legt das Layout je Benutzer in der Datenbank ab (Slice `layout`, siehe dessen README).
+- Unter 700 px Breite (Handy) stehen die Panels in einer Spalte untereinander.
+
 Modus Rollenspiel, Ortschaft und Shops:
 
-- **Ortschaften** öffnet einen Suchdialog mit Städten und Dörfern. Die Auswahl setzt die Ortschaft.
+- **Ortschaften** (mit gewählter Ortschaft: **Wechseln**) öffnet einen Suchdialog mit Städten und Dörfern. Die Auswahl setzt die Ortschaft. Ein Haken markiert die gewählte Ortschaft.
+- Unter dem Namen stehen die zuletzt gewählten Ortschaften (höchstens 4, ohne die aktuelle). Ein Klick wechselt direkt. Der Browser speichert nur die Ids (`recentLocationIds`); Namen kommen frisch vom Server, gelöschte Orte fallen weg.
 - Die Listen zeigen von links nach rechts: Shop-Typen der Ortschaft, Shops dieses Typs, Mitarbeiter oder Kunden des Shops.
 - Der Knopf über der NPC-Liste wechselt zwischen **Mitarbeiter** und **Kunden**.
 - Ein Klick auf einen NPC zeigt Bild, Steckbrief mit Flagge und Werte. Ein Doppelklick öffnet die NPC-Detailseite.
@@ -136,7 +142,7 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md).
 - Der Kampf gilt nur auf einem Gerät und in einem Browser (`localStorage`). Das Backend speichert nur die TP der Spieler.
 - Die Monsterliste hat keine RK und TP. Der Spielleiter trägt die Werte von Hand ein ([KAMPF.md](../../../../docs/KAMPF.md)).
 - Der Suchdialog zeigt nur Städte und Dörfer. Andere Orte (`site`, V15) erscheinen dort nicht.
-- Das Kartenbild kommt aus `location.locationMap`. Die Seite hat keine Funktion zum Hochladen eines Kartenbilds.
+- Die Schnellwahl der Ortschaften gilt je Browser (`localStorage`), nicht je Benutzer.
 - Der gespeicherte NPC ist das ganze Objekt (`selectedNpc`), nicht nur die Id. Nach Änderungen an anderer Stelle kann der Steckbrief veraltete Werte zeigen, bis der NPC neu gewählt wird.
 - Fehler beim Laden der NPCs und beim Ändern der Item-Menge erscheinen nur in der Browser-Konsole.
-- Die Positionen im Raster sind fest (`disableDrag`, `disableResize`).
+- Nur der Modus Rollenspiel lässt sich anordnen, der Modus Kampf nicht.

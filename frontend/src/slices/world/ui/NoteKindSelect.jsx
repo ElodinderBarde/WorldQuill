@@ -1,4 +1,5 @@
 import { useNoteKind } from '../usecase/useNoteKind.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const NEW_KIND = '__new__';
 
@@ -20,7 +21,7 @@ export default function NoteKindSelect({ noteId }) {
             Typ{' '}
             <select value={noteKind.kindId} onChange={(event) => handleChange(event.target.value)}>
                 {noteKind.kindId === '' && <option value="">-</option>}
-                {noteKind.kinds.map((kind) => <option key={kind.id} value={String(kind.id)}>{kind.name}</option>)}
+                {sortedByLabel(noteKind.kinds, (kind) => kind.name).map((kind) => <option key={kind.id} value={String(kind.id)}>{kind.name}</option>)}
                 <option value={NEW_KIND}>Neuer Typ ...</option>
             </select>
         </label>

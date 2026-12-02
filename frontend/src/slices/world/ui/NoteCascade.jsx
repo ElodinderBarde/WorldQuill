@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { NODE_TYPE } from '../adapter/worldTreeConverter.js';
 import { buildNoteCascade, changeChoice } from '../adapter/noteTargetCascade.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 /**
  * "Notiz hinzufügen": selection lists from top to bottom (Ortschaft -> Art -> Shop-Typ -> Shop -> NPC,
@@ -33,7 +34,7 @@ export default function NoteCascade({ nodes, onOpen, onCreateInFolder }) {
                         <span>{level.label}</span>
                         <select value={level.value} onChange={(event) => setChoices(changeChoice(choices, index, event.target.value))}>
                             <option value="">{index === 0 ? 'Bitte wählen' : 'bis hier'}</option>
-                            {level.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                            {sortedByLabel(level.options, (option) => option.label).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                         </select>
                     </label>
                 ))}

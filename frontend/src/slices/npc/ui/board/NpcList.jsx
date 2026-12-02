@@ -28,7 +28,7 @@ export default function NpcList({ npcs, totalItems, hasMore, loadingMore, onLoad
                 onDoubleClick={onDoubleClick}
                 isSelected={(npc) => selectedNpc?.npcId === npc.npcId}
                 emptyText={null}
-                className="table-scroll"
+                className="npc-list__table"
                 tableClassName="npc-table"
                 rowClassName="npc-row"
                 onLoadMore={onLoadMore}

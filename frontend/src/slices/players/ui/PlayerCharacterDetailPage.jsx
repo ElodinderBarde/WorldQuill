@@ -88,9 +88,9 @@ export default function PlayerCharacterDetailPage() {
             </GridItem>
 
             <GridItem x="10" y="0" w="2" h="3" contentStyle={CENTERED}>
-                <div style={{ textAlign: 'center' }}>
+                <div className="image-fill">
                     <ImageWithZoom src={character?.avatarUrl || NPC_PLACEHOLDER_IMAGE} alt={`Bild von ${character?.characterName ?? 'Charakter'}`}
-                                   imageStyle={{ maxWidth: '100%', maxHeight: '300px', objectFit: 'cover' }} />
+                                   className="image-fill__img" />
                 </div>
             </GridItem>
 

@@ -98,12 +98,7 @@
 
 .chat-screen input {
     min-width: 0;
-    padding: 10px 12px;
-    font-size: 16px; /* 16px: phones do not zoom into the field */
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
+    font-size: 16px;
 }
 
 .chat-screen button {
@@ -145,13 +140,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 10px;
     white-space: nowrap;
-}
-
-.chat-tabs button.is-active {
-    background: var(--rq-accent-color);
-    color: var(--rq-accent-text-color);
 }
 
 .chat-tabs__unread {
@@ -267,14 +256,7 @@
 
 .chat-recipients button {
     flex: 0 0 auto;
-    padding: 4px 10px;
-    font-size: 13px;
     border-radius: 999px;
-}
-
-.chat-recipients button.is-active {
-    background: var(--rq-accent-color);
-    color: var(--rq-accent-text-color);
 }
 
 .chat-picture,
@@ -328,14 +310,6 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-}
-
-.chat-manager__open input {
-    padding: 6px 8px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
 }
 
 .chat-manager__code {

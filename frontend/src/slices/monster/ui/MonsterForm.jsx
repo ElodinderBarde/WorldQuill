@@ -1,4 +1,5 @@
 import { useMonsterForm } from '../usecase/useMonsterForm.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const SUCCESS_COLOR = 'var(--rq-success-color)';
 const ERROR_COLOR = 'var(--rq-danger-color)';
@@ -21,7 +22,7 @@ export default function MonsterForm({ books, onCreated }) {
             <label>Buch</label>
             <select name="sourceBook" value={form.sourceBook} onChange={handleChange}>
                 <option value="">-- Quelle wählen --</option>
-                {books.map((book) => <option key={book} value={book}>{book}</option>)}
+                {sortedByLabel(books).map((book) => <option key={book} value={book}>{book}</option>)}
             </select>
 
             <label>Seite 1</label>
@@ -41,7 +42,7 @@ export default function MonsterForm({ books, onCreated }) {
             </label>
 
             <label>Beschreibung</label>
-            <textarea name="description" value={form.description} onChange={handleChange} rows={4} />
+            <textarea name="description" value={form.description} onChange={handleChange} rows={8} />
 
             {feedback && <p style={{ color: isSuccess ? SUCCESS_COLOR : ERROR_COLOR }}>{feedback.text}</p>}
 

@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.item.usecase;
 
 import ch.Elodin.RealmQuill.slices.item.entity.Item;
 import ch.Elodin.RealmQuill.slices.item.usecase.model.response.ItemDTO;
+import ch.Elodin.RealmQuill.slices.sourceaccess.usecase.SourceAccessInteractor;
 
 import org.springframework.stereotype.Service;
 
@@ -11,17 +12,21 @@ import java.util.List;
 public class ItemInteractor {
 
     private final ItemGateway itemGateway;
+    private final SourceAccessInteractor sourceAccess;
 
-    public ItemInteractor(ItemGateway itemGateway) {
+    public ItemInteractor(ItemGateway itemGateway, SourceAccessInteractor sourceAccess) {
         this.itemGateway = itemGateway;
+        this.sourceAccess = sourceAccess;
     }
 
+    /** Source books of the catalog that the current user may see. */
     public List<String> getAllResources() {
-        return itemGateway.findDistinctSourceBooks();
+        return itemGateway.findDistinctSourceBooks().stream().filter(sourceAccess::mayRead).toList();
     }
 
+    /** Catalog without the items of source books the current user may not see; own items (homebrew) stay. */
     public List<Item> getAll() {
-        return itemGateway.findAll();
+        return sourceAccess.visible(itemGateway.findAll(), Item::getSourceBook);
     }
 
     public Item create(ItemDTO request) {
@@ -40,10 +45,10 @@ public class ItemInteractor {
     }
 
     public List<String> getAllRarities() {
-        return itemGateway.findAll().stream().map(Item::getRarity).distinct().toList();
+        return getAll().stream().map(Item::getRarity).distinct().toList();
     }
 
     public List<String> getAllTypes() {
-        return itemGateway.findAll().stream().map(Item::getItemType).distinct().toList();
+        return getAll().stream().map(Item::getItemType).distinct().toList();
     }
 }

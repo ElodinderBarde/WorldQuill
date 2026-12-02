@@ -11,6 +11,9 @@ public interface FamilyRelationGateway extends EntityGateway<FamilyRelation, Lon
 
     List<FamilyRelation> findBySourceNpc(Npc sourceNpc);
 
+    /** Relations from sourceNpc to relatedNpc (one direction). */
+    List<FamilyRelation> findBetween(Npc sourceNpc, Npc relatedNpc);
+
     boolean exists(Npc sourceNpc, Npc relatedNpc, RelationType relationType);
 
     void deleteAll(List<FamilyRelation> relations);

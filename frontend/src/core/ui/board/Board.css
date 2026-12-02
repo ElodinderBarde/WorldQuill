@@ -1,16 +1,19 @@
 /* =========================
    LAYOUT
 ========================= */
-/* Same outer spacing as the gridstack pages (padding 1rem, margin 5px); the navigation bar is sticky above. */
+/*
+ * The page frame (.app-page, theme "page-padding") sets the outer spacing. Gap and the half gap at the edge
+ * are the theme "panel-gap", like the margin of the GridStack items: the cells line up with the grid pages.
+ */
 .board-layout {
     display: flex;
     flex-direction: row;
     width: 100%;
-    height: calc(100vh - var(--rq-board-navigation-height));
+    height: calc(100vh - var(--rq-board-navigation-height) - 2 * var(--rq-page-padding));
     overflow: hidden;
     box-sizing: border-box;
-    gap: 10px;
-    padding: 1rem;
+    gap: var(--rq-panel-gap);
+    padding: calc(var(--rq-panel-gap) / 2);
     --rq-board-navigation-height: 70px;
 }
 
@@ -18,7 +21,7 @@
     display: flex;
     flex-direction: column;
     flex: 3;
-    gap: 10px;
+    gap: var(--rq-panel-gap);
     min-width: 0;
 }
 
@@ -34,12 +37,14 @@
     color: var(--rq-grid-item-text-color);
 }
 
+/* The form takes the free height; the filter only as much as its fields need. */
 .board-cell-form {
-    flex: 5;
+    flex: 1 1 auto;
+    min-height: 0;
 }
 
 .board-cell-filter {
-    flex: 3;
+    flex: 0 0 auto;
 }
 
 .board-cell-list {
@@ -52,7 +57,7 @@
 ========================= */
 .board-cell-detail {
     overflow: hidden;
-    transition: flex 0.35s ease;
+    transition: flex 0.35s ease, margin-left 0.35s ease;
     min-width: 0;
     padding: 0;
 }
@@ -66,9 +71,10 @@
     overflow-y: auto;
 }
 
-/* Closed detail: no line at the right edge. */
+/* Closed detail: no line and no gap at the right edge. */
 .board-cell-detail:not(.detail-active) {
     border-width: 0;
+    margin-left: calc(-1 * var(--rq-panel-gap));
 }
 
 .board-cell-detail.detail-active {
@@ -102,39 +108,39 @@
 /* =========================
    FILTER
 ========================= */
+/* Two columns (one on a narrow cell): label above the field, title over the full width. Labels bold like the form. */
 .board-filter {
-    padding: 10px;
-    border-radius: var(--rq-radius);
-    height: 100%;
-    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 6px 10px;
+    align-items: end;
 }
 
-.board-filter h4 {
-    margin: 0 0 8px 0;
+.board-filter h3 {
+    grid-column: 1 / -1;
+    margin: 0;
 }
 
 .board-filter label {
     display: block;
     margin-bottom: 4px;
-    font-size: 0.85rem;
+    font-size: var(--rq-label-size);
+    font-weight: 600;
     color: var(--rq-text-muted-color);
 }
 
 .board-filter select,
-.board-filter input {
+.board-filter input:not([type="checkbox"]) {
     width: 100%;
-    margin-bottom: 8px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
-    padding: 0.3rem 0.5rem;
 }
 
 /* =========================
    FORM
 ========================= */
+/* The fields use the width of the cell; the long text field takes the free height (at least 6rem). */
 .board-form {
+    display: flex;
+    flex-direction: column;
     height: 100%;
     overflow-y: auto;
 }
@@ -142,34 +148,30 @@
 .board-form label {
     display: block;
     margin-bottom: 4px;
-    font-size: 0.85rem;
+    font-size: var(--rq-label-size);
+    font-weight: 600;
     color: var(--rq-text-muted-color);
 }
 
 .board-form input,
-.board-form select {
+.board-form select,
+.board-form textarea {
     width: 100%;
     margin-bottom: 8px;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    border: 1px solid var(--rq-input-border-color);
-    border-radius: var(--rq-radius);
-    padding: 0.3rem 0.5rem;
     box-sizing: border-box;
 }
 
-.board-form button[type="submit"] {
-    width: 100%;
-    background: var(--rq-button-bg-color);
-    color: var(--rq-button-text-color);
-    border: 1px solid var(--rq-button-border-color);
-    border-radius: var(--rq-radius);
-    padding: 0.4rem;
-    cursor: pointer;
+/* Long texts such as a monster description: fills the free height of the cell. */
+.board-form textarea {
+    flex: 1 1 10rem;
+    min-height: 6rem;
+    resize: none;
 }
 
-.board-form button[type="submit"]:hover {
-    background: var(--rq-button-hover-bg-color);
+/* Same width as the fields. */
+.board-form button[type="submit"] {
+    flex-shrink: 0;
+    width: 100%;
 }
 
 /* =========================
@@ -218,4 +220,8 @@
 .board-state-error {
     color: var(--rq-danger-color);
     opacity: 1;
+}
+/* Long text in the detail area: keeps the line breaks of the form field. */
+.board-detail-text {
+    white-space: pre-wrap;
 }

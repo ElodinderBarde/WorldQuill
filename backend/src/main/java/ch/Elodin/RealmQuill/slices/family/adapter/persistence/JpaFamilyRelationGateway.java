@@ -27,6 +27,11 @@ public class JpaFamilyRelationGateway extends JpaEntityGateway<FamilyRelation, L
     }
 
     @Override
+    public List<FamilyRelation> findBetween(Npc sourceNpc, Npc relatedNpc) {
+        return repository.findBySourceNpcAndRelatedNpc(sourceNpc, relatedNpc);
+    }
+
+    @Override
     public boolean exists(Npc sourceNpc, Npc relatedNpc, RelationType relationType) {
         return repository.existsBySourceNpcAndRelatedNpcAndRelationType(sourceNpc, relatedNpc, relationType);
     }

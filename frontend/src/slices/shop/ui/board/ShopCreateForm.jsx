@@ -1,44 +1,46 @@
 import { useShopCreate } from '../../usecase/useShopCreate.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
+/** Compact form: fits a panel of two grid rows; the notes take the remaining height. */
 export default function ShopCreateForm({ cities, shopTypes }) {
     const { form, setField, submit } = useShopCreate();
 
     return (
-        <>
-            <h3>Shop erstellen</h3>
+        <div className="shop-create">
+            <h3 className="shop-create__title">Shop erstellen</h3>
 
-            <div className="form-row">
-                <div className="form-group">
-                    <label>Shopname:</label>
+            <div className="shop-create__fields">
+                <label className="shop-create__field">
+                    Shopname
                     <input className="form-input" type="text" value={form.name} onChange={(event) => setField('name', event.target.value)} />
-                </div>
+                </label>
 
-                <div className="form-group">
-                    <label>Stadt:</label>
+                <label className="shop-create__field">
+                    Stadt
                     <select className="form-select" value={form.cityId} onChange={(event) => setField('cityId', event.target.value)}>
                         <option value="">Stadt wählen</option>
-                        {cities.map((city) => <option key={city.id} value={city.id}>{city.cityName}</option>)}
+                        {sortedByLabel(cities, (city) => city.cityName).map((city) => <option key={city.id} value={city.id}>{city.cityName}</option>)}
                     </select>
-                </div>
+                </label>
 
-                <div className="form-group">
-                    <label>Typ:</label>
+                <label className="shop-create__field">
+                    Typ
                     <select className="form-select" value={form.shopTypeId} onChange={(event) => setField('shopTypeId', event.target.value)}>
                         <option value="">Typ wählen</option>
-                        {shopTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+                        {sortedByLabel(shopTypes, (type) => type.name).map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
                     </select>
-                </div>
+                </label>
+
+                <button type="button" className="form-button shop-create__submit" onClick={submit}>Erstellen</button>
             </div>
 
-            <div className="form-row">
-                <div className="form-group flex-grow">
-                    <label>Notizen:</label>
-                    <textarea className="form-input2" value={form.notes} onChange={(event) => setField('notes', event.target.value)} />
-                </div>
-                <div className="form-group bottom-align">
-                    <button type="button" className="form-button" onClick={submit}>Erstellen</button>
-                </div>
-            </div>
-        </>
+            <textarea
+                className="form-input shop-create__notes"
+                aria-label="Notizen"
+                placeholder="Notizen"
+                value={form.notes}
+                onChange={(event) => setField('notes', event.target.value)}
+            />
+        </div>
     );
 }

@@ -1,4 +1,5 @@
 import { FILTER_FIELD_TYPE } from './filterFieldType.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 function FilterInput({ field, value, onChange }) {
     if (field.type === FILTER_FIELD_TYPE.CHECKBOX) {
@@ -27,7 +28,7 @@ function FilterInput({ field, value, onChange }) {
     return (
         <select name={field.name} value={value ?? ''} onChange={(event) => onChange(field.name, event.target.value)}>
             {field.emptyLabel !== null && <option value="">{field.emptyLabel ?? 'Alle'}</option>}
-            {(field.options || []).map((option) => (
+            {(field.keepOrder ? field.options || [] : sortedByLabel(field.options, (option) => option.label)).map((option) => (
                 <option key={option.value} value={option.value} disabled={option.disabled}>
                     {option.label}
                 </option>
@@ -40,7 +41,8 @@ function FilterInput({ field, value, onChange }) {
  * Filter form driven by a field configuration. The values live in the caller (see useFilter).
  *
  * field: { name, label?, type?: 'select'|'text'|'checkbox', options?: [{ value, label }],
- *          emptyLabel?: string|null, placeholder?, visible?: boolean }
+ *          emptyLabel?: string|null, placeholder?, visible?: boolean, keepOrder?: boolean }
+ * The options are alphabetical; keepOrder keeps a meaningful order (sort modes, rarity, status).
  */
 export default function FilterPanel({
     title,
@@ -54,7 +56,7 @@ export default function FilterPanel({
 }) {
     return (
         <div className={className} style={style}>
-            {title && <h4>{title}</h4>}
+            {title && <h3>{title}</h3>}
 
             {fields
                 .filter((field) => field.visible !== false)

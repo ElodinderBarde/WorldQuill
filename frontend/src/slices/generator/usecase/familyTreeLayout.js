@@ -171,6 +171,9 @@ function buildEdges(nodes, geometry) {
     return edges;
 }
 
+/** Node key of the generated NPC itself; the relatives keep their own keys. */
+export const SOURCE_NODE_KEY = 'source';
+
 /**
  * @param {{ name: string, age?: number }} source the NPC in the middle of the tree
  * @param {Array<{ key: string, relationType: string, name: string, age?: number }>} relatives
@@ -179,7 +182,7 @@ function buildEdges(nodes, geometry) {
  */
 export function layoutFamilyTree(source, relatives, geometry = TREE_GEOMETRY) {
     const people = [
-        { key: 'source', role: RELATION.SOURCE, name: source.name, age: source.age },
+        { key: SOURCE_NODE_KEY, role: RELATION.SOURCE, name: source.name, age: source.age },
         ...relatives
             .filter((relative) => GENERATION[relative.relationType] !== undefined)
             .map((relative) => ({ key: relative.key, role: relative.relationType, name: relative.name, age: relative.age })),

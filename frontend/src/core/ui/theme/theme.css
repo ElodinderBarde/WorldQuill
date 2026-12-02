@@ -10,10 +10,19 @@
     --rq-font-size: 16px;
     --rq-text-color: #f0f0f0;
     --rq-text-muted-color: #a8a8a8;
+    /* Text roles (index.css): main text = --rq-font-size and --rq-text-color; label and hint use the muted color. */
+    --rq-label-size: 0.85rem;
+    --rq-hint-size: 0.8rem;
+    /* Titles of panels (h2, h3) and names of the shown entity (NPC, shop): see index.css. */
+    --rq-panel-title-size: 1.15rem;
+    --rq-entity-name-size: 1.5rem;
     --rq-accent-color: #646cff;
     --rq-accent-text-color: #ffffff;
     --rq-danger-color: #e5484d;
     --rq-success-color: #30a46c;
+    --rq-stat-mod-positive-color: #30a46c;
+    --rq-stat-mod-zero-color: #5a5a5a;
+    --rq-stat-mod-negative-color: #e5484d;
 
     /* Page background: color, optional image (url(...) or none) */
     --rq-page-bg-color: #242424;
@@ -35,6 +44,9 @@
     --rq-color-scheme: dark;
 
     /* Grid (gridstack) */
+    /* Frame around every page and gap between two panels: the same on every page. */
+    --rq-page-padding: 16px;
+    --rq-panel-gap: 8px;
     --rq-grid-bg-color: transparent;
     --rq-grid-item-bg-color: #202020;
     --rq-grid-item-opacity: 0.9;
@@ -52,8 +64,20 @@
 
     /* Form fields */
     --rq-input-bg-color: #1e1e1e;
+    --rq-input-opacity: 1;
     --rq-input-text-color: var(--rq-text-color);
     --rq-input-border-color: var(--rq-border-color);
+    /* Background with its opacity; only the background is transparent, not the text. */
+    --rq-input-bg: color-mix(in srgb, var(--rq-input-bg-color) calc(var(--rq-input-opacity) * 100%), transparent);
+
+    /* Size of buttons, fields, dropdowns and navigation links: the same on every page. */
+    --rq-control-padding-y: 0.4rem;
+    --rq-control-padding: var(--rq-control-padding-y) calc(var(--rq-control-padding-y) * 2);
+    --rq-control-small-padding: 0.1rem 0.45rem;
+    --rq-control-font-size: 0.9rem;
+    --rq-control-line-height: 1.4;
+    /* One height for one-line fields and dropdowns (a select is otherwise 2px higher than an input). */
+    --rq-control-height: calc(var(--rq-control-font-size) * var(--rq-control-line-height) + 2 * var(--rq-control-padding-y) + 2px);
 
     /* Navigation */
     --rq-nav-bg-color: color-mix(in srgb, var(--rq-surface-color) 85%, transparent);
@@ -61,6 +85,10 @@
     --rq-nav-link-text-color: var(--rq-button-text-color);
 
     /* Tables and lists: one style for every table (.rq-table in main.css), settings in the group "Tabellen" */
+    --rq-table-bg-color: #202020;
+    --rq-table-opacity: 0;
+    /* Background of the rows with its opacity; 0 = transparent, the panel shows through. */
+    --rq-table-bg: color-mix(in srgb, var(--rq-table-bg-color) calc(var(--rq-table-opacity) * 100%), transparent);
     --rq-table-header-accent: 30%;
     --rq-table-stripes: 4%;
     --rq-table-column-lines: var(--rq-border-color);

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { EDGE_KIND, RELATION, layoutFamilyTree } from '../usecase/familyTreeLayout.js';
 import { toRelationLabel } from '../adapter/relationLabels.js';
+import './FamilyTree.css';
 
 const MAX_NAME_LENGTH = 20;
 const NAME_LINE_Y = 19;
@@ -53,8 +54,9 @@ function downloadSvg(svgElement) {
  * Draws the family tree of one NPC.
  * @param source { name, age }
  * @param relatives [{ key, relationType, name, age }]
+ * @param onSelectNode optional: receives the key of a clicked node (SOURCE_NODE_KEY = the NPC itself)
  */
-export default function FamilyTreeDiagram({ source, relatives }) {
+export default function FamilyTreeDiagram({ source, relatives, onSelectNode }) {
     const svgRef = useRef(null);
     const tree = useMemo(() => layoutFamilyTree(source, relatives), [source, relatives]);
 
@@ -80,7 +82,8 @@ export default function FamilyTreeDiagram({ source, relatives }) {
                     ))}
                     {tree.nodes.map((node) => (
                         <g key={node.key} transform={`translate(${node.x} ${node.y})`}
-                           className={`family-tree__node ${NODE_CLASS[node.role] ?? ''}`.trim()}>
+                           className={`family-tree__node ${NODE_CLASS[node.role] ?? ''}`.trim()}
+                           onClick={onSelectNode ? () => onSelectNode(node.key) : undefined}>
                             <title>{`${node.name} (${detailText(node)})`}</title>
                             <rect width={node.width} height={node.height} rx="6" />
                             <text x={node.width / HALF} y={NAME_LINE_Y} className="family-tree__name">

@@ -2,6 +2,7 @@ import FilterPanel from '@/core/ui/filter/FilterPanel.jsx';
 import { FILTER_FIELD_TYPE } from '@/core/ui/filter/filterFieldType.js';
 import { toOptions } from '@/core/usecase/text.js';
 import { useNpcFilterOptions } from '../../usecase/useNpcFilterOptions.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 // "__NONE__" asks the backend for NPCs without class.
 const NO_CLASS_OPTION = { value: '__NONE__', label: 'Keine Klasse' };
@@ -32,7 +33,9 @@ export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
     const fields = [
         { name: 'search', type: FILTER_FIELD_TYPE.TEXT, placeholder: 'Vor- oder Nachname' },
         { name: 'race', emptyLabel: 'Volk wählen', options: toOptions(options.races) },
-        { name: 'npcClass', emptyLabel: 'Klasse wählen', options: [NO_CLASS_OPTION, ...toOptions(options.classes)] },
+        // "Keine Klasse" stays first, the classes follow in alphabetical order.
+        { name: 'npcClass', emptyLabel: 'Klasse wählen', keepOrder: true,
+            options: [NO_CLASS_OPTION, ...sortedByLabel(toOptions(options.classes), (option) => option.label)] },
         {
             name: 'subclass',
             emptyLabel: 'Subklasse wählen',
@@ -41,8 +44,8 @@ export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
         },
         { name: 'clan', emptyLabel: 'Clan wählen', options: toOptions(options.clans) },
         { name: 'clanPosition', emptyLabel: 'Clan-Position', options: toOptions(options.clanPositions), visible: Boolean(filters.clan) },
-        { name: 'hasShop', emptyLabel: 'Zugeornet?', options: YES_NO_OPTIONS },
-        { name: 'hasPicture', emptyLabel: 'Bild?', options: YES_NO_OPTIONS },
+        { name: 'hasShop', emptyLabel: 'Zugeornet?', options: YES_NO_OPTIONS, keepOrder: true },
+        { name: 'hasPicture', emptyLabel: 'Bild?', options: YES_NO_OPTIONS, keepOrder: true },
         { name: 'symbol', emptyLabel: 'Symbol wählen', options: SYMBOL_OPTIONS },
         {
             name: 'locationId',

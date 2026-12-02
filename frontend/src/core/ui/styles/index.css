@@ -45,11 +45,56 @@ h1 {
   line-height: 1.1;
 }
 
+/*
+ * Titles: the reset of Tailwind (preflight) makes every heading look like normal text.
+ * h2 and h3 are titles of panels, h4 titles inside a panel (e.g. purse, inventory).
+ */
+h2,
+h3 {
+  font-size: var(--rq-panel-title-size);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/*
+ * Text roles. Main text: the content (values, names, notes, table cells) in --rq-text-color.
+ * Label: names a field or a value (bold, muted). Hint: explains or adds to the content
+ * (help, empty list, time, meta data), muted. Sizes in rem: they follow the font size of the theme.
+ */
+.rq-label {
+  font-size: var(--rq-label-size);
+  font-weight: 600;
+  color: var(--rq-text-muted-color);
+}
+
+.rq-hint {
+  font-size: var(--rq-hint-size);
+  color: var(--rq-text-muted-color);
+}
+
+/* Name of the shown entity (NPC detail, shop detail): larger than a panel title. */
+.rq-entity-name {
+  font-size: var(--rq-entity-name-size);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/*
+ * Buttons, fields and dropdowns: one look for the whole tool (sizes from the theme: --rq-control-*).
+ * Component CSS sets only layout (width, flex, margin), never the look.
+ */
 button {
+  box-sizing: border-box;
   border-radius: var(--rq-radius);
   border: 1px solid var(--rq-button-border-color);
-  padding: 0.6em 1.2em;
-  font-size: 1em;
+  padding: var(--rq-control-padding);
+  font-size: var(--rq-control-font-size);
+  line-height: var(--rq-control-line-height);
   font-weight: 500;
   font-family: inherit;
   color: var(--rq-button-text-color);
@@ -65,14 +110,63 @@ button:focus,
 button:focus-visible {
   outline: 2px solid var(--rq-accent-color);
 }
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Pressed toggle or active tab: the same everywhere (aria-pressed, is-active). */
+button[aria-pressed="true"],
+button.is-active {
+  background-color: var(--rq-accent-color);
+  color: var(--rq-accent-text-color);
+  border-color: var(--rq-accent-color);
+}
+/* Small button inside tables and lists. */
+.btn-small {
+  min-height: 0;
+  padding: var(--rq-control-small-padding);
+  font-size: 0.85em;
+}
+
+/* :where keeps the specificity at 0, so a component can still set width or height. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
+  box-sizing: border-box;
+  padding: var(--rq-control-padding);
+  font-size: var(--rq-control-font-size);
+  line-height: var(--rq-control-line-height);
+  border-radius: var(--rq-radius);
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select) {
+  height: var(--rq-control-height);
+}
+
+:where(button) {
+  min-height: var(--rq-control-height);
+}
 
 input,
 select,
 textarea {
   font-family: inherit;
   color: var(--rq-input-text-color);
-  background-color: var(--rq-input-bg-color);
+  background-color: var(--rq-input-bg);
   border: 1px solid var(--rq-input-border-color);
+}
+
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--rq-accent-color);
+  outline-offset: -1px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* Same look as button:disabled: a field the user cannot change now (e.g. class without "Mit Klasse"). */
+:where(input, select, textarea):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 option {

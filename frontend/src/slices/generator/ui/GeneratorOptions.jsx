@@ -7,6 +7,7 @@ import {
     MIN_FAMILY_MEMBERS,
     PERSONALITY_PRESETS,
 } from '../usecase/generatorForm.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const RANDOM_PLACEHOLDER = 'zufällig';
 
@@ -29,7 +30,7 @@ function SelectField({ label, name, value, options, onChange, disabled = false }
         <FieldRow label={label} htmlFor={id} fixed={value !== ''}>
             <select id={id} value={value} disabled={disabled} onChange={(event) => onChange(name, event.target.value)}>
                 <option value="">{RANDOM_PLACEHOLDER}</option>
-                {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                {sortedByLabel(options, (option) => option.label).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
         </FieldRow>
     );
@@ -82,13 +83,24 @@ function IdentitySection({ generator }) {
     );
 }
 
+function CheckboxField({ label, name, checked, onChange, disabled = false }) {
+    const id = `generator-${name}`;
+    return (
+        <FieldRow label={label} htmlFor={id} fixed={false}>
+            <input id={id} type="checkbox" checked={checked} disabled={disabled}
+                   onChange={(event) => onChange(name, event.target.checked)} />
+        </FieldRow>
+    );
+}
+
 function ClassSection({ generator }) {
     const { form, lookups, changeField, changeAbility } = generator;
     return (
         <fieldset>
             <legend>Klasse und Werte</legend>
+            <CheckboxField label="Mit Klasse" name="withClass" checked={form.withClass} onChange={changeField} />
             <SelectField label="Klasse" name="classId" value={form.classId} onChange={changeField}
-                         options={toOptions(lookups.classes, 'id', 'classname')} />
+                         options={toOptions(lookups.classes, 'id', 'classname')} disabled={!form.withClass} />
             <SelectField label="Subklasse" name="subclassId" value={form.subclassId} onChange={changeField}
                          options={toOptions(lookups.subclasses, 'id', 'name')} disabled={!form.classId} />
             <SelectField label="Stufe" name="levelId" value={form.levelId} onChange={changeField}
@@ -116,15 +128,14 @@ function AffiliationSection({ generator }) {
             <InputField label="Clanrolle" name="clan_position" value={form.clan_position} onChange={changeField} />
             <SelectField label="Symbol" name="symbol" value={form.symbol} onChange={changeField}
                          options={lookups.symbols.map((symbol) => ({ value: symbol, label: symbol }))} />
-            <FieldRow label="Hat Familie" htmlFor="generator-hasFamily" fixed={false}>
-                <input id="generator-hasFamily" type="checkbox" checked={form.hasFamily}
-                       onChange={(event) => changeField('hasFamily', event.target.checked)} />
-            </FieldRow>
+            <CheckboxField label="Hat Familie" name="hasFamily" checked={form.hasFamily} onChange={changeField} />
             <FieldRow label="Mitglieder" htmlFor="generator-familyMemberCount" fixed={false}>
                 <input id="generator-familyMemberCount" type="number" min={MIN_FAMILY_MEMBERS} max={MAX_FAMILY_MEMBERS}
                        value={form.familyMemberCount} disabled={!form.hasFamily}
                        onChange={(event) => changeField('familyMemberCount', event.target.value)} />
             </FieldRow>
+            <CheckboxField label="Familie mit Klasse" name="relativesWithClass" checked={form.relativesWithClass}
+                           onChange={changeField} disabled={!form.hasFamily} />
         </fieldset>
     );
 }
@@ -137,7 +148,6 @@ export default function GeneratorOptions({ generator }) {
 
     return (
         <div className="generator-panel generator-options">
-            <h2>NPC-Generator</h2>
             <p className="generator-panel__hint">
                 Leere Felder füllt der Generator zufällig. Ausgefüllte Felder bleiben fest. Gespeichert wird erst mit „Speichern“.
             </p>

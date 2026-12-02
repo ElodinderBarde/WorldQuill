@@ -1,0 +1,126 @@
+/* Location selection of the home page (LocationSelectorModal). */
+.location-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(90vw, 900px);
+    max-width: 900px;
+    max-height: 80vh;
+    /* Set here: the project imports no Tailwind theme, so the spacing classes of shadcn (p-6, right-4) have no effect. */
+    padding: 1.25rem 1.5rem;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+}
+
+/* Close button of DialogContent (last child). */
+.location-selector > button:last-child {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 0.3rem;
+}
+
+.location-selector h2 {
+    margin: 0;
+    padding-right: 2.5rem;
+    font-size: 1.15rem;
+}
+
+.location-selector__hint {
+    margin: 0;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+    font-weight: normal;
+}
+
+.location-selector__search {
+    width: 100%;
+}
+
+.location-selector__recent h4 {
+    margin: 0 0 0.3rem;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+    font-weight: normal;
+}
+
+.location-selector__recent div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+/* Only the groups scroll; search and last chosen stay visible. */
+.location-selector__groups {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.location-selector__faction {
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.location-selector__faction > summary {
+    padding: var(--rq-control-padding);
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--rq-table-header-bg-color);
+    border-radius: var(--rq-radius);
+}
+
+.location-selector__faction[open] > summary {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.location-selector__kind {
+    margin: 0.4rem 0.6rem;
+}
+
+.location-selector__kind > summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--rq-text-muted-color);
+}
+
+.location-selector__count {
+    margin-left: 0.4rem;
+    font-size: 0.8em;
+    font-weight: normal;
+    color: var(--rq-text-muted-color);
+}
+
+.location-selector__kind ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.3rem;
+    margin: 0.3rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.location-selector__entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+}
+
+.location-selector__entry.is-selected {
+    border-color: var(--rq-accent-color);
+}
+
+.location-selector__check {
+    color: var(--rq-accent-color);
+}

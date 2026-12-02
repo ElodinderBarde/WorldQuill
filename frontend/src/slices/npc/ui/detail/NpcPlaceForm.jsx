@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toLocationDisplayName } from '@/slices/world/adapter/locationConverter.js';
 import { ROLE_KIND, placeDraftOf, placeSummary, shopChoices } from '../../adapter/npcEditFields.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 const toId = (value) => (value === '' ? null : Number(value));
 
@@ -43,7 +44,7 @@ export default function NpcPlaceForm({ editor, lists }) {
             <label>Aufenthaltsort (wohnt / hält sich auf in)
                 <select value={draft.locationId ?? ''} onChange={(event) => change({ locationId: toId(event.target.value) })}>
                     <option value="">— ohne Ort —</option>
-                    {lists.locations.map((location) => (
+                    {sortedByLabel(lists.locations, toLocationDisplayName).map((location) => (
                         <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
                     ))}
                 </select>
@@ -56,7 +57,7 @@ export default function NpcPlaceForm({ editor, lists }) {
                 </label>
                 <select value={draft.shopId ?? ''} aria-label="Shop" onChange={(event) => change({ shopId: toId(event.target.value) })}>
                     <option value="">— kein Shop —</option>
-                    {shops.map((shop) => (
+                    {sortedByLabel(shops, (shop) => shop.name).map((shop) => (
                         <option key={shop.id} value={shop.id}>{shop.name}{shop.locationName ? ` · ${shop.locationName}` : ''}</option>
                     ))}
                 </select>
@@ -73,7 +74,7 @@ export default function NpcPlaceForm({ editor, lists }) {
                     <select value={draft.roleId ?? ''} aria-label="Position"
                             onChange={(event) => change({ roleId: toId(event.target.value) })}>
                         <option value="">— Position wählen —</option>
-                        {roles.map((role) => <option key={role.id} value={role.id}>{role.position}</option>)}
+                        {sortedByLabel(roles, (role) => role.position).map((role) => <option key={role.id} value={role.id}>{role.position}</option>)}
                     </select>
                 )}
             </fieldset>

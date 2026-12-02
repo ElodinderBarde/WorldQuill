@@ -40,6 +40,16 @@ public class PartyController {
         return partyInteractor.create(request.get("name"));
     }
 
+    /** Body {"partyId": 3} or {"partyId": null} (no active party: all player characters). */
+    @PutMapping("/active")
+    public ResponseEntity<Void> activate(@RequestBody ActivePartyRequest request) {
+        partyInteractor.activate(request.partyId());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record ActivePartyRequest(Long partyId) {
+    }
+
     @PutMapping("/{id}")
     public PartyDTO rename(@PathVariable long id, @RequestBody Map<String, String> request) {
         return partyInteractor.rename(id, request.get("name"));

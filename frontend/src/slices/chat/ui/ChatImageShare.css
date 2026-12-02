@@ -1,0 +1,47 @@
+.chat-share {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 320px;
+    max-width: 480px;
+}
+
+.chat-share label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.chat-share__preview {
+    max-width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    align-self: center;
+}
+
+.chat-share__recipients {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+}
+
+.chat-share .chat-share__recipients label {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.chat-share__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.chat-share__error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}
+
+.chat-share__sent {
+    margin: 0;
+}

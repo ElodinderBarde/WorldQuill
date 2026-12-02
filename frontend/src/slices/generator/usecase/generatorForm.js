@@ -11,6 +11,9 @@ export const MIN_FAMILY_MEMBERS = 1;
 export const MAX_FAMILY_MEMBERS = 100;
 const DEFAULT_FAMILY_MEMBERS = '4';
 
+// Values of the backend enum ClassGeneration: class of an NPC whose class is not fixed.
+export const CLASS_GENERATION = { RANDOM: 'RANDOM', NONE: 'NONE' };
+
 export const IDENTITY_PRESETS = [['vorname', 'Vorname'], ['nachname', 'Nachname']];
 
 export const PERSONALITY_PRESETS = [
@@ -78,8 +81,11 @@ export const INITIAL_GENERATOR_FORM = {
     clan_position: '',
     symbol: '',
     abilities: Object.fromEntries(ABILITIES.map(([key]) => [key, ''])),
+    // Most NPCs of a town have no adventurer class: the user decides, separately for the relatives.
+    withClass: true,
     hasFamily: false,
     familyMemberCount: DEFAULT_FAMILY_MEMBERS,
+    relativesWithClass: false,
 };
 
 const clearPresets = (presets, fields) =>
@@ -90,6 +96,8 @@ export function changeField(form, name, value) {
     if (name === 'raceId') return { ...form, raceId: value, presets: clearPresets(form.presets, NAMES_OF_RACE) };
     if (name === 'genderId') return { ...form, genderId: value, presets: clearPresets(form.presets, NAMES_OF_GENDER) };
     if (name === 'classId') return { ...form, classId: value, subclassId: '' };
+    // Without class the class fields are empty: a fixed class would contradict the choice.
+    if (name === 'withClass' && !value) return { ...form, withClass: false, classId: '', subclassId: '' };
     return { ...form, [name]: value };
 }
 
@@ -145,6 +153,12 @@ export function applyPendingTexts(generated, pending) {
     });
     return { ...generated, npc, draft };
 }
+
+const classGeneration = (withClass) => (withClass ? CLASS_GENERATION.RANDOM : CLASS_GENERATION.NONE);
+
+export const npcClassGeneration = (form) => classGeneration(form.withClass);
+
+export const relativeClassGeneration = (form) => classGeneration(form.relativesWithClass);
 
 /** Number of relatives, or 0 without family. */
 export function familyMemberCount(form) {

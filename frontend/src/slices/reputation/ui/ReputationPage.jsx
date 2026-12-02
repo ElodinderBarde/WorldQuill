@@ -27,25 +27,25 @@ export default function ReputationPage() {
 
     return (
         <div ref={gridRef} className="grid-stack">
-            <GridItem id="reputationMatrix" x="0" y="0" w="7" h="6">
+            <GridItem id="reputationMatrix" x="2" y="0" w="5" h="6">
                 <Panel title="Ruf"><ReputationMatrix reputation={reputation} /></Panel>
             </GridItem>
-            <GridItem id="reputationChange" x="7" y="0" w="5" h="6">
+            <GridItem id="reputationChange" x="7" y="0" w="5" h="4">
                 <Panel title="Ruf ändern"><ReputationChangePanel reputation={reputation} /></Panel>
             </GridItem>
-            <GridItem id="clanRelations" x="0" y="6" w="7" h="4">
+            <GridItem id="clanRelations" x="0" y="6" w="3" h="7">
                 <Panel title="Beziehungen zwischen Clans"><ClanRelationEditor reputation={reputation} /></Panel>
             </GridItem>
-            <GridItem id="reputationHistory" x="7" y="6" w="5" h="4">
+            <GridItem id="reputationHistory" x="7" y="4" w="5" h="9">
                 <Panel title="Verlauf"><ReputationHistory reputation={reputation} /></Panel>
             </GridItem>
-            <GridItem id="relationGraph" x="0" y="10" w="8" h="7">
+            <GridItem id="relationGraph" x="3" y="6" w="4" h="7">
                 <Panel title="Beziehungen als Grafik">
                     <RelationGraph clans={reputation.clans} factions={reputation.factions} relations={reputation.relations}
                                    onSelect={reputation.selectGraphNode} />
                 </Panel>
             </GridItem>
-            <GridItem id="clanFactions" x="8" y="10" w="4" h="7">
+            <GridItem id="clanFactions" x="0" y="0" w="2" h="6">
                 <Panel title="Clans und Fraktionen"><ClanFactionPanel reputation={reputation} /></Panel>
             </GridItem>
         </div>

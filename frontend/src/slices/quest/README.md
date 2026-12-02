@@ -16,6 +16,7 @@ Der Spielleiter verwaltet alle Quests seiner Welt in einer Tabelle. Er legt Ques
 | QUEST-6 | Als Spielleiter möchte ich eine Quest mit ihrer Notiz entfernen, ohne die folgende Quest einer Reihe zu verlieren, damit ich alte Quests aufräume. | umgesetzt |
 | QUEST-7 | Als Spielleiter möchte ich nach Name, Reihe, Gruppe, Ort und Status filtern, damit ich bestimmte Quests schnell finde. | umgesetzt |
 | QUEST-8 | Als Spielleiter möchte ich eine Quest als Hauptquest markieren, damit ich die Hauptgeschichte von Nebenquests trenne. | offen |
+| QUEST-9 | Als Spielleiter möchte ich jede Questreihe mit ihren Folgequests als Baum sehen und die Tabelle auf eine Reihe filtern, damit ich den Ablauf einer Reihe überblicke. | umgesetzt |
 
 Hinweise zu den Stories:
 - QUEST-2 "teilweise": Die neue Quest erscheint erst nach einem Neuladen der Seite in der Tabelle. Das Formular setzt die Kampagne fest auf 1 (`DEFAULT_CAMPAIGN_ID`, auch im Backend).
@@ -31,7 +32,7 @@ Formular "Neue Quest erstellen" (links):
 
 Filter "Questfilter" (oben):
 - "Name": Auswahl aus den Questnamen.
-- "Reihe": Checkbox, zeigt nur Quests mit vorheriger Quest.
+- "Questreihe": Auswahl einer Reihe (Name der ersten Quest). Die Tabelle zeigt dann die erste Quest und alle Folgequests dieser Reihe.
 - "Gruppe": Freitext, Teil des Gruppennamens, ohne Gross-/Kleinschreibung.
 - "Ort": Auswahl aus den Orten der Quests.
 - "Status": Offen oder Abgeschlossen.
@@ -44,6 +45,12 @@ Tabelle (rechts):
 - "✕": entfernt die Quest nach einer Rückfrage endgültig, mit Notiz und NPC-Verknüpfungen.
 - Nach jeder Aktion lädt die Tabelle neu.
 
+Panel "Questreihen" (unter der Tabelle):
+- Eine Karte je Reihe. Oben steht die erste Quest, darunter eingerückt die Folgequests. Hat eine Quest mehrere Folgequests, verzweigt der Baum.
+- ✓ markiert abgeschlossene Quests, "(aktiv)" aktive Quests.
+- Ein Klick auf eine Karte setzt den Filter "Questreihe". Ein zweiter Klick oder "Alle Quests" hebt ihn auf.
+- Eine Reihe entsteht über "Vorherige Quest". Eine Quest ohne Folgequest ist keine Reihe. Fehlerhafte Daten mit einem Kreis (A folgt B, B folgt A) erscheinen nicht.
+
 Tastenkürzel, Drag and Drop und Kontextmenü: keine. Die Reihenfolge einer Questreihe ändert der Spielleiter in der World-Ansicht (`PUT /api/world/campaigns/{id}/quest-lines`), nicht hier.
 
 ## Aufbau im Frontend
@@ -55,6 +62,8 @@ Tastenkürzel, Drag and Drop und Kontextmenü: keine. Die Reihenfolge einer Ques
 | `adapter/questConverter.js` | Adapter | Zugriffe auf QuestDto, Status, Filteroptionen |
 | `usecase/useQuestBoard.js` | UseCase | Laden, Filter, Aktionen, Notiz-Dialog |
 | `usecase/questFilter.js` | UseCase | Reiner Filter, Regel "höchstens zwei aktive Quests" |
+| `usecase/questLines.js` | UseCase | Reine Funktionen: Questreihen als Baum aus `previousQuestId`, Optionen des Filters |
+| `ui/QuestLinePanel.jsx` | UI | Panel "Questreihen" |
 | `usecase/useQuestCreate.js` | UseCase | Formularzustand und Anlegen |
 | `usecase/useQuestNotes.js` | UseCase | Notiz für Questboard und Startseite |
 | `usecase/useActiveQuests.js` | UseCase | Aktive Quests für die Startseite |

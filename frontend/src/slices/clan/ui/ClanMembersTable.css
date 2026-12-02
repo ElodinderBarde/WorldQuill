@@ -1,45 +1,30 @@
 .mitglieder-container {
     display: flex;
     flex-direction: column;
-    height: 470px;
     overflow: hidden;
+}
+
+/* The table fills the rest of the panel (scroll container: rq-table-scroll of EntityList); the header stays on top. */
+.mitglieder-container .clan-members {
+    flex: 1;
+    min-height: 0;
 }
 
 /* Scoped to the clan page: .npc-table is also used by NpcList and NpcSummaryCard. */
 .mitglieder-container .npc-table {
-    width: 100%;
-    border-collapse: collapse;
     table-layout: fixed;
 }
 
-.mitglieder-container .npc-table tbody {
-    display: block;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.mitglieder-container .npc-table thead {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
-}
-
-.mitglieder-container .npc-table tbody tr {
-    display: table;
-    width: 100%;
-    table-layout: fixed;
-}
-
-.mitglieder-container .npc-table tbody::-webkit-scrollbar {
+.mitglieder-container .clan-members::-webkit-scrollbar {
     width: 8px;
 }
 
-.mitglieder-container .npc-table tbody::-webkit-scrollbar-thumb {
+.mitglieder-container .clan-members::-webkit-scrollbar-thumb {
     background-color: var(--rq-border-color);
     border-radius: 4px;
 }
 
-.mitglieder-container .npc-table tbody::-webkit-scrollbar-thumb:hover {
+.mitglieder-container .clan-members::-webkit-scrollbar-thumb:hover {
     background-color: var(--rq-text-muted-color);
 }
 
@@ -72,8 +57,8 @@
 }
 
 /* Also used by NoteEditor (slices/notes). */
-.btn-save { background: var(--rq-success-color); padding: 6px 12px; }
-.btn-cancel { background: var(--rq-danger-color); padding: 6px 12px; }
+.btn-save { background: var(--rq-success-color); }
+.btn-cancel { background: var(--rq-danger-color); }
 
 .clan-member-name {
     cursor: pointer;

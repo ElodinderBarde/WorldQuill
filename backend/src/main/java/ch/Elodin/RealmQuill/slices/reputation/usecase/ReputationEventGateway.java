@@ -10,4 +10,11 @@ public interface ReputationEventGateway {
 
     /** Newest first. */
     List<ReputationEvent> findByReputationId(int reputationId);
+
+    ReputationEvent getById(long eventId);
+
+    /** Bookings at related clans that this booking caused (spread). */
+    List<ReputationEvent> findCausedBy(long eventId);
+
+    void delete(ReputationEvent event);
 }

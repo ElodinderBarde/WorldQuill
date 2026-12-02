@@ -20,6 +20,9 @@ export const setClanFaction = (clanId, factionId) => apiClient.put(`/api/faction
 
 export const deleteReputation = (reputationId) => apiClient.delete(`${REPUTATIONS_PATH}/${reputationId}`);
 
+/** One booking of the history; the backend also removes the bookings it caused and calculates the values again. */
+export const deleteReputationEvent = (eventId) => apiClient.delete(`${REPUTATIONS_PATH}/events/${eventId}`);
+
 export const getClanRelations = () => apiClient.get(RELATIONS_PATH);
 
 /** Body: { sourceClanId, targetClanId, relation, notes }. */

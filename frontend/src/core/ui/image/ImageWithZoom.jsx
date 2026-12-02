@@ -6,7 +6,7 @@ import './ImageWithZoom.css';
 /**
  * Image that opens in full size on double click. Any click closes the large view.
  */
-export default function ImageWithZoom({ src, alt, imageStyle }) {
+export default function ImageWithZoom({ src, alt, imageStyle, className }) {
     const [zoomed, setZoomed] = useState(false);
 
     return (
@@ -14,6 +14,7 @@ export default function ImageWithZoom({ src, alt, imageStyle }) {
             <img
                 src={src}
                 alt={alt}
+                className={className}
                 onDoubleClick={() => setZoomed(true)}
                 style={{ cursor: 'zoom-in', borderRadius: '8px', ...imageStyle }}
             />

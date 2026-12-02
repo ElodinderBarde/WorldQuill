@@ -30,7 +30,41 @@ export const THEME_GROUPS = [
                 hint: 'Grösser ist am Spieltisch besser lesbar.',
             },
             { key: 'text-color', label: 'Textfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#f0f0f0' },
-            { key: 'text-muted-color', label: 'Nebentext', type: TOKEN_TYPE.COLOR, defaultValue: '#a8a8a8', hint: 'Hinweise und Beschriftungen.' },
+            { key: 'text-muted-color', label: 'Nebentext', type: TOKEN_TYPE.COLOR, defaultValue: '#a8a8a8', hint: 'Beschriftungen und Hinweise.' },
+            {
+                key: 'label-size', label: 'Beschriftung', type: TOKEN_TYPE.SELECT, defaultValue: '0.85rem',
+                hint: 'Name eines Felds oder Werts, z. B. "Volk" vor dem Wert.',
+                options: [
+                    { value: '0.75rem', label: 'Klein' },
+                    { value: '0.85rem', label: 'Normal' },
+                    { value: '1rem', label: 'Wie Haupttext' },
+                ],
+            },
+            {
+                key: 'hint-size', label: 'Hinweis', type: TOKEN_TYPE.SELECT, defaultValue: '0.8rem',
+                hint: 'Erklärungen, leere Listen, Zeitangaben.',
+                options: [
+                    { value: '0.7rem', label: 'Klein' },
+                    { value: '0.8rem', label: 'Normal' },
+                    { value: '0.9rem', label: 'Gross' },
+                ],
+            },
+            {
+                key: 'panel-title-size', label: 'Titel der Kacheln', type: TOKEN_TYPE.SELECT, defaultValue: '1.15rem',
+                options: [
+                    { value: '1rem', label: 'Klein' },
+                    { value: '1.15rem', label: 'Normal' },
+                    { value: '1.3rem', label: 'Gross' },
+                ],
+            },
+            {
+                key: 'entity-name-size', label: 'Name (NPC, Shop)', type: TOKEN_TYPE.SELECT, defaultValue: '1.5rem',
+                options: [
+                    { value: '1.25rem', label: 'Klein' },
+                    { value: '1.5rem', label: 'Normal' },
+                    { value: '1.8rem', label: 'Gross' },
+                ],
+            },
         ],
     },
     {
@@ -78,6 +112,14 @@ export const THEME_GROUPS = [
         ],
     },
     {
+        title: 'Attributwerte',
+        tokens: [
+            { key: 'stat-mod-positive-color', label: 'Bonus (+1 und mehr)', type: TOKEN_TYPE.COLOR, defaultValue: '#30a46c', hint: 'Hintergrund des Modifikators unter einem Attributwert.' },
+            { key: 'stat-mod-zero-color', label: 'Neutral (+0)', type: TOKEN_TYPE.COLOR, defaultValue: '#5a5a5a', hint: 'Eine ruhige Farbe: +0 ist weder gut noch schlecht.' },
+            { key: 'stat-mod-negative-color', label: 'Malus (−1 und weniger)', type: TOKEN_TYPE.COLOR, defaultValue: '#e5484d' },
+        ],
+    },
+    {
         title: 'Kacheln (Grid)',
         tokens: [
             { key: 'grid-item-bg-color', label: 'Hintergrund', type: TOKEN_TYPE.COLOR, defaultValue: '#202020' },
@@ -85,6 +127,13 @@ export const THEME_GROUPS = [
             { key: 'grid-item-outline-color', label: 'Rahmenfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#555555' },
             { key: 'grid-item-outline-width', label: 'Rahmenbreite', type: TOKEN_TYPE.RANGE, defaultValue: '1px', min: 0, max: 6, step: 1, unit: 'px' },
             { key: 'grid-item-text-color', label: 'Textfarbe', type: TOKEN_TYPE.COLOR, defaultValue: '#f0f0f0' },
+            {
+                key: 'page-padding', label: 'Seitenrand', type: TOKEN_TYPE.RANGE, defaultValue: '16px', min: 0, max: 48, step: 2, unit: 'px',
+                hint: 'Abstand der Kacheln zur Navigation und zum Fensterrand, auf jeder Seite gleich.',
+            },
+            {
+                key: 'panel-gap', label: 'Abstand zwischen Kacheln', type: TOKEN_TYPE.RANGE, defaultValue: '8px', min: 0, max: 24, step: 2, unit: 'px',
+            },
         ],
     },
     {
@@ -100,6 +149,18 @@ export const THEME_GROUPS = [
             { key: 'surface-color', label: 'Fenster, Dialoge', type: TOKEN_TYPE.COLOR, defaultValue: '#2c2c2c' },
             { key: 'border-color', label: 'Rahmen', type: TOKEN_TYPE.COLOR, defaultValue: '#555555' },
             { key: 'input-bg-color', label: 'Eingabefelder', type: TOKEN_TYPE.COLOR, defaultValue: '#1e1e1e' },
+            {
+                key: 'input-opacity', label: 'Eingabefelder: Deckkraft', type: TOKEN_TYPE.RANGE, defaultValue: '1', min: 0, max: 1, step: 0.05,
+                hint: 'Weniger = das Hintergrundbild scheint durch die Textfelder.',
+            },
+            {
+                key: 'control-padding-y', label: 'Grösse von Knöpfen und Feldern', type: TOKEN_TYPE.SELECT, defaultValue: '0.4rem',
+                options: [
+                    { value: '0.25rem', label: 'Kompakt' },
+                    { value: '0.4rem', label: 'Normal' },
+                    { value: '0.6rem', label: 'Gross (Touch)' },
+                ],
+            },
             { key: 'radius', label: 'Ecken rund', type: TOKEN_TYPE.RANGE, defaultValue: '8px', min: 0, max: 20, step: 1, unit: 'px', hint: '0 = eckig.' },
             {
                 key: 'shadow', label: 'Schatten', type: TOKEN_TYPE.SELECT, defaultValue: '0 2px 8px rgba(0, 0, 0, 0.35)',
@@ -115,6 +176,13 @@ export const THEME_GROUPS = [
     {
         title: 'Tabellen',
         tokens: [
+            {
+                key: 'table-bg-color', label: 'Hintergrund', type: TOKEN_TYPE.COLOR, defaultValue: '#202020',
+            },
+            {
+                key: 'table-opacity', label: 'Deckkraft', type: TOKEN_TYPE.RANGE, defaultValue: '0', min: 0, max: 1, step: 0.05,
+                hint: '0 = die Kachel scheint durch (wie bisher). Die Kopfzeile bleibt deckend, damit sie beim Scrollen lesbar ist.',
+            },
             {
                 key: 'table-header-accent', label: 'Kopfzeile: Akzent', type: TOKEN_TYPE.RANGE, defaultValue: '30%',
                 min: 0, max: 100, step: 5, unit: '%', hint: 'Wie stark die Kopfzeile die Akzentfarbe zeigt. 0 = Fensterfarbe.',
@@ -181,6 +249,7 @@ export const THEME_PRESETS = [
             'grid-item-bg-color': '#ffffff', 'grid-item-outline-color': '#cbd5e1', 'grid-item-text-color': '#1f2937',
             'button-bg-color': '#e5e7eb', 'button-text-color': '#111827',
             'surface-color': '#ffffff', 'border-color': '#cbd5e1', 'input-bg-color': '#ffffff',
+            'stat-mod-zero-color': '#d1d5db',
         },
     },
     {
@@ -192,6 +261,7 @@ export const THEME_PRESETS = [
             'grid-item-outline-width': '2px', 'grid-item-text-color': '#2b2116',
             'button-bg-color': '#7a5c37', 'button-text-color': '#f7efdc',
             'surface-color': '#efe2c4', 'border-color': '#7a5c37', 'input-bg-color': '#f7efdc', 'radius': '4px',
+            'stat-mod-zero-color': '#c9b68e',
         },
     },
     {
@@ -201,6 +271,52 @@ export const THEME_PRESETS = [
             'grid-item-bg-color': '#141b33', 'grid-item-opacity': '0.8', 'grid-item-outline-color': '#2e3a66',
             'grid-item-text-color': '#dbe4ff', 'button-bg-color': '#1d2850', 'button-text-color': '#dbe4ff',
             'surface-color': '#141b33', 'border-color': '#2e3a66', 'input-bg-color': '#0f1530', 'radius': '10px',
+            'stat-mod-zero-color': '#2e3a66',
+        },
+    },
+    {
+        name: 'Wald',
+        values: {
+            'page-bg-color': '#16201a', 'text-color': '#e4eadf', 'text-muted-color': '#9aab98', 'accent-color': '#6fa35a',
+            'accent-text-color': '#0f1a10',
+            'grid-item-bg-color': '#1f2b22', 'grid-item-opacity': '0.88', 'grid-item-outline-color': '#3d5440',
+            'grid-item-text-color': '#e4eadf', 'button-bg-color': '#2a3a2d', 'button-text-color': '#e4eadf',
+            'surface-color': '#1f2b22', 'border-color': '#3d5440', 'input-bg-color': '#121a14',
+            'stat-mod-zero-color': '#3d5440',
+        },
+    },
+    {
+        name: 'Glut',
+        values: {
+            'page-bg-color': '#1a0f0c', 'text-color': '#f3e3d3', 'text-muted-color': '#b39580', 'accent-color': '#d9622b',
+            'grid-item-bg-color': '#26160f', 'grid-item-opacity': '0.9', 'grid-item-outline-color': '#5c3220',
+            'grid-item-text-color': '#f3e3d3', 'button-bg-color': '#3a2015', 'button-text-color': '#f3e3d3',
+            'surface-color': '#26160f', 'border-color': '#5c3220', 'input-bg-color': '#140b08', 'radius': '6px',
+            'stat-mod-zero-color': '#5c3220',
+        },
+    },
+    {
+        name: 'Meer',
+        values: {
+            'page-bg-color': '#e8f1f4', 'text-color': '#12303a', 'text-muted-color': '#557380', 'accent-color': '#0e7490',
+            'color-scheme': 'light',
+            'grid-item-bg-color': '#ffffff', 'grid-item-outline-color': '#a9c7d1', 'grid-item-text-color': '#12303a',
+            'button-bg-color': '#d3e6ec', 'button-text-color': '#12303a',
+            'surface-color': '#ffffff', 'border-color': '#a9c7d1', 'input-bg-color': '#ffffff',
+            'stat-mod-zero-color': '#b8ccd3',
+        },
+    },
+    {
+        // For weak eyes and bright rooms: pure black and white, thick outlines, no transparency.
+        name: 'Hoher Kontrast',
+        values: {
+            'page-bg-color': '#000000', 'text-color': '#ffffff', 'text-muted-color': '#d6d6d6', 'accent-color': '#ffd400',
+            'accent-text-color': '#000000', 'danger-color': '#ff6b6b', 'success-color': '#4ade80',
+            'grid-item-bg-color': '#000000', 'grid-item-opacity': '1', 'grid-item-outline-color': '#ffffff',
+            'grid-item-outline-width': '2px', 'grid-item-text-color': '#ffffff',
+            'button-bg-color': '#000000', 'button-text-color': '#ffffff',
+            'surface-color': '#000000', 'border-color': '#ffffff', 'input-bg-color': '#000000',
+            'stat-mod-positive-color': '#4ade80', 'stat-mod-zero-color': '#8a8a8a', 'stat-mod-negative-color': '#ff6b6b',
         },
     },
 ];

@@ -13,12 +13,6 @@
 .modal-textarea {
     flex: 1;
     width: 100%;
-    background: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
-    font-size: 18px;
-    padding: 15px;
-    border-radius: var(--rq-radius);
-    border: 1px solid var(--rq-input-border-color);
     resize: none;
 }
 
@@ -30,14 +24,7 @@
 }
 
 .modal-btn {
-    padding: 10px 20px;
-    font-size: 16px;
     cursor: pointer;
-    border-radius: var(--rq-radius);
-}
-
-.modal-btn.cancel {
-    background: var(--rq-button-bg-color);
 }
 
 .modal-btn.save {

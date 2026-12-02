@@ -65,6 +65,24 @@ public class PartyInteractor {
         partyGateway.delete(party);
     }
 
+    /**
+     * Makes the party the active one; every other party of the user becomes inactive.
+     * partyId null: no active party, the home page shows all player characters.
+     */
+    @Transactional
+    public void activate(Long partyId) {
+        if (partyId != null) {
+            partyGateway.getById(partyId);
+        }
+        for (final Party party : partyGateway.findAllOrderedByName()) {
+            final boolean shouldBeActive = party.getId().equals(partyId);
+            if (party.isActive() != shouldBeActive) {
+                party.setActive(shouldBeActive);
+                partyGateway.save(party);
+            }
+        }
+    }
+
     /** partyId null: the character leaves its party. */
     @Transactional
     public void assign(long characterId, Long partyId) {
@@ -103,7 +121,8 @@ public class PartyInteractor {
         return new PartyDTO(party.getId(), party.getName(), PurseDTO.of(party.getPurse()),
                 membersOf(party, characters).stream()
                         .map(member -> new PartyDTO.Member(member.getId(), member.getCharacterName(), member.getPlayerName()))
-                        .toList());
+                        .toList(),
+                party.isActive());
     }
 
     private static List<PlayerCharacter> membersOf(Party party, List<PlayerCharacter> characters) {

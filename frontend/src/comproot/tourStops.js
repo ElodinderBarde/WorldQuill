@@ -14,6 +14,7 @@ const EXPLANATION_BY_PATH = {
     '/Itemboard': 'Item-Katalog: filtern, sortieren, neue Items anlegen. Quelle für den Warenbestand der Shops.',
     '/World': 'Die ganze Welt als Baum mit Notizen. Hier wählst du die aktive Welt und legst eine neue Welt an.',
     '/chat-manager': 'Chaträume für die Spieler. Die Spieler treten mit Code und Namen bei, ohne Konto.',
+    '/info': 'Was zurzeit in Arbeit ist. Hier meldest du Vorschläge und Fehler; alle Benutzer sehen die Einträge.',
 };
 
 /** Stops of the tour: the pages of the navigation in their order, each with its explanation. */

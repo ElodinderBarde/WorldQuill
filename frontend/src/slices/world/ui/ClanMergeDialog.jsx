@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 
 /**
  * Chooses the clan that becomes the core of the faction. The clan stays; its roles and NPCs then stand directly
@@ -22,7 +23,7 @@ export default function ClanMergeDialog({ faction, clans, onConfirm, onCancel })
                     Clan
                     <select value={clanId} onChange={(event) => setClanId(event.target.value)} autoFocus>
                         <option value="">Clan wählen</option>
-                        {clans.map((clan) => <option key={clan.id} value={clan.id}>{clan.name}</option>)}
+                        {sortedByLabel(clans, (clan) => clan.name).map((clan) => <option key={clan.id} value={clan.id}>{clan.name}</option>)}
                     </select>
                 </label>
                 <p className="world-hint">

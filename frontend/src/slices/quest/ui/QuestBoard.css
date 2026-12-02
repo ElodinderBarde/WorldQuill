@@ -14,7 +14,6 @@
     min-width: 150px;
 }
 
-
 .modal-portal-overlay {
     position: fixed;
     inset: 0;
@@ -31,9 +30,6 @@
 }
 
 .modal-portal-overlay textarea {
-    font-size: 1rem;
-    background-color: var(--rq-input-bg-color);
-    color: var(--rq-input-text-color);
     width: 80%;
     min-width: 1800px;
     height: 50%;
@@ -43,4 +39,68 @@
 .quest-remove {
     padding: 0 6px;
     color: var(--rq-danger-color);
+}
+
+/* Quest lines: one card per line, the cards wrap in the wide panel. */
+.quest-line-panel {
+    padding: 0.5rem 0.75rem;
+}
+
+.quest-line-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.quest-line-panel__header h3 {
+    margin: 0 0 0.5rem;
+}
+
+.quest-line-panel__empty {
+    margin: 0;
+    color: var(--rq-text-muted-color);
+}
+
+.quest-line {
+    display: inline-block;
+    vertical-align: top;
+    margin: 0 0.5rem 0.5rem 0;
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    border: 1px solid var(--rq-border-color);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.quest-line--selected {
+    border-color: var(--rq-accent-color);
+    box-shadow: 0 0 0 1px var(--rq-accent-color);
+}
+
+.quest-line__tree,
+.quest-line__follow-ups {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quest-line__follow-ups {
+    margin-left: 0.6rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--rq-border-color);
+}
+
+.quest-line__tree > li > .quest-line__quest {
+    font-weight: 600;
+}
+
+.quest-line__quest--completed {
+    color: var(--rq-text-muted-color);
+}
+
+.quest-line__active {
+    font-style: italic;
 }

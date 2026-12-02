@@ -1,3 +1,4 @@
+import { sortedByLabel } from '@/core/usecase/sorting.js';
 const KIND_SUFFIX = { RELIGIOUS: ' (Religion)' };
 
 /** Each clan with the faction above it; a change places the clan under another faction at once. */
@@ -15,7 +16,7 @@ export default function ClanFactionPanel({ reputation }) {
                             <select value={clan.factionId ?? ''} disabled={status.busy} aria-label={`Fraktion von ${clan.clan}`}
                                     onChange={(event) => setClanFaction(clan, event.target.value ? Number(event.target.value) : null)}>
                                 <option value="">Keine Fraktion</option>
-                                {factions.map((faction) => (
+                                {sortedByLabel(factions, (faction) => faction.name).map((faction) => (
                                     <option key={faction.id} value={faction.id}>{faction.name}{KIND_SUFFIX[faction.kind] ?? ''}</option>
                                 ))}
                             </select>
