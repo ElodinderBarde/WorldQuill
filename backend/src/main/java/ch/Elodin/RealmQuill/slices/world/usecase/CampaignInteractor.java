@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,14 @@ public class CampaignInteractor {
 
     public Campaign rename(int id, String campaignName) {
         return campaignGateway.modify(id, campaign -> campaign.setCampaignName(campaignName));
+    }
+
+    /** Current time of day of the world; the game master moves it on during the session. */
+    public Campaign changeTimeOfDay(int id, TimeOfDay timeOfDay) {
+        if (timeOfDay == null) {
+            throw new IllegalArgumentException("Die Tageszeit fehlt.");
+        }
+        return campaignGateway.modify(id, campaign -> campaign.setTimeOfDay(timeOfDay));
     }
 
     public void delete(int id) {

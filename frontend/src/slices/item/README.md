@@ -58,6 +58,10 @@ Tastenkürzel, Drag and Drop und Kontextmenü: keine.
 | `ui/ItemFilterPanel.jsx` | UI | Filter (auch im Shop-Dialog genutzt) |
 | `ui/ItemList.jsx` | UI | Tabelle der Items |
 | `ui/ItemDetail.jsx` | UI | Detailbereich |
+| `usecase/itemPicker.js` | UseCase | Reine Funktionen der Auswahl (Item-Id und Menge) |
+| `usecase/useItemPicker.js` | UseCase | Gefilterter Katalog mit Auswahl und Menge |
+| `ui/ItemPickerModal.jsx` | UI | Dialog „Items wählen“, genutzt von Shop (Bestand) und Spielern (Inventar) |
+| `ui/itemModalStyles.js` | UI | Inline-Stile der Item-Dialoge (auch Shop-Presets) |
 
 Die Navigation verlinkt `/Itemboard`. React Router vergleicht Pfade standardmässig ohne Gross-/Kleinschreibung; der Link funktioniert darum.
 

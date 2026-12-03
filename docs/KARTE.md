@@ -3,8 +3,17 @@
 Die Karte der gewählten Ortschaft zeigt Markierungen. Eine Markierung hat einen Namen, eine Flagge, optional einen
 Shop und einen NPC, und eine Notiz (Markdown).
 
-Flaggen: Stecknadel, **Gebäude** (Bilder in `frontend/public/Flags/Shops`, zum Beispiel Taverne, Schmiede) oder
-**NPC-Symbole** (die Symbole der NPC-Flaggen). Im Formular stehen Gebäude und NPC-Symbole in zwei einklappbaren
+Flaggen: Stecknadel, **Gebäude** (Bilder in `frontend/public/Flags/Shops`, zum Beispiel Taverne, Schmiede, und
+SVG-Symbole in `frontend/public/Flags/Map`: Hafen, Restaurant, Clanhaus, Arena), **Spezial** (nur für den
+Spielleiter: versteckter Gegenstand, Quest, versteckter Ort, Gefahr; violett, getrennt von den NPC-Symbolen) oder
+**NPC-Symbole** (die Symbole der NPC-Flaggen).
+
+- **Farbe:** acht feste Farben (`MARKER_COLORS`), unabhängig vom Theme. Eine Stecknadel hat die Farbe als Punkt,
+  ein Symbol einen farbigen Rand. Ohne Farbe gilt die Akzentfarbe des Themes.
+- **Clan:** eine Markierung kann auf einen Clan zeigen. Ein Clanhaus mit Clan zeigt das Clanwappen (Galerie,
+  `CLAN_CREST`); ohne Wappen das Haus.
+- **Symbolgrösse:** Auswahl in der Werkzeugleiste der kleinen Karte (Klein, Mittel, Gross, Sehr gross), gespeichert im
+  Browser. Standard ist Mittel (vorher waren die Symbole zu klein). Im Formular stehen Gebäude und NPC-Symbole in zwei einklappbaren
 Gruppen; die Gruppe der gewählten Flagge ist offen. Ein neues Gebäudebild: Datei in den Ordner legen und eine Zeile
 in `BUILDING_FLAGS` (`world/adapter/mapMarkerView.js`) ergänzen. Das Backend braucht dafür keine Änderung.
 
@@ -34,6 +43,39 @@ in `BUILDING_FLAGS` (`world/adapter/mapMarkerView.js`) ergänzen. Das Backend br
   Speichern; bis dahin ist das Notizfeld gesperrt, damit keine Notiz versehentlich überschrieben wird.
 - **Namen:** Knopf „Namen“ (kleine Karte) oder Haken „Namen auf der Karte zeigen“ blendet die Beschriftungen aus.
   Filter und Namen bleiben nach dem Neuladen erhalten.
+- **Filtergruppen:** Eine Filtergruppe ist eine benannte Menge von Symbolen (z. B. „Einkaufen“ = Taverne, Bogner,
+  Kräuter). „+ Gruppe“ legt eine an, „✎“ ändert oder löscht die gewählte. Die Gruppen liegen pro Benutzer in der
+  Datenbank (`map_filter_group`, V31) und gelten für alle Karten und Geräte. Gespeichert im Browser wird nur die
+  Wahl (`groupId`); eine gelöschte Gruppe filtert nicht mehr. Endpunkte: `GET/POST /api/map-filter-groups`,
+  `PUT/DELETE /api/map-filter-groups/{id}`.
+
+## Weltkarte, Orte und Interieurs
+
+Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter und Notizen.
+
+- **Weltkarte:** Der Knopf „Weltkarte“ öffnet die Karte der aktiven Welt. Ohne Bild zeigt er „Weltkarte hochladen“.
+- **Ort verknüpfen:** Im Formular wählt „Führt zu Ort“ einen Ort. Für Städte auf der Weltkarte gibt es die Symbole
+  „Stadt“, „Dorf“ und „Burg / Festung“.
+- **Doppelklick:** Ein Doppelklick auf eine Markierung öffnet die Karte dahinter. Zuerst gilt der verknüpfte Ort,
+  sonst das Interieur des verknüpften Shops. In den Details macht der Knopf „Karte öffnen“ dasselbe.
+  Während ein Formular offen ist, wechselt die Karte nicht (sonst gehen die Eingaben verloren).
+- **Zurück:** „← Zurück“ schliesst die geöffnete Karte. Wählt der Benutzer einen anderen Ort, beginnt die
+  Navigation neu.
+- **Stockwerke:** Jedes Interieur-Bild eines Shops (Galerie `SHOP_INTERIOR`) ist ein Stockwerk. Die Beschriftung
+  des Bildes ist der Name des Reiters, sonst „Stockwerk n“. „+ Stockwerk“ lädt ein weiteres Bild hoch. Jedes
+  Stockwerk hat eigene Markierungen. Ein gelöschtes Stockwerk entfernt seine Markierungen und deren Notizen.
+
+## Gebiete
+
+- **Zeichnen:** In der grossen Karte startet „+ Gebiet“ das Zeichnen. Jeder Klick auf die Karte setzt einen
+  Eckpunkt. „Fertig“ (ab 3 Punkten) öffnet das Formular: Name, Farbe (8 feste Farben) und Deckkraft (5 bis 100 %).
+  Die Karte zeigt Farbe und Deckkraft sofort.
+- **Auswählen:** Ein Klick in ein Gebiet oder auf den Eintrag in der Liste „Gebiete“. Bei überlappenden Gebieten
+  gilt das neuere. Ziehen über einem Gebiet verschiebt weiterhin die Karte.
+- **Ändern:** „Bearbeiten“ ändert Name, Farbe und Deckkraft. „Form neu zeichnen“ setzt alle Eckpunkte neu.
+- **Ein- und ausblenden:** Der Knopf „Gebiete“ (kleine und grosse Karte). Die Wahl bleibt nach dem Neuladen.
+  Der Knopf „Namen“ blendet auch die Namen der Gebiete aus.
+- Gebiete gibt es auf allen Karten: Ort, Weltkarte und Stockwerk.
 
 ## Eigene Karte hochladen
 
@@ -52,11 +94,23 @@ der Name hängt darunter. Darum wandert ein Symbol beim Zoomen nicht.
 
 ## Technik
 
-- Tabelle `map_marker` (Flyway V16, V17): Position `pos_x`/`pos_y` (0 bis 1, CHECK), `flag` (NPC-Symbol a bis z,
+- Tabelle `map_marker` (Flyway V16, V17, V28: `color` = Schlüssel der Palette, `clan_id` ON DELETE SET NULL): Position `pos_x`/`pos_y` (0 bis 1, CHECK), `flag` (NPC-Symbol a bis z,
   Gebäude-Schlüssel wie `taverne` oder leer),
-  `shop_id`/`npc_id` (ON DELETE SET NULL), Notiz über `note_id`. Die Markierungen gehören zur `location` und
-  verschwinden mit ihr.
-- Endpunkte: `GET/POST /api/locations/{locationId}/markers`, `PUT/DELETE /api/markers/{id}`,
-  `PUT /api/markers/{id}/note`. Löschen entfernt auch die Notiz.
+  `shop_id`/`npc_id` (ON DELETE SET NULL), Notiz über `note_id`.
+- Karte einer Markierung (V29, `MapScope`): genau eine der Spalten `location_id` (Ort), `campaign_id` (Weltkarte)
+  oder `image_id` (Stockwerk, Galerie-Bild). Der Use Case prüft das, denn MySQL erlaubt kein CHECK auf
+  FK-Spalten mit ON DELETE-Aktion. Ort und Welt löschen ihre Markierungen per FK. Beim Stockwerk ruft die Galerie
+  vorher `GalleryImageRemovalListener` auf (`MarkerFloorRemoval`), damit auch die Notizen gehen.
+  `linked_location_id` (ON DELETE SET NULL): Ort, den ein Doppelklick öffnet.
+- Endpunkte: `GET/POST /api/locations/{locationId}/markers`, `GET/POST /api/worlds/{campaignId}/markers`,
+  `GET/POST /api/floors/{imageId}/markers`, `PUT/DELETE /api/markers/{id}`, `PUT /api/markers/{id}/note`.
+  Löschen entfernt auch die Notiz.
 - Frontend: `world/usecase/mapGeometry.js` (Einpassen, Zoom um den Zeiger, Grenzen, Anteil), `useMapView.js`,
-  `useMapMarkers.js`, `ui/MapView.jsx`, `ui/LocationMap.jsx`.
+  `useMapMarkers.js` (nach Scope), `useMapSource.js` (Bild und Scope eines Rahmens), `adapter/mapFrames.js`
+  (Rahmen: Ort, Welt, Shop), `ui/MapView.jsx`, `ui/LocationMap.jsx` (Navigationsstapel).
+- Bildthema `WORLD_MAP` (ein Bild je Welt, `subjectId` = Kampagne).
+- Gebiete: Tabelle `map_zone` (V30), Eckpunkte als JSON-Array `[{x, y}]` (Anteile 0 bis 1). Endpunkte
+  `GET/POST /api/{locations|worlds|floors}/{id}/zones`, `PUT/DELETE /api/zones/{id}`. `MapScopes` prüft und
+  setzt die Karte für Markierungen und Gebiete. Frontend: `adapter/mapZoneView.js` (Geometrie, Treffer per
+  Ray Casting), `usecase/useMapZones.js`, `ui/MapZonePanel.jsx`; die SVG-Ebene in `MapView` hat keine
+  Zeiger-Ereignisse, ein Klick sucht das Gebiet über die Geometrie.

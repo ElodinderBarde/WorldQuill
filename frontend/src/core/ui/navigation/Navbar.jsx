@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, matchPath, useLocation } from 'react-router-dom';
 import './Navbar.css';
 
@@ -8,16 +9,23 @@ function isActiveLink(link, pathname, ownMatch) {
 
 /**
  * Top navigation. The comproot provides the links. The link of the current page is marked (class is-active,
- * aria-current), so the page needs no title of its own.
+ * aria-current), so the page needs no title of its own. On narrow screens the links fold behind "☰ Menü";
+ * they fold again on every new page.
  *
  * @param {{ links: Array<{ to: string, label: string, activeFor?: string[] }>, actions?: import('react').ReactNode }} props
  *   actions: buttons on the right side (settings, logout)
  */
 export default function Navbar({ links, actions }) {
     const { pathname } = useLocation();
+    const [openOn, setOpenOn] = useState(null);
+    const menuOpen = openOn === pathname;
     return (
         <header className="navbar">
-            <nav className="nav">
+            <button type="button" className="navbar-menu-toggle" aria-expanded={menuOpen} aria-controls="navbar-links"
+                    onClick={() => setOpenOn(menuOpen ? null : pathname)}>
+                ☰ Menü
+            </button>
+            <nav id="navbar-links" className={menuOpen ? 'nav is-open' : 'nav'}>
                 {links.map((link) => (
                     // end on "/": otherwise Home would be active on every page.
                     <NavLink key={link.to} to={link.to} end={link.to === '/'}

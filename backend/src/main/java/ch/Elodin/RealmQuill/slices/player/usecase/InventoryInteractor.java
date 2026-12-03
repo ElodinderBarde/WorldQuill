@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.player.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLogKind;
+
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.item.entity.Item;
 import ch.Elodin.RealmQuill.slices.player.entity.InventoryItem;
@@ -22,13 +25,15 @@ public class InventoryInteractor {
     private final PlayerCharacterGateway characterGateway;
     private final PartyGateway partyGateway;
     private final EntityGatewayCatalog catalog;
+    private final GameLog gameLog;
 
     public InventoryInteractor(InventoryItemGateway inventoryGateway, PlayerCharacterGateway characterGateway,
-                               PartyGateway partyGateway, EntityGatewayCatalog catalog) {
+                               PartyGateway partyGateway, EntityGatewayCatalog catalog, GameLog gameLog) {
         this.inventoryGateway = inventoryGateway;
         this.characterGateway = characterGateway;
         this.partyGateway = partyGateway;
         this.catalog = catalog;
+        this.gameLog = gameLog;
     }
 
     @Transactional(readOnly = true)
@@ -83,11 +88,50 @@ public class InventoryInteractor {
     /** Gives the whole entry to another holder (character to party and back, or to another character). */
     @Transactional
     public InventoryItemDTO move(long entryId, Long playerCharacterId, Long partyId) {
+        return move(entryId, playerCharacterId, partyId, null);
+    }
+
+    /**
+     * Gives a part of the stack or the whole stack to another holder. The same catalog item of the holder takes
+     * the amount (one stack per catalog item, as with add). The rest stays with the old holder.
+     *
+     * @param quantity null: the whole stack
+     * @return the entry of the new holder
+     */
+    @Transactional
+    public InventoryItemDTO move(long entryId, Long playerCharacterId, Long partyId, Integer quantity) {
         final InventoryItem entry = inventoryGateway.getById(entryId);
         final Holder holder = holderOf(playerCharacterId, partyId);
-        entry.setPlayerCharacter(holder.character());
-        entry.setParty(holder.party());
-        return toDto(inventoryGateway.save(entry));
+        final int amount = quantity == null ? entry.getQuantity() : quantity;
+        if (amount <= 0 || amount > entry.getQuantity()) {
+            throw new IllegalArgumentException("Die Menge muss zwischen 1 und " + entry.getQuantity() + " liegen.");
+        }
+        gameLog.record(GameLogKind.ITEM_TRANSFER,
+                entry.displayName() + " ×" + amount + " von " + holderName(entry) + " an " + holder.name(), null);
+        final Optional<InventoryItem> sameItem = entry.getItem() == null ? Optional.empty() : holder.entries(inventoryGateway).stream()
+                .filter(other -> other.getItem() != null && other.getItem().getId() == entry.getItem().getId())
+                .filter(other -> other != entry)
+                .findFirst();
+        if (sameItem.isEmpty() && amount == entry.getQuantity()) {
+            entry.setPlayerCharacter(holder.character());
+            entry.setParty(holder.party());
+            return toDto(inventoryGateway.save(entry));
+        }
+        final InventoryItem target = sameItem.orElseGet(() -> {
+            final InventoryItem copy = holder.newEntry(entry.getItem(), entry.getCustomName());
+            copy.setNote(entry.getNote());
+            copy.setQuantity(0);
+            return copy;
+        });
+        target.setQuantity(target.getQuantity() + amount);
+        final InventoryItem saved = inventoryGateway.save(target);
+        if (amount == entry.getQuantity()) {
+            inventoryGateway.delete(entry);
+        } else {
+            entry.setQuantity(entry.getQuantity() - amount);
+            inventoryGateway.save(entry);
+        }
+        return toDto(saved);
     }
 
     @Transactional
@@ -120,8 +164,19 @@ public class InventoryInteractor {
                 entry.getNote());
     }
 
+    private static String holderName(InventoryItem entry) {
+        return new Holder(entry.getPlayerCharacter(), entry.getParty()).name();
+    }
+
     /** Character or party (exactly one is set). */
     private record Holder(PlayerCharacter character, Party party) {
+
+        String name() {
+            if (character != null) {
+                return character.noteTitle();
+            }
+            return party == null ? "niemand" : "Gruppe " + party.getName();
+        }
 
         List<InventoryItem> entries(InventoryItemGateway gateway) {
             return character != null ? gateway.findByPlayerCharacterId(character.getId()) : gateway.findByPartyId(party.getId());

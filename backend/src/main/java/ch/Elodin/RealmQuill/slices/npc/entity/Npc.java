@@ -39,6 +39,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Trousers;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.ArrayList;
@@ -131,6 +132,13 @@ public class Npc implements NoteOwner {
     // Place where the NPC lives or stays. The workplace is the shop relation.
     @ManyToOne @JoinColumn(name = "location_id")
     private Location location;
+
+    // Home (where the NPC lives) and optionally its marker on the map of the home (e.g. its house).
+    @ManyToOne @JoinColumn(name = "home_location_id")
+    private Location homeLocation;
+
+    @ManyToOne @JoinColumn(name = "home_marker_id")
+    private MapMarker homeMarker;
     @OneToMany(mappedBy = "sourceNpc", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FamilyRelation> familyRelations = new ArrayList<>();
 

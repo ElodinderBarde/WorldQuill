@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.reputation.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLogKind;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.clan.usecase.ClanGateway;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterGateway;
@@ -72,9 +74,10 @@ class ReputationInteractorTest {
 
         @Override public void delete(ReputationEvent event) { savedEvents.remove(event); }
     };
+    private final GameLog gameLog = mock(GameLog.class);
     private final ReputationInteractor interactor = new ReputationInteractor(reputationGateway, eventGateway,
             relationGateway, clanGateway, mock(PlayerCharacterGateway.class), new ReputationSpread(),
-            Clock.fixed(Instant.parse("2026-11-27T19:00:00Z"), ZoneOffset.UTC), catalog);
+            Clock.fixed(Instant.parse("2026-11-27T19:00:00Z"), ZoneOffset.UTC), catalog, gameLog);
 
     private Reputation thievesStanding;
     private int lastStandingId;
@@ -118,6 +121,8 @@ class ReputationInteractorTest {
         assertNull(savedEvents.get(0).getCausedBy());
         assertSame(savedEvents.get(0), savedEvents.get(1).getCausedBy());
         assertTrue(savedEvents.get(1).getReason().startsWith("Folge ueber Beziehung ENEMY"));
+        verify(gameLog).record(GameLogKind.REPUTATION,
+                "Ruf von Gruppe bei Clan 1 +20 (+2 durch Ausbreitung): Diebstahl verhindert", null);
     }
 
     @Test

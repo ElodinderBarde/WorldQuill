@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
+import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
 import ch.Elodin.RealmQuill.core.entity.NoteOwner;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
@@ -341,7 +342,7 @@ public class WorldEntryInteractor {
         gateway(Shop.class).findAll().stream()
                 .filter(shop -> shop.getLocation() != null && shop.getLocation().getId() == location.getId())
                 .forEach(shop -> gateway(Shop.class).modify(shop.getShopId(), changed -> changed.setLocation(null)));
-        for (MapMarker marker : markerGateway.findByLocationId(location.getId())) {
+        for (MapMarker marker : markerGateway.findOn(new MapScope.Place(location.getId()))) {
             noteUpdater.remove(marker);
             markerGateway.delete(marker);
         }

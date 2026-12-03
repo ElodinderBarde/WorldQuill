@@ -41,6 +41,7 @@ export const addInventoryItem = (entry) => apiClient.post(INVENTORY_PATH, entry)
 export const changeInventoryQuantity = (entryId, quantity) =>
     apiClient.put(`${INVENTORY_PATH}/${entryId}/quantity`, { quantity });
 
-export const moveInventoryItem = (entryId, holder) => apiClient.put(`${INVENTORY_PATH}/${entryId}/holder`, holder);
+export const moveInventoryItem = (entryId, holder, quantity = null) =>
+    apiClient.put(`${INVENTORY_PATH}/${entryId}/holder`, { ...holder, quantity });
 
 export const deleteInventoryItem = (entryId) => apiClient.delete(`${INVENTORY_PATH}/${entryId}`);

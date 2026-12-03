@@ -1,4 +1,5 @@
 import Modal from '@/core/ui/modal/Modal.jsx';
+import './NotesModal.css';
 
 const DISCARD_QUESTION = 'Änderungen verwerfen?\nDiese können nicht rückgängig gemacht werden!';
 const SAVE_QUESTION = 'Änderungen speichern?\nDiese können nicht rückgängig gemacht werden!';

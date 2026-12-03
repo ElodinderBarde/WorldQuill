@@ -157,7 +157,8 @@ public class EntitySummaryInteractor {
                 SummaryField.select("place", "Ort", SettlementLocator.keyOf(clan.getLocation()), settlementOptions(campaignId)),
                 SummaryField.select("familyClan", "Familienclan",
                         clan.getIsFamilyClan() == null ? NONE : String.valueOf(clan.getIsFamilyClan() == Familienclan.Y),
-                        withNone(YES_NO.stream())));
+                        withNone(YES_NO.stream())),
+                SummaryField.select("historical", "Historisch", String.valueOf(clan.isHistorical()), YES_NO));
     }
 
     private void setClan(int campaignId, Clan clan, String key, String value) {
@@ -165,6 +166,7 @@ public class EntitySummaryInteractor {
             case "faction" -> clan.setFaction(isEmpty(value) ? null : faction(campaignId, Integer.parseInt(value)));
             case "place" -> clan.setLocation(settlementLocator.locate(campaignId, value));
             case "familyClan" -> clan.setIsFamilyClan(isEmpty(value) ? null : Boolean.parseBoolean(value) ? Familienclan.Y : Familienclan.N);
+            case "historical" -> clan.setHistorical(Boolean.parseBoolean(value));
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
         }
     }

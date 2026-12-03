@@ -13,6 +13,11 @@
     z-index: 1000;
 }
 
+/* Only on narrow screens (media query below): folds the links. */
+.navbar-menu-toggle {
+    display: none;
+}
+
 .nav {
     display: flex;
     flex-wrap: wrap;
@@ -61,6 +66,20 @@
 
     .nav {
         gap: 0.3rem;
+        order: 2;
+        flex-basis: 100%;
+    }
+
+    .nav:not(.is-open) {
+        display: none;
+    }
+
+    .navbar-menu-toggle {
+        display: inline-block;
+    }
+
+    .navbar-actions {
+        margin-left: auto;
     }
 
     .nav a {

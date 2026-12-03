@@ -3,7 +3,7 @@ import TreeView from '@/core/ui/tree/TreeView.jsx';
 import ContextMenu from '@/core/ui/menu/ContextMenu.jsx';
 import {
     NODE_TYPE, RELIGION, canMoveInto, countEntities, entryMoveTarget, hasNoteSlot, isContainer, isEditableEntry, isMovableEntry,
-    isOpenable, isOwnItem, typeLabel,
+    isOpenable, isOwnItem, typeLabel, worldCategoryOf,
 } from '../adapter/worldTreeConverter.js';
 import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 import { useWorlds } from '../usecase/worldsContext.js';
@@ -162,8 +162,11 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
                 selectedKeys={selection.selectedKeys}
                 onSelect={handleSelect}
                 onContextMenu={handleContextMenu}
-                rowClassName={(node) => [isContainer(node) && 'tree-row--container', node.isRoot && 'tree-row--root']
-                    .filter(Boolean).join(' ')}
+                rowClassName={(node) => {
+                    const category = worldCategoryOf(node);
+                    return [isContainer(node) && 'tree-row--container', node.isRoot && 'tree-row--root',
+                        category && `tree-row--category tree-row--category-${category}`].filter(Boolean).join(' ');
+                }}
                 dragAndDrop={dragAndDrop}
                 renderLabel={(node) => {
                     if (node.key === ownNotes.editingKey) return <RenameInput node={node} onRename={ownNotes.rename} onCancel={ownNotes.cancelRename} />;

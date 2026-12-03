@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.quest.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
@@ -39,7 +40,7 @@ class QuestInteractorCampaignTest {
         final EntityGatewayCatalog catalog = mock(EntityGatewayCatalog.class);
         when(catalog.<Campaign, Integer>gatewayFor(Campaign.class)).thenReturn(campaignGateway);
         when(questGateway.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        interactor = new QuestInteractor(questGateway, catalog, mock(EntityNoteUpdater.class));
+        interactor = new QuestInteractor(questGateway, catalog, mock(EntityNoteUpdater.class), mock(GameLog.class));
     }
 
     private static Campaign world(int id) {

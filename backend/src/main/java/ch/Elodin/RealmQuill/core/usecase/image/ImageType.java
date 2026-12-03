@@ -10,6 +10,12 @@ public enum ImageType {
     WEBP("image/webp", "webp");
 
     private static final String JPEG_LONG_EXTENSION = "jpeg";
+    private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+    private static final byte[] JPEG_SIGNATURE = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
+    private static final byte[] RIFF_SIGNATURE = {'R', 'I', 'F', 'F'};
+    private static final byte[] WEBP_SIGNATURE = {'W', 'E', 'B', 'P'};
+    // A WebP file starts with "RIFF", the file size (4 bytes) and then "WEBP".
+    private static final int WEBP_SIGNATURE_OFFSET = 8;
 
     private final String mediaType;
     private final String fileExtension;
@@ -38,5 +44,27 @@ public enum ImageType {
         }
         final String extension = fileName.substring(fileName.lastIndexOf('.') + 1);
         return ofFileExtension(JPEG_LONG_EXTENSION.equalsIgnoreCase(extension) ? JPEG.fileExtension : extension);
+    }
+
+    /**
+     * Format from the first bytes of the content (magic bytes). A file name or a header of a foreign server
+     * can lie; the content cannot. Empty for other formats.
+     */
+    public static Optional<ImageType> ofContent(byte[] content) {
+        if (startsWith(content, 0, PNG_SIGNATURE)) {
+            return Optional.of(PNG);
+        }
+        if (startsWith(content, 0, JPEG_SIGNATURE)) {
+            return Optional.of(JPEG);
+        }
+        if (startsWith(content, 0, RIFF_SIGNATURE) && startsWith(content, WEBP_SIGNATURE_OFFSET, WEBP_SIGNATURE)) {
+            return Optional.of(WEBP);
+        }
+        return Optional.empty();
+    }
+
+    private static boolean startsWith(byte[] content, int offset, byte[] signature) {
+        return content != null && content.length >= offset + signature.length
+                && Arrays.equals(content, offset, offset + signature.length, signature, 0, signature.length);
     }
 }

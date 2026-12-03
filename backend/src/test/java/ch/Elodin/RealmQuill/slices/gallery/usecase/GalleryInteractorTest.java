@@ -34,8 +34,9 @@ class GalleryInteractorTest {
     private final GalleryImageGateway gateway = mock(GalleryImageGateway.class);
     private final ImageStorage storage = mock(ImageStorage.class);
     private final ImageSubjectCheck subjectCheck = mock(ImageSubjectCheck.class);
+    private final GalleryImageRemovalListener removalListener = mock(GalleryImageRemovalListener.class);
     private final GalleryInteractor gallery = new GalleryInteractor(gateway, storage, subjectCheck,
-            Clock.fixed(Instant.parse("2026-12-02T12:00:00Z"), ZoneOffset.UTC));
+            Clock.fixed(Instant.parse("2026-12-02T12:00:00Z"), ZoneOffset.UTC), List.of(removalListener));
 
     @BeforeEach
     void setUp() {
@@ -52,6 +53,7 @@ class GalleryInteractorTest {
 
         assertEquals("neu.png", crest.getImageKey());
         assertNull(crest.getCaption());
+        verify(removalListener).beforeImageRemoved(oldCrest);
         verify(gateway).delete(oldCrest);
         verify(storage).delete("alt.png");
     }

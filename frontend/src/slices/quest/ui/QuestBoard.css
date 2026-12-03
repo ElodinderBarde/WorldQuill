@@ -14,28 +14,6 @@
     min-width: 150px;
 }
 
-.modal-portal-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: color-mix(in srgb, var(--rq-page-bg-color) 60%, transparent);
-    z-index: 99999;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.5rem;
-    box-shadow: var(--rq-shadow);
-    width: 100%;
-
-}
-
-.modal-portal-overlay textarea {
-    width: 80%;
-    min-width: 1800px;
-    height: 50%;
-    min-height: 800px;
-}
-
 .quest-remove {
     padding: 0 6px;
     color: var(--rq-danger-color);

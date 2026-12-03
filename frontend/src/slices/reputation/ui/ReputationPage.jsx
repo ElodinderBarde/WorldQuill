@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { useGridStack } from '@/core/ui/layout/useGridStack.js';
 import { useReputation } from '../usecase/useReputation.js';
+import { useGraphLayout } from '../usecase/useGraphLayout.js';
 import ReputationMatrix from './ReputationMatrix.jsx';
 import ReputationChangePanel from './ReputationChangePanel.jsx';
 import ReputationHistory from './ReputationHistory.jsx';
@@ -24,6 +25,7 @@ export default function ReputationPage() {
     const gridRef = useRef(null);
     useGridStack(gridRef);
     const reputation = useReputation();
+    const graphLayout = useGraphLayout();
 
     return (
         <div ref={gridRef} className="grid-stack">
@@ -42,6 +44,7 @@ export default function ReputationPage() {
             <GridItem id="relationGraph" x="3" y="6" w="4" h="7">
                 <Panel title="Beziehungen als Grafik">
                     <RelationGraph clans={reputation.clans} factions={reputation.factions} relations={reputation.relations}
+                                   layout={graphLayout}
                                    onSelect={reputation.selectGraphNode} />
                 </Panel>
             </GridItem>

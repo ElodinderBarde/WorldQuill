@@ -43,6 +43,10 @@ public class AppUser implements UserDetails {
     @Column(nullable = false)
     private RoleEnum role;
 
+    // An admin sets this when the user adds unsuitable values to the shared lists (names, looks ...).
+    @Column(name = "shared_lists_blocked", nullable = false)
+    private boolean sharedListsBlocked;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
                 // Spring Security benötigt ROLE_ prefix

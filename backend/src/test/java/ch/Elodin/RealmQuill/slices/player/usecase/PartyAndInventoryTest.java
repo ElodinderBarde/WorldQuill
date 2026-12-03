@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.player.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLogKind;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.item.entity.Item;
 import ch.Elodin.RealmQuill.slices.player.entity.ImportSource;
@@ -31,6 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,7 +48,9 @@ class PartyAndInventoryTest {
     private final PartyInteractor parties = new PartyInteractor(partyGateway, characterGateway, importInteractor,
             Clock.fixed(Instant.parse("2026-11-27T12:00:00Z"), ZoneOffset.UTC),
             org.mockito.Mockito.mock(ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater.class));
-    private final InventoryInteractor inventory = new InventoryInteractor(inventoryGateway, characterGateway, partyGateway, catalog);
+    private final GameLog gameLog = mock(GameLog.class);
+    private final InventoryInteractor inventory = new InventoryInteractor(inventoryGateway, characterGateway, partyGateway, catalog,
+            gameLog);
 
     private final Party heroes = party(1L, "Helden");
     private final PlayerCharacter adrex = character(10L, "Adrex", ImportSource.DNDBEYOND);
@@ -157,6 +163,77 @@ class PartyAndInventoryTest {
         assertEquals("Brief des Barons", saved.getValue().displayName());
         assertEquals(heroes, saved.getValue().getParty());
         assertEquals(1, saved.getValue().getQuantity());
+    }
+
+    @Test
+    void partOfStack_goesToCharacter_andRestStaysWithParty() {
+        final Item rope = rope();
+        final InventoryItem loot = entry(rope, 5);
+        loot.setParty(heroes);
+        when(inventoryGateway.getById(7L)).thenReturn(loot);
+        when(inventoryGateway.findByPlayerCharacterId(10L)).thenReturn(new ArrayList<>());
+
+        final var moved = inventory.move(7L, 10L, null, 2);
+
+        assertEquals(2, moved.quantity());
+        assertEquals(3, loot.getQuantity());
+        verify(gameLog).record(GameLogKind.ITEM_TRANSFER, "Seil ×2 von Gruppe Helden an Adrex", null);
+        assertEquals(heroes, loot.getParty());
+        final ArgumentCaptor<InventoryItem> saved = ArgumentCaptor.forClass(InventoryItem.class);
+        verify(inventoryGateway, times(2)).save(saved.capture());
+        assertEquals(adrex, saved.getAllValues().get(0).getPlayerCharacter());
+    }
+
+    @Test
+    void wholeStack_joinsTheSameItemOfTheTarget_andTheSourceIsDeleted() {
+        final Item rope = rope();
+        final InventoryItem loot = entry(rope, 3);
+        loot.setParty(heroes);
+        final InventoryItem own = entry(rope, 1);
+        own.setPlayerCharacter(adrex);
+        when(inventoryGateway.getById(7L)).thenReturn(loot);
+        when(inventoryGateway.findByPlayerCharacterId(10L)).thenReturn(new ArrayList<>(List.of(own)));
+
+        assertEquals(4, inventory.move(7L, 10L, null, null).quantity());
+        verify(inventoryGateway).delete(loot);
+    }
+
+    @Test
+    void wholeStack_withoutSameItem_changesOnlyTheHolder() {
+        final InventoryItem loot = entry(rope(), 3);
+        loot.setParty(heroes);
+        when(inventoryGateway.getById(7L)).thenReturn(loot);
+        when(inventoryGateway.findByPlayerCharacterId(10L)).thenReturn(new ArrayList<>());
+
+        inventory.move(7L, 10L, null, 3);
+
+        assertEquals(adrex, loot.getPlayerCharacter());
+        assertNull(loot.getParty());
+        verify(inventoryGateway, never()).delete(any());
+    }
+
+    @Test
+    void moveRejectsAmountOutsideTheStack() {
+        final InventoryItem loot = entry(rope(), 3);
+        loot.setParty(heroes);
+        when(inventoryGateway.getById(7L)).thenReturn(loot);
+
+        assertThrows(IllegalArgumentException.class, () -> inventory.move(7L, 10L, null, 0));
+        assertThrows(IllegalArgumentException.class, () -> inventory.move(7L, 10L, null, 4));
+    }
+
+    private static Item rope() {
+        final Item rope = new Item();
+        rope.setId(5);
+        rope.setItemName("Seil");
+        return rope;
+    }
+
+    private static InventoryItem entry(Item item, int quantity) {
+        final InventoryItem entry = new InventoryItem();
+        entry.setItem(item);
+        entry.setQuantity(quantity);
+        return entry;
     }
 
     private static Party party(Long id, String name) {

@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.world.adapter.web;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.world.usecase.MapMarkerInteractor;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapMarkerRequest;
+import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.MapMarkerDTO;
 
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Markers on the map of a location (home page, map view). */
+/** Markers on the maps: places, world maps and floors of shop interiors (home page, map view). */
 @RestController
 @RequestMapping("/api")
 public class MapMarkerController {
@@ -34,12 +35,38 @@ public class MapMarkerController {
 
     @GetMapping("/locations/{locationId}/markers")
     public List<MapMarkerDTO> list(@PathVariable int locationId) {
-        return interactor.list(locationId).stream().map(MapMarkerController::toDto).toList();
+        return listOn(new MapScope.Place(locationId));
     }
 
     @PostMapping("/locations/{locationId}/markers")
     public MapMarkerDTO create(@PathVariable int locationId, @RequestBody MapMarkerRequest request) {
-        return toDto(interactor.create(locationId, request));
+        return toDto(interactor.create(new MapScope.Place(locationId), request));
+    }
+
+    /** World map of a world (campaign). */
+    @GetMapping("/worlds/{campaignId}/markers")
+    public List<MapMarkerDTO> listOnWorld(@PathVariable int campaignId) {
+        return listOn(new MapScope.World(campaignId));
+    }
+
+    @PostMapping("/worlds/{campaignId}/markers")
+    public MapMarkerDTO createOnWorld(@PathVariable int campaignId, @RequestBody MapMarkerRequest request) {
+        return toDto(interactor.create(new MapScope.World(campaignId), request));
+    }
+
+    /** One floor of a shop interior (gallery image). */
+    @GetMapping("/floors/{imageId}/markers")
+    public List<MapMarkerDTO> listOnFloor(@PathVariable long imageId) {
+        return listOn(new MapScope.Floor(imageId));
+    }
+
+    @PostMapping("/floors/{imageId}/markers")
+    public MapMarkerDTO createOnFloor(@PathVariable long imageId, @RequestBody MapMarkerRequest request) {
+        return toDto(interactor.create(new MapScope.Floor(imageId), request));
+    }
+
+    private List<MapMarkerDTO> listOn(MapScope scope) {
+        return interactor.list(scope).stream().map(MapMarkerController::toDto).toList();
     }
 
     @PutMapping("/markers/{markerId}")
@@ -59,11 +86,15 @@ public class MapMarkerController {
     }
 
     static MapMarkerDTO toDto(MapMarker marker) {
-        return new MapMarkerDTO(marker.getId(), marker.getX(), marker.getY(), marker.getLabel(), marker.getFlag(),
+        return new MapMarkerDTO(marker.getId(), marker.getX(), marker.getY(), marker.getLabel(), marker.getFlag(), marker.getColor(),
                 marker.getShop() == null ? null : marker.getShop().getShopId(),
                 marker.getShop() == null ? null : marker.getShop().getName(),
                 marker.getNpc() == null ? null : marker.getNpc().getNpc_ID(),
                 marker.getNpc() == null ? null : marker.getNpc().displayName(),
+                marker.getClan() == null ? null : marker.getClan().getId(),
+                marker.getClan() == null ? null : marker.getClan().getClan(),
+                marker.getLinkedLocation() == null ? null : marker.getLinkedLocation().getId(),
+                marker.getLinkedLocation() == null ? null : marker.getLinkedLocation().getLocationName(),
                 marker.shownNoteOwner().getNoteId(), marker.shownNotes(), marker.getNoteSource().name());
     }
 }

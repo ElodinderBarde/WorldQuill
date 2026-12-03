@@ -36,8 +36,17 @@ public class FeedbackEntry {
     @Column(name = "kind", nullable = false, length = 20)
     private FeedbackKind kind;
 
+    // null = general, not about one page
+    @Enumerated(EnumType.STRING)
+    @Column(name = "page", length = 30)
+    private FeedbackPage page;
+
     @Column(name = "text", nullable = false, length = MAX_TEXT_LENGTH)
     private String text;
+
+    // Set by the operator: the entry was read. All users see the flag.
+    @Column(name = "seen", nullable = false)
+    private boolean seen;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

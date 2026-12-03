@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RealmQuill">
+  <rect width="64" height="64" rx="14" fill="#242424"/>
+  <path d="M52 8C36 10 22 20 17 38l-3 10 6-5c9-1 17-6 22-13l-8 1 11-6c3-5 5-11 7-17z" fill="#646cff"/>
+  <path d="M46 14 14 52" stroke="#f0f0f0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M10 56l5-5" stroke="#f0f0f0" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,8 +1,14 @@
-import { flagIcon, groupMarkersBySymbol, linkText } from '../adapter/mapMarkerView.js';
+import { flagIcon, groupMarkersBySymbol, linkText, markerColor } from '../adapter/mapMarkerView.js';
 
 function GroupIcon({ flag }) {
     const icon = flagIcon(flag);
     return icon ? <img src={icon} alt="" /> : <span className="map-pin__dot" />;
+}
+
+/** Small colored dot in front of the name: the color of the marker. */
+function ColorDot({ color }) {
+    const hex = markerColor(color);
+    return hex ? <span className="map-marker-list__color" style={{ background: hex }} aria-hidden="true" /> : null;
 }
 
 /** Markers grouped and sorted by symbol (buildings, NPC symbols, pins); each group can be closed. */
@@ -24,7 +30,7 @@ export default function MapMarkerList({ markers, selectedId, onSelect }) {
                             <li key={marker.id}>
                                 <button type="button" className={marker.id === selectedId ? 'is-selected' : ''} onClick={() => onSelect(marker)}>
                                     <span>
-                                        <strong>{marker.label}</strong>
+                                        <strong><ColorDot color={marker.color} />{marker.label}</strong>
                                         {linkText(marker) && <small>{linkText(marker)}</small>}
                                     </span>
                                 </button>

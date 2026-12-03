@@ -18,6 +18,7 @@ public class ClanMapper {
         dto.setMemberCount(clan.getMemberCount());
         dto.setClanNotes(clan.getClanNotes());
         dto.setIsFamilyClan(clan.getIsFamilyClan() != null ? clan.getIsFamilyClan().toString() : null);
+        dto.setHistorical(clan.isHistorical());
         dto.setFactionId(clan.getFaction() != null ? clan.getFaction().getId() : null);
         final Location location = clan.getLocation();
         if (location != null) {

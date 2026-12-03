@@ -22,9 +22,13 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 | PLAYER-7 | Als Spielleiter möchte ich eine Gruppenkasse und ein Gruppeninventar führen, damit ich Beute der Gruppe festhalte. | umgesetzt |
 | PLAYER-8 | Als Spielleiter möchte ich den Spielernamen eines Charakters ändern, damit ich weiss, wer ihn spielt. | umgesetzt |
 | PLAYER-9 | Als Spielleiter möchte ich eine aktive Party wählen, damit Home und Kampf nur deren Spieler zeigen, auf jedem Gerät gleich. | umgesetzt |
+| PLAYER-10 | Als Spielleiter möchte ich die Charaktere nach Name, Spieler, Party, Klasse und aktiver Party filtern, damit ich bei vielen Spielern schnell den richtigen finde. | umgesetzt |
+| PLAYER-15 | Als Spielleiter möchte ich Beute aus dem Gruppeninventar auf einen Spieler ziehen und einen Stapel teilen, damit ich Beute schnell verteile. | umgesetzt |
+| PLAYER-16 | Als Spielleiter möchte ich mehrere Katalog-Items auf einmal ins Inventar legen, mit demselben Dialog wie im Shop, damit ich grosse Beute schnell erfasse. | umgesetzt |
 
 ### Bedienung
 
+- Filter (über den Karten, erst ab einem Charakter): Suchfeld für Charakter- oder Spielername, Party (alle, ohne Party, eine Party), Klasse, „Nur aktive Party“ (gesperrt ohne aktive Party). „x von y“ zeigt die Treffer. Der Filter bleibt nach dem Neuladen (`players.filter`); „Filter löschen“ setzt ihn zurück.
 - Import (oben):
   - Feld für den D&D-Beyond-Link und Schaltfläche "Von D&D Beyond laden". Der Link funktioniert nur für öffentliche Charaktere.
   - Schaltfläche "PDF importieren" öffnet die Dateiauswahl (nur PDF).
@@ -41,14 +45,17 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
   - Doppelklick auf die Karte öffnet `/players/:characterId`.
 - Partys (unten):
   - Feld "Name der neuen Party" und Schaltfläche "Party anlegen".
-  - Je Party: Name (Doppelklick zum Umbenennen, Enter speichert, Escape bricht ab), Anzahl Mitglieder, Gruppenkasse, Liste der Mitglieder.
+  - Je Party: Name (Doppelklick zum Umbenennen, Enter speichert, Escape bricht ab), Anzahl Mitglieder, Gruppenkasse, Mitglieder als Marken (Ablageziel für Beute).
   - "Gruppe aktualisieren": lädt alle Mitglieder mit D&D-Beyond-Link neu. Die Seite zeigt das Ergebnis je Mitglied.
   - "Kasse und Inventar": öffnet Gruppenkasse (fünf Münzarten, "Speichern") und Gruppeninventar.
   - "Als aktive Party" / "Nicht mehr aktiv": Home (Party-Übersicht) und Kampf zeigen nur die Mitglieder der aktiven Party. Die aktive Party trägt die Marke "Aktiv". Es gibt höchstens eine aktive Party; ohne aktive Party erscheinen alle Spieler. Das Auswahlfeld auf Home setzt dieselbe aktive Party. Die Wahl liegt in der DB (vorher nur im Browser).
   - "Auflösen" (mit Rückfrage): die Spieler bleiben, das Gruppeninventar wird gelöscht.
 - Inventar (Gruppe):
   - Feld "Item suchen oder freier Text" mit Vorschlägen aus dem Item-Katalog, Menge, "Hinzufügen".
+  - "Katalog …": öffnet den Item-Dialog des Shops (Filter, mehrere Items, Menge je Item). Gleiche Katalog-Items addieren sich.
   - Je Eintrag: "−" und "+" für die Menge (0 entfernt), "geben …" an ein Mitglied, "✕" entfernt.
+  - Beute verteilen: Einen Eintrag auf eine Spielerkarte oder eine Mitglieder-Marke ziehen. Während des Ziehens zeigen alle Ziele einen gestrichelten Rahmen.
+  - Stapel teilen: Bei einer Menge über 1 fragt ein Dialog nach der Anzahl (Standard: ganzer Stapel). Das gilt für Ziehen und für "geben …". Hat das Ziel dasselbe Katalog-Item, addiert sich die Menge. Freitext-Einträge bleiben eigene Stapel.
 
 ### Aufbau im Frontend
 
@@ -60,7 +67,10 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 | `ui/HitPointBar.jsx` | UI | Trefferpunkt-Balken |
 | `ui/PartyPanel.jsx` | UI | Partys anlegen, umbenennen, aktualisieren, auflösen |
 | `ui/PurseEditor.jsx` | UI | Münzen bearbeiten |
-| `ui/InventoryPanel.jsx` | UI | Inventar eines Charakters oder einer Party |
+| `ui/InventoryPanel.jsx` | UI | Inventar eines Charakters oder einer Party, Katalog-Dialog aus dem Item-Slice |
+| `ui/InventoryDragProvider.jsx`, `ui/inventoryDragContext.js`, `ui/useInventoryDrag.js` | UI | Ziehen von Einträgen auf Spielerkarten und Mitglieder (nur auf `/players`) |
+| `ui/useGiveRequest.jsx`, `ui/GiveQuantityDialog.jsx` | UI | Fragt beim Weitergeben eines Stapels nach der Menge |
+| `usecase/inventoryTransfer.js` | Use Case | Regeln für die Menge beim Weitergeben (rein) |
 | `usecase/usePlayerCharacters.js` | Use Case | Liste, Import, Aktualisieren, Trefferpunkte, Entfernen, Spielername |
 | `usecase/useParties.js` | Use Case | Partys und Zuordnung |
 | `usecase/useInventory.js` | Use Case | Inventar und Item-Katalog |

@@ -7,13 +7,16 @@ import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.entity.Stats;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcBasicsRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcHomeRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcPlaceRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWorkplaceRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopCustomer;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,14 +93,50 @@ public class NpcEditInteractor {
      */
     @Transactional
     public void updatePlace(int npcId, NpcPlaceRequest request) {
-        if (request.employeeRoleId() != null && request.customerRoleId() != null) {
-            throw new IllegalArgumentException("Ein NPC ist im Shop entweder Mitarbeiter oder Kunde.");
-        }
+        requireAtMostOneRole(request.employeeRoleId(), request.customerRoleId());
         final Npc npc = npcGateway.getById(npcId);
         npc.setLocation(request.locationId() == null ? null : existing(Location.class, request.locationId(), "Ort"));
+        applyWorkplace(npc, request.shopId(), request.employeeRoleId(), request.customerRoleId());
+    }
+
+    /** Shop and role from the shop page; the place of the NPC stays. A role needs a shop and the other way round. */
+    @Transactional
+    public void updateWorkplace(int npcId, NpcWorkplaceRequest request) {
+        requireAtMostOneRole(request.employeeRoleId(), request.customerRoleId());
+        final boolean hasRole = request.employeeRoleId() != null || request.customerRoleId() != null;
+        if (hasRole != (request.shopId() != null)) {
+            throw new IllegalArgumentException("Shop und Rolle gehören zusammen.");
+        }
+        applyWorkplace(npcGateway.getById(npcId), request.shopId(), request.employeeRoleId(), request.customerRoleId());
+    }
+
+    /** Home and optionally a marker on the map of the home; null location removes both. */
+    @Transactional
+    public void updateHome(int npcId, NpcHomeRequest request) {
+        if (request.locationId() == null && request.markerId() != null) {
+            throw new IllegalArgumentException("Ein Marker braucht einen Wohnort.");
+        }
+        final Npc npc = npcGateway.getById(npcId);
+        final Location home = request.locationId() == null ? null : existing(Location.class, request.locationId(), "Wohnort");
+        final MapMarker marker = request.markerId() == null ? null : existing(MapMarker.class, request.markerId(), "Marker");
+        if (marker != null && (marker.getLocation() == null || marker.getLocation().getId() != home.getId())) {
+            throw new IllegalArgumentException("Der Marker liegt nicht auf der Karte des Wohnorts.");
+        }
+        npc.setHomeLocation(home);
+        npc.setHomeMarker(marker);
+        npcGateway.save(npc);
+    }
+
+    private static void requireAtMostOneRole(Integer employeeRoleId, Integer customerRoleId) {
+        if (employeeRoleId != null && customerRoleId != null) {
+            throw new IllegalArgumentException("Ein NPC ist im Shop entweder Mitarbeiter oder Kunde.");
+        }
+    }
+
+    private void applyWorkplace(Npc npc, Integer shopId, Integer employeeRoleId, Integer customerRoleId) {
         final ShopRelations current = npc.getShop_relations_ID();
         final boolean ownRelation = current != null && npcGateway.countByShopRelationId(current.getId()) <= 1;
-        if (!hasWorkplace(request)) {
+        if (shopId == null && employeeRoleId == null && customerRoleId == null) {
             npc.setShop_relations_ID(null);
             npcGateway.save(npc);
             if (ownRelation) {
@@ -106,17 +145,13 @@ public class NpcEditInteractor {
             return;
         }
         final ShopRelations relation = ownRelation ? current : new ShopRelations();
-        relation.setShop(request.shopId() == null ? null : existing(Shop.class, request.shopId(), "Shop"));
-        relation.setShopEmployeeRole(request.employeeRoleId() == null ? null
-                : existing(ShopEmployee.class, request.employeeRoleId(), "Mitarbeiterrolle"));
-        relation.setShopCustomerRole(request.customerRoleId() == null ? null
-                : existing(ShopCustomer.class, request.customerRoleId(), "Kundenrolle"));
+        relation.setShop(shopId == null ? null : existing(Shop.class, shopId, "Shop"));
+        relation.setShopEmployeeRole(employeeRoleId == null ? null
+                : existing(ShopEmployee.class, employeeRoleId, "Mitarbeiterrolle"));
+        relation.setShopCustomerRole(customerRoleId == null ? null
+                : existing(ShopCustomer.class, customerRoleId, "Kundenrolle"));
         npc.setShop_relations_ID(relations().save(relation));
         npcGateway.save(npc);
-    }
-
-    private static boolean hasWorkplace(NpcPlaceRequest request) {
-        return request.shopId() != null || request.employeeRoleId() != null || request.customerRoleId() != null;
     }
 
     /** A subclass belongs to one class: a new class clears a foreign subclass, a new subclass sets its class. */

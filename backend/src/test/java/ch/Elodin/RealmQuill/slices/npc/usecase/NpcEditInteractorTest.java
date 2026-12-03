@@ -7,12 +7,15 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Firstname;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Lastname;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.NpcClass;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcHomeRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcPlaceRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWorkplaceRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +42,8 @@ class NpcEditInteractorTest {
     private static final int SHOP_ID = 11;
     private static final int ROLE_ID = 2;
     private static final int LOCATION_ID = 5;
+    private static final int OTHER_LOCATION_ID = 6;
+    private static final int MARKER_ID = 40;
     private static final int FIGHTER_ID = 1;
     private static final int WIZARD_ID = 2;
     private static final int SUBCLASS_ID = 9;
@@ -157,6 +162,88 @@ class NpcEditInteractorTest {
     void employeeAndCustomerAtOnceIsRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> interactor.updatePlace(NPC_ID, new NpcPlaceRequest(null, SHOP_ID, ROLE_ID, ROLE_ID)));
+    }
+
+    @Test
+    void workplaceFromTheShopKeepsThePlace() {
+        final Location home = new Location();
+        home.setId(LOCATION_ID);
+        npc.setLocation(home);
+        stubPlace();
+
+        interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(SHOP_ID, ROLE_ID, null));
+
+        assertSame(home, npc.getLocation());
+        assertEquals(SHOP_ID, npc.getShop_relations_ID().getShop().getShopId());
+        verify(npcGateway).save(npc);
+    }
+
+    @Test
+    void workplaceNeedsShopAndRoleTogether() {
+        assertThrows(IllegalArgumentException.class,
+                () -> interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(SHOP_ID, null, null)));
+        assertThrows(IllegalArgumentException.class,
+                () -> interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(null, ROLE_ID, null)));
+        assertThrows(IllegalArgumentException.class,
+                () -> interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(SHOP_ID, ROLE_ID, ROLE_ID)));
+    }
+
+    @Test
+    void leavingTheShopDeletesTheOwnRelation() {
+        final ShopRelations own = relation();
+        npc.setShop_relations_ID(own);
+        when(npcGateway.countByShopRelationId(RELATION_ID)).thenReturn(1L);
+
+        interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(null, null, null));
+
+        assertNull(npc.getShop_relations_ID());
+        verify(relations).delete(own);
+    }
+
+    @Test
+    void homeWithMarkerOnItsMap() {
+        final Location home = location(LOCATION_ID);
+        final MapMarker marker = marker(home);
+        when(catalog.<Location, Integer>findById(Location.class, LOCATION_ID)).thenReturn(Optional.of(home));
+        when(catalog.<MapMarker, Integer>findById(MapMarker.class, MARKER_ID)).thenReturn(Optional.of(marker));
+
+        interactor.updateHome(NPC_ID, new NpcHomeRequest(LOCATION_ID, MARKER_ID));
+
+        assertSame(home, npc.getHomeLocation());
+        assertSame(marker, npc.getHomeMarker());
+    }
+
+    @Test
+    void homeMarkerOfAnotherMapOrWithoutHomeIsRejected() {
+        when(catalog.<Location, Integer>findById(Location.class, LOCATION_ID)).thenReturn(Optional.of(location(LOCATION_ID)));
+        when(catalog.<MapMarker, Integer>findById(MapMarker.class, MARKER_ID)).thenReturn(Optional.of(marker(location(OTHER_LOCATION_ID))));
+
+        assertThrows(IllegalArgumentException.class, () -> interactor.updateHome(NPC_ID, new NpcHomeRequest(LOCATION_ID, MARKER_ID)));
+        assertThrows(IllegalArgumentException.class, () -> interactor.updateHome(NPC_ID, new NpcHomeRequest(null, MARKER_ID)));
+    }
+
+    @Test
+    void withoutHomeTheMarkerIsRemovedToo() {
+        npc.setHomeLocation(location(LOCATION_ID));
+        npc.setHomeMarker(marker(npc.getHomeLocation()));
+
+        interactor.updateHome(NPC_ID, new NpcHomeRequest(null, null));
+
+        assertNull(npc.getHomeLocation());
+        assertNull(npc.getHomeMarker());
+    }
+
+    private static Location location(int id) {
+        final Location location = new Location();
+        location.setId(id);
+        return location;
+    }
+
+    private static MapMarker marker(Location map) {
+        final MapMarker marker = new MapMarker();
+        marker.setId(MARKER_ID);
+        marker.setLocation(map);
+        return marker;
     }
 
     @Test

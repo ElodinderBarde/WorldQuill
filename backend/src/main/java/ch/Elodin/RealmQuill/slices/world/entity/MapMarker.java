@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.entity;
 
 import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -13,12 +14,12 @@ import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.TenantId;
 
 /**
- * Marker on the map of a location. x and y are shares of the image (0 ... 1), so the marker stays at its
+ * Marker on a map (place, world, floor of a shop interior). x and y are shares of the image (0 ... 1), so the marker stays at its
  * place for every display size. It can point to a shop or an NPC and has a note.
  */
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "map_marker")
-public class MapMarker implements NoteOwner {
+public class MapMarker implements NoteOwner, MapScoped {
 
     // Owner (app_users.id). Hibernate fills it on insert and restricts every query to the current user.
     @TenantId
@@ -28,9 +29,20 @@ public class MapMarker implements NoteOwner {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int id;
-    @ManyToOne(optional = false)
+    // Exactly one of location, campaign and imageId names the map that holds the marker (see MapScope).
+    @ManyToOne
     @JoinColumn(name = "location_id")
     private Location location;
+    @ManyToOne
+    @JoinColumn(name = "campaign_id")
+    private Campaign campaign;
+    /** Floor of a shop interior: id of the gallery image (no relation, the gallery is another slice). */
+    @Column(name = "image_id")
+    private Long imageId;
+    /** Place whose map opens on a double click (for example a city on the world map). */
+    @ManyToOne
+    @JoinColumn(name = "linked_location_id")
+    private Location linkedLocation;
     @Column(name = "pos_x", nullable = false)
     private double x;
     @Column(name = "pos_y", nullable = false)
@@ -40,12 +52,19 @@ public class MapMarker implements NoteOwner {
     /** NPC symbol (letter a ... z), building key (for example "taverne") or null for a plain pin. */
     @Column(name = "flag", length = 40)
     private String flag;
+    /** Key of the color palette of the frontend (for example "red") or null for the color of the theme. */
+    @Column(name = "color", length = 20)
+    private String color;
     @ManyToOne
     @JoinColumn(name = "shop_id")
     private Shop shop;
     @ManyToOne
     @JoinColumn(name = "npc_id")
     private Npc npc;
+    /** Clan of the place (for example a clan house); the map shows its crest. */
+    @ManyToOne
+    @JoinColumn(name = "clan_id")
+    private Clan clan;
     /** Which note the marker shows: its own or the one of the linked shop or NPC. */
     @Enumerated(EnumType.STRING)
     @Column(name = "note_source", nullable = false)

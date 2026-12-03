@@ -4,7 +4,6 @@ import { toClanSeatLabel, toFamilyClanLabel } from '../adapter/clanConverter.js'
 import { useClanNotes } from '../usecase/useClanNotes.js';
 import ClanEditModal from './ClanEditModal.jsx';
 import './ClanDetails.css';
-import './ClanNotesModal.css';
 
 function ClanNotesModal({ clan, onSaved, onClose }) {
     const notes = useClanNotes(clan, async (clanId) => {

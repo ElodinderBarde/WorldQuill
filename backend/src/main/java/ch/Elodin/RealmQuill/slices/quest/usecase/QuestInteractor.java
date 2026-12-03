@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.quest.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLogKind;
+
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
@@ -27,12 +30,14 @@ public class QuestInteractor {
     private final QuestGateway questGateway;
     private final EntityGatewayCatalog gatewayCatalog;
     private final EntityNoteUpdater noteUpdater;
+    private final GameLog gameLog;
 
     public QuestInteractor(QuestGateway questGateway, EntityGatewayCatalog gatewayCatalog,
-                           EntityNoteUpdater noteUpdater) {
+                           EntityNoteUpdater noteUpdater, GameLog gameLog) {
         this.questGateway = questGateway;
         this.gatewayCatalog = gatewayCatalog;
         this.noteUpdater = noteUpdater;
+        this.gameLog = gameLog;
     }
 
     public List<Quest> getAll() {
@@ -81,12 +86,19 @@ public class QuestInteractor {
         questGateway.modify(id, quest -> noteUpdater.write(quest, notes));
     }
 
+    @Transactional
     public void complete(int id) {
-        questGateway.modify(id, quest -> quest.setStatus(EnumQuest.abgeschlossen));
+        logStatus(questGateway.modify(id, quest -> quest.setStatus(EnumQuest.abgeschlossen)), "abgeschlossen");
     }
 
+    @Transactional
     public void reopen(int id) {
-        questGateway.modify(id, quest -> quest.setStatus(EnumQuest.offen));
+        logStatus(questGateway.modify(id, quest -> quest.setStatus(EnumQuest.offen)), "wieder offen");
+    }
+
+    private void logStatus(Quest quest, String status) {
+        gameLog.record(GameLogKind.QUEST_STATUS, "Quest „" + quest.getQuestName() + "“ " + status + ".",
+                quest.getCampaign() == null ? null : quest.getCampaign().getId());
     }
 
     public void setActive(int id, Boolean active) {

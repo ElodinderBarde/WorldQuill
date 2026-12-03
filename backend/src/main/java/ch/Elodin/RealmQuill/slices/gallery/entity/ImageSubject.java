@@ -5,7 +5,9 @@ public enum ImageSubject {
     MONSTER(false),
     SHOP_INTERIOR(false),
     CLAN_CREST(true),
-    LOCATION_MAP(true);
+    LOCATION_MAP(true),
+    /** World map of a world (campaign); subjectId = campaign id. */
+    WORLD_MAP(true);
 
     private final boolean single;
 

@@ -121,3 +121,9 @@ width: 30px
     padding: 0 0.35rem;
     font-weight: 700;
 }
+
+/* Shown when the page was opened from a shop (prefilled workplace). */
+.npc-create__back {
+    display: inline-block;
+    margin-bottom: 8px;
+}

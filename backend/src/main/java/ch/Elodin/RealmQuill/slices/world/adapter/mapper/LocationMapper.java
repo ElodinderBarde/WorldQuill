@@ -20,7 +20,10 @@ public class LocationMapper {
                 location.getLocationMap(),
                 location.getSite() != null ? location.getSite().getName() : null,
                 location.getFaction() != null ? location.getFaction().getId() : null,
-                location.getFaction() != null ? location.getFaction().getName() : null);
+                location.getFaction() != null ? location.getFaction().getName() : null,
+                location.getCity() != null ? location.getCity().getId() : null,
+                location.getVillage() != null ? location.getVillage().getId() : null,
+                location.getSite() != null ? location.getSite().getId() : null);
     }
 
     public List<LocationDTO> toLocationDTOs(List<Location> locations) {

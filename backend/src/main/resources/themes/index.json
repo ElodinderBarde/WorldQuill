@@ -1,0 +1,10 @@
+[
+  { "name": "Standard", "file": "standard.json" },
+  { "name": "Glamorous", "file": "glamorous.json" },
+  { "name": "Cold As Ice", "file": "cold-as-ice.json" },
+  { "name": "Autumn Leaves", "file": "autumn-leaves.json" },
+  { "name": "NeoFuture", "file": "neo-future.json" },
+  { "name": "Pergament", "file": "pergament.json" },
+  { "name": "Glut", "file": "glut.json" },
+  { "name": "Hoher Kontrast", "file": "hoher-kontrast.json" }
+]

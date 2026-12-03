@@ -28,6 +28,18 @@ export const updateNpcStats = (npcId, stats) => apiClient.put(`${NPCS_PATH}/${np
 
 export const updateNpcPlace = (npcId, place) => apiClient.put(`${NPCS_PATH}/${npcId}/place`, place);
 
+/** Home: { locationId, markerId }; the marker must be on the map of the home. */
+export const updateNpcHome = (npcId, home) => apiClient.put(`${NPCS_PATH}/${npcId}/home`, home);
+
+/** Workplace only: { shopId, employeeRoleId | customerRoleId }; all null removes the NPC from its shop. */
+export const updateNpcWorkplace = (npcId, workplace) => apiClient.put(`${NPCS_PATH}/${npcId}/workplace`, workplace);
+
+/** Daily routine: [{ timeOfDay, locationId, locationName, position }] for MORNING, NOON, EVENING, NIGHT. */
+export const getNpcDayRoutine = (npcId) => apiClient.get(`${NPCS_PATH}/${npcId}/day-routine`);
+
+/** Place at one time of day; no location and no position removes the entry. */
+export const setNpcDayLocation = (npcId, timeOfDay, place) => apiClient.put(`${NPCS_PATH}/${npcId}/day-routine/${timeOfDay}`, place);
+
 export const getRaceNames = () => apiClient.get(`${NPCS_PATH}/races/names`);
 
 export const getClassNames = () => apiClient.get(`${NPCS_PATH}/classes/names`);

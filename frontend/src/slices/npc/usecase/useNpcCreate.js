@@ -57,8 +57,10 @@ async function resolvePresetIds(form) {
     return ids;
 }
 
-export function useNpcCreate() {
-    const [form, setForm] = useState(INITIAL_NPC_FORM);
+/** prefill: form fields that every new NPC starts with (e.g. the workplace from the shop page); keep it stable. */
+export function useNpcCreate(prefill = null) {
+    const startForm = useMemo(() => ({ ...INITIAL_NPC_FORM, ...prefill }), [prefill]);
+    const [form, setForm] = useState(startForm);
     const [stats, setStats] = useState(INITIAL_NPC_STATS);
     const [subclasses, setSubclasses] = useState(EMPTY_LIST);
     const [presetField, setPresetField] = useState(null);
@@ -112,7 +114,7 @@ export function useNpcCreate() {
             alert('Fehler beim Erstellen des NPCs.');
             return;
         }
-        setForm(INITIAL_NPC_FORM);
+        setForm(startForm);
         setStats(resetStatsAfterCreate);
         setRelatives(EMPTY_LIST);
         try {
@@ -122,7 +124,7 @@ export function useNpcCreate() {
             console.error(err);
             alert('NPC erstellt. Die Verwandtschaft ist nicht vollständig gespeichert: bitte auf der NPC-Seite prüfen.');
         }
-    }, [form, stats, relatives]);
+    }, [form, stats, relatives, startForm]);
 
     const addRelative = useCallback((entry) => setRelatives((current) => withRelative(current, entry)), []);
     const removeRelative = useCallback((npcId) => setRelatives((current) => withoutRelative(current, npcId)), []);

@@ -47,6 +47,9 @@ public class Clan implements NoteOwner {
     @Column(name = "is_family_clan", columnDefinition = "ENUM('Y','N')")
     @Enumerated(EnumType.STRING)
     private Familienclan isFamilyClan;
+    /** No longer active (extinct, dissolved); it stays for the history of the world. */
+    @Column(name = "historical", nullable = false)
+    private boolean historical;
     @Column(name = "note_id")
     private Long noteId;
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.

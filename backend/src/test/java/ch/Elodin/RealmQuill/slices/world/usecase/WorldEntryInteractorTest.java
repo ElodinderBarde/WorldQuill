@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
+import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
@@ -151,7 +152,7 @@ class WorldEntryInteractorTest {
             return shop;
         });
         final MapMarker marker = new MapMarker();
-        when(markerGateway.findByLocationId(cityLocation.getId())).thenReturn(List.of(marker));
+        when(markerGateway.findOn(new MapScope.Place(cityLocation.getId()))).thenReturn(List.of(marker));
 
         interactor.delete(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID);
 

@@ -1,0 +1,51 @@
+import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js';
+import { toLocationDisplayName } from './locationConverter.js';
+
+// A map frame names the map that is shown. All maps use the same markers and tools; a double click on a marker
+// opens the map behind it (place or shop interior), "Zurück" closes it again.
+
+export const FRAME_KIND = { PLACE: 'place', WORLD: 'world', SHOP: 'shop' };
+
+/** Scope of the markers (backend): a place, a world, or one floor of a shop interior. */
+export const SCOPE_KIND = { PLACE: 'place', WORLD: 'world', FLOOR: 'floor' };
+
+/** Gallery subject of the map image of a frame. A shop has one image per floor. */
+export const FRAME_IMAGE_SUBJECT = {
+    [FRAME_KIND.PLACE]: IMAGE_SUBJECT.LOCATION_MAP,
+    [FRAME_KIND.WORLD]: IMAGE_SUBJECT.WORLD_MAP,
+    [FRAME_KIND.SHOP]: IMAGE_SUBJECT.SHOP_INTERIOR,
+};
+
+export const placeFrame = (location) => ({
+    kind: FRAME_KIND.PLACE, id: location.locationId, title: toLocationDisplayName(location), location,
+});
+
+export const worldFrame = (world) => ({ kind: FRAME_KIND.WORLD, id: world.id, title: `Weltkarte ${world.campaignName}` });
+
+/** floorId null: the first floor. */
+export const shopFrame = (shopId, shopName) => ({ kind: FRAME_KIND.SHOP, id: shopId, title: `Interieur ${shopName}`, floorId: null });
+
+/** Stable key of a frame; the floor is not part of it, so a change of the floor keeps the frame. */
+export const frameKey = (frame) => (frame ? `${frame.kind}:${frame.id}` : 'none');
+
+/** Scope of the markers of a frame; a shop holds its markers per floor (floorId: shown image). */
+export function markerScope(frame, floorId) {
+    if (!frame) return null;
+    if (frame.kind === FRAME_KIND.SHOP) return floorId == null ? null : { kind: SCOPE_KIND.FLOOR, id: floorId };
+    return { kind: frame.kind, id: frame.id };
+}
+
+/** A marker opens a map: the linked place first, else the interior of the linked shop. */
+export const leadsToMap = (marker) => Boolean(marker?.linkedLocationId || marker?.shopId);
+
+/** Frame that a double click on the marker opens; null if the marker leads nowhere or the place is unknown. */
+export function targetFrame(marker, locations) {
+    if (marker.linkedLocationId) {
+        const location = locations.find((entry) => entry.locationId === marker.linkedLocationId);
+        return location ? placeFrame(location) : null;
+    }
+    return marker.shopId ? shopFrame(marker.shopId, marker.shopName) : null;
+}
+
+/** Name of a floor tab: the caption of the image, else "Stockwerk n". */
+export const floorLabel = (floor, index) => floor.caption || `Stockwerk ${index + 1}`;

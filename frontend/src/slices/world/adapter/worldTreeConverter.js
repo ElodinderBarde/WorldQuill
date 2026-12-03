@@ -76,6 +76,25 @@ export const isContainer = (node) => node.type === NODE_TYPE.GROUP || node.type 
 
 export const typeLabel = (type) => TYPE_LABELS[type] ?? '';
 
+// Main groups directly below the world, by the kind of their entries. Colour: theme token --rq-world-<category>-color.
+const CATEGORY_BY_CHILD_TYPE = {
+    [NODE_TYPE.FACTION]: 'settlements',
+    [NODE_TYPE.CLAN]: 'clans',
+    [NODE_TYPE.PARTY]: 'parties',
+    [NODE_TYPE.NPC]: 'npcs',
+    [NODE_TYPE.QUEST]: 'quests',
+};
+
+const isMainGroup = (node) => node.type === NODE_TYPE.GROUP && node.owner?.type === NODE_TYPE.CAMPAIGN
+    && node.key.split('/').length === 2;
+
+/** Category of a main group ("settlements", "religions" ...), else null. "Shops ohne Ort" has none. */
+export function worldCategoryOf(node) {
+    if (!isMainGroup(node)) return null;
+    if (node.subtype === RELIGION) return 'religions';
+    return CATEGORY_BY_CHILD_TYPE[node.childType] ?? null;
+}
+
 /**
  * Adds a unique key to every node. Group names repeat ("Shops" in every settlement) and an NPC
  * appears several times (in its clan and in "Alle NPCs"), so the key contains the path.
@@ -158,8 +177,12 @@ export function withFactionFolders(node, byFaction) {
 }
 
 /** Faction with a core clan: its role groups stand directly below it. */
+/** subtype of "Repräsentanten" and "Mitglieder" of a faction (WorldTreeInteractor.FACTION_PEOPLE). */
+export const FACTION_PEOPLE = 'FACTION_PEOPLE';
+
 export const hasCoreClan = (node) => node?.type === NODE_TYPE.FACTION
-    && (node.children ?? []).some((child) => child.type === NODE_TYPE.GROUP && child.childType === NODE_TYPE.NPC);
+    && (node.children ?? []).some((child) => child.type === NODE_TYPE.GROUP && child.childType === NODE_TYPE.NPC
+        && child.subtype !== FACTION_PEOPLE);
 
 /** All clans of the tree, each once: [{ id, name }] by name. */
 export function clansOf(nodes) {

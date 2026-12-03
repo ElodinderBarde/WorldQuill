@@ -1,0 +1,7 @@
+{
+  "page-bg-color": "#1a0f0c", "text-color": "#f3e3d3", "text-muted-color": "#b39580", "accent-color": "#d9622b",
+  "grid-item-bg-color": "#26160f", "grid-item-opacity": "0.9", "grid-item-outline-color": "#5c3220",
+  "grid-item-text-color": "#f3e3d3", "button-bg-color": "#3a2015", "button-text-color": "#f3e3d3",
+  "surface-color": "#26160f", "border-color": "#5c3220", "input-bg-color": "#140b08", "radius": "6px",
+  "stat-mod-zero-color": "#5c3220"
+}

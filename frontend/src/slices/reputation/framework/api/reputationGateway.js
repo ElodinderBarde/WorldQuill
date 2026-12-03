@@ -30,3 +30,14 @@ export const setClanRelation = (relation) => apiClient.put(RELATIONS_PATH, relat
 
 export const deleteClanRelation = (firstClanId, secondClanId) =>
     apiClient.delete(`${RELATIONS_PATH}/${firstClanId}/${secondClanId}`);
+
+const GRAPH_POSITIONS_PATH = '/api/relation-graph/positions';
+
+/** Node positions the user chose in the relation graph: [{ clanId, factionId, x, y }]. */
+export const getGraphPositions = () => apiClient.get(GRAPH_POSITIONS_PATH);
+
+/** Body: { clanId | factionId, x, y }; replaces an earlier position of the node. */
+export const saveGraphPosition = (position) => apiClient.put(GRAPH_POSITIONS_PATH, position);
+
+/** All nodes back to the automatic layout. */
+export const resetGraphPositions = () => apiClient.delete(GRAPH_POSITIONS_PATH);

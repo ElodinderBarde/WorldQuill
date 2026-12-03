@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { Outlet, RouterProvider, createBrowserRouter } from 'react-router-dom';
 import Navbar from '@/core/ui/navigation/Navbar.jsx';
 import AuthProvider from '@/slices/auth/ui/AuthProvider.jsx';
 import ProtectedRoute from '@/slices/auth/ui/ProtectedRoute.jsx';
@@ -9,61 +9,98 @@ import SettingsMenu from '@/core/ui/settings/SettingsMenu.jsx';
 import HomeModeSwitch from '@/slices/home/ui/HomeModeSwitch.jsx';
 import WorldsProvider from '@/slices/world/ui/WorldsProvider.jsx';
 import NewWorldNavButton from '@/slices/world/ui/NewWorldNavButton.jsx';
+import TimeOfDaySwitch from '@/slices/world/ui/TimeOfDaySwitch.jsx';
+import PanelTabsMenu from '@/core/ui/layout/PanelTabsMenu.jsx';
 import TourDialog from '@/core/ui/tutorial/TourDialog.jsx';
+import UnsavedChangesGuard from '@/core/ui/unsaved/UnsavedChangesGuard.jsx';
 import { authRoutes } from '@/slices/auth/comproot/routes.jsx';
 import { chatPublicRoutes } from '@/slices/chat/comproot/routes.jsx';
 import ChatImageShareMenu from '@/slices/chat/ui/ChatImageShareMenu.jsx';
 import { useArrangeHomeEntry } from '@/slices/layout/usecase/useArrangeHomeEntry.js';
 import { useArrangePageDraftEntry } from '@/slices/layout/usecase/usePageDraft.js';
 import PageDraftBar from '@/slices/layout/ui/PageDraftBar.jsx';
+import AccessProvider from '@/slices/admin/ui/AccessProvider.jsx';
+import AccessGate from '@/slices/admin/ui/AccessGate.jsx';
+import { FEATURE, hasFeature, isAllowed, useAccess } from '@/slices/admin/usecase/access.js';
 import { legalRoutes } from '@/slices/legal/comproot/routes.jsx';
+import BackupPanel from '@/slices/backup/ui/BackupPanel.jsx';
 import { NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
 import { TOUR_STOPS } from './tourStops.js';
+import { ROUTE_ACCESS } from './routeAccess.js';
 
-function TourPanel({ onClose }) {
-    return <TourDialog stops={TOUR_STOPS} onClose={onClose} />;
+/** Stops of the pages that the user may open. */
+function useTourStops() {
+    const access = useAccess();
+    return useMemo(() => TOUR_STOPS.filter((stop) => isAllowed(access, stop)), [access]);
 }
 
-const SETTINGS_PANELS = [{ id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel }];
+function TourPanel({ onClose }) {
+    return <TourDialog stops={useTourStops()} onClose={onClose} />;
+}
+
+const SETTINGS_PANELS = [
+    { id: 'backup', label: 'Sicherung', Panel: BackupPanel },
+    { id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel },
+];
 
 // WorldsProvider inside ProtectedRoute: the worlds are loaded only after the login.
 // ChatImageShareMenu only here: the public chat page (/chat) has no login and no DM rights.
-function AppLayout() {
+function AppShell() {
+    const access = useAccess();
     const arrangeHomeEntry = useArrangeHomeEntry();
-    // TEMPORARY: layout draft on every page, until the new default layouts are in the code.
+    // TEMPORARY: layout draft on every page, until the new default layouts are in the code. Feature flag of the admin.
     const pageDraftEntry = useArrangePageDraftEntry();
-    const settingsEntries = useMemo(() => [arrangeHomeEntry, pageDraftEntry, ...SETTINGS_PANELS], [arrangeHomeEntry, pageDraftEntry]);
+    const pageDraftAllowed = hasFeature(access, FEATURE.PAGE_LAYOUT_DRAFT);
+    const settingsEntries = useMemo(
+        () => [arrangeHomeEntry, ...(pageDraftAllowed ? [pageDraftEntry] : []), ...SETTINGS_PANELS],
+        [arrangeHomeEntry, pageDraftEntry, pageDraftAllowed]);
+    const links = useMemo(() => NAVIGATION_LINKS.filter((link) => isAllowed(access, link)), [access]);
+    const tourStops = useTourStops();
+    return (
+        <WorldsProvider tourStops={tourStops}>
+            <Navbar
+                links={links}
+                actions={<><PanelTabsMenu /><NewWorldNavButton /><TimeOfDaySwitch /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
+            />
+            {pageDraftAllowed && <PageDraftBar />}
+            <div className="app-page">
+                <Outlet />
+            </div>
+            <ChatImageShareMenu />
+            <UnsavedChangesGuard />
+        </WorldsProvider>
+    );
+}
+
+function AppLayout() {
     return (
         <ProtectedRoute>
-            <WorldsProvider tourStops={TOUR_STOPS}>
-                <Navbar
-                    links={NAVIGATION_LINKS}
-                    actions={<><NewWorldNavButton /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
-                />
-                <PageDraftBar />
-                <div className="app-page">
-                    <Outlet />
-                </div>
-                <ChatImageShareMenu />
-            </WorldsProvider>
+            <AccessProvider>
+                <AppShell />
+            </AccessProvider>
         </ProtectedRoute>
     );
 }
+
+/** A page with a right (routeAccess.js) shows only when the user has it. */
+function guarded({ path, element }) {
+    const rule = ROUTE_ACCESS[path.toLowerCase()];
+    return { path, element: rule ? <AccessGate rule={rule}>{element}</AccessGate> : element };
+}
+
+// Data router (not BrowserRouter): only it supports useBlocker for the question about unsaved changes.
+const router = createBrowserRouter([
+    ...[...authRoutes, ...chatPublicRoutes, ...legalRoutes].map(({ path, element }) => ({ path, element })),
+    { element: <AppLayout />, children: APP_ROUTES.map(guarded) },
+]);
 
 // ThemeProvider outside: the theme also applies to the login page.
 export default function App() {
     return (
         <ThemeProvider>
             <AuthProvider>
-                <BrowserRouter>
-                    <Routes>
-                        {[...authRoutes, ...chatPublicRoutes, ...legalRoutes].map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
-                        <Route element={<AppLayout />}>
-                            {APP_ROUTES.map((route) => <Route key={route.path} path={route.path} element={route.element} />)}
-                        </Route>
-                    </Routes>
-                </BrowserRouter>
+                <RouterProvider router={router} />
             </AuthProvider>
         </ThemeProvider>
     );

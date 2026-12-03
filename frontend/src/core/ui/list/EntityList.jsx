@@ -41,7 +41,8 @@ export default function EntityList({
             <table className={`rq-table ${tableClassName}`.trim()}>
                 <thead>
                     <tr>
-                        {columns.map((column) => <th key={column.key}>{column.label}</th>)}
+                        {/* width: fixed width of a column (CSS length); needed with table-layout: fixed for button columns. */}
+                        {columns.map((column) => <th key={column.key} style={column.width ? { width: column.width } : undefined}>{column.label}</th>)}
                     </tr>
                 </thead>
                 <tbody>

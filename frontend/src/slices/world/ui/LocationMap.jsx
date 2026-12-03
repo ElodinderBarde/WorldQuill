@@ -1,75 +1,183 @@
 import { useState } from 'react';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
-import { toLocationDisplayName, toLocationMapPath } from '../adapter/locationConverter.js';
-import { MARKER_FILTER_ALL, filterMarkers, flagLabel, linkText } from '../adapter/mapMarkerView.js';
+import { useResource } from '@/core/adapter/hooks/useResource.js';
+import {
+    DEFAULT_ICON_SCALE, ICON_SCALES, MARKER_FILTER_ALL, filterMarkers, flagLabel, isFiltered, linkText, withFilterGroup,
+} from '../adapter/mapMarkerView.js';
+import {
+    FRAME_KIND, floorLabel, frameKey, leadsToMap, placeFrame, targetFrame, worldFrame,
+} from '../adapter/mapFrames.js';
+import { getLocations } from '../framework/api/locationGateway.js';
+import { DEFAULT_ZONE_COLOR, DEFAULT_ZONE_OPACITY, MIN_ZONE_POINTS } from '../adapter/mapZoneView.js';
 import { useMapMarkers } from '../usecase/useMapMarkers.js';
-import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js';
-import { useGalleryImages } from '@/slices/gallery/usecase/useGalleryImages.js';
-import { useGalleryImageUrl } from '@/slices/gallery/usecase/useGalleryImageUrl.js';
+import { useMapZones } from '../usecase/useMapZones.js';
+import { useMapFilterGroups } from '../usecase/useMapFilterGroups.js';
+import { useMapSource } from '../usecase/useMapSource.js';
+import { useWorlds } from '../usecase/worldsContext.js';
 import ImageUploadButton from '@/slices/gallery/ui/ImageUploadButton.jsx';
 import MapView from './MapView.jsx';
 import MapMarkerForm from './MapMarkerForm.jsx';
 import MapMarkerDetails from './MapMarkerDetails.jsx';
 import MapMarkerFilter from './MapMarkerFilter.jsx';
 import MapMarkerList from './MapMarkerList.jsx';
+import { MapZoneList, ZoneDetails, ZoneDrawing, ZoneForm } from './MapZonePanel.jsx';
 import './MapView.css';
 
-const MODE = { VIEW: 'view', EDIT: 'edit', NEW: 'new' };
+const MODE = { VIEW: 'view', EDIT: 'edit', NEW: 'new', DRAW_ZONE: 'drawZone', ZONE_FORM: 'zoneForm' };
 const DRAFT_ID = 'draft';
 // Filter and names shown: the same in the small and the large map, and after a reload.
 const FILTER_KEY = 'map.filter';
 const LABELS_KEY = 'map.showLabels';
+const ICON_SCALE_KEY = 'map.iconScale';
+const ZONES_KEY = 'map.showZones';
+const NEW_ZONE = { name: '', color: DEFAULT_ZONE_COLOR, opacity: DEFAULT_ZONE_OPACITY, points: [] };
+const NO_LOCATIONS = [];
+const NO_TRAIL = [];
 
-const KIND_LABELS = { building: 'Gebäude', npc: 'NPC' };
+const KIND_LABELS = { building: 'Gebäude', special: 'Spezial', npc: 'NPC' };
+
+const UPLOAD_LABELS = {
+    [FRAME_KIND.PLACE]: { first: 'Karte hochladen', next: 'Karte ersetzen' },
+    [FRAME_KIND.WORLD]: { first: 'Weltkarte hochladen', next: 'Weltkarte ersetzen' },
+    [FRAME_KIND.SHOP]: { first: 'Stockwerk hochladen', next: '+ Stockwerk' },
+};
 
 function filterText(filter) {
-    return [KIND_LABELS[filter.kind], filter.flag ? flagLabel(filter.flag) : null].filter(Boolean).join(' · ');
+    return [filter.groupName, KIND_LABELS[filter.kind], filter.flag ? flagLabel(filter.flag) : null].filter(Boolean).join(' · ');
+}
+
+/** Tabs of the floors of a shop interior. */
+function FloorTabs({ floors, floorId, onSelect }) {
+    if (floors.length < 2) return null;
+    return (
+        <div className="map-floors" role="tablist" aria-label="Stockwerke">
+            {floors.map((floor, index) => (
+                <button key={floor.id} type="button" role="tab" aria-selected={floor.id === floorId}
+                        className={floor.id === floorId ? 'is-selected' : ''} onClick={() => onSelect(floor.id)}>
+                    {floorLabel(floor, index)}
+                </button>
+            ))}
+        </div>
+    );
 }
 
 /**
  * Map of the selected location with markers. On the home page: small view; a click on a marker with a shop or
  * NPC selects it at once. The large view: marker list (left, by symbol, with filter), map, details and form (right).
+ * A double click on a marker opens the map behind it (linked place or shop interior with floors); "Zurück" returns.
+ * "Weltkarte" opens the world map of the active world.
  */
 export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc }) {
     const locationId = selectedLocation?.locationId ?? null;
-    // An uploaded map (gallery) wins over the old file in public/Maps.
-    const uploadedMap = useGalleryImages(IMAGE_SUBJECT.LOCATION_MAP, locationId);
-    const uploadedMapUrl = useGalleryImageUrl(uploadedMap.images[0]?.id ?? null);
-    const imagePath = uploadedMapUrl ?? toLocationMapPath(selectedLocation);
-    const markerApi = useMapMarkers(imagePath ? locationId : null);
+    const worlds = useWorlds();
+    const { data: locations } = useResource(getLocations, NO_LOCATIONS);
+    // Loaded once here: the groups are the same on every map, a change of the map must not load them again.
+    const filterGroups = useMapFilterGroups();
+    const [expanded, setExpanded] = useState(false);
+    // The opened maps belong to the selected location; another location starts again at its own map.
+    const [navigation, setNavigation] = useState({ rootId: locationId, trail: NO_TRAIL });
+    const trail = navigation.rootId === locationId ? navigation.trail : NO_TRAIL;
+    const rootFrame = selectedLocation ? placeFrame(selectedLocation) : null;
+    const frame = trail.at(-1) ?? rootFrame;
+    const activeWorld = worlds?.worlds.find((world) => world.id === worlds.activeWorldId) ?? null;
+
+    const open = (next) => setNavigation({ rootId: locationId, trail: [...trail, next] });
+    const back = () => setNavigation({ rootId: locationId, trail: trail.slice(0, -1) });
+    const selectFloor = (floorId) => setNavigation({
+        rootId: locationId,
+        trail: trail.map((entry, index) => (index === trail.length - 1 ? { ...entry, floorId } : entry)),
+    });
+
+    const navigationBar = (
+        <>
+            {trail.length > 0 && <button type="button" onClick={back} title="Zur vorherigen Karte">← Zurück</button>}
+            {activeWorld && frame?.kind !== FRAME_KIND.WORLD && (
+                <button type="button" onClick={() => open(worldFrame(activeWorld))}
+                        title={`Weltkarte von ${activeWorld.campaignName}`}>Weltkarte</button>
+            )}
+        </>
+    );
+
+    return (
+        <MapFrame key={frameKey(frame)} frame={frame} nested={trail.length > 0} rootLocationId={locationId}
+                  locations={Array.isArray(locations) ? locations : NO_LOCATIONS} navigationBar={navigationBar}
+                  expanded={expanded} onExpand={setExpanded} onOpen={open} onSelectFloor={selectFloor}
+                  shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
+                  filterGroups={filterGroups} />
+    );
+}
+
+/** One map (place, world or shop interior) with its markers; a new frame starts with a new selection. */
+function MapFrame({
+    frame, nested, rootLocationId, locations, navigationBar, expanded, onExpand, onOpen, onSelectFloor,
+    shops, allShops, onSelectShop, onSelectNpc, filterGroups,
+}) {
+    const source = useMapSource(frame);
+    const markerApi = useMapMarkers(source.scope);
+    const zoneApi = useMapZones(source.scope);
     const [selectedId, setSelectedId] = useState(null);
+    const [selectedZoneId, setSelectedZoneId] = useState(null);
+    // Zone being drawn or edited: { id?, name, color, opacity, points }; null: none.
+    const [zoneDraft, setZoneDraft] = useState(null);
     const [mode, setMode] = useState(MODE.VIEW);
     const [draft, setDraft] = useState(null);
     const [placing, setPlacing] = useState(false);
-    const [expanded, setExpanded] = useState(false);
     const [storedFilter, setFilter] = usePersistedState(FILTER_KEY);
     const [storedLabels, setShowLabels] = usePersistedState(LABELS_KEY);
-    const filter = storedFilter ?? MARKER_FILTER_ALL;
+    const [storedIconScale, setIconScale] = usePersistedState(ICON_SCALE_KEY);
+    const [storedShowZones, setShowZones] = usePersistedState(ZONES_KEY);
+    const showZones = storedShowZones ?? true;
+    const filter = withFilterGroup({ ...MARKER_FILTER_ALL, ...storedFilter }, filterGroups.groups);
+    // Only the choice is stored; the name and the symbols of the group come from the database.
+    const changeFilter = (next) => setFilter({ kind: next.kind, flag: next.flag, groupId: next.groupId ?? null });
     const showLabels = storedLabels ?? true;
+    const iconScale = storedIconScale ?? DEFAULT_ICON_SCALE;
+    const title = frame?.title ?? '';
+    // Shops and NPCs of the place help in the link search; on other maps the search starts at the selected place.
+    const searchLocationId = frame?.kind === FRAME_KIND.PLACE ? frame.id : rootLocationId;
 
+    const uploadLabels = UPLOAD_LABELS[frame?.kind ?? FRAME_KIND.PLACE];
     const mapUpload = (label) => (
-        <ImageUploadButton label={label} disabled={uploadedMap.status.busy || locationId == null}
-                           onFiles={(files) => uploadedMap.upload(files)} />
+        <ImageUploadButton label={label} disabled={source.gallery.status.busy || frame == null}
+                           onFiles={(files) => source.gallery.upload(files)} />
     );
 
-    if (!imagePath) {
+    if (!source.imagePath) {
         return (
             <div className="map-panel__hint map-panel__empty">
-                <span>Keine Karte verfügbar</span>
-                {locationId != null && mapUpload('Karte hochladen')}
-                {uploadedMap.status.error && <span className="map-panel__error">{uploadedMap.status.error}</span>}
+                <span>{nested ? `${title}: keine Karte` : 'Keine Karte verfügbar'}</span>
+                <div className="map-toolbar">
+                    {navigationBar}
+                    {frame != null && mapUpload(uploadLabels.first)}
+                </div>
+                {source.gallery.status.error && <span className="map-panel__error">{source.gallery.status.error}</span>}
             </div>
         );
     }
 
     const selected = markerApi.markers.find((marker) => marker.id === selectedId) ?? null;
+    const selectedZone = zoneApi.zones.find((zone) => zone.id === selectedZoneId) ?? null;
+    const drawing = mode === MODE.DRAW_ZONE;
+    // The zone in the form shows its new color and opacity at once; a new zone appears once it has its corners.
+    const previewZone = mode === MODE.ZONE_FORM && zoneDraft?.points.length >= MIN_ZONE_POINTS ? zoneDraft : null;
+    const shownZones = previewZone
+        ? [...zoneApi.zones.filter((zone) => zone.id !== previewZone.id), { ...previewZone, id: previewZone.id ?? DRAFT_ID }]
+        : zoneApi.zones;
     const visibleMarkers = filterMarkers(markerApi.markers, filter);
     const shownMarkers = draft ? [...visibleMarkers, { ...draft, id: DRAFT_ID }] : visibleMarkers;
-    const filtered = filter.kind !== MARKER_FILTER_ALL.kind || filter.flag !== '';
+    const filtered = isFiltered(filter);
+
+    const cancel = () => {
+        setDraft(null);
+        setZoneDraft(null);
+        setPlacing(false);
+        setMode(MODE.VIEW);
+    };
 
     const select = (marker) => {
-        if (marker.id === DRAFT_ID) return;
+        if (marker.id === DRAFT_ID || drawing) return;
+        setSelectedZoneId(null);
         setSelectedId(marker.id);
         setMode(MODE.VIEW);
         setDraft(null);
@@ -77,11 +185,65 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
         if (marker.npcId) onSelectNpc?.(marker.npcId);
     };
 
+    // Not while a form is open: the unsaved input would go with the frame.
+    const openBehind = (marker) => {
+        if (marker.id === DRAFT_ID || mode !== MODE.VIEW) return;
+        const next = targetFrame(marker, locations);
+        if (next) onOpen(next);
+    };
+
+    const selectFloor = (floorId) => {
+        cancel();
+        setSelectedId(null);
+        setSelectedZoneId(null);
+        onSelectFloor(floorId);
+    };
+
+    const selectZone = (zone) => {
+        if (mode !== MODE.VIEW || zone.id === DRAFT_ID) return;
+        setSelectedId(null);
+        setSelectedZoneId(zone.id);
+    };
+
+    /** existing: draws the form of this zone again; else a new zone. */
+    const startZone = (existing) => {
+        setDraft(null);
+        setSelectedId(null);
+        setZoneDraft({ ...(existing ?? NEW_ZONE), points: [] });
+        setMode(MODE.DRAW_ZONE);
+        setPlacing(true);
+        onExpand(true);
+    };
+
+    const finishZone = () => {
+        setPlacing(false);
+        setMode(MODE.ZONE_FORM);
+    };
+
+    const changeZoneDraft = (fields) => setZoneDraft((current) => ({ ...current, ...fields }));
+
+    const saveZone = async (fields) => {
+        const zone = { ...zoneDraft, ...fields };
+        const saved = zone.id ? await zoneApi.update(zone) : await zoneApi.create(zone);
+        if (!saved) return;
+        setZoneDraft(null);
+        setSelectedZoneId(saved.id);
+        setMode(MODE.VIEW);
+    };
+
+    const removeZone = async (zone) => {
+        if (await zoneApi.remove(zone)) setSelectedZoneId(null);
+    };
+
     const place = (share) => {
+        if (drawing) {
+            setZoneDraft((current) => ({ ...current, points: [...current.points, share] }));
+            return;
+        }
         setPlacing(false);
         setDraft({ ...share, label: '', flag: null, shopId: null, npcId: null, notes: '' });
         setMode(MODE.NEW);
-        setExpanded(true);
+        onExpand(true);
     };
 
     const move = (marker, share) => (marker.id === DRAFT_ID
@@ -110,19 +272,33 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
         if (await markerApi.remove(marker)) setSelectedId(null);
     };
 
-    const cancel = () => {
-        setDraft(null);
-        setMode(MODE.VIEW);
-    };
+    const form = (marker, onSave) => (
+        <MapMarkerForm marker={marker} locationId={searchLocationId} shops={shops} allShops={allShops}
+                       locations={locations} busy={markerApi.status.busy} onSave={onSave} onCancel={cancel} />
+    );
 
     const panel = () => {
+        if (drawing) {
+            return (
+                <ZoneDrawing points={zoneDraft.points} redraw={Boolean(zoneDraft.id)} onFinish={finishZone} onCancel={cancel}
+                             onUndo={() => changeZoneDraft({ points: zoneDraft.points.slice(0, -1) })} />
+            );
+        }
+        if (mode === MODE.ZONE_FORM && zoneDraft) {
+            return <ZoneForm zone={zoneDraft} busy={zoneApi.status.busy} onPreview={changeZoneDraft} onSave={saveZone} onCancel={cancel} />;
+        }
+        if (selectedZone) {
+            return (
+                <ZoneDetails zone={selectedZone} onRedraw={() => startZone(selectedZone)} onRemove={() => removeZone(selectedZone)}
+                             onEdit={() => { setZoneDraft({ ...selectedZone }); setMode(MODE.ZONE_FORM); }} />
+            );
+        }
         if (mode === MODE.NEW && draft) {
             return (
                 <>
                     <h3>Neue Markierung</h3>
                     <p className="map-panel__hint">Die Markierung lässt sich auf der Karte noch verschieben.</p>
-                    <MapMarkerForm marker={draft} locationId={locationId} shops={shops} allShops={allShops} busy={markerApi.status.busy}
-                                   onSave={saveNew} onCancel={cancel} />
+                    {form(draft, saveNew)}
                 </>
             );
         }
@@ -131,14 +307,14 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
                 <>
                     <h3>Markierung bearbeiten</h3>
                     <p className="map-panel__hint">Zum Verschieben die Markierung auf der Karte ziehen.</p>
-                    <MapMarkerForm marker={selected} locationId={locationId} shops={shops} allShops={allShops} busy={markerApi.status.busy}
-                                   onSave={saveEdit} onCancel={cancel} />
+                    {form(selected, saveEdit)}
                 </>
             );
         }
         if (selected) {
             return (
                 <MapMarkerDetails marker={selected} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
+                                  onOpen={leadsToMap(selected) ? openBehind : undefined}
                                   onEdit={() => setMode(MODE.EDIT)} onRemove={() => remove(selected)} />
             );
         }
@@ -146,59 +322,95 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
     };
 
     const placeButton = (
-        <button type="button" aria-pressed={placing} onClick={() => setPlacing((current) => !current)}
-                title="Danach auf die Karte klicken">{placing ? 'Klick auf die Karte …' : '+ Markierung'}</button>
+        <button type="button" aria-pressed={placing && !drawing} disabled={drawing} onClick={() => setPlacing((current) => !current)}
+                title="Danach auf die Karte klicken">{placing && !drawing ? 'Klick auf die Karte …' : '+ Markierung'}</button>
     );
 
+    const zoneButton = (
+        <button type="button" aria-pressed={drawing} disabled={mode !== MODE.VIEW} onClick={() => startZone(null)}
+                title="Ein Gebiet als Vieleck zeichnen">+ Gebiet</button>
+    );
+
+    const zonesToggle = (
+        <button type="button" aria-pressed={showZones} onClick={() => setShowZones(!showZones)}
+                title="Gebiete auf der Karte zeigen oder ausblenden">Gebiete</button>
+    );
+
+    const floorTabs = <FloorTabs floors={source.floors} floorId={source.floorId} onSelect={selectFloor} />;
+
     const mapView = (compact) => (
-        <MapView src={imagePath} alt={`Karte von ${toLocationDisplayName(selectedLocation)}`} markers={shownMarkers}
-                 selectedId={selectedId} placing={placing} compact={compact} showLabels={showLabels}
+        <MapView src={source.imagePath} alt={`Karte: ${title}`} markers={shownMarkers}
+                 selectedId={selectedId} placing={placing} compact={compact} showLabels={showLabels} iconScale={iconScale}
                  movableId={mode === MODE.NEW ? DRAFT_ID : mode === MODE.EDIT ? selectedId : null}
-                 onPlace={place} onSelect={select} onMove={move} />
+                 zones={shownZones} showZones={showZones || mode === MODE.ZONE_FORM} selectedZoneId={selectedZoneId}
+                 zoneDraft={drawing ? zoneDraft.points : null}
+                 onPlace={place} onSelect={select} onMove={move} onOpen={openBehind} onSelectZone={selectZone} />
     );
 
     return (
         <div className="location-map">
             <div className="map-toolbar">
+                {navigationBar}
+                {nested && <strong className="map-toolbar__title">{title}</strong>}
                 {placeButton}
-                <button type="button" onClick={() => setExpanded(true)}>Grosse Karte</button>
+                <button type="button" onClick={() => onExpand(true)}>Grosse Karte</button>
                 <button type="button" aria-pressed={showLabels} onClick={() => setShowLabels(!showLabels)}
                         title="Namen der Markierungen auf der Karte zeigen oder ausblenden">Namen</button>
+                {zonesToggle}
+                <select value={iconScale} aria-label="Grösse der Symbole" title="Grösse der Symbole auf der Karte"
+                        onChange={(event) => setIconScale(Number(event.target.value))}>
+                    {ICON_SCALES.map((scale) => <option key={scale.value} value={scale.value}>Symbole: {scale.label}</option>)}
+                </select>
                 {filtered && (
-                    <button type="button" className="map-toolbar__filter" onClick={() => setFilter(MARKER_FILTER_ALL)}
+                    <button type="button" className="map-toolbar__filter" onClick={() => changeFilter(MARKER_FILTER_ALL)}
                             title="Filter aufheben">Filter: {filterText(filter)} ✕</button>
                 )}
             </div>
+            {!expanded && floorTabs}
             <div className="location-map__map">{!expanded && mapView(true)}</div>
             {selected && !expanded && (
                 <div className="location-map__caption">
                     <strong>{selected.label}</strong>
                     <span>{linkText(selected)}</span>
-                    <button type="button" onClick={() => setExpanded(true)}>Details</button>
+                    <button type="button" onClick={() => onExpand(true)}>Details</button>
+                </div>
+            )}
+            {selectedZone && !expanded && (
+                <div className="location-map__caption">
+                    <strong>{selectedZone.name}</strong>
+                    <span>Gebiet</span>
+                    <button type="button" onClick={() => onExpand(true)}>Details</button>
                 </div>
             )}
             {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
+            {zoneApi.status.message && <p className="map-panel__error">{zoneApi.status.message}</p>}
 
             {expanded && (
-                <Modal onClose={() => setExpanded(false)} contentClassName="map-workspace" lockBodyScroll>
+                <Modal onClose={() => onExpand(false)} contentClassName="map-workspace" lockBodyScroll>
                     <aside className="map-workspace__list">
                         <h3>Markierungen ({visibleMarkers.length}{filtered ? ` von ${markerApi.markers.length}` : ''})</h3>
-                        <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={setFilter}
-                                         showLabels={showLabels} onToggleLabels={setShowLabels} />
+                        <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={changeFilter}
+                                         showLabels={showLabels} onToggleLabels={setShowLabels} filterGroups={filterGroups} />
                         <MapMarkerList markers={visibleMarkers} selectedId={selectedId} onSelect={select} />
+                        <MapZoneList zones={zoneApi.zones} selectedZoneId={selectedZoneId} onSelect={selectZone} />
                     </aside>
                     <div className="map-workspace__map">{mapView(false)}</div>
                     <aside className="map-workspace__panel">
                         <div className="map-workspace__head">
-                            <h2>{toLocationDisplayName(selectedLocation)}</h2>
-                            <button type="button" onClick={() => { cancel(); setExpanded(false); }} title="Schliessen">✖</button>
+                            <h2>{title}</h2>
+                            <button type="button" onClick={() => { cancel(); onExpand(false); }} title="Schliessen">✖</button>
                         </div>
                         <div className="map-toolbar">
+                            {navigationBar}
                             {placeButton}
-                            {mapUpload('Karte ersetzen')}
+                            {zoneButton}
+                            {zonesToggle}
+                            {mapUpload(uploadLabels.next)}
                         </div>
-                        {uploadedMap.status.error && <p className="map-panel__error">{uploadedMap.status.error}</p>}
+                        {floorTabs}
+                        {source.gallery.status.error && <p className="map-panel__error">{source.gallery.status.error}</p>}
                         {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
+                        {zoneApi.status.message && <p className="map-panel__error">{zoneApi.status.message}</p>}
                         {panel()}
                     </aside>
                 </Modal>

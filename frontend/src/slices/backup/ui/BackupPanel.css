@@ -1,0 +1,26 @@
+.backup-panel {
+    max-width: 520px;
+    width: calc(100vw - 32px);
+    padding: 16px 20px;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.backup-panel h2 {
+    margin-top: 0;
+}
+
+.backup-panel section {
+    margin-bottom: 16px;
+}
+
+.backup-panel__hint {
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.backup-panel__error {
+    color: var(--rq-danger-color);
+}

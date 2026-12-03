@@ -21,7 +21,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 
-/** Images of monsters (MONSTER), shops (SHOP_INTERIOR), clans (CLAN_CREST) and places (LOCATION_MAP). */
+/** Images of monsters (MONSTER), shops (SHOP_INTERIOR), clans (CLAN_CREST), places (LOCATION_MAP)
+ * and worlds (WORLD_MAP). */
 @RestController
 @RequestMapping("/api/gallery-images")
 public class GalleryImageController {

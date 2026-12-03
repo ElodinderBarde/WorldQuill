@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { formatPurse } from '../usecase/purse.js';
 import PurseEditor from './PurseEditor.jsx';
 import InventoryPanel from './InventoryPanel.jsx';
+import { useInventoryDropTarget } from './useInventoryDrag.js';
+
+/** Member of a party; takes inventory entries by drag and drop. */
+function MemberChip({ member }) {
+    const { dropProps, dropClassName } = useInventoryDropTarget({ label: member.characterName, holder: { playerCharacterId: member.id } });
+    return <li className={`party-card__member ${dropClassName}`} {...dropProps}>{member.characterName}</li>;
+}
 
 function PartyCard({ party, parties }) {
     const [editingName, setEditingName] = useState(false);
@@ -21,9 +28,11 @@ function PartyCard({ party, parties }) {
                 {party.active && <span className="party-card__active" title="Home und Kampf zeigen nur diese Party">Aktiv</span>}
                 <span className="players-panel__hint">{party.members.length} Mitglieder · Kasse {formatPurse(party.purse)}</span>
             </header>
-            <p className="party-card__members">
-                {party.members.length ? party.members.map((member) => member.characterName).join(', ') : 'Noch keine Mitglieder: auf einer Spielerkarte die Party wählen.'}
-            </p>
+            {party.members.length ? (
+                <ul className="party-card__members">
+                    {party.members.map((member) => <MemberChip key={member.id} member={member} />)}
+                </ul>
+            ) : <p className="party-card__members">Noch keine Mitglieder: auf einer Spielerkarte die Party wählen.</p>}
             <div className="party-card__actions">
                 <button type="button" onClick={() => parties.refresh(party)} disabled={party.members.length === 0}
                     title="Alle Mitglieder mit D&D-Beyond-Link neu laden">Gruppe aktualisieren</button>

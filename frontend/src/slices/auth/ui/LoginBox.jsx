@@ -16,7 +16,7 @@ export default function LoginBox({ onClose }) {
     });
 
     return (
-        <Modal onClose={onClose} closeOn={CLOSE_ON.OVERLAY} showCloseButton>
+        <Modal contentClassName="modal-content auth-scope" onClose={onClose} closeOn={CLOSE_ON.OVERLAY} showCloseButton>
             <h2>Login</h2>
             {form.error && <p className="error">{form.error}</p>}
 

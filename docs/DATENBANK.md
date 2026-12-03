@@ -42,6 +42,19 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 19 | `faction.core_clan_id` (Kern-Clan: zusammengefuehrter Clan, ON DELETE SET NULL), `worldnotes_folder.faction_id` (eigene Ordner einer Fraktion; ohne Fraktion wieder normale Ordner, ON DELETE SET NULL), `reputation.faction_id` (Ruf mit einer Fraktion, ON DELETE CASCADE) |
 | 20 | `map_marker.note_source` (OWN, SHOP oder NPC, CHECK): die Markierung zeigt ihre eigene Notiz oder die gemeinsame Notiz des verknuepften Shops oder NPC |
 | 21 | `npc.location_id` (Aufenthaltsort des NPC, ON DELETE SET NULL); unabhaengig vom Arbeitsplatz (`shop_relations`) |
+| 27 | Standard-Themes: `standard_theme` (ohne Mandant, Name eindeutig, Werte als JSON, `content_hash` erkennt geaenderte Theme-Dateien, `image_source_url` = Link, `image_key` = gespeicherte Kopie) und `image_blob` (Bildinhalt als LONGBLOB fuer `DatabaseImageStorage`, nur fuer Theme-Bilder); siehe docs/THEMES.md |
+| 28 | `map_marker.color` (Schluessel der Farbpalette), `map_marker.clan_id` (Clanwappen, ON DELETE SET NULL) |
+| 29 | Kombinierte Karten: `map_marker.location_id` darf NULL sein; neu `campaign_id` (Weltkarte, ON DELETE CASCADE), `image_id` (Stockwerk = Galeriebild `SHOP_INTERIOR`, ON DELETE CASCADE), `linked_location_id` (Ort fuer den Doppelklick, ON DELETE SET NULL); genau eine Karte je Markierung prueft der Use Case; siehe docs/KARTE.md |
+| 30 | Gebiete: `map_zone` (Name, Farbschluessel, Deckkraft 0..1 mit CHECK, Eckpunkte als JSON; Karte wie bei `map_marker`) |
+| 31 | Filtergruppen der Karte: `map_filter_group` (pro Benutzer, Name eindeutig, Symbole als JSON-Array, ON DELETE CASCADE mit dem Benutzer) |
+| 32 | Begegnungen: `encounter_category` (Name eindeutig pro Benutzer) und `encounter` (Kategorie und Quest optional mit ON DELETE SET NULL, Wellen mit Gruppen als JSON); siehe docs/KAMPF.md |
+| 33 | Admin: Rolle `TESTER` in `app_users.role`, Spalte `app_users.shared_lists_blocked` (Sperre fuer die gemeinsamen Listen), Tabelle `feature_flag` (Funktion, aktiv, alle, Gruppe; ohne owner_id) mit drei Startwerten |
+| 34 | Fraktionen: `faction_member` (NPC als Repräsentant oder Mitglied einer Fraktion oder Religion, Titel optional, ein NPC höchstens einmal pro Fraktion, ON DELETE CASCADE mit Fraktion und NPC); `npc_clan.historical` (historischer Clan) |
+| 35 | Tageszeiten: `campaign.time_of_day` (MORNING, NOON, EVENING, NIGHT; Standard MORNING); `npc_day_location` (Ort und Position eines NPCs je Tageszeit, eindeutig pro NPC und Tageszeit; ON DELETE CASCADE mit NPC, Ort wird bei Löschung NULL) |
+| 36 | NPC-Wohnort: `npc.home_location_id` (FK `location`, ON DELETE SET NULL) und `npc.home_marker_id` (FK `map_marker`, ON DELETE SET NULL; der Marker liegt auf der Karte des Wohnorts, geprüft im Use Case) |
+| 37 | Spiel-Log: `game_log_entry` (owner_id, campaign_id FK `campaign` ON DELETE CASCADE und NULL erlaubt, created_at, kind mit CHECK auf fünf Arten, text bis 500 Zeichen) |
+| 38 | Beziehungsgrafik: `relation_graph_position` (Position eines Knotens pro Benutzer; `clan_id` FK `npc_clan` oder `faction_id` FK `faction`, je ON DELETE CASCADE, genau eines gesetzt, geprüft im Use Case; eindeutig pro Benutzer und Knoten; `x`, `y` DOUBLE) |
+| 39 | Korrektur Legacy-Schema: AUTO_INCREMENT für `quest_npc.quest_npc_id`, `shop_employee.shop_employee_ID`, `shop_customer.shop_customer_ID` (die Entities nutzen IDENTITY; jeder Insert scheiterte mit 500); `shop_customer.position` von ENUM zu VARCHAR(50) wie bei `shop_employee` |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 

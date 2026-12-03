@@ -1,0 +1,27 @@
+{
+  "page": "/npc/create",
+  "columns": 12,
+  "cellHeight": 100,
+  "viewportWidth": 2560,
+  "createdAt": "2026-12-03T15:31:05.713Z",
+  "items": [
+    {
+      "index": 0,
+      "id": "createOption",
+      "label": "Preset",
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 11
+    },
+    {
+      "index": 1,
+      "id": "npcNotes",
+      "label": "Upload",
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 11
+    }
+  ]
+}

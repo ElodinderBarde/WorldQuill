@@ -90,6 +90,20 @@ sudo systemctl restart worldquill-backend
 
 Einen Code nur an Beta-Tester weitergeben und nach der Beta ändern oder leeren.
 
+## Template-Konto
+
+Ein neues Konto kann mit Beispieldaten starten. Dazu ein normales Konto anlegen (zum Beispiel `vorlage`), dort die Beispielwelten erfassen und den Namen in `TEMPLATE_USER` eintragen.
+Nach jeder Registrierung kopiert das Backend die Daten dieses Kontos in das neue Konto (wie Export und Import einer Sicherung).
+
+```bash
+nano /etc/worldquill/backend.env      # Zeile TEMPLATE_USER=vorlage setzen; leer = neue Konten starten leer
+sudo systemctl restart worldquill-backend
+```
+
+- Die Kopie läuft nach der Registrierung in einer eigenen Transaktion. Scheitert sie, bleibt das Konto bestehen und startet leer. Das Log enthält dann eine Warnung (`TemplateAccountInitializer`).
+- Änderungen am Template wirken nur für neue Konten. Bestehende Konten ändern sich nicht.
+- Das Template-Konto selbst ist ein normales Konto. Sein Passwort gehört nur dem Betreiber.
+
 ## Sichern und Wiederherstellen
 
 ```bash

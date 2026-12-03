@@ -1,0 +1,9 @@
+.time-of-day-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.time-of-day-switch select {
+    min-width: 6.5em;
+}

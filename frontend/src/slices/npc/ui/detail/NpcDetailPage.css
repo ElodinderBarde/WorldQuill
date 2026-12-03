@@ -164,3 +164,48 @@
     font-weight: 600;
     cursor: pointer;
 }
+
+.npc-day-routine table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.npc-day-routine th {
+    text-align: left;
+    white-space: nowrap;
+    padding-right: 8px;
+}
+
+.npc-day-routine td input,
+.npc-day-routine td select {
+    width: 100%;
+}
+
+/* The current time of day of the world. */
+.npc-day-routine__now th {
+    color: var(--rq-accent-color);
+}
+
+.npc-home {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 16px 12px;
+}
+
+.npc-home--editing {
+    display: grid;
+    justify-content: stretch;
+}
+
+.npc-home label {
+    display: grid;
+    gap: 2px;
+}
+
+.npc-home__actions {
+    display: flex;
+    gap: 6px;
+}

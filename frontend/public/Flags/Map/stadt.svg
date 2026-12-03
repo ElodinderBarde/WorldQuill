@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Stadt">
+  <circle cx="32" cy="32" r="30" fill="#3b2a1c" stroke="#c9a227" stroke-width="3"/>
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="#c9a227" stroke-opacity="0.45" stroke-width="1"/>
+  <g fill="none" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 48h40"/>
+    <path d="M15 48V30l6-5 6 5v18"/>
+    <path d="M27 48V20l5-6 5 6v28"/>
+    <path d="M37 48V32h12v16"/>
+    <path d="M32 14V8"/>
+    <path d="M32 8h6l-2 2.5 2 2.5h-6" fill="#c9a227" stroke="#c9a227" stroke-width="1.5"/>
+    <path d="M41 39h4"/>
+  </g>
+</svg>

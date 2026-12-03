@@ -1,14 +1,14 @@
 import MarkdownView from '@/core/ui/markdown/MarkdownView.jsx';
-import { flagIcon, flagLabel } from '../adapter/mapMarkerView.js';
+import { flagLabel } from '../adapter/mapMarkerView.js';
+import { leadsToMap } from '../adapter/mapFrames.js';
+import MarkerIcon from './MarkerIcon.jsx';
 
 /** Marker with its links (one click selects the shop or NPC on the home page) and its note. */
-export default function MapMarkerDetails({ marker, onSelectShop, onSelectNpc, onEdit, onRemove }) {
-    const icon = flagIcon(marker.flag);
-
+export default function MapMarkerDetails({ marker, onSelectShop, onSelectNpc, onOpen, onEdit, onRemove }) {
     return (
         <div className="map-marker-details">
             <div className="map-marker-details__head">
-                {icon ? <img src={icon} alt="" /> : <span className="map-pin__dot" />}
+                <span className="map-marker-details__icon"><MarkerIcon marker={marker} /></span>
                 <div>
                     <strong>{marker.label}</strong>
                     <small>{flagLabel(marker.flag)}</small>
@@ -24,6 +24,12 @@ export default function MapMarkerDetails({ marker, onSelectShop, onSelectNpc, on
                     NPC zeigen: {marker.npcName}
                 </button>
             )}
+            {onOpen && leadsToMap(marker) && (
+                <button type="button" onClick={() => onOpen(marker)} title="Auch: Doppelklick auf die Markierung">
+                    Karte öffnen: {marker.linkedLocationName ?? `Interieur ${marker.shopName}`}
+                </button>
+            )}
+            {marker.clanId && <small>Clan: {marker.clanName}</small>}
             {marker.noteSource && marker.noteSource !== 'OWN' && (
                 <small>Gemeinsame Notiz mit {marker.noteSource === 'SHOP' ? `Shop ${marker.shopName}` : `NPC ${marker.npcName}`}</small>
             )}

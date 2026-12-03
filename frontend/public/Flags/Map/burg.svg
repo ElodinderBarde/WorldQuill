@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Burg">
+  <circle cx="32" cy="32" r="30" fill="#3b2a1c" stroke="#c9a227" stroke-width="3"/>
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="#c9a227" stroke-opacity="0.45" stroke-width="1"/>
+  <g fill="none" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 48V22h4v4h4v-4h4v26"/>
+    <path d="M38 48V22h4v4h4v-4h4v26"/>
+    <path d="M26 48V32h12v16"/>
+    <path d="M26 32v-4h3v3h6v-3h3v4"/>
+    <path d="M29 48v-7a3 3 0 0 1 6 0v7"/>
+    <path d="M12 48h40"/>
+  </g>
+</svg>

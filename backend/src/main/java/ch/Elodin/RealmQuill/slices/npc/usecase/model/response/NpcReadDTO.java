@@ -49,6 +49,10 @@ public class NpcReadDTO {
     private Integer clanId;
     private Integer locationId;
     private String locationName;
+    private Integer homeLocationId;
+    private String homeLocationName;
+    private Integer homeMarkerId;
+    private String homeMarkerLabel;
     private Integer shopId;
     private String shopName;
     private Integer shopLocationId;

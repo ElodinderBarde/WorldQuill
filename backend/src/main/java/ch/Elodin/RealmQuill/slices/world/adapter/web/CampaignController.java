@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.adapter.web;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 import ch.Elodin.RealmQuill.slices.world.usecase.CampaignInteractor;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldSetupInteractor;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldSetupRequest;
@@ -41,6 +42,16 @@ public class CampaignController {
     @PutMapping("/{id}")
     public ResponseEntity<Campaign> update(@PathVariable int id, @RequestBody Campaign campaign) {
         return ResponseEntity.ok(campaignInteractor.rename(id, campaign.getCampaignName()));
+    }
+
+    /** Body {"timeOfDay": "MORNING" | "NOON" | "EVENING" | "NIGHT"}. */
+    @PutMapping("/{id}/time-of-day")
+    public ResponseEntity<Campaign> changeTimeOfDay(@PathVariable int id, @RequestBody TimeOfDayRequest request) {
+        return ResponseEntity.ok(campaignInteractor.changeTimeOfDay(id, request.timeOfDay()));
+    }
+
+    /** Body of PUT /{id}/time-of-day. */
+    public record TimeOfDayRequest(TimeOfDay timeOfDay) {
     }
 
     @DeleteMapping("/{id}")

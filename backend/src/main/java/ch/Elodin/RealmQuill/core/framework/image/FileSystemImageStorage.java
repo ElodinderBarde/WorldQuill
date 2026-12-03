@@ -5,6 +5,7 @@ import ch.Elodin.RealmQuill.core.usecase.image.ImageType;
 import ch.Elodin.RealmQuill.core.usecase.image.StoredImage;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -19,7 +20,9 @@ import java.util.regex.Pattern;
 /**
  * Stores images as files in one folder (app.images.directory, environment variable IMAGE_DIRECTORY).
  * The key is a random file name; it cannot be guessed and contains no user input.
+ * Primary ImageStorage: every use case gets this class unless its configuration asks for another one.
  */
+@Primary
 @Component
 public class FileSystemImageStorage implements ImageStorage {
 

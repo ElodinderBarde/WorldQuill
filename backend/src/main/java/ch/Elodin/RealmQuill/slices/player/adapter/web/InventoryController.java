@@ -56,10 +56,15 @@ public class InventoryController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
-    /** Body {"playerCharacterId": ..} or {"partyId": ..}: gives the entry to another holder. */
+    /**
+     * Body {"playerCharacterId": ..} or {"partyId": ..}, optional "quantity": gives the entry or a part of the stack
+     * to another holder.
+     */
     @PutMapping("/{id}/holder")
     public InventoryItemDTO move(@PathVariable long id, @RequestBody Map<String, Long> request) {
-        return inventoryInteractor.move(id, request.get("playerCharacterId"), request.get("partyId"));
+        final Long quantity = request.get("quantity");
+        return inventoryInteractor.move(id, request.get("playerCharacterId"), request.get("partyId"),
+                quantity == null ? null : Math.toIntExact(quantity));
     }
 
     @DeleteMapping("/{id}")

@@ -25,6 +25,11 @@ public class Campaign implements NoteOwner {
     @Column(name = "note_id")
     private Long noteId;
 
+    // Current time of day in this world; NPCs show the place of their daily routine for it.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "time_of_day", nullable = false, length = 10)
+    private TimeOfDay timeOfDay = TimeOfDay.MORNING;
+
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
     @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
     @Setter(AccessLevel.NONE)

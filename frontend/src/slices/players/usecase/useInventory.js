@@ -44,7 +44,14 @@ export function useInventory(holder) {
             }));
         },
         setQuantity: (entry, quantity) => run(() => changeInventoryQuantity(entry.id, Math.max(0, quantity))),
-        give: (entry, target) => run(() => moveInventoryItem(entry.id, target)),
+        /** quantity: part of the stack; null gives the whole stack. */
+        give: (entry, target, quantity = null) => run(() => moveInventoryItem(entry.id, target, quantity)),
+        /** chosen: [{ itemId, quantity }] of the item picker. One request per item: the backend adds up equal items. */
+        addChosen: (chosen) => run(async () => {
+            for (const { itemId, quantity } of chosen) {
+                await addInventoryItem({ ...JSON.parse(holderKey), itemId, customName: null, quantity, note: null });
+            }
+        }),
         remove: (entry) => run(() => deleteInventoryItem(entry.id)),
         reload: load,
     };

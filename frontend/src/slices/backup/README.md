@@ -1,0 +1,58 @@
+# Sicherung (Export und Import)
+
+Verwandte Dokumente: [API](../../../../docs/API.md) (Abschnitt "Sicherung"), [Architektur](../../../../ARCHITEKTUR.md) (Abschnitt "Sicherung").
+
+## Zweck
+
+Der Benutzer lädt alle eigenen Daten als ZIP herunter und liest sie bei Bedarf in ein neues Konto ein. Das dient als Backup und für den Umzug auf einen anderen Server.
+
+## User Stories
+
+| ID | User Story | Status |
+|---|---|---|
+| BACKUP-1 | Als Spielleiter möchte ich alle meine Daten als eine Datei herunterladen, damit ich ein Backup habe. | umgesetzt |
+| BACKUP-2 | Als Spielleiter möchte ich meine Notizen in der Sicherung ohne die Anwendung lesen können, damit sie auch ohne Server nützlich bleiben. | umgesetzt |
+| BACKUP-3 | Als Spielleiter möchte ich eine Sicherung in ein neues Konto einlesen, damit ich nach einem Verlust oder Umzug weiterarbeiten kann. | umgesetzt |
+| BACKUP-4 | Als Betreiber möchte ich, dass ein neues Konto die Daten eines Template-Kontos erhält, damit neue Spielleiter mit Beispielwelten starten. | umgesetzt |
+
+## Bedienung (Zahnrad, Eintrag "Sicherung")
+
+- "Sicherung herunterladen": ZIP `realmquill-sicherung-<Datum>.zip`.
+- "Sicherung einlesen …": Datei wählen, Rückfrage, dann Import. Nur in einem Konto ohne Welten (sonst gesperrt; das Backend antwortet mit 409). Danach lädt die Seite die Welten neu.
+- Die Meldung zeigt die Zahl der Einträge und Bilder. Fehlte ein Pflichtverweis oder ein Bild, nennt sie die übersprungenen Einträge.
+
+## Inhalt
+
+- Alle Tabellen mit Benutzerdaten: Notizen (mit Ordnern und Links), Welten, Orte, Fraktionen, Clans, NPCs, Shops, Quests, Begegnungen, Karten (Marker, Gebiete, Bilder), Spielercharaktere, Partys, Inventar, Ruf mit Verlauf, Spiel-Log, Grafik-Positionen, Raster-Anordnung, eigene Themes, Filtergruppen.
+- Nicht enthalten: Chat-Sitzungen (live, mit Codes anderer Personen) und der Papierkorb der Notizen.
+- Gemeinsame Listen (Namen, Rassen, Klassen, Items, Monster, Shop-Typen, Rollen) sind nicht Teil der Sicherung. Die Verweise darauf behalten ihren Wert. Auf einem anderen Server müssen diese Listen gleich sein.
+- Startdaten eines neuen Kontos (Kategorie, Ordner und Notizen gleichen Namens, Raster, Themes) werden überschrieben, nicht verdoppelt. Startnotizen mit anderem Namen bleiben zusätzlich bestehen.
+
+## Template-Konto
+
+- Property `app.registration.template-user` (Umgebungsvariable `TEMPLATE_USER`). Leer = aus.
+- `TemplateAccountCopy` exportiert das Template-Konto und importiert es in das neue Konto. Kein Ergebnis, wenn kein Template konfiguriert ist, das Template fehlt oder das Template das neue Konto selbst ist.
+- `TemplateAccountInitializer` (ein `NewUserInitializer`) startet die Kopie erst nach dem Commit der Registrierung, in einer eigenen Transaktion. Grund: Eine gescheiterte Kopie darf die Registrierung nicht rückgängig machen.
+- Die Startnotizen des neuen Kontos entstehen vorher. Gleichnamige Startdaten überschreibt der Import, sie entstehen nicht doppelt (siehe "Inhalt").
+- Betrieb: [deploy/README.md](../../../../deploy/README.md), Abschnitt "Template-Konto".
+
+## Aufbau im Frontend
+
+| Datei | Schicht | Aufgabe |
+|---|---|---|
+| `framework/api/backupGateway.js` | Framework | `/api/backup/export`, `/api/backup/import` |
+| `usecase/backupResult.js` | Use Case | Dateiname, Text der Import-Meldung (rein) |
+| `usecase/useBackup.js` | Use Case | Export und Import mit Status |
+| `ui/BackupPanel.jsx`, `ui/BackupPanel.css` | UI | Dialog im Einstellungsmenü |
+
+Der Eintrag steht in `comproot/App.jsx` (`SETTINGS_PANELS`).
+
+## Backend
+
+Slice `backup`: `BackupTables` (Tabellenbeschreibung), `BackupSchemaCheck`, `BackupExportInteractor`, `BackupImportInteractor`, `NotesMarkdown`, `JdbcBackupStore`, `ZipBackupCodec`, `BackupController`, `TemplateAccountCopy`, `TemplateAccountInitializer`. Tests: `BackupImportInteractorTest`, `BackupExportInteractorTest`, `BackupSchemaTest`, `NotesMarkdownTest`, `ZipBackupCodecTest`, `TemplateAccountCopyTest`.
+
+## Offene Punkte
+
+- Links in Notiztexten mit Ids (z. B. `/npc/5`) zeigen nach einem Import auf alte Ids. Wiki-Links mit Titel (`[[Titel]]`) funktionieren weiter.
+- Liegen die Bilder im Dateispeicher und scheitert der Import, bleiben die schon kopierten Bilddateien ungenutzt liegen.
+- Upload-Grenze: `UPLOAD_MAX_FILE_SIZE` (Standard 10 MB). Grössere Sicherungen mit vielen Bildern brauchen einen höheren Wert auf dem Server.

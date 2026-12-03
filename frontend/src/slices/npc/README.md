@@ -106,6 +106,8 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
 | NPC-12 | Als Spielleiter möchte ich das Bild des NPC vergrössert sehen, damit ich es den Spielern zeigen kann. | umgesetzt |
 | NPC-13 | Als Spielleiter möchte ich ein Bild für den NPC hochladen, damit jeder NPC ein eigenes Bild hat. | offen |
 | NPC-21 | Als Spielleiter möchte ich den Stammbaum des NPC sehen und per Klick zu einem Verwandten wechseln, damit ich Familien im Spiel nutzen kann. | umgesetzt |
+| NPC-22 | Als Spielleiter möchte ich für Morgen, Mittag, Abend und Nacht festlegen, wo der NPC ist, damit ich weiss, wo die Spieler ihn zur aktuellen Tageszeit finden. | umgesetzt |
+| NPC-23 | Als Spielleiter möchte ich einen Wohnort des NPC getrennt vom Aufenthaltsort führen, optional mit einem Marker auf der Karte, damit ich weiss, wo er wohnt. | umgesetzt |
 
 ### Bedienung
 
@@ -117,6 +119,8 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
   - Shop wählen. Das Kontrollkästchen "nur Shops am Aufenthaltsort" schränkt die Liste ein.
   - Rolle im Shop: "keine Rolle", "Mitarbeiter" oder "Kunde", danach die Position.
   - Ein Link "Zum Shop ..." öffnet `/shops/{shopId}`.
+- Wohnort (unter Ort und Arbeitsplatz): "Wohnort ändern" öffnet Ort und Marker. Die Marker-Liste zeigt die Marker der Karte des gewählten Orts. Ein neuer Ort setzt den Marker zurück. "— ohne Wohnort —" entfernt beides.
+- Tagesablauf (unten links): je Tageszeit ein Ort (Auswahl, speichert sofort) und eine Position (Freitext bis 100 Zeichen, speichert beim Verlassen des Felds oder mit Enter). Kein Ort und keine Position löscht den Eintrag. Die aktuelle Tageszeit der Welt des NPCs ist mit "(jetzt)" markiert.
 - Kampfwerte (Mitte): Klasse, Subklasse, Stufe, Rüstungsklasse als Einzelwerte. Die Schaltfläche "Attributwerte ändern" öffnet ein Formular für die sechs Werte (1 bis 30, mit Prüfung).
 - Optik (Mitte rechts): Kleidungsqualität, Oberteil, Beinkleid, Schmuck, Haarstil, Haarfarbe, Bartstil (nur bei männlichen NPCs).
 - Stammbaum (über den Notizen): Verwandte aus `GET /api/family-trees/{npcId}` mit Alter. Das Diagramm kommt aus dem Slice `generator` (`FamilyTreeDiagram`). Ein Klick auf einen Verwandten öffnet dessen NPC-Seite. Ohne Verwandte erscheint ein Hinweis auf den Generator.
@@ -139,6 +143,8 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
 | `ui/detail/EditableField.jsx` | UI | Ein Wert mit Anzeige und Bearbeitung |
 | `ui/detail/NpcBasicsForm.jsx` | UI | Alter, Symbol, Clan, Clan-Position |
 | `ui/detail/NpcPlaceForm.jsx` | UI | Aufenthaltsort und Arbeitsplatz |
+| `ui/detail/NpcHomeForm.jsx` | UI | Wohnort mit optionalem Marker der Wohnort-Karte |
+| `ui/detail/NpcDayRoutine.jsx`, `usecase/useNpcDayRoutine.js` | UI, Use Case | Tagesablauf (Ort und Position je Tageszeit) |
 | `ui/detail/NpcStatsEditor.jsx` | UI | Kampfwerte und Attributwerte |
 | `ui/detail/NpcStatsGrid.jsx` | UI | Anzeige der Attributwerte mit Modifikator (auch von `players` verwendet) |
 | `ui/detail/NpcPicture.jsx` | UI | Bild mit Zoom (`core/ui/image/ImageWithZoom`) |
@@ -221,12 +227,14 @@ Das Formular legt einen NPC von Hand an. Der Spielleiter wählt Werte aus Listen
 - Freier Text in einem Vorlagenfeld legt beim Speichern einen neuen Vorlageneintrag an.
 - Nach dem Speichern: Meldung "NPC erfolgreich erstellt!". Das Formular wird geleert. Die Attributwerte bleiben, AC wird auf 10 gesetzt.
 - Vorschau rechts: Steckbrief (`NpcSummaryCard`) mit Platzhalterbild. Die Schaltflächen "Upload" und "Remove" sind deaktiviert.
+- Aufruf aus einem Shop (`/npc/create?locationId=&shopTypeId=&shopId=&role=Employee|Customer`): Ort, Shoptyp, Shop und Rolle sind vorausgefüllt. Sie bleiben auch nach dem Speichern für den nächsten NPC. Der Link "← Zurück zum Shop" führt zur Shop-Seite. Aufbau der Adresse: `usecase/npcCreatePrefill.js`.
 
 ### Aufbau im Frontend
 
 | Datei | Schicht | Aufgabe |
 |---|---|---|
 | `ui/create/NpcCreatePage.jsx` | UI | Seite mit Formular und Vorschau |
+| `usecase/npcCreatePrefill.js` | UseCase | Adresse der Anlage-Seite mit Arbeitsplatz und Vorbelegung daraus (rein) |
 | `ui/create/CreateOptions.jsx` | UI | Drei Spalten des Formulars |
 | `ui/create/FormRow.jsx` | UI | Zeile mit Textfeld und "Preset", Zeile mit Auswahlfeld |
 | `ui/create/PresetModal.jsx` | UI | Fenster mit Vorlagen-Tabelle und Suche |

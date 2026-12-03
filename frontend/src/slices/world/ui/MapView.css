@@ -78,28 +78,45 @@
     transform-origin: 50% 50%;
 }
 
+.map-pin__icon {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* --map-icon-scale: size chosen in the map toolbar (MapView sets it on .map-view). */
 .map-pin img {
     display: block;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
+    width: calc(28px * var(--map-icon-scale, 1));
+    height: calc(28px * var(--map-icon-scale, 1));
+    object-fit: contain;
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
 
-/* Buildings are round tokens with a picture: a little larger than the NPC symbols. */
+/* Buildings and special symbols are round tokens: a little larger than the NPC symbols. */
 .map-pin img.map-pin__building {
-    width: 36px;
-    height: 36px;
+    width: calc(36px * var(--map-icon-scale, 1));
+    height: calc(36px * var(--map-icon-scale, 1));
     border-radius: 50%;
+    object-fit: cover;
 }
 
 .map-pin__dot {
     display: block;
-    width: 14px;
-    height: 14px;
+    width: calc(14px * var(--map-icon-scale, 1));
+    height: calc(14px * var(--map-icon-scale, 1));
     border-radius: 50%;
-    background: var(--rq-accent-color);
+    background: var(--pin-color, var(--rq-accent-color));
     border: 2px solid var(--rq-accent-text-color);
+}
+
+/* Color of a marker around an image: an outline that follows the shape of the image (also non-round symbols). */
+.map-pin__icon.is-colored img {
+    filter: drop-shadow(0 0 1.5px var(--pin-color)) drop-shadow(0 0 1.5px var(--pin-color)) drop-shadow(0 0 1px var(--pin-color));
+}
+
+.map-pin__dot.is-colored {
+    border-color: #ffffff;
 }
 
 .map-pin__label {
@@ -604,4 +621,178 @@
 
 .map-note-source label.is-disabled {
     color: var(--rq-text-muted-color);
+}
+
+/* Color choice of the marker form: round fields, the chosen one with a ring. */
+.map-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.map-colors button {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--rq-border-color);
+}
+
+.map-colors button.is-selected {
+    outline: 3px solid var(--rq-accent-color);
+    outline-offset: 2px;
+}
+
+.map-colors__none {
+    background: transparent;
+    color: var(--rq-text-muted-color);
+    font-size: 0.85rem;
+    line-height: 1;
+}
+
+.map-marker-list__color {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+.map-marker-details__icon .map-pin__icon img,
+.map-marker-details__icon img {
+    width: 36px;
+    height: 36px;
+}
+
+/* Navigation between maps (place, world, shop interior) and floors of an interior. */
+.map-toolbar__title {
+    align-self: center;
+    padding: 0 4px;
+}
+
+.map-floors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0;
+}
+
+.map-floors .is-selected {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
+}
+
+/* Zones: SVG over the image; no pointer events, a click finds the zone by geometry (see MapView). */
+.map-zones {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.map-zones polygon {
+    fill: var(--zone-color);
+    stroke: var(--zone-color);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.map-zones polygon.is-selected {
+    stroke-width: 4;
+    stroke-dasharray: 8 4;
+}
+
+.map-zones__draft {
+    fill: none;
+    stroke: var(--rq-accent-color);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+}
+
+.map-zone-label {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.map-zone-label > span {
+    position: absolute;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 2px #000;
+}
+
+.map-view--no-labels .map-zone-label {
+    display: none;
+}
+
+.map-zone-corner {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--rq-accent-color);
+    border: 1px solid #fff;
+    pointer-events: none;
+}
+
+.map-zone-form input[type="range"] {
+    width: 100%;
+}
+
+.map-zone-list__swatch {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 6px;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+/* Filter groups: choice and editor in the list of the large map. */
+.map-filter__groups {
+    display: flex;
+    gap: 4px;
+}
+
+.map-filter__groups select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.map-filter-group-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--rq-border-color);
+    border-radius: 6px;
+}
+
+.map-filter-group-editor__symbols {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 2px 8px;
+    max-height: 14rem;
+    overflow-y: auto;
+}
+
+.map-filter-group-editor__symbols label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+}
+
+.map-filter-group-editor__symbols img {
+    width: 1.2rem;
+    height: 1.2rem;
 }

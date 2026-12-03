@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { MIN_ZOOM, toShare } from '../usecase/mapGeometry.js';
 import { useMapView } from '../usecase/useMapView.js';
-import { FLAG_KIND, flagIcon, flagKind, flagLabel, linkText, noteExcerpt } from '../adapter/mapMarkerView.js';
+import { DEFAULT_ICON_SCALE, flagLabel, linkText, markerColor, noteExcerpt } from '../adapter/mapMarkerView.js';
+import { zoneAt, zoneCenter, zonePointsAttribute } from '../adapter/mapZoneView.js';
+import MarkerIcon from './MarkerIcon.jsx';
 import './MapView.css';
 
 // A click that moves the mouse less than this is a click, not a pan or a drag.
@@ -10,17 +12,11 @@ const CLICK_TOLERANCE_PX = 4;
 const PREVIEW_WIDTH_PX = 260;
 const PREVIEW_GAP_PX = 14;
 
-function MarkerIcon({ flag }) {
-    const icon = flagIcon(flag);
-    if (!icon) return <span className="map-pin__dot" />;
-    return <img src={icon} alt="" draggable={false} className={flagKind(flag) === FLAG_KIND.BUILDING ? 'map-pin__building' : undefined} />;
-}
-
 /**
  * Marker: the centre of the icon lies exactly on the position, the name hangs below it outside the layout.
  * So neither the zoom nor a shown or hidden name moves the icon away from its place on the map.
  */
-function MarkerPin({ marker, position, zoom, selected, movable, stageRef, onSelect, onDrag, onDrop, onHover }) {
+function MarkerPin({ marker, position, zoom, selected, movable, stageRef, onSelect, onOpen, onDrag, onDrop, onHover }) {
     const drag = useRef(null);
     // The browser sends a click after a drag; it must not select the marker again (that ends the editing).
     const justDragged = useRef(false);
@@ -65,9 +61,13 @@ function MarkerPin({ marker, position, zoom, selected, movable, stageRef, onSele
                 }
                 onSelect(marker);
             }}
+            onDoubleClick={(event) => {
+                event.stopPropagation();
+                onOpen?.(marker);
+            }}
         >
             <span className="map-pin__body" style={{ transform: `translate(-50%, -50%) scale(${1 / zoom})` }}>
-                <MarkerIcon flag={marker.flag} />
+                <MarkerIcon marker={marker} />
                 <span className="map-pin__label">{marker.label}</span>
             </span>
         </button>
@@ -82,7 +82,7 @@ function MarkerPreview({ hover }) {
     return (
         <div className={`map-preview${toLeft ? ' map-preview--left' : ''}`} style={{ left, top, width: PREVIEW_WIDTH_PX }} role="tooltip">
             <div className="map-preview__head">
-                <MarkerIcon flag={marker.flag} />
+                <MarkerIcon marker={marker} />
                 <div>
                     <strong>{marker.label}</strong>
                     <small>{flagLabel(marker.flag)}</small>
@@ -94,13 +94,50 @@ function MarkerPreview({ hover }) {
     );
 }
 
+const NO_ZONES = [];
+
+/**
+ * Zones as SVG over the image (unit square, stretched to the image), their names in the middle, and the zone that
+ * is being drawn (dashed line with its corners).
+ */
+function ZoneLayer({ zones, selectedZoneId, zoneDraft, zoom }) {
+    const counterZoom = { transform: `translate(-50%, -50%) scale(${1 / zoom})` };
+    return (
+        <>
+            <svg className="map-zones" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+                {zones.map((zone) => (
+                    <polygon key={zone.id} points={zonePointsAttribute(zone.points)}
+                             className={zone.id === selectedZoneId ? 'is-selected' : ''}
+                             style={{ '--zone-color': markerColor(zone.color) ?? 'var(--rq-accent-color)', fillOpacity: zone.opacity }} />
+                ))}
+                {zoneDraft?.length > 1 && <polyline className="map-zones__draft" points={zonePointsAttribute(zoneDraft)} />}
+            </svg>
+            {zones.map((zone) => {
+                const center = zoneCenter(zone.points);
+                return (
+                    <span key={zone.id} className="map-zone-label" style={{ left: `${center.x * 100}%`, top: `${center.y * 100}%` }}>
+                        <span style={counterZoom}>{zone.name}</span>
+                    </span>
+                );
+            })}
+            {zoneDraft?.map((point, index) => (
+                // Corners have no id; their order is their identity.
+                <span key={index} className="map-zone-corner"
+                      style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%`, ...counterZoom }} />
+            ))}
+        </>
+    );
+}
+
 /**
  * Map with markers. Ctrl + wheel or the buttons zoom, dragging moves a zoomed map. In placing mode a click
  * sets a new marker; the movable marker can be dragged to a new place. Hovering a marker shows a preview.
+ * A double click on a marker calls onOpen (for example: open the map of the linked place).
  */
 export default function MapView({
     src, alt, markers, selectedId = null, placing = false, movableId = null, compact = false, showLabels = true,
-    onPlace, onSelect, onMove,
+    iconScale = DEFAULT_ICON_SCALE, zones = NO_ZONES, showZones = true, selectedZoneId = null, zoneDraft = null,
+    onPlace, onSelect, onMove, onOpen, onSelectZone,
 }) {
     const map = useMapView(src);
     const stageRef = useRef(null);
@@ -140,17 +177,23 @@ export default function MapView({
     const pointerUp = (event) => {
         const click = pan.current && !pan.current.moved;
         pan.current = null;
-        if (click && placing && stageRef.current) {
-            const share = toShare(event.clientX, event.clientY, stageRef.current.getBoundingClientRect());
-            if (share) onPlace?.(share);
+        if (!click || !stageRef.current) return;
+        const share = toShare(event.clientX, event.clientY, stageRef.current.getBoundingClientRect());
+        if (!share) return;
+        if (placing) {
+            onPlace?.(share);
+            return;
         }
+        // Zones take no pointer events (dragging over a zone must pan the map); a click finds the zone by geometry.
+        const zone = showZones && onSelectZone ? zoneAt(zones, share) : null;
+        if (zone) onSelectZone(zone);
     };
 
     const cursor = placing ? 'crosshair' : map.view.zoom > MIN_ZOOM ? 'grab' : 'default';
     const classes = ['map-view', compact ? 'map-view--compact' : '', showLabels ? '' : 'map-view--no-labels'].filter(Boolean).join(' ');
 
     return (
-        <div className={classes}>
+        <div className={classes} style={{ '--map-icon-scale': iconScale }}>
             <div
                 ref={map.viewportRef}
                 className="map-view__viewport"
@@ -162,6 +205,10 @@ export default function MapView({
             >
                 <div ref={stageRef} className="map-view__stage" style={map.stageStyle}>
                     <img src={src} alt={alt} className="map-view__image" draggable={false} onLoad={map.onImageLoad} />
+                    {map.ready && (
+                        <ZoneLayer zones={showZones ? zones : NO_ZONES} selectedZoneId={selectedZoneId} zoneDraft={zoneDraft}
+                                   zoom={map.view.zoom} />
+                    )}
                     {map.ready && markers.map((marker) => (
                         <MarkerPin
                             key={marker.id}
@@ -172,6 +219,7 @@ export default function MapView({
                             movable={marker.id === movableId}
                             stageRef={stageRef}
                             onSelect={onSelect}
+                            onOpen={onOpen}
                             onHover={showPreview}
                             onDrag={(moving, share) => share && setDragged({ id: moving.id, ...share })}
                             onDrop={(moving, share) => { setDragged(null); if (share) onMove?.(moving, share); }}

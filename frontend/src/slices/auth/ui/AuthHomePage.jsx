@@ -15,14 +15,16 @@ export default function AuthHomePage() {
 
     return (
         <div className="home-page">
-            <main>
-                <h1>Willkommen</h1>
+            <main className="auth-scope auth-card">
+                <h1>Willkommen bei RealmQuill</h1>
                 <p>Bitte melde dich an.</p>
 
-                <button type="button" className="login-button" onClick={() => setDialog(DIALOG.LOGIN)}>Zum Login</button>
-                {registrationOpen && (
-                    <button type="button" onClick={() => setDialog(DIALOG.REGISTER)}>Registrieren</button>
-                )}
+                <div className="auth-card__actions">
+                    <button type="button" className="login-button" onClick={() => setDialog(DIALOG.LOGIN)}>Zum Login</button>
+                    {registrationOpen && (
+                        <button type="button" onClick={() => setDialog(DIALOG.REGISTER)}>Registrieren</button>
+                    )}
+                </div>
 
                 {dialog === DIALOG.LOGIN && <LoginBox onClose={close} />}
                 {dialog === DIALOG.REGISTER && <RegisterBox onClose={close} />}

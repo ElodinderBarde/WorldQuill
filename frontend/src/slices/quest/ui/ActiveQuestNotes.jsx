@@ -1,6 +1,5 @@
 import NotesEditor from '@/core/ui/notes/NotesEditor.jsx';
 import { useActiveQuestNotes } from '../usecase/useQuestNotes.js';
-import './ActiveQuestNotes.css';
 
 /** Notes of the active quest (home page). */
 export default function ActiveQuestNotes({ quest, onSaved }) {

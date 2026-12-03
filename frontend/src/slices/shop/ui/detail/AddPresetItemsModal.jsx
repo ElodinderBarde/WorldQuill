@@ -1,6 +1,6 @@
 import Modal from '@/core/ui/modal/Modal.jsx';
-import { useAddPresetItems } from '../../usecase/useAddItems.js';
-import { CLOSE_BUTTON_STYLE, CONTENT_STYLE, OVERLAY_STYLE, WIDE_BUTTON_STYLE } from '../shopModalStyles.js';
+import { useAddPresetItems } from '../../usecase/useAddPresetItems.js';
+import { CLOSE_BUTTON_STYLE, CONTENT_STYLE, OVERLAY_STYLE, WIDE_BUTTON_STYLE } from '@/slices/item/ui/itemModalStyles.js';
 
 const PRESET_CONTENT_STYLE = { ...CONTENT_STYLE, maxWidth: '400px' };
 

@@ -1,8 +1,10 @@
 import { useCallback } from 'react';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
+import { recordCombatEnd } from '@/slices/gamelog/usecase/recordCombatEnd.js';
+import { useWorlds } from '@/slices/world/usecase/worldsContext.js';
 import {
-    EMPTY_COMBAT, endCombat, moveCombatant, nextTurn, previousTurn, startCombat, withInitiative,
-    withMonsterHitPointChange, withMonsters, withoutCombatant, withPlayers, withRolledMonsterInitiative,
+    EMPTY_COMBAT, combatSummary, endCombat, isStarted, moveCombatant, nextTurn, previousTurn, startCombat, withInitiative,
+    withMonsterHitPointChange, withMonsters, withoutCombatant, withPlayers, withRolledMonsterInitiative, withWave,
 } from './combat.js';
 
 const COMBAT_KEY = 'combat.state';
@@ -12,6 +14,7 @@ const COMBAT_KEY = 'combat.state';
  * a page change. Player hit points are not part of it: they stay with the character in the backend.
  */
 export function useCombat() {
+    const { activeWorldId } = useWorlds();
     const [stored, setStored] = usePersistedState(COMBAT_KEY);
     const combat = stored ?? EMPTY_COMBAT;
     const change = useCallback((rule) => setStored((current) => rule(current ?? EMPTY_COMBAT)), [setStored]);
@@ -20,6 +23,7 @@ export function useCombat() {
         combat,
         addPlayers: (characters) => change((current) => withPlayers(current, characters)),
         addMonsters: (group) => change((current) => withMonsters(current, group)),
+        addWave: (wave) => change((current) => withWave(current, wave)),
         setInitiative: (id, initiative) => change((current) => withInitiative(current, id, initiative)),
         rollMonsters: () => change((current) => withRolledMonsterInitiative(current)),
         move: (id, direction) => change((current) => moveCombatant(current, id, direction)),
@@ -29,7 +33,10 @@ export function useCombat() {
         next: () => change(nextTurn),
         previous: () => change(previousTurn),
         end: () => {
-            if (window.confirm('Kampf beenden? Die Monster werden entfernt, die Spieler bleiben.')) change(endCombat);
+            if (!window.confirm('Kampf beenden? Die Monster werden entfernt, die Spieler bleiben.')) return;
+            // Only a started combat is worth an entry; ending an empty preparation is not an event.
+            if (isStarted(combat)) recordCombatEnd(combatSummary(combat), activeWorldId);
+            change(endCombat);
         },
     };
 }

@@ -1,5 +1,66 @@
-/* Colors and background come from body (core/ui/styles/index.css). */
+/* The page background (color and image) comes from the theme (body, core/ui/styles/index.css). */
 .home-page {
     min-height: 100vh;
     padding: 2rem;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/*
+ * Login and registration must be readable with every theme, also with an own theme of bad contrast:
+ * the auth scope sets fixed colors instead of the theme colors. Derived variables of theme.css are
+ * computed on <html>, therefore this scope sets them again (input, button, hover).
+ * The modal of login and registration lies in document.body (portal) and gets the class itself.
+ */
+.auth-scope {
+    --rq-surface-color: #1b1e26;
+    --rq-surface-text-color: #f4f4f5;
+    --rq-text-color: #f4f4f5;
+    --rq-text-muted-color: #c3c6cf;
+    --rq-accent-color: #7c83ff;
+    --rq-accent-text-color: #ffffff;
+    --rq-border-color: #5b6070;
+    --rq-button-bg-color: #2b2f3a;
+    --rq-button-text-color: #f4f4f5;
+    --rq-button-border-color: #5b6070;
+    --rq-button-hover-bg-color: #3a3f6e;
+    --rq-input-bg: #11131a;
+    --rq-input-text-color: #f4f4f5;
+    --rq-input-border-color: #5b6070;
+    color: var(--rq-text-color);
+}
+
+.auth-card {
+    width: min(26rem, 100%);
+    padding: 2rem;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--rq-surface-color) 92%, transparent);
+    border: 1px solid var(--rq-border-color);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+.auth-card h1 {
+    margin-top: 0;
+}
+
+.auth-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+}
+
+.auth-card a {
+    color: var(--rq-accent-color);
+}
+
+.auth-scope button[type="submit"],
+.auth-card .login-button {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
 }

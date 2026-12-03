@@ -1,0 +1,9 @@
+{
+  "page-bg-color": "#3b2f22", "text-color": "#2b2116", "text-muted-color": "#6b5a44",
+  "font-family": "Georgia, 'Palatino Linotype', 'Book Antiqua', serif", "accent-color": "#8b2e16", "color-scheme": "light",
+  "grid-item-bg-color": "#efe2c4", "grid-item-opacity": "0.92", "grid-item-outline-color": "#7a5c37",
+  "grid-item-outline-width": "2px", "grid-item-text-color": "#2b2116",
+  "button-bg-color": "#7a5c37", "button-text-color": "#f7efdc",
+  "surface-color": "#efe2c4", "border-color": "#7a5c37", "input-bg-color": "#f7efdc", "radius": "4px",
+  "stat-mod-zero-color": "#c9b68e"
+}

@@ -1,7 +1,9 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionMemberRole;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ClanRow;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionMemberRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.LocationRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.NpcRow;
@@ -46,6 +48,10 @@ public class WorldTreeInteractor {
     static final String RELIGIONS = "Religionen";
     static final String PARTIES = "Partys";
     static final String MEMBERS = "Mitglieder";
+    static final String REPRESENTATIVES = "Repräsentanten";
+    static final String HISTORICAL_CLANS = "Historische Clans";
+    /** subtype of the groups "Repräsentanten" and "Mitglieder" of a faction (not roles of the core clan). */
+    static final String FACTION_PEOPLE = "FACTION_PEOPLE";
     static final String WITHOUT_PARTY = "Ohne Party";
     static final String BACKSTORY = "Backstory";
     static final String INVENTORY = "Inventar";
@@ -80,7 +86,13 @@ public class WorldTreeInteractor {
     /** All rows of one campaign that the tree needs. */
     record WorldRows(List<FactionRow> factions, List<LocationRow> locations, List<ShopRow> shops,
                      List<ClanRow> clans, List<QuestRow> quests, List<NpcRow> npcs,
-                     List<PartyRow> parties, List<PlayerRow> players) {
+                     List<PartyRow> parties, List<PlayerRow> players, List<FactionMemberRow> factionMembers) {
+
+        WorldRows(List<FactionRow> factions, List<LocationRow> locations, List<ShopRow> shops,
+                  List<ClanRow> clans, List<QuestRow> quests, List<NpcRow> npcs,
+                  List<PartyRow> parties, List<PlayerRow> players) {
+            this(factions, locations, shops, clans, quests, npcs, parties, players, List.of());
+        }
 
         /** Ids of the religious factions: their clans stand under the religion, not under "Clans". */
         Set<Integer> religionIds() {
@@ -99,6 +111,30 @@ public class WorldTreeInteractor {
             }
             return roleGroups(npcs.stream().filter(npc -> Objects.equals(npc.clanId(), faction.coreClanId())).toList());
         }
+
+        /** Roles of the core clan, then "Repräsentanten" and "Mitglieder" of the faction itself. */
+        List<WorldNodeDTO> factionPeople(FactionRow faction) {
+            final List<WorldNodeDTO> groups = new ArrayList<>(coreClanRoles(faction));
+            addGroup(groups, WorldNodeDTO.group(REPRESENTATIVES, WorldNodeType.NPC, FACTION_PEOPLE,
+                    memberNodes(faction, FactionMemberRole.REPRESENTATIVE)));
+            addGroup(groups, WorldNodeDTO.group(MEMBERS, WorldNodeType.NPC, FACTION_PEOPLE,
+                    memberNodes(faction, FactionMemberRole.MEMBER)));
+            return groups;
+        }
+
+        private List<WorldNodeDTO> memberNodes(FactionRow faction, FactionMemberRole role) {
+            final Map<Integer, NpcRow> npcById = npcs.stream().collect(Collectors.toMap(NpcRow::id, Function.identity()));
+            return factionMembers.stream()
+                    .filter(member -> member.factionId() == faction.id() && member.role() == role)
+                    .filter(member -> npcById.containsKey(member.npcId()))
+                    .map(member -> {
+                        final NpcRow npc = npcById.get(member.npcId());
+                        final String name = member.title() == null ? npcName(npc) : npcName(npc) + " (" + member.title() + ")";
+                        return WorldNodeDTO.leaf(WorldNodeType.NPC, npc.id(), name, npc.noteId());
+                    })
+                    .sorted(BY_NAME)
+                    .toList();
+        }
     }
 
     private final CampaignGateway campaignGateway;
@@ -114,7 +150,8 @@ public class WorldTreeInteractor {
         final Campaign campaign = campaignGateway.getById(campaignId);
         return build(campaign, new WorldRows(treeGateway.findFactions(campaignId), treeGateway.findLocations(campaignId),
                 treeGateway.findShops(campaignId), treeGateway.findClans(campaignId), treeGateway.findQuests(campaignId),
-                treeGateway.findNpcs(campaignId), treeGateway.findParties(), treeGateway.findPlayers()));
+                treeGateway.findNpcs(campaignId), treeGateway.findParties(), treeGateway.findPlayers(),
+                treeGateway.findFactionMembers(campaignId)));
     }
 
     WorldNodeDTO build(Campaign campaign, WorldRows rows) {
@@ -155,7 +192,7 @@ public class WorldTreeInteractor {
         final List<WorldNodeDTO> nodes = new ArrayList<>(rows.factions().stream()
                 .filter(faction -> !faction.religious())
                 .map(faction -> {
-                    final List<WorldNodeDTO> children = new ArrayList<>(rows.coreClanRoles(faction));
+                    final List<WorldNodeDTO> children = new ArrayList<>(rows.factionPeople(faction));
                     children.addAll(placeGroups(rows.locations(), location -> Objects.equals(location.factionId(), faction.id()),
                             settlement, null));
                     return new WorldNodeDTO(WorldNodeType.FACTION, faction.id(), faction.name(), faction.noteId(),
@@ -227,7 +264,7 @@ public class WorldTreeInteractor {
         return rows.factions().stream()
                 .filter(FactionRow::religious)
                 .map(religion -> {
-                    final List<WorldNodeDTO> children = new ArrayList<>(rows.coreClanRoles(religion));
+                    final List<WorldNodeDTO> children = new ArrayList<>(rows.factionPeople(religion));
                     addGroup(children, WorldNodeDTO.group(CLANS, WorldNodeType.CLAN, clanNodes(rows.clans().stream()
                             .filter(clan -> !coreClanIds.contains(clan.id()))
                             .filter(clan -> Objects.equals(clan.factionId(), religion.id())).toList(), rows.npcs())));
@@ -286,11 +323,13 @@ public class WorldTreeInteractor {
         final Map<Integer, List<NpcRow>> membersByClan = npcs.stream()
                 .filter(npc -> npc.clanId() != null)
                 .collect(Collectors.groupingBy(NpcRow::clanId));
-        return clans.stream()
-                .map(clan -> WorldNodeDTO.entity(WorldNodeType.CLAN, clan.id(), clan.name(), clan.noteId(),
-                        roleGroups(membersByClan.getOrDefault(clan.id(), List.of()))))
-                .sorted(BY_NAME)
-                .toList();
+        final Function<ClanRow, WorldNodeDTO> clanNode = clan -> WorldNodeDTO.entity(WorldNodeType.CLAN, clan.id(),
+                clan.name(), clan.noteId(), roleGroups(membersByClan.getOrDefault(clan.id(), List.of())));
+        final List<WorldNodeDTO> nodes = new ArrayList<>(clans.stream()
+                .filter(clan -> !clan.historical()).map(clanNode).sorted(BY_NAME).toList());
+        addGroup(nodes, WorldNodeDTO.group(HISTORICAL_CLANS, WorldNodeType.CLAN,
+                clans.stream().filter(ClanRow::historical).map(clanNode).sorted(BY_NAME).toList()));
+        return nodes;
     }
 
     private static List<WorldNodeDTO> roleGroups(List<NpcRow> members) {

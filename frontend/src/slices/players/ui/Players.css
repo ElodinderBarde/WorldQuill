@@ -38,6 +38,29 @@
     overflow: hidden;
 }
 
+.players-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.players-filter input[type='search'] {
+    flex: 1 1 12rem;
+    width: auto;
+}
+
+.players-filter select {
+    width: auto;
+}
+
+.players-filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
 .players-characters__list {
     flex: 1;
     min-height: 0;
@@ -309,7 +332,49 @@
 
 .party-card__members {
     margin: 0;
+    padding: 0;
     font-size: 13px;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.party-card__member {
+    padding: 1px 8px;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+/* Drop targets show themselves only while an inventory entry is dragged. */
+.is-inventory-drop-target {
+    outline: 2px dashed var(--rq-accent-color);
+    outline-offset: 2px;
+}
+
+.inventory-panel__list li[draggable="true"] {
+    cursor: grab;
+}
+
+.give-quantity {
+    display: grid;
+    gap: 10px;
+    min-width: 260px;
+}
+
+.give-quantity h3 {
+    margin: 0;
+}
+
+.give-quantity label {
+    display: grid;
+    gap: 4px;
+}
+
+.give-quantity__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
 }
 
 .party-card__actions {

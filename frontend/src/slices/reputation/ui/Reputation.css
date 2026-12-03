@@ -256,8 +256,26 @@
 .relation-graph__edge--member { stroke-dasharray: 6 5; }
 
 .relation-graph__node {
-    cursor: pointer;
+    cursor: grab;
+    /* Lets a finger drag the node instead of scrolling the page. */
+    touch-action: none;
     transition: opacity 0.15s;
+}
+
+.relation-graph__node:active {
+    cursor: grabbing;
+}
+
+.relation-graph__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    font-size: 13px;
+}
+
+.relation-graph__error {
+    color: var(--rq-danger-color);
 }
 
 .relation-graph__node circle,

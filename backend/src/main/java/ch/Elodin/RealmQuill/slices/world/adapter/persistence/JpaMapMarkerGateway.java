@@ -4,6 +4,7 @@ import ch.Elodin.RealmQuill.core.adapter.persistence.JpaEntityGateway;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.world.framework.persistence.MapMarkerRepository;
 import ch.Elodin.RealmQuill.slices.world.usecase.MapMarkerGateway;
+import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
 
 import org.springframework.stereotype.Component;
 
@@ -20,7 +21,11 @@ public class JpaMapMarkerGateway extends JpaEntityGateway<MapMarker, Integer> im
     }
 
     @Override
-    public List<MapMarker> findByLocationId(int locationId) {
-        return repository.findByLocation_IdOrderByIdAsc(locationId);
+    public List<MapMarker> findOn(MapScope scope) {
+        return switch (scope) {
+            case MapScope.Place place -> repository.findByLocation_IdOrderByIdAsc(place.locationId());
+            case MapScope.World world -> repository.findByCampaign_IdOrderByIdAsc(world.campaignId());
+            case MapScope.Floor floor -> repository.findByImageIdOrderByIdAsc(floor.imageId());
+        };
     }
 }

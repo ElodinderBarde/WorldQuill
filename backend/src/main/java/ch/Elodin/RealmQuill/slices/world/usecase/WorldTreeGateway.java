@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.EnumRegierungsform;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionMemberRole;
 
 import java.util.List;
 
@@ -46,7 +47,16 @@ public interface WorldTreeGateway {
     record ShopRow(int id, String name, Long noteId, Integer locationId, String shopType) {
     }
 
-    record ClanRow(int id, String name, Long noteId, Integer locationId, Integer factionId) {
+    /** historical: the clan no longer exists; the tree shows it in "Historische Clans". */
+    record ClanRow(int id, String name, Long noteId, Integer locationId, Integer factionId, boolean historical) {
+
+        public ClanRow(int id, String name, Long noteId, Integer locationId, Integer factionId) {
+            this(id, name, noteId, locationId, factionId, false);
+        }
+    }
+
+    /** Representative or member of a faction (NPC, independent of the clan); title null = none. */
+    record FactionMemberRow(int factionId, int npcId, FactionMemberRole role, String title) {
     }
 
     /** previousQuestId: quest before this one in a quest line (null = first or alone). */
@@ -70,6 +80,8 @@ public interface WorldTreeGateway {
     List<QuestRow> findQuests(int campaignId);
 
     List<NpcRow> findNpcs(int campaignId);
+
+    List<FactionMemberRow> findFactionMembers(int campaignId);
 
     List<PartyRow> findParties();
 

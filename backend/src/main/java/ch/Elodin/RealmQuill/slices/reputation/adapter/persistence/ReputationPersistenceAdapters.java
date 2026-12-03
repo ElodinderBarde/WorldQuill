@@ -2,13 +2,16 @@ package ch.Elodin.RealmQuill.slices.reputation.adapter.persistence;
 
 import ch.Elodin.RealmQuill.core.adapter.persistence.JpaEntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+import ch.Elodin.RealmQuill.slices.reputation.entity.RelationGraphPosition;
 import ch.Elodin.RealmQuill.slices.reputation.entity.Reputation;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationConflict;
 import ch.Elodin.RealmQuill.slices.reputation.entity.ReputationEvent;
+import ch.Elodin.RealmQuill.slices.reputation.framework.persistence.RelationGraphPositionRepository;
 import ch.Elodin.RealmQuill.slices.reputation.framework.persistence.ReputationConflictRepository;
 import ch.Elodin.RealmQuill.slices.reputation.framework.persistence.ReputationEventRepository;
 import ch.Elodin.RealmQuill.slices.reputation.framework.persistence.ReputationRepository;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ClanRelationGateway;
+import ch.Elodin.RealmQuill.slices.reputation.usecase.RelationGraphPositionGateway;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationEventGateway;
 import ch.Elodin.RealmQuill.slices.reputation.usecase.ReputationGateway;
 
@@ -81,6 +84,32 @@ public class ReputationPersistenceAdapters {
                 repository.deleteAll(relations);
             }
         };
+    }
+
+    @Bean
+    public RelationGraphPositionGateway relationGraphPositionGateway(RelationGraphPositionRepository repository) {
+        return new JpaRelationGraphPositionGateway(repository);
+    }
+
+    static final class JpaRelationGraphPositionGateway extends JpaEntityGateway<RelationGraphPosition, Integer>
+            implements RelationGraphPositionGateway {
+
+        private final RelationGraphPositionRepository repository;
+
+        JpaRelationGraphPositionGateway(RelationGraphPositionRepository repository) {
+            super(repository, RelationGraphPosition.class);
+            this.repository = repository;
+        }
+
+        @Override
+        public Optional<RelationGraphPosition> findByClan(int clanId) {
+            return repository.findByClanId(clanId);
+        }
+
+        @Override
+        public Optional<RelationGraphPosition> findByFaction(int factionId) {
+            return repository.findByFactionId(factionId);
+        }
     }
 
     static final class JpaReputationGateway extends JpaEntityGateway<Reputation, Integer> implements ReputationGateway {

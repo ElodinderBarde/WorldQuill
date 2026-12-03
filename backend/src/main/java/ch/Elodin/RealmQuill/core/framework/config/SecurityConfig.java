@@ -31,6 +31,8 @@ public class SecurityConfig {
             "/api/auth/**",
             // Chat of the players: no user account, access with the token of the chat room.
             "/api/chat/public/**",
+            // Standard themes: the login page needs them, and CSS url(...) sends no token for the background.
+            "/api/themes/standard/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",

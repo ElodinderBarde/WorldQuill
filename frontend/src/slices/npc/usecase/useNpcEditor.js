@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
 import {
-    getNpcById, getSubclassesByClassId, updateNpcAttribute, updateNpcBasics, updateNpcPlace, updateNpcStats,
+    getNpcById, getSubclassesByClassId, updateNpcAttribute, updateNpcBasics, updateNpcHome, updateNpcPlace, updateNpcStats,
 } from '../framework/api/npcGateway.js';
 import { createPresetEntry, getPresetEntries } from '../framework/api/npcLookupGateway.js';
 import { PRESET_FIELDS } from '../adapter/presetFieldConfig.js';
@@ -98,8 +98,12 @@ export function useNpcEditor(npcId) {
 
     const savePlace = useCallback((draft) => run(() => updateNpcPlace(npc.npcId, toPlaceRequest(draft))), [npc, run]);
 
+    /** Home and optionally a marker on its map; null location removes both. */
+    const saveHome = useCallback((locationId, markerId) =>
+        run(() => updateNpcHome(npc.npcId, { locationId, markerId: locationId == null ? null : markerId })), [npc, run]);
+
     return {
         npc, loading, status, suggestions, subclasses,
-        loadSuggestions, saveText, saveChoice, saveBasics, saveStats, savePlace,
+        loadSuggestions, saveText, saveChoice, saveBasics, saveStats, savePlace, saveHome,
     };
 }

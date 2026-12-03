@@ -1,0 +1,56 @@
+.panel-tabs-menu {
+    position: relative;
+}
+
+.panel-tabs-menu__list {
+    position: absolute;
+    right: 0;
+    z-index: 1000;
+    min-width: 200px;
+    max-height: 70vh;
+    overflow-y: auto;
+    margin: 4px 0 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.panel-tabs-menu__list button {
+    width: 100%;
+    text-align: left;
+}
+
+.panel-tabs-menu__list button[aria-checked="true"] {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+}
+
+.panel-tabs-menu__empty {
+    padding: 4px 8px;
+}
+
+/*
+ * Tab mode: GridStack places the items absolutely. Only the chosen panel stays, in the normal flow and with the
+ * visible height, so the page has no empty space where the hidden panels were.
+ */
+.grid-stack.is-panel-tabs {
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.grid-stack.is-panel-tabs > .grid-stack-item {
+    display: none;
+}
+
+.grid-stack.is-panel-tabs > .grid-stack-item.is-active-panel {
+    display: block;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    height: calc(100vh - 140px) !important;
+    transform: none !important;
+}

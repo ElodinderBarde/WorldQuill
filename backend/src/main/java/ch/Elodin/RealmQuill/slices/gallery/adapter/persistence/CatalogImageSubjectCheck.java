@@ -8,6 +8,7 @@ import ch.Elodin.RealmQuill.slices.gallery.usecase.ImageSubjectCheck;
 import ch.Elodin.RealmQuill.slices.monster.entity.Monster;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.sourceaccess.usecase.SourceAccessInteractor;
+import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 
 /**
@@ -36,6 +37,7 @@ public class CatalogImageSubjectCheck implements ImageSubjectCheck {
             case SHOP_INTERIOR -> catalog.<Shop, Integer>gatewayFor(Shop.class).getById(subjectId);
             case CLAN_CREST -> catalog.<Clan, Integer>gatewayFor(Clan.class).getById(subjectId);
             case LOCATION_MAP -> catalog.<Location, Integer>gatewayFor(Location.class).getById(subjectId);
+            case WORLD_MAP -> catalog.<Campaign, Integer>gatewayFor(Campaign.class).getById(subjectId);
         }
     }
 }

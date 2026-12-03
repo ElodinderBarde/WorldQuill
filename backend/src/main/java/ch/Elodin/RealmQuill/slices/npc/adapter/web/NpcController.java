@@ -11,7 +11,9 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.NpcWriteInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcAttributeRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcBasicsRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcHomeRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcPlaceRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWorkplaceRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcReadDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
@@ -140,6 +142,20 @@ public class NpcController {
     @PutMapping("/{id}/place")
     public NpcReadDTO updatePlace(@PathVariable int id, @RequestBody NpcPlaceRequest request) {
         npcEditInteractor.updatePlace(id, request);
+        return getNpcById(id);
+    }
+
+    /** Home: {"locationId", "markerId"}; the marker must be on the map of the home. */
+    @PutMapping("/{id}/home")
+    public NpcReadDTO updateHome(@PathVariable int id, @RequestBody NpcHomeRequest request) {
+        npcEditInteractor.updateHome(id, request);
+        return getNpcById(id);
+    }
+
+    /** Workplace only (from the shop page): shop with employee or customer role; all null removes it. */
+    @PutMapping("/{id}/workplace")
+    public NpcReadDTO updateWorkplace(@PathVariable int id, @RequestBody NpcWorkplaceRequest request) {
+        npcEditInteractor.updateWorkplace(id, request);
         return getNpcById(id);
     }
 

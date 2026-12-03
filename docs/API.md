@@ -18,6 +18,29 @@ Die Pfade unter `/api/auth/**` sind unveraendert.
 10. Notizen: Jede Unterressource `/notes` nimmt mit `PUT` den Body `{"notes": "..."}` an (`NotesUpdateDTO` im Kern).
 
 Nachschlagetabellen (Unterklassen von `LookupController`) haben immer vier Endpunkte: `GET /`, `GET /{id}`, `GET /random`, `POST /`.
+Die gemeinsamen Listen der NPC-Merkmale (`slices/npc/adapter/web/attribute`, Unterklassen von `SharedListController`) haben zusaetzlich `DELETE /{id}` (nur ADMIN; 409, wenn ein NPC oder Charakter den Eintrag verwendet). `POST /` antwortet 403, wenn ein Admin den Benutzer fuer die gemeinsamen Listen gesperrt hat.
+
+## Fraktionen: Repräsentanten und Mitglieder
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/factions/{factionId}/members` | `[{ id, factionId, npcId, npcName, role, title }]`, Repräsentanten zuerst |
+| `POST /api/factions/{factionId}/members` | Body `{ npcId, role, title }`; `role` REPRESENTATIVE oder MEMBER (Default MEMBER); 400 bei doppeltem NPC oder NPC einer anderen Welt |
+| `PUT /api/faction-members/{id}` | Body `{ role, title }`; der NPC bleibt |
+| `DELETE /api/faction-members/{id}` | entfernt den NPC aus der Fraktion |
+
+## Admin
+
+| Endpunkt | Wer | Zweck |
+|---|---|---|
+| `GET /api/access` | jeder | `{ role, admin, features }`: Rolle und freigeschaltete Funktionen des aktuellen Benutzers |
+| `GET /api/admin/features` | ADMIN | Feature-Flags `[{ feature, active, everyone, roleGroup }]` |
+| `PUT /api/admin/features/{feature}` | ADMIN | Body `{ active, everyone, roleGroup }`; `roleGroup` null oder ADMIN = nur Admins |
+| `GET /api/admin/users` | ADMIN | `[{ id, username, role, sharedListsBlocked }]` (ohne E-Mail) |
+| `PUT /api/admin/users/{id}` | ADMIN | Body `{ role, sharedListsBlocked }`; die eigene Rolle ADMIN bleibt (403) |
+| `GET /api/admin/update` | ADMIN | `{ currentVersion, latestVersion, sourceConfigured, updateAvailable }`; Quelle noch nicht eingerichtet |
+
+Ohne Login (lokaler Betrieb) gilt der einzige Benutzer als ADMIN.
 
 ## Listen mit Seiten (Paging)
 
@@ -43,6 +66,10 @@ Jeder Aufruf antwortet mit dem geaenderten NPC (`NpcReadDTO`). `NpcReadDTO` enth
 | `PUT /api/npcs/{id}/basics` | Body `{ age, symbol, clanId, clanPosition }` (null = leer). Negatives Alter: 400 |
 | `PUT /api/npcs/{id}/stats` | Body `{ strength, dexterity, constitution, intelligence, wisdom, charisma }`, je 1 bis 30; legt fehlende Stats an |
 | `PUT /api/npcs/{id}/place` | Body `{ locationId, shopId, employeeRoleId, customerRoleId }`. locationId: Aufenthaltsort. Shop mit Rolle als Mitarbeiter oder Kunde (beide Rollen: 400); alles null: kein Arbeitsplatz. Eine Shop-Beziehung, die mehrere NPCs teilen (alte Daten), bleibt fuer die anderen bestehen |
+| `PUT /api/npcs/{id}/workplace` | Body `{ shopId, employeeRoleId, customerRoleId }`. Nur der Arbeitsplatz (Shop-Seite); der Aufenthaltsort bleibt. Shop und genau eine Rolle gehören zusammen (sonst 400); alles null: der NPC verlässt den Shop. Antwort: NpcReadDTO |
+| `PUT /api/npcs/{id}/home` | Body `{ locationId, markerId }`. Wohnort, getrennt vom Aufenthaltsort. Der Marker muss auf der Karte des Wohnorts liegen (sonst 400); Marker ohne Wohnort: 400; beides null entfernt den Wohnort. Antwort: NpcReadDTO mit `homeLocationId`, `homeLocationName`, `homeMarkerId`, `homeMarkerLabel` |
+| `GET /api/npcs/{id}/day-routine` | Tagesablauf: vier Einträge `{ timeOfDay, locationId, locationName, position }` in der Reihenfolge MORNING, NOON, EVENING, NIGHT; ohne Eintrag sind die Felder null |
+| `PUT /api/npcs/{id}/day-routine/{timeOfDay}` | Body `{ locationId, position }`. Position höchstens 100 Zeichen; Ort einer anderen Welt: 400; beides leer: Eintrag gelöscht |
 
 ## World-Ansicht und Notizsuche (neu)
 
@@ -132,7 +159,7 @@ Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemei
 | `GET /api/inventory-items?playerCharacterId=` oder `?partyId=` | Inventar |
 | `POST /api/inventory-items` | `{ playerCharacterId oder partyId, itemId oder customName, quantity, note }`; gleiches Katalog-Item: Menge addiert |
 | `PUT /api/inventory-items/{id}/quantity` | `{ quantity }`; 0 entfernt (204) |
-| `PUT /api/inventory-items/{id}/holder` | `{ playerCharacterId }` oder `{ partyId }`: Eintrag weitergeben |
+| `PUT /api/inventory-items/{id}/holder` | `{ playerCharacterId }` oder `{ partyId }`, optional `quantity` (1 bis Stapelgrösse; fehlt: ganzer Stapel): Eintrag oder Teil des Stapels weitergeben. Gleiches Katalog-Item beim Ziel: Menge addiert; Rest bleibt beim alten Halter; leerer Stapel wird gelöscht. Antwort: Eintrag beim Ziel |
 | `DELETE /api/inventory-items/{id}` | Entfernen |
 
 ## Spiel-Chat
@@ -141,13 +168,14 @@ Siehe `docs/CHAT.md` (oeffentliche Pfade `/api/chat/public/**` mit Token, Raeume
 
 ## Bilder (Galerie)
 
-Bilder zu Monstern (`MONSTER`), Shops (`SHOP_INTERIOR`), Clans (`CLAN_CREST`, ein Bild) und Orten (`LOCATION_MAP`, ein Bild).
+Bilder zu Monstern (`MONSTER`), Shops (`SHOP_INTERIOR`), Clans (`CLAN_CREST`, ein Bild), Orten (`LOCATION_MAP`, ein Bild) und Welten (`WORLD_MAP`, ein Bild).
+Ein Bild von `SHOP_INTERIOR` ist zugleich ein Stockwerk der Karte; Löschen entfernt dessen Markierungen.
 Tabelle `gallery_image` (Flyway V24), Dateien über den Port `ImageStorage`.
 
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/gallery-images?subject=&subjectId=` | Bilder einer Entität; ohne `subjectId` alle Bilder des Themas; `[{ id, subject, subjectId, caption, createdAt }]` |
-| `POST /api/gallery-images` | Multipart `subject`, `subjectId`, `file` (PNG, JPEG, WebP, max. 10 MB), `caption` (max. 200); bei `CLAN_CREST` und `LOCATION_MAP` ersetzt das neue Bild das alte |
+| `POST /api/gallery-images` | Multipart `subject`, `subjectId`, `file` (PNG, JPEG, WebP, max. 10 MB), `caption` (max. 200); bei `CLAN_CREST`, `LOCATION_MAP` und `WORLD_MAP` ersetzt das neue Bild das alte |
 | `GET /api/gallery-images/{id}/content` | Bilddaten |
 | `DELETE /api/gallery-images/{id}` | Bild und Datei löschen |
 
@@ -160,8 +188,12 @@ Ohne Mandantentrennung: alle angemeldeten Benutzer sehen dieselben Inhalte. Mode
 | Endpunkt | Zweck |
 |---|---|
 | `GET/PUT /api/info/texts/IN_WORK` | Text "In Arbeit" `{ content, updatedAt, editable }`; `PUT { content }` nur ADMIN (403) |
-| `GET/POST /api/info/feedback` | Vorschläge und Fehler (neueste 200); `POST { kind: SUGGESTION oder BUG, text }` (max. 2000) |
-| `DELETE /api/info/feedback/{id}` | Verfasser oder ADMIN, sonst 403 |
+| `GET/POST /api/info/feedback` | Vorschläge und Fehler (neueste 200) mit `page`, `seen`, `votes`, `votedByMe`, `mayVote`, `mayDelete`, `mayModerate`, `comments`; `POST { kind: SUGGESTION oder BUG, page (optional, FeedbackPage), text }` (max. 2000) |
+| `DELETE /api/info/feedback/{id}` | Verfasser oder ADMIN, sonst 403; löscht Stimmen und Kommentare mit |
+| `PUT/DELETE /api/info/feedback/{id}/vote` | Stimme geben oder zurücknehmen (204); eigener Eintrag 403 |
+| `PUT /api/info/feedback/{id}/seen` | `{ seen }`, nur ADMIN (403) |
+| `POST /api/info/feedback/{id}/comments` | `{ text }` (max. 2000), nur ADMIN (403); Antwort `{ id, text, authorName, createdAt }` |
+| `DELETE /api/info/feedback/comments/{commentId}` | nur ADMIN (403), 204 |
 
 Details: `frontend/src/slices/info/README.md`.
 
@@ -174,6 +206,13 @@ Details: `frontend/src/slices/info/README.md`.
 
 `GET /api/themes` (`[{ id, name, values }]`), `POST /api/themes` (`{ name, values }`; gleicher Name ersetzt,
 Schluessel = Theme-Token, Werte ohne `<`, max. 5 MB), `DELETE /api/themes/{id}`.
+
+## Standard-Themes (oeffentlich, ohne Login)
+
+`GET /api/themes/standard` (`[{ id, name, values, backgroundPath }]`, Reihenfolge wie `resources/themes/index.json`).
+`backgroundPath` ist `null`, solange kein gespeichertes Bild existiert; dann gilt der Link in `values["page-bg-image"]`.
+`GET /api/themes/standard/{id}/background`: Bild aus der DB (`image_blob`), mit `ETag` und `Cache-Control` 30 Tage;
+`If-None-Match` ergibt 304, kein Bild ergibt 404. Quelle, Seeder und Download: `docs/THEMES.md`.
 
 ## Ruf
 
@@ -188,6 +227,9 @@ Schluessel = Theme-Token, Werte ohne `<`, max. 5 MB), `DELETE /api/themes/{id}`.
 | `GET /api/clan-relations` | Beziehungen zwischen Clans mit Anteil in Prozent |
 | `PUT /api/clan-relations` | Body `{ sourceClanId, targetClanId, relation, notes }`: anlegen oder ersetzen (eine Beziehung je Paar) |
 | `DELETE /api/clan-relations/{a}/{b}` | Beziehung entfernen |
+| `GET /api/relation-graph/positions` | Eigene Knotenpositionen der Grafik: `[{ clanId, factionId, x, y }]` |
+| `PUT /api/relation-graph/positions` | Body `{ clanId \| factionId, x, y }`: Position setzen oder ersetzen; genau eine Id, x und y 0 bis 10000 (sonst 400), unbekannter Clan oder Fraktion -> 404 |
+| `DELETE /api/relation-graph/positions` | Alle eigenen Positionen löschen (automatische Anordnung) |
 
 Regeln: Wert -100 bis 100; Stufen Verhasst (ab -100), Feindselig (-59), Neutral (-19), Freundlich (20), Geachtet (60),
 Verehrt (90). Ausbreitung (ein Schritt): Verbuendet 50 %, Freundlich 25 %, Rivalisierend -25 %, Verfeindet -50 %.
@@ -195,6 +237,30 @@ Verehrt (90). Ausbreitung (ein Schritt): Verbuendet 50 %, Freundlich 25 %, Rival
 
 Fehlerstatus: fehlende oder ungueltige Parameter und unlesbares JSON -> 400, unbekannter Pfad -> 404,
 falsche Methode -> 405, nicht angemeldet -> 401.
+
+## Spiel-Log
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/game-log?campaignId=&limit=100` | Einträge der Welt, neueste zuerst: `{ id, createdAt, kind, text, campaignId }`; `limit` 1 bis 500 |
+| `POST /api/game-log` | Body `{ kind, text, campaignId }`: Eintrag anlegen; nur `MANUAL` und `COMBAT_END`, Text 1 bis 500 Zeichen |
+| `DELETE /api/game-log/{id}` | Eintrag löschen (auch automatische) |
+| `GET /api/game-log/statistics?campaignId=&days=30` | `{ total, byKind: [{ kind, count }], byDay: [{ day, count }] }`; `days` 1 bis 366, Tage ohne Eintrag mit 0 |
+
+Arten: `MANUAL`, `COMBAT_END`, `REPUTATION`, `ITEM_TRANSFER`, `QUEST_STATUS`. Ruf, Item-Übergabe und Queststatus
+schreibt das Backend selbst (Port `core/usecase/gamelog/GameLog`, gleiche Transaktion). Einträge ohne Welt erscheinen in jeder Welt.
+
+## Sicherung
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/backup/export` | ZIP mit allen eigenen Daten (`application/zip`, Dateiname `realmquill-sicherung-<Datum>.zip`) |
+| `POST /api/backup/import` | Multipart, Feld `file`: Sicherung einlesen. Antwort `{ rowsPerTable, images, skippedRows }`. Konto mit Welten -> 409, keine Sicherung oder zu gross -> 400 |
+
+Inhalt der ZIP: `manifest.json` (`formatVersion`, `createdAt`, `tables`), `data/<tabelle>.json` (Zeilen ohne Besitzerspalte),
+`images/<schlüssel>.<endung>`, `notes/<ordner>/<titel>.md` (nur zum Lesen; der Import nutzt die JSON-Daten).
+Ohne Anmeldung (bei eingeschalteter Anmeldung) -> 401. Grenzen beim Lesen: 20 000 Dateien, 50 MB pro Datei, 300 MB gesamt;
+die Grösse des Uploads begrenzt zuerst `UPLOAD_MAX_FILE_SIZE` (Standard 10 MB).
 
 ## Zuordnung alt -> neu
 
@@ -351,6 +417,8 @@ Unveraendert: `GET/POST /api/shops`, `GET/DELETE /api/shops/{id}`, `GET /api/sho
 | `GET /api/locations/byCampaign/{campaignId}` | `GET /api/locations/by-campaign/{campaignId}` | - |
 
 Unveraendert: `GET /api/locations` (FE), `GET /api/locations/cities` (FE), `/api/campaigns` (alle).
+
+`PUT /api/campaigns/{id}/time-of-day`: Body `{ timeOfDay }` (MORNING, NOON, EVENING, NIGHT). Antwort: Kampagne mit `timeOfDay`. `GET /api/campaigns` liefert `timeOfDay` mit.
 
 ## Pruefung
 

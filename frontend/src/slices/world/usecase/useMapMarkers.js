@@ -9,20 +9,26 @@ const IDLE = { busy: false, message: '' };
 
 const replaced = (markers, marker) => markers.map((existing) => (existing.id === marker.id ? marker : existing));
 
-/** Markers of the map of one location: load, set, change, move, note, remove. */
-export function useMapMarkers(locationId) {
+/**
+ * Markers of one map: load, set, change, move, note, remove.
+ * @param {{ kind: string, id: number }|null} scope map of the markers (adapter/mapFrames.js); null: no map
+ */
+export function useMapMarkers(scope) {
     const [markers, setMarkers] = useState(NONE);
     const [status, setStatus] = useState(IDLE);
+    // Kind and id as dependencies: a new scope object with the same values must not load again.
+    const scopeKind = scope?.kind ?? null;
+    const scopeId = scope?.id ?? null;
 
     useEffect(() => {
         let active = true;
         setMarkers(NONE);
-        if (!locationId) return undefined;
-        getMapMarkers(locationId)
+        if (scopeKind == null || scopeId == null) return undefined;
+        getMapMarkers({ kind: scopeKind, id: scopeId })
             .then((loaded) => { if (active) setMarkers(Array.isArray(loaded) ? loaded : NONE); })
             .catch((err) => { if (active) setStatus({ busy: false, message: err?.message ?? 'Markierungen nicht geladen.' }); });
         return () => { active = false; };
-    }, [locationId]);
+    }, [scopeKind, scopeId]);
 
     const run = useCallback(async (action) => {
         setStatus({ busy: true, message: '' });
@@ -37,10 +43,10 @@ export function useMapMarkers(locationId) {
     }, []);
 
     const create = useCallback((marker) => run(async () => {
-        const saved = await createMapMarker(locationId, toMarkerRequest(marker));
+        const saved = await createMapMarker({ kind: scopeKind, id: scopeId }, toMarkerRequest(marker));
         setMarkers((current) => [...current, saved]);
         return saved;
-    }), [locationId, run]);
+    }), [scopeKind, scopeId, run]);
 
     const update = useCallback((marker) => run(async () => {
         const saved = await updateMapMarker(marker.id, toMarkerRequest(marker));

@@ -5,6 +5,7 @@ import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -35,6 +36,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<ErrorResponseDTO> handleForbidden(ForbiddenException ex, WebRequest request) {
         return error(HttpStatus.FORBIDDEN, "FORBIDDEN", ex.getMessage(), request);
+    }
+
+    /** A foreign key or a unique key refuses the change, e.g. a list entry that an NPC still uses. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleConflict(DataIntegrityViolationException ex, WebRequest request) {
+        LOG.info("Database refused the change: {}", ex.getMostSpecificCause().getMessage());
+        return error(HttpStatus.CONFLICT, "CONFLICT",
+                "Die Datenbank lehnt die Änderung ab: Der Eintrag wird noch verwendet oder existiert schon.", request);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

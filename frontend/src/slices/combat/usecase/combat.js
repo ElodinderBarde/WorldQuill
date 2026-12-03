@@ -1,6 +1,7 @@
 // Rules of the combat tracker: participants, initiative order, turns and rounds, monster hit points.
 // Pure functions, no React. Every function returns a new combat and leaves the given one unchanged.
 import { applyHitPointChange } from '@/slices/players/usecase/hitPoints.js';
+import { parseDice, rollDice } from './diceNotation.js';
 
 export const COMBATANT_KIND = { PLAYER: 'PLAYER', MONSTER: 'MONSTER' };
 
@@ -69,10 +70,15 @@ function highestNumberOf(combat, baseName) {
 /**
  * Adds count monsters of one kind. Several monsters of the same kind get numbers ("Goblin 1", "Goblin 2");
  * a single monster keeps its name. Numbers continue when more monsters of the same kind come later.
+ * Hit points: maxHitPoints, else every monster rolls hitDice ("2d8+4") on its own.
  * @param {{ name: string, monsterId?: number, count: number, armorClass?: number, maxHitPoints?: number,
- *           initiativeBonus?: number }} group
+ *           hitDice?: string, initiativeBonus?: number }} group
+ * @param {() => number} random random source of the dice (tests)
  */
-export function withMonsters(combat, { name, monsterId = null, count, armorClass = null, maxHitPoints = null, initiativeBonus = null }) {
+export function withMonsters(combat, {
+    name, monsterId = null, count, armorClass = null, maxHitPoints = null, hitDice = null, initiativeBonus = null,
+}, random = Math.random) {
+    const dice = maxHitPoints == null ? parseDice(hitDice) : null;
     const baseName = name.trim();
     const highest = highestNumberOf(combat, baseName);
     const numbered = count > 1 || highest > 0;
@@ -80,6 +86,7 @@ export function withMonsters(combat, { name, monsterId = null, count, armorClass
     for (let offset = 1; offset <= count; ++offset) {
         // A single monster keeps its plain name but counts as number 1 for later monsters of its kind.
         const number = highest + offset;
+        const hitPoints = dice ? rollDice(dice, random) : maxHitPoints;
         result = withCombatant(result, {
             id: `m-${result.nextNumber}`,
             kind: COMBATANT_KIND.MONSTER,
@@ -89,8 +96,9 @@ export function withMonsters(combat, { name, monsterId = null, count, armorClass
             name: numbered ? `${baseName} ${number}` : baseName,
             armorClass,
             initiativeBonus,
-            maxHitPoints,
-            currentHitPoints: maxHitPoints,
+            maxHitPoints: hitPoints,
+            currentHitPoints: hitPoints,
+            hitDice: dice ? hitDice.trim() : null,
             temporaryHitPoints: 0,
         });
     }
@@ -172,6 +180,29 @@ export function withMonsterHitPointChange(combat, id, change) {
     if (!monster || monster.maxHitPoints == null) return combat;
     const { current, temporary } = applyHitPointChange(monster, change);
     return update(combat, id, { currentHitPoints: current, temporaryHitPoints: temporary });
+}
+
+/**
+ * A wave of a prepared encounter joins the combat: every group as monsters (see withMonsters).
+ * @param {{ groups: Array<{ name, monsterId, count, hitPoints, armorClass, initiativeBonus }> }} wave
+ */
+export function withWave(combat, wave, random = Math.random) {
+    return wave.groups.reduce((result, group) => withMonsters(result, {
+        name: group.name,
+        monsterId: group.monsterId ?? null,
+        count: group.count,
+        armorClass: group.armorClass ?? null,
+        hitDice: group.hitPoints ?? null,
+        initiativeBonus: group.initiativeBonus ?? null,
+    }, random), combat);
+}
+
+/** Text for the game log: rounds and monsters (defeated: no hit points left). */
+export function combatSummary(combat) {
+    const monsters = combat.combatants.filter((combatant) => combatant.kind !== COMBATANT_KIND.PLAYER);
+    const monsterText = monsters.length === 0 ? 'keine Monster'
+        : monsters.map((monster) => (monster.currentHitPoints != null && monster.currentHitPoints <= 0 ? `${monster.name} (besiegt)` : monster.name)).join(', ');
+    return `Kampf beendet nach ${combat.round} ${combat.round === 1 ? 'Runde' : 'Runden'}. Monster: ${monsterText}.`;
 }
 
 /** Ends the combat: monsters leave, players stay without initiative for the next combat. */

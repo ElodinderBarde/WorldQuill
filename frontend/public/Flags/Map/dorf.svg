@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Dorf">
+  <circle cx="32" cy="32" r="30" fill="#3b2a1c" stroke="#c9a227" stroke-width="3"/>
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="#c9a227" stroke-opacity="0.45" stroke-width="1"/>
+  <g fill="none" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 47h40"/>
+    <path d="M14 36l9-8 9 8"/>
+    <path d="M17 34v13h12V34"/>
+    <path d="M32 38l8-7 8 7"/>
+    <path d="M35 36v11h10V36"/>
+    <path d="M22 47v-5h3v5"/>
+  </g>
+  <path d="M20 20c3-4 7-4 10 0" fill="none" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
+</svg>

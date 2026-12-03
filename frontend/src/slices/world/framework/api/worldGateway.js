@@ -8,6 +8,9 @@ export const getCampaigns = () => apiClient.get('/api/campaigns');
  */
 export const createWorld = (setup) => apiClient.post('/api/campaigns', setup);
 
+/** timeOfDay: MORNING, NOON, EVENING or NIGHT. */
+export const changeTimeOfDay = (campaignId, timeOfDay) => apiClient.put(`/api/campaigns/${campaignId}/time-of-day`, { timeOfDay });
+
 /** Tree of one campaign: nodes { type, id, name, noteId, children }. */
 export const getWorldTree = (campaignId) => apiClient.get(`/api/world/campaigns/${campaignId}/tree`);
 

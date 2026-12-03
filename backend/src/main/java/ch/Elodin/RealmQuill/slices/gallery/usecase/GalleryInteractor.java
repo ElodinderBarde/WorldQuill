@@ -21,13 +21,15 @@ public class GalleryInteractor {
     private final ImageStorage imageStorage;
     private final ImageSubjectCheck subjectCheck;
     private final Clock clock;
+    private final List<GalleryImageRemovalListener> removalListeners;
 
     public GalleryInteractor(GalleryImageGateway gateway, ImageStorage imageStorage, ImageSubjectCheck subjectCheck,
-                             Clock clock) {
+                             Clock clock, List<GalleryImageRemovalListener> removalListeners) {
         this.gateway = gateway;
         this.imageStorage = imageStorage;
         this.subjectCheck = subjectCheck;
         this.clock = clock;
+        this.removalListeners = List.copyOf(removalListeners);
     }
 
     @Transactional(readOnly = true)
@@ -77,6 +79,7 @@ public class GalleryInteractor {
     }
 
     private void remove(GalleryImage entry) {
+        removalListeners.forEach(listener -> listener.beforeImageRemoved(entry));
         gateway.delete(entry);
         imageStorage.delete(entry.getImageKey());
     }

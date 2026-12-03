@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { getNpcPage } from '@/slices/npc/framework/api/npcGateway.js';
 import { useDebouncedValue } from '@/core/adapter/hooks/useDebouncedValue.js';
+import { getClans } from '@/slices/clan/framework/api/clanGateway.js';
 import {
-    BUILDING_FLAGS, FLAG_KEYS, FLAG_KIND, FLAG_LABELS, flagIcon, flagKind, flagLabel,
+    BUILDING_FLAGS, CLAN_HOUSE_FLAG, FLAG_KEYS, FLAG_KIND, FLAG_LABELS, SPECIAL_FLAGS, flagIcon, flagKind,
+    flagLabel,
 } from '../adapter/mapMarkerView.js';
+import { toLocationDisplayName } from '../adapter/locationConverter.js';
+import MapColorPicker from './MapColorPicker.jsx';
 
 const MAX_LABEL_LENGTH = 60;
 const NPC_RESULTS = 50;
@@ -44,9 +48,30 @@ function FlagPicker({ value, onChange }) {
                 <FlagButton flag={null} label="Stecknadel" selected={!value} onChange={onChange} />
                 <span>Gewählt: <strong>{flagLabel(value)}</strong></span>
             </div>
-            <FlagGroup title="Gebäude" flags={BUILDING_FLAGS} value={value} open={kind !== FLAG_KIND.NPC} onChange={onChange} />
+            <FlagGroup title="Gebäude" flags={BUILDING_FLAGS} value={value} open={kind === FLAG_KIND.BUILDING || kind === FLAG_KIND.NONE} onChange={onChange} />
+            <FlagGroup title="Spezial (nur Spielleiter)" flags={SPECIAL_FLAGS} value={value} open={kind === FLAG_KIND.SPECIAL} onChange={onChange} />
             <FlagGroup title="NPC-Symbole" flags={NPC_FLAGS} value={value} open={kind === FLAG_KIND.NPC} onChange={onChange} />
         </div>
+    );
+}
+
+/** Clan of the marker (for example a clan house: the map shows the crest of the clan). */
+function ClanChoice({ value, onChange }) {
+    const [clans, setClans] = useState([]);
+    useEffect(() => {
+        let active = true;
+        getClans().then((loaded) => { if (active) setClans(Array.isArray(loaded) ? loaded : []); }).catch(() => {});
+        return () => { active = false; };
+    }, []);
+    return (
+        <select value={value ?? ''} aria-label="Clan der Markierung"
+                onChange={(event) => {
+                    const clan = clans.find((entry) => String(entry.id) === event.target.value);
+                    onChange({ clanId: clan?.id ?? null, clanName: clan?.clan ?? null });
+                }}>
+            <option value="">Kein Clan</option>
+            {clans.map((clan) => <option key={clan.id} value={clan.id}>{clan.clan}</option>)}
+        </select>
     );
 }
 
@@ -131,11 +156,30 @@ function NoteSourceChoice({ draft, onChange }) {
     );
 }
 
+/** Place whose map opens on a double click (for example a city on the world map). */
+function LinkedLocationChoice({ value, locations, onChange }) {
+    return (
+        <select value={value ?? ''} aria-label="Führt zu Ort"
+                onChange={(event) => {
+                    const location = locations.find((entry) => String(entry.locationId) === event.target.value);
+                    onChange({
+                        linkedLocationId: location?.locationId ?? null,
+                        linkedLocationName: location ? toLocationDisplayName(location) : null,
+                    });
+                }}>
+            <option value="">Keine Karte</option>
+            {locations.map((location) => (
+                <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
+            ))}
+        </select>
+    );
+}
+
 /**
  * Fields of a marker: name, flag, links to shop and NPC, note source and note. A changed note source shows the other
  * note only after saving; until then the note field is locked, so no note is overwritten by mistake.
  */
-export default function MapMarkerForm({ marker, locationId, shops, allShops = shops, busy, onSave, onCancel }) {
+export default function MapMarkerForm({ marker, locationId, shops, allShops = shops, locations = [], busy, onSave, onCancel }) {
     const [draft, setDraft] = useState(marker);
     const [notes, setNotes] = useState(marker.notes ?? '');
     // Only another marker starts the form again; a moved marker keeps the unsaved input.
@@ -158,6 +202,12 @@ export default function MapMarkerForm({ marker, locationId, shops, allShops = sh
             </label>
             <span className="map-marker-form__caption">Flagge</span>
             <FlagPicker value={draft.flag} onChange={(flag) => change({ flag })} />
+            <span className="map-marker-form__caption">Farbe</span>
+            <MapColorPicker value={draft.color} label="Farbe der Markierung" onChange={(color) => change({ color })} />
+            <span className="map-marker-form__caption">{draft.flag === CLAN_HOUSE_FLAG ? 'Clan (Wappen auf der Karte)' : 'Clan'}</span>
+            <ClanChoice value={draft.clanId} onChange={change} />
+            <span className="map-marker-form__caption">Führt zu Ort (Doppelklick öffnet seine Karte)</span>
+            <LinkedLocationChoice value={draft.linkedLocationId} locations={locations} onChange={change} />
             <span className="map-marker-form__caption">Verknüpfen</span>
             <LinkSearch locationId={locationId} shops={shops} allShops={allShops} draft={draft} onChange={change} />
             <span className="map-marker-form__caption">Notiz der Markierung</span>

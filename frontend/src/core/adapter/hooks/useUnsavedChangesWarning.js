@@ -1,24 +1,17 @@
-import { useEffect } from 'react';
-
-const UNSAVED_CHANGES_MESSAGE = 'Vergiss nicht, deine Änderungen zu speichern!';
+import { useEffect, useId } from 'react';
+import { unsavedChanges } from '@/core/usecase/unsaved/unsavedChanges.js';
 
 /**
- * Asks the browser to confirm leaving the page while there are unsaved changes.
+ * Reports unsaved changes of an editor without <form> (for example notes) to the register.
+ * The UnsavedChangesGuard asks then before every page change, reload and closing of the tab.
  *
  * @param {boolean} isDirty
  */
 export function useUnsavedChangesWarning(isDirty) {
+    const source = useId();
+
     useEffect(() => {
-        if (!isDirty) return undefined;
-
-        const handleBeforeUnload = (event) => {
-            event.preventDefault();
-            // Older browsers need returnValue to show the dialog.
-            event.returnValue = UNSAVED_CHANGES_MESSAGE;
-            return UNSAVED_CHANGES_MESSAGE;
-        };
-
-        window.addEventListener('beforeunload', handleBeforeUnload);
-        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-    }, [isDirty]);
+        unsavedChanges.setSourceDirty(source, isDirty);
+        return () => unsavedChanges.setSourceDirty(source, false);
+    }, [source, isDirty]);
 }

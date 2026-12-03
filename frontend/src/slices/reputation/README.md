@@ -19,6 +19,7 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
 | REP-7 | Als Spielleiter möchte ich Clans einer Fraktion oder Religion zuordnen, damit Grafik und Filter die Struktur zeigen. | umgesetzt |
 | REP-8 | Als Spielleiter möchte ich die Tabelle nach Name, Art, Fraktion und vorhandenem Ruf filtern, damit ich in grossen Welten schnell finde. | umgesetzt |
 | REP-9 | Als Spielleiter möchte ich eine einzelne falsche Buchung im Verlauf löschen, damit ich einen Fehler korrigiere, ohne den ganzen Ruf zu verlieren. | umgesetzt |
+| REP-10 | Als Spielleiter möchte ich die Knoten der Grafik verschieben, und die Anordnung soll erhalten bleiben, damit die Grafik meiner Vorstellung der Welt entspricht. | umgesetzt |
 
 ## Bedienung
 
@@ -39,9 +40,9 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
   - Liste der Beziehungen. Das Auswahlfeld ändert die Art sofort (Verbündet, Freundlich, Neutral, Rivalisierend, Verfeindet). Daneben der Anteil in Prozent und der alte Freitext. "Entfernen" löscht die Beziehung.
   - Formular: Clan, Beziehung, anderer Clan, Notiz, "Hinzufügen". Gleiche Clans sind gesperrt.
 - "Verlauf" (Mitte rechts): Änderungen der gewählten Zelle, neueste zuerst, mit Betrag, neuem Wert, Grund und Zeitpunkt. Folgeänderungen aus der Ausbreitung sind markiert. "Eintrag entfernen" löscht den Ruf mit Verlauf (mit Rückfrage). "✕" in einer Zeile löscht nur diese Buchung (mit Rückfrage). Folgebuchungen bei verbundenen Clans werden mitgelöscht. Danach rechnet das Backend die Werte aus den restlichen Buchungen neu (mit den Grenzen −1000 bis 1000).
-- "Beziehungen als Grafik" (unten links): SVG mit Clans, Fraktionen und Religionen. Mauszeiger auf einem Knoten hebt seine Nachbarn hervor. Klick wählt in der Tabelle die Zelle "Gruppe" dieser Zeile. Verdeckt der Filter die Zeile, hebt die Seite den Filter auf.
+- "Beziehungen als Grafik" (unten links): SVG mit Clans, Fraktionen und Religionen. Mauszeiger auf einem Knoten hebt seine Nachbarn hervor. Klick wählt in der Tabelle die Zelle "Gruppe" dieser Zeile. Verdeckt der Filter die Zeile, hebt die Seite den Filter auf. Ziehen verschiebt einen Knoten (Maus, Stift oder Finger); auf einem Knoten mit Fokus verschieben die Pfeiltasten um 10 Einheiten. Die Position wird sofort pro Benutzer gespeichert. "Anordnung zurücksetzen" (mit Rückfrage) stellt die automatische Anordnung für alle Knoten wieder her.
 - "Clans und Fraktionen" (unten rechts): je Clan ein Auswahlfeld für die Fraktion. Eine Änderung speichert sofort.
-- Das Raster ist statisch. Tastenkürzel, Drag and Drop und Kontextmenüs gibt es nicht.
+- Das Raster ist statisch. Tastenkürzel und Kontextmenüs gibt es nicht. Drag and Drop gibt es nur in der Grafik.
 
 ## Aufbau im Frontend
 
@@ -54,6 +55,9 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
 | `ui/ReputationHistory.jsx` | UI | Verlauf, Buchung oder Eintrag entfernen |
 | `ui/ClanRelationEditor.jsx` | UI | Beziehungen zwischen Clans |
 | `ui/RelationGraph.jsx` | UI | Grafik der Beziehungen (SVG) |
+| `ui/useNodeDrag.js` | UI | Knoten ziehen (Pointer Events, Klick oder Ziehen) |
+| `usecase/graphLayout.js` | Use Case | Gespeicherte Positionen anwenden, begrenzen, Request-Körper, Pfeiltasten (rein) |
+| `usecase/useGraphLayout.js` | Use Case | Positionen laden, speichern, zurücksetzen |
 | `ui/ClanFactionPanel.jsx` | UI | Clan einer Fraktion zuordnen |
 | `ui/ReputationSliders.jsx` | UI | Schieberegler für die Startseite (nicht auf dieser Seite) |
 | `usecase/useReputation.js` | Use Case | Zustand: Laden, Auswahl, Vorschau, Anwenden, Beziehungen, Fraktionen |

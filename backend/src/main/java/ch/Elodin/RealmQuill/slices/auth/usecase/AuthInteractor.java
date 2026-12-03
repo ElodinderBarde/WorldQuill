@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Login with JWT, registration and availability checks (/api/auth). */
@@ -29,15 +30,15 @@ public class AuthInteractor {
     private final AppUserGateway userGateway;
     private final PasswordEncoder passwordEncoder;
     private final TokenIssuer tokenIssuer;
-    private final NewUserInitializer newUserInitializer;
+    private final List<NewUserInitializer> newUserInitializers;
     private final RegistrationAccess registrationAccess;
 
     public AuthInteractor(AppUserGateway userGateway, PasswordEncoder passwordEncoder, TokenIssuer tokenIssuer,
-                          NewUserInitializer newUserInitializer, RegistrationAccess registrationAccess) {
+                          List<NewUserInitializer> newUserInitializers, RegistrationAccess registrationAccess) {
         this.userGateway = userGateway;
         this.passwordEncoder = passwordEncoder;
         this.tokenIssuer = tokenIssuer;
-        this.newUserInitializer = newUserInitializer;
+        this.newUserInitializers = List.copyOf(newUserInitializers);
         this.registrationAccess = registrationAccess;
     }
 
@@ -64,7 +65,7 @@ public class AuthInteractor {
                 .role(RoleEnum.USER)
                 .build();
         final AppUser savedUser = userGateway.save(newUser);
-        newUserInitializer.initializeFor(savedUser);
+        newUserInitializers.forEach(initializer -> initializer.initializeFor(savedUser));
         return savedUser;
     }
 

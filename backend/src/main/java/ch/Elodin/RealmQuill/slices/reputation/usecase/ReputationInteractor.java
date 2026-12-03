@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.reputation.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLogKind;
+
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
@@ -40,12 +43,14 @@ public class ReputationInteractor {
     private final ReputationSpread spread;
     private final Clock clock;
     private final EntityGatewayCatalog gatewayCatalog;
+    private final GameLog gameLog;
 
     public ReputationInteractor(ReputationGateway reputationGateway, ReputationEventGateway eventGateway,
                                 ClanRelationGateway relationGateway, ClanGateway clanGateway,
                                 PlayerCharacterGateway playerCharacterGateway, ReputationSpread spread, Clock clock,
-                                EntityGatewayCatalog gatewayCatalog) {
+                                EntityGatewayCatalog gatewayCatalog, GameLog gameLog) {
         this.gatewayCatalog = gatewayCatalog;
+        this.gameLog = gameLog;
         this.reputationGateway = reputationGateway;
         this.eventGateway = eventGateway;
         this.relationGateway = relationGateway;
@@ -90,7 +95,36 @@ public class ReputationInteractor {
             }
             effects.add(new ReputationEffect(saved, planned.relation(), before, applied));
         }
+        logChange(effects, request);
         return effects;
+    }
+
+    // One log entry per booking: the direct change, and how many standings the spread changed too.
+    private void logChange(List<ReputationEffect> effects, ReputationChange request) {
+        if (effects.isEmpty()) {
+            return;
+        }
+        final Reputation direct = effects.getFirst().reputation();
+        final int applied = effects.getFirst().change();
+        final String who = direct.getPlayerCharacter() == null ? "Gruppe" : direct.getPlayerCharacter().noteTitle();
+        final String spreadText = effects.size() > 1 ? " (+" + (effects.size() - 1) + " durch Ausbreitung)" : "";
+        final String reason = request.reason() == null || request.reason().isBlank() ? "" : ": " + request.reason().trim();
+        gameLog.record(GameLogKind.REPUTATION,
+                "Ruf von " + who + " bei " + direct.partyName() + " " + signed(applied) + spreadText + reason, worldOf(direct));
+    }
+
+    private static String signed(int value) {
+        return value > 0 ? "+" + value : String.valueOf(value);
+    }
+
+    private static Integer worldOf(Reputation reputation) {
+        if (reputation.getClan() != null && reputation.getClan().getCampaign() != null) {
+            return reputation.getClan().getCampaign().getId();
+        }
+        if (reputation.getTargetFaction() != null && reputation.getTargetFaction().getCampaign() != null) {
+            return reputation.getTargetFaction().getCampaign().getId();
+        }
+        return null;
     }
 
     /**

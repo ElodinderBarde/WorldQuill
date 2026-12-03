@@ -1,10 +1,16 @@
 import { apiClient } from '@/core/framework/http/apiClient.js';
+import { mapScopeUrl } from './mapScopeUrl.js';
 
-/** [{ id, x, y, label, flag, shopId, shopName, npcId, npcName, noteId, notes }] */
-export const getMapMarkers = (locationId) => apiClient.get(`/api/locations/${locationId}/markers`);
+const MARKERS = 'markers';
 
-/** marker: { x, y, label, flag, shopId, npcId }; x and y as share of the image (0 ... 1). */
-export const createMapMarker = (locationId, marker) => apiClient.post(`/api/locations/${locationId}/markers`, marker);
+/**
+ * [{ id, x, y, label, flag, color, shopId, shopName, npcId, npcName, clanId, clanName, linkedLocationId,
+ * linkedLocationName, noteId, notes, noteSource }]
+ */
+export const getMapMarkers = (scope) => apiClient.get(mapScopeUrl(scope, MARKERS));
+
+/** marker: see toMarkerRequest; x and y as share of the image (0 ... 1). */
+export const createMapMarker = (scope, marker) => apiClient.post(mapScopeUrl(scope, MARKERS), marker);
 
 export const updateMapMarker = (markerId, marker) => apiClient.put(`/api/markers/${markerId}`, marker);
 

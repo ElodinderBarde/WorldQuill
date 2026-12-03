@@ -20,6 +20,7 @@ import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterImportInteracto
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterInteractor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
@@ -96,7 +97,7 @@ public class PlayerCharacterConfig {
     @Bean
     public InventoryInteractor inventoryInteractor(InventoryItemGateway inventoryGateway,
                                                    PlayerCharacterGateway characterGateway, PartyGateway partyGateway,
-                                                   EntityGatewayCatalog catalog) {
-        return new InventoryInteractor(inventoryGateway, characterGateway, partyGateway, catalog);
+                                                   EntityGatewayCatalog catalog, GameLog gameLog) {
+        return new InventoryInteractor(inventoryGateway, characterGateway, partyGateway, catalog, gameLog);
     }
 }

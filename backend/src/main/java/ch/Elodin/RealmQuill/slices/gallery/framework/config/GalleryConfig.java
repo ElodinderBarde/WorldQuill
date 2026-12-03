@@ -5,6 +5,7 @@ import ch.Elodin.RealmQuill.core.usecase.image.ImageStorage;
 import ch.Elodin.RealmQuill.slices.gallery.adapter.persistence.CatalogImageSubjectCheck;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryClanRemoval;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryImageGateway;
+import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryImageRemovalListener;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryInteractor;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.ImageSubjectCheck;
 import ch.Elodin.RealmQuill.slices.sourceaccess.usecase.SourceAccessInteractor;
@@ -13,6 +14,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
+import java.util.List;
 
 /** Wiring of the gallery slice. */
 @Configuration
@@ -25,8 +27,9 @@ public class GalleryConfig {
 
     @Bean
     public GalleryInteractor galleryInteractor(GalleryImageGateway gateway, ImageStorage imageStorage,
-                                               ImageSubjectCheck subjectCheck) {
-        return new GalleryInteractor(gateway, imageStorage, subjectCheck, Clock.systemUTC());
+                                               ImageSubjectCheck subjectCheck,
+                                               List<GalleryImageRemovalListener> removalListeners) {
+        return new GalleryInteractor(gateway, imageStorage, subjectCheck, Clock.systemUTC(), removalListeners);
     }
 
     @Bean

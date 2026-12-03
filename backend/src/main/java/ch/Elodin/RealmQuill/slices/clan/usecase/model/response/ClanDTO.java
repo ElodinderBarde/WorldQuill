@@ -15,4 +15,6 @@ public class ClanDTO {
     private Integer campaignId;
     /** Faction (World view) above the clan; null = none. */
     private Integer factionId;
+    /** No longer active; the clan pages show it apart. */
+    private boolean historical;
 }

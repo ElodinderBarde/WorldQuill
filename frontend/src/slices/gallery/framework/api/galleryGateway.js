@@ -8,6 +8,7 @@ export const IMAGE_SUBJECT = {
     SHOP_INTERIOR: 'SHOP_INTERIOR',
     CLAN_CREST: 'CLAN_CREST',
     LOCATION_MAP: 'LOCATION_MAP',
+    WORLD_MAP: 'WORLD_MAP',
 };
 
 /** [{ id, subject, subjectId, caption, createdAt }], oldest first. Without subjectId: all of the subject. */

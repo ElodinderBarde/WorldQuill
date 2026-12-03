@@ -2,6 +2,8 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ClanRow;
+import ch.Elodin.RealmQuill.slices.world.entity.FactionMemberRole;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionMemberRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.LocationRow;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
@@ -156,6 +158,36 @@ class WorldTreeInteractorTest {
         assertEquals(601L, member.children().get(0).noteId());
         assertEquals("Aria – Backstory", member.children().get(0).name(), "same title as PlayerBackstory.noteTitle()");
         assertEquals(List.of("Borin"), names(parties.children().get(1).children()));
+    }
+
+    @Test
+    void build_factionShowsRepresentativesAndMembers_historicalClansApart() {
+        final WorldRows base = rows();
+        final WorldRows rows = new WorldRows(base.factions(), base.locations(), base.shops(),
+                List.of(new ClanRow(CLAN_ID, "Wölfe", null, VILLAGE_LOCATION, FACTION_ID),
+                        new ClanRow(42, "Alte Linie", null, null, null, true),
+                        new ClanRow(RELIGIOUS_CLAN_ID, "Flammenhüter", null, null, RELIGION_ID)),
+                base.quests(), base.npcs(), base.parties(), base.players(),
+                List.of(new FactionMemberRow(FACTION_ID, 2, FactionMemberRole.REPRESENTATIVE, "Botschafter"),
+                        new FactionMemberRow(FACTION_ID, 5, FactionMemberRole.MEMBER, null),
+                        new FactionMemberRow(RELIGION_ID, 1, FactionMemberRole.MEMBER, null),
+                        new FactionMemberRow(FACTION_ID, 99, FactionMemberRole.MEMBER, null)));
+
+        final WorldNodeDTO tree = interactor.build(campaign(), rows);
+
+        final WorldNodeDTO faction = tree.children().get(0).children().get(0);
+        assertEquals(List.of(WorldTreeInteractor.REPRESENTATIVES, WorldTreeInteractor.MEMBERS,
+                WorldTreeInteractor.CITIES, WorldTreeInteractor.SITES), names(faction.children()));
+        assertEquals(WorldTreeInteractor.FACTION_PEOPLE, faction.children().get(0).subtype());
+        assertEquals(List.of("Arn (Botschafter)"), names(faction.children().get(0).children()));
+        assertEquals(List.of("Dora"), names(faction.children().get(1).children()), "NPC 99 of another world is left out");
+
+        final WorldNodeDTO religion = tree.children().get(1).children().get(0);
+        assertEquals(List.of(WorldTreeInteractor.MEMBERS, WorldTreeInteractor.CLANS), names(religion.children()));
+
+        final WorldNodeDTO clans = tree.children().get(2);
+        assertEquals(List.of("Wölfe", WorldTreeInteractor.HISTORICAL_CLANS), names(clans.children()));
+        assertEquals(List.of("Alte Linie"), names(clans.children().get(1).children()));
     }
 
     @Test

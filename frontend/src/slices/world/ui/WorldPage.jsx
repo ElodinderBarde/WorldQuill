@@ -107,7 +107,7 @@ export default function WorldPage() {
     return (
         <>
             <div ref={gridRef} className="grid-stack world-page">
-                <GridItem x="0" y="0" w="2" h="13" contentClassName="world-panel">
+                <GridItem title="Welt-Baum" x="0" y="0" w="2" h="13" contentClassName="world-panel">
                     <WorldTreePanel
                         world={world}
                         selection={selection}
@@ -120,7 +120,7 @@ export default function WorldPage() {
                     />
                 </GridItem>
 
-                <GridItem x="2" y="0" w="8" h="13" contentClassName="world-panel">
+                <GridItem title="Notiz" x="2" y="0" w="8" h="13" contentClassName="world-panel">
                     <WorldNotePanel
                         key={note.selection ? `${note.selection.entity?.type ?? 'NOTE'}-${note.selection.entity?.id ?? note.selection.noteId}` : 'none'}
                         note={note}
@@ -130,7 +130,7 @@ export default function WorldPage() {
                     />
                 </GridItem>
 
-                <GridItem x="10" y="0" w="2" h="13" contentClassName="world-panel world-side-column">
+                <GridItem title="Suche und Verweise" x="10" y="0" w="2" h="13" contentClassName="world-panel world-side-column">
                     <section>
                         <h3>Suche</h3>
                         <input

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { formatAttack, formatBonus, groupActions, toClassLine } from '../adapter/playerCharacterView.js';
 import HitPointBar from './HitPointBar.jsx';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import { useInventoryDropTarget } from './useInventoryDrag.js';
 
 const DEFAULT_CHANGE = '5';
 
@@ -70,8 +71,10 @@ function PartySelect({ character, parties, onAssign }) {
 export default function CharacterCard({
     character, busy, onOpen, onChangeHitPoints, onRefresh, onRemove, onRenamePlayer, parties = [], onAssignParty,
 }) {
+    const { dropProps, dropClassName } = useInventoryDropTarget({ label: character.characterName, holder: { playerCharacterId: character.id } });
     return (
-        <article className="character-card" onDoubleClick={() => onOpen(character)} title="Doppelklick: Details">
+        <article className={`character-card ${dropClassName}`} onDoubleClick={() => onOpen(character)} title="Doppelklick: Details"
+                 {...dropProps}>
             <header className="character-card__header">
                 {character.avatarUrl && <img className="character-card__avatar" src={character.avatarUrl} alt="" />}
                 <div>

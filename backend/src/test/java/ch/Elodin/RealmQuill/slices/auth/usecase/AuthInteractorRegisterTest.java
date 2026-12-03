@@ -5,6 +5,8 @@ import ch.Elodin.RealmQuill.core.usecase.security.TokenIssuer;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.RegisterRequestDTO;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -53,7 +55,7 @@ class AuthInteractorRegisterTest {
     private AuthInteractor interactorWithCode(String serverCode) {
         final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
         when(passwordEncoder.encode(anyString())).thenReturn("hash");
-        return new AuthInteractor(userGateway, passwordEncoder, mock(TokenIssuer.class), newUserInitializer,
+        return new AuthInteractor(userGateway, passwordEncoder, mock(TokenIssuer.class), List.of(newUserInitializer),
                 new FixedCode(serverCode));
     }
 

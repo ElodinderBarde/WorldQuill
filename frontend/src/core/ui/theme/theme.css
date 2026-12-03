@@ -105,4 +105,12 @@
     --rq-parchment-text-color: #2b2116;
     --rq-parchment-link-color: #7a2410;
     --rq-parchment-roller-color: #6b4a2b;
+
+    /* World tree: bar of the main groups */
+    --rq-world-settlements-color: #30a46c;
+    --rq-world-religions-color: #8e4ec6;
+    --rq-world-clans-color: #f76b15;
+    --rq-world-parties-color: #12a594;
+    --rq-world-npcs-color: #ffd60a;
+    --rq-world-quests-color: #e5484d;
 }

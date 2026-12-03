@@ -1,5 +1,8 @@
+import './NotesEditor.css';
+
 /**
  * Plain text note with a save button. The state lives in the caller (see useNotesDraft).
+ * In a grid tile the text field takes the whole free height of the tile (NotesEditor.css).
  */
 export default function NotesEditor({
     title,
@@ -16,14 +19,13 @@ export default function NotesEditor({
     if (loading) return <p>Lade Notizen...</p>;
 
     return (
-        <div className={className} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%' }}>
+        <div className={`notes-editor-fill ${className}`}>
             {title && <h3>{title}</h3>}
             <textarea
-                className={textareaClassName}
+                className={`notes-editor-fill__text ${textareaClassName}`}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 rows={rows}
-                style={{ width: '100%', resize: 'vertical' }}
             />
             <button type="button" className={buttonClassName} onClick={onSave}>
                 {saveLabel}

@@ -1,0 +1,99 @@
+package ch.Elodin.RealmQuill.slices.backup.framework.config;
+
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupSchema;
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupTable;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The tables of a backup and how their rows refer to each other. A new table with user data belongs here;
+ * BackupSchemaCheck reports at start any table or foreign key that this list does not cover.
+ * References to shared tables (races, names, items, monsters, shop types, roles) are not listed: they keep their value.
+ */
+final class BackupTables {
+
+    static final String WORLD_TABLE = "campaign";
+    private static final String OWNER = "owner_id";
+    private static final String NOTE = "worldnotes_note";
+    private static final String NOTE_ID = "note_id";
+
+    /** Tables with user data that the backup leaves out on purpose. */
+    static final Set<String> EXCLUDED = Set.of(
+            "chat_session",      // live sessions with join codes of other people
+            "notes_trash_item"); // trash, deleted after 24 hours
+
+    private BackupTables() {
+    }
+
+    static BackupSchema schema() {
+        return new BackupSchema(List.of(
+                // Notes first: almost every world table points to its note. Start data of a new user is reused.
+                BackupTable.owned("worldnotes_category", "id", "user_id").matchBy("name"),
+                BackupTable.owned("worldnotes_folder", "id", "user_id")
+                        .refs("category_id", "worldnotes_category", "parent_id", "worldnotes_folder", "faction_id", "faction")
+                        .matchBy("name", "parent_id", "category_id"),
+                BackupTable.owned(NOTE, "id", "user_id")
+                        .refs("category_id", "worldnotes_category", "folder_id", "worldnotes_folder")
+                        .matchBy("title", "folder_id"),
+                BackupTable.dependent("worldnotes_note_link", "id", NOTE_ID, NOTE).refs("target_note_id", NOTE),
+
+                BackupTable.owned(WORLD_TABLE, "campaign_Id", "app_user_id").refs(NOTE_ID, NOTE),
+                BackupTable.owned("city", "city_ID", OWNER).refs(NOTE_ID, NOTE),
+                BackupTable.owned("village", "village_ID", OWNER).refs(NOTE_ID, NOTE),
+                BackupTable.owned("site", "id", OWNER).refs(NOTE_ID, NOTE),
+                BackupTable.owned("faction", "id", OWNER)
+                        .refs("campaign_id", WORLD_TABLE, "core_clan_id", "npc_clan", NOTE_ID, NOTE),
+                BackupTable.owned("location", "id", OWNER)
+                        .refs("campaign_id", WORLD_TABLE, "city_id", "city", "village_id", "village", "site_id", "site",
+                                "faction_id", "faction"),
+                // rufkonflikt*: legacy columns with a unique key over all users; a copy would collide.
+                BackupTable.owned("npc_clan", "id", OWNER)
+                        .refs("campaign_id", WORLD_TABLE, "faction_id", "faction", "location_id", "location", NOTE_ID, NOTE)
+                        .omit("rufkonflikt", "rufkonflikttarget"),
+                BackupTable.owned("party", "id", OWNER).refs(NOTE_ID, NOTE),
+                BackupTable.owned("player_character", "id", OWNER)
+                        .refs("party_id", "party", NOTE_ID, NOTE, "backstory_note_id", NOTE),
+                BackupTable.owned("player_character_action", "id", OWNER).refs("character_id", "player_character"),
+                BackupTable.owned("shop", "shop_ID", OWNER)
+                        .refs("location_ID", "location", "campaign_id", WORLD_TABLE, NOTE_ID, NOTE),
+                BackupTable.owned("shop_items", "shop_item_id", OWNER).refs("shop_id", "shop"),
+                BackupTable.owned("shop_relations", "shop_relations_ID", OWNER).refs("shop_ID", "shop"),
+                BackupTable.owned("npc", "id", OWNER)
+                        .refs("campaign_id", WORLD_TABLE, "shop_relations_id", "shop_relations", "clan_id", "npc_clan",
+                                "location_id", "location", "home_location_id", "location", "home_marker_id", "map_marker",
+                                NOTE_ID, NOTE),
+                BackupTable.owned("npc_stats", "id", OWNER).refs("npc_id", "npc"),
+                BackupTable.owned("npc_family_relation", "id", OWNER).refs("source_npc_id", "npc", "related_npc_id", "npc"),
+                BackupTable.owned("npc_day_location", "id", OWNER).refs("npc_id", "npc", "location_id", "location"),
+                BackupTable.owned("faction_member", "id", OWNER).refs("faction_id", "faction", "npc_id", "npc"),
+                BackupTable.owned("quest", "quest_ID", OWNER)
+                        .refs("campaign_id", WORLD_TABLE, "previous_quest_id", "quest", "questlocation", "location", NOTE_ID, NOTE),
+                BackupTable.owned("quest_npc", "quest_npc_id", OWNER).refs("npc_id", "npc", "quest_id", "quest"),
+                BackupTable.owned("encounter_category", "id", OWNER).matchBy("name"),
+                BackupTable.owned("encounter", "id", OWNER).refs("category_id", "encounter_category", "quest_id", "quest"),
+                BackupTable.owned("gallery_image", "id", OWNER)
+                        .subject("subject_id", "subject", Map.of("SHOP_INTERIOR", "shop", "CLAN_CREST", "npc_clan",
+                                "LOCATION_MAP", "location", "WORLD_MAP", WORLD_TABLE))
+                        .image("image_key"),
+                BackupTable.owned("map_marker", "id", OWNER)
+                        .refs("campaign_id", WORLD_TABLE, "clan_id", "npc_clan", "image_id", "gallery_image",
+                                "linked_location_id", "location", "location_id", "location", NOTE_ID, NOTE, "npc_id", "npc",
+                                "shop_id", "shop"),
+                BackupTable.owned("map_zone", "id", OWNER)
+                        .refs("campaign_id", WORLD_TABLE, "image_id", "gallery_image", "location_id", "location"),
+                BackupTable.owned("map_filter_group", "id", OWNER).matchBy("name"),
+                BackupTable.owned("inventory_item", "id", OWNER).refs("player_character_id", "player_character", "party_id", "party"),
+                BackupTable.owned("reputation", "id", OWNER)
+                        .refs("fk_clan_id", "npc_clan", "faction_id", "faction", "location_id", "location",
+                                "player_character_id", "player_character"),
+                BackupTable.owned("reputation_event", "id", OWNER).refs("reputation_id", "reputation", "caused_by_id", "reputation_event"),
+                BackupTable.owned("reputation_conflict", null, OWNER).refs("source_clan_id", "npc_clan", "target_clan_id", "npc_clan"),
+                BackupTable.owned("relation_graph_position", "id", OWNER).refs("clan_id", "npc_clan", "faction_id", "faction"),
+                BackupTable.owned("game_log_entry", "id", OWNER).refs("campaign_id", WORLD_TABLE),
+                // Settings of the user: the import overwrites them.
+                BackupTable.owned("grid_layout", "id", OWNER).matchBy("page"),
+                BackupTable.owned("user_theme", "id", OWNER).matchBy("name")));
+    }
+}

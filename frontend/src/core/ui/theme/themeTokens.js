@@ -222,6 +222,17 @@ export const THEME_GROUPS = [
         ],
     },
     {
+        title: 'Welt-Baum: Hauptgruppen',
+        tokens: [
+            { key: 'world-settlements-color', label: 'Ortschaften', type: TOKEN_TYPE.COLOR, defaultValue: '#30a46c', hint: 'Farbiger Balken links neben der Gruppe.' },
+            { key: 'world-religions-color', label: 'Religionen', type: TOKEN_TYPE.COLOR, defaultValue: '#8e4ec6' },
+            { key: 'world-clans-color', label: 'Clans', type: TOKEN_TYPE.COLOR, defaultValue: '#f76b15' },
+            { key: 'world-parties-color', label: 'Partys', type: TOKEN_TYPE.COLOR, defaultValue: '#12a594' },
+            { key: 'world-npcs-color', label: 'Alle NPCs', type: TOKEN_TYPE.COLOR, defaultValue: '#ffd60a' },
+            { key: 'world-quests-color', label: 'Alle Quests', type: TOKEN_TYPE.COLOR, defaultValue: '#e5484d' },
+        ],
+    },
+    {
         title: 'Notizen (Pergament)',
         tokens: [
             { key: 'parchment-bg-color', label: 'Pergament', type: TOKEN_TYPE.COLOR, defaultValue: '#ead9b0' },
@@ -238,85 +249,3 @@ export const THEME_TOKENS = THEME_GROUPS.flatMap((group) => group.tokens);
 export const DEFAULT_THEME = Object.fromEntries(THEME_TOKENS.map((token) => [token.key, token.defaultValue]));
 
 export const cssVariableName = (key) => `--rq-${key}`;
-
-/** Ready-made themes. Values that a preset does not set come from DEFAULT_THEME. */
-export const THEME_PRESETS = [
-    { name: 'Standard', values: {} },
-    {
-        name: 'Hell',
-        values: {
-            'page-bg-color': '#f3f4f6', 'text-color': '#1f2937', 'text-muted-color': '#6b7280', 'accent-color': '#2563eb', 'color-scheme': 'light',
-            'grid-item-bg-color': '#ffffff', 'grid-item-outline-color': '#cbd5e1', 'grid-item-text-color': '#1f2937',
-            'button-bg-color': '#e5e7eb', 'button-text-color': '#111827',
-            'surface-color': '#ffffff', 'border-color': '#cbd5e1', 'input-bg-color': '#ffffff',
-            'stat-mod-zero-color': '#d1d5db',
-        },
-    },
-    {
-        name: 'Pergament',
-        values: {
-            'page-bg-color': '#3b2f22', 'text-color': '#2b2116', 'text-muted-color': '#6b5a44',
-            'font-family': "Georgia, 'Palatino Linotype', 'Book Antiqua', serif", 'accent-color': '#8b2e16', 'color-scheme': 'light',
-            'grid-item-bg-color': '#efe2c4', 'grid-item-opacity': '0.92', 'grid-item-outline-color': '#7a5c37',
-            'grid-item-outline-width': '2px', 'grid-item-text-color': '#2b2116',
-            'button-bg-color': '#7a5c37', 'button-text-color': '#f7efdc',
-            'surface-color': '#efe2c4', 'border-color': '#7a5c37', 'input-bg-color': '#f7efdc', 'radius': '4px',
-            'stat-mod-zero-color': '#c9b68e',
-        },
-    },
-    {
-        name: 'Nacht',
-        values: {
-            'page-bg-color': '#0b1020', 'text-color': '#dbe4ff', 'accent-color': '#7c9cff',
-            'grid-item-bg-color': '#141b33', 'grid-item-opacity': '0.8', 'grid-item-outline-color': '#2e3a66',
-            'grid-item-text-color': '#dbe4ff', 'button-bg-color': '#1d2850', 'button-text-color': '#dbe4ff',
-            'surface-color': '#141b33', 'border-color': '#2e3a66', 'input-bg-color': '#0f1530', 'radius': '10px',
-            'stat-mod-zero-color': '#2e3a66',
-        },
-    },
-    {
-        name: 'Wald',
-        values: {
-            'page-bg-color': '#16201a', 'text-color': '#e4eadf', 'text-muted-color': '#9aab98', 'accent-color': '#6fa35a',
-            'accent-text-color': '#0f1a10',
-            'grid-item-bg-color': '#1f2b22', 'grid-item-opacity': '0.88', 'grid-item-outline-color': '#3d5440',
-            'grid-item-text-color': '#e4eadf', 'button-bg-color': '#2a3a2d', 'button-text-color': '#e4eadf',
-            'surface-color': '#1f2b22', 'border-color': '#3d5440', 'input-bg-color': '#121a14',
-            'stat-mod-zero-color': '#3d5440',
-        },
-    },
-    {
-        name: 'Glut',
-        values: {
-            'page-bg-color': '#1a0f0c', 'text-color': '#f3e3d3', 'text-muted-color': '#b39580', 'accent-color': '#d9622b',
-            'grid-item-bg-color': '#26160f', 'grid-item-opacity': '0.9', 'grid-item-outline-color': '#5c3220',
-            'grid-item-text-color': '#f3e3d3', 'button-bg-color': '#3a2015', 'button-text-color': '#f3e3d3',
-            'surface-color': '#26160f', 'border-color': '#5c3220', 'input-bg-color': '#140b08', 'radius': '6px',
-            'stat-mod-zero-color': '#5c3220',
-        },
-    },
-    {
-        name: 'Meer',
-        values: {
-            'page-bg-color': '#e8f1f4', 'text-color': '#12303a', 'text-muted-color': '#557380', 'accent-color': '#0e7490',
-            'color-scheme': 'light',
-            'grid-item-bg-color': '#ffffff', 'grid-item-outline-color': '#a9c7d1', 'grid-item-text-color': '#12303a',
-            'button-bg-color': '#d3e6ec', 'button-text-color': '#12303a',
-            'surface-color': '#ffffff', 'border-color': '#a9c7d1', 'input-bg-color': '#ffffff',
-            'stat-mod-zero-color': '#b8ccd3',
-        },
-    },
-    {
-        // For weak eyes and bright rooms: pure black and white, thick outlines, no transparency.
-        name: 'Hoher Kontrast',
-        values: {
-            'page-bg-color': '#000000', 'text-color': '#ffffff', 'text-muted-color': '#d6d6d6', 'accent-color': '#ffd400',
-            'accent-text-color': '#000000', 'danger-color': '#ff6b6b', 'success-color': '#4ade80',
-            'grid-item-bg-color': '#000000', 'grid-item-opacity': '1', 'grid-item-outline-color': '#ffffff',
-            'grid-item-outline-width': '2px', 'grid-item-text-color': '#ffffff',
-            'button-bg-color': '#000000', 'button-text-color': '#ffffff',
-            'surface-color': '#000000', 'border-color': '#ffffff', 'input-bg-color': '#000000',
-            'stat-mod-positive-color': '#4ade80', 'stat-mod-zero-color': '#8a8a8a', 'stat-mod-negative-color': '#ff6b6b',
-        },
-    },
-];

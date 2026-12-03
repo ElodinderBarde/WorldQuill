@@ -9,14 +9,6 @@
     cursor: pointer;
 }
 
-.notes-textarea {
-    width: 100%;
-    min-width: 400px;
-    flex-grow: 1;
-    box-sizing: border-box;
-    resize: horizontal;
-}
-
 .npc-details-title {
     text-decoration: underline;
 }

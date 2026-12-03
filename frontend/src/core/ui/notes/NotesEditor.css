@@ -1,0 +1,22 @@
+/* A note fills the free height of its tile and grows or shrinks with the tile (drag on the tile corner).
+   Basis 0 instead of the rows height: otherwise a long note would push the tile into scrolling. */
+.notes-editor-fill {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+}
+
+.notes-editor-fill > .notes-editor-fill__text {
+    flex: 1 1 0;
+    min-height: 6rem;
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+}
+
+.notes-editor-fill > button {
+    align-self: flex-start;
+}

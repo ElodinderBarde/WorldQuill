@@ -1,0 +1,64 @@
+package ch.Elodin.RealmQuill.slices.admin.adapter.web;
+
+import ch.Elodin.RealmQuill.slices.admin.entity.Feature;
+import ch.Elodin.RealmQuill.slices.admin.usecase.FeatureFlagInteractor;
+import ch.Elodin.RealmQuill.slices.admin.usecase.UpdateCheckInteractor;
+import ch.Elodin.RealmQuill.slices.admin.usecase.UserAdminInteractor;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.AccessDTO;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.AdminUserDTO;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.AdminUserRequest;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.FeatureFlagDTO;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.FeatureFlagRequest;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.UpdateStatusDTO;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/** /api/access for every user; /api/admin/* only for admins (the use cases check the role). */
+@RestController
+public class AdminController {
+
+    private final FeatureFlagInteractor featureFlags;
+    private final UserAdminInteractor users;
+    private final UpdateCheckInteractor updateCheck;
+
+    public AdminController(FeatureFlagInteractor featureFlags, UserAdminInteractor users, UpdateCheckInteractor updateCheck) {
+        this.featureFlags = featureFlags;
+        this.users = users;
+        this.updateCheck = updateCheck;
+    }
+
+    @GetMapping("/api/access")
+    public AccessDTO access() {
+        return featureFlags.accessOfCurrentUser();
+    }
+
+    @GetMapping("/api/admin/features")
+    public List<FeatureFlagDTO> features() {
+        return featureFlags.list();
+    }
+
+    @PutMapping("/api/admin/features/{feature}")
+    public FeatureFlagDTO updateFeature(@PathVariable Feature feature, @RequestBody FeatureFlagRequest request) {
+        return featureFlags.update(feature, request);
+    }
+
+    @GetMapping("/api/admin/users")
+    public List<AdminUserDTO> users() {
+        return users.list();
+    }
+
+    @PutMapping("/api/admin/users/{id}")
+    public AdminUserDTO changeUser(@PathVariable long id, @RequestBody AdminUserRequest request) {
+        return users.change(id, request);
+    }
+
+    @GetMapping("/api/admin/update")
+    public UpdateStatusDTO update() {
+        return updateCheck.check();
+    }
+}

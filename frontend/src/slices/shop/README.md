@@ -66,6 +66,7 @@ Der Spielleiter sieht einen Shop mit Ort, Notiz, Warenbestand, Mitarbeitenden un
 | SHOP-12 | Als Spielleiter möchte ich Mitarbeitende und Kund:innen des Shops sehen und per Doppelklick den NPC öffnen, damit ich die Figuren im Laden spielen kann. | umgesetzt |
 | SHOP-13 | Als Spielleiter möchte ich die Notiz des Shops bearbeiten und vor ungespeicherten Änderungen gewarnt werden, damit kein Text verloren geht. | umgesetzt |
 | SHOP-15 | Als Spielleiter möchte ich Innenansichten eines Shops hochladen, damit ich den Spielern den Laden zeigen kann. | umgesetzt |
+| SHOP-16 | Als Spielleiter möchte ich Mitarbeitende und Kund:innen direkt im Shop zuordnen (Suche) oder neu anlegen, damit ich das Personal nicht über die NPC-Seite pflegen muss. | umgesetzt |
 | SHOP-14 | Als Spielleiter möchte ich Sonderpreis oder Rabatt je Item setzen, damit Händler unterschiedliche Preise haben. | offen |
 
 Hinweise zu den Stories:
@@ -91,6 +92,12 @@ Warenbestand (Mitte):
 Mitarbeitende (links unten) und Kund:innen (rechts):
 - Jeder Eintrag lässt sich aufklappen: Geschlecht, Volk, Alter, Position.
 - Doppelklick öffnet die NPC-Detailseite.
+- "+" neben dem Titel öffnet die Zuordnung, "−" schliesst sie:
+  - Auswahlfeld "Rolle" (Mitarbeiterrollen oder Kundentypen), Suchfeld "NPC suchen" (Vor- oder Nachname, ab dem ersten Zeichen).
+  - Klick auf "+ Name" ordnet den NPC mit der Rolle dem Shop zu. Ohne Rolle sind die Treffer gesperrt. NPCs der Liste erscheinen nicht als Treffer.
+  - Ein NPC hat genau einen Arbeitsplatz. Die Zuordnung verschiebt ihn aus seinem alten Shop. Der Aufenthaltsort bleibt.
+  - "Neuer NPC …" öffnet `/npc/create` mit Ort, Shoptyp, Shop und Rolle (Mitarbeiter oder Kunde) vorausgefüllt.
+- "✕" im Eintrag entfernt den NPC aus dem Shop. Der NPC bleibt bestehen.
 
 Tastenkürzel, Drag and Drop und Kontextmenü: keine. Das Raster setzt `staticGrid: false`, aber Ziehen und Grössenänderung bleiben über `disableDrag`/`disableResize` gesperrt. Ob Elemente verschiebbar sein sollen, ist unklar.
 
@@ -108,10 +115,13 @@ Innenansichten: Das Panel "Interior" der Detailseite zeigt die Bilder des Shops 
 | `usecase/shopFilter.js` | UseCase | Reiner Filter nach Stadt und Typ |
 | `usecase/useShopCreate.js` | UseCase | Formularzustand und Anlegen |
 | `usecase/useShopNotes.js` | UseCase | Notiz für Übersicht und Detailseite |
+| `usecase/shopNpcAssignment.js` | UseCase | Arbeitsplatz-Body je Liste, Rolle für die NPC-Anlage (rein) |
+| `usecase/useShopNpcAssignment.js` | UseCase | Rollen laden, NPC zuordnen oder entfernen |
+| `ui/detail/ShopNpcAssign.jsx` | UI | Suche, Rolle und Link „Neuer NPC …“ |
 | `usecase/useShopDetail.js` | UseCase | Shop, Mitarbeitende, Kund:innen |
 | `usecase/useShopItems.js` | UseCase | Bestand laden, Filter "an Lager" |
 | `usecase/useShopInventory.js` | UseCase | Auswahl und Mengenänderung |
-| `usecase/useAddItems.js` | UseCase | Items manuell oder per Preset hinzufügen |
+| `usecase/useAddPresetItems.js` | UseCase | Items per Preset hinzufügen (die manuelle Auswahl ist `item/ui/ItemPickerModal.jsx`) |
 | `usecase/itemPresets.js` | UseCase | Presets je Shopart (Typ, Seltenheit, Anzahl) |
 | `usecase/presetItemPicker.js` | UseCase | Reine Zufallsauswahl und Request-Body |
 | `ui/board/ShopsPage.jsx` | UI | Seite Shop-Übersicht |

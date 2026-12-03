@@ -30,6 +30,9 @@ export function configureApiAuth({ getToken, onUnauthorized }) {
     authConfiguration.onUnauthorized = onUnauthorized;
 }
 
+/** Absolute URL of a backend path, for places that do not use fetch (CSS url(...), <img src>). */
+export const apiUrl = (path) => `${API_BASE_URL}${path}`;
+
 function buildUrl(path, query) {
     const url = `${API_BASE_URL}${path}`;
     if (!query) return url;

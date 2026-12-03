@@ -59,7 +59,7 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     @Override
     public List<ClanRow> findClans(int campaignId) {
         return entityManager.createQuery("""
-                SELECT new %sClanRow(k.id, k.clan, k.noteId, l.id, f.id)
+                SELECT new %sClanRow(k.id, k.clan, k.noteId, l.id, f.id, k.historical)
                 FROM Clan k LEFT JOIN k.campaign c LEFT JOIN k.location l LEFT JOIN l.campaign lc LEFT JOIN k.faction f
                 WHERE c.id = :campaignId OR (c.id IS NULL AND lc.id = :campaignId)
                 """.formatted(ROW), ClanRow.class)
@@ -75,6 +75,17 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
                      LEFT JOIN q.previousQuest pq
                 WHERE c.id = :campaignId OR (c.id IS NULL AND lc.id = :campaignId)
                 """.formatted(ROW), QuestRow.class)
+                .setParameter("campaignId", campaignId)
+                .getResultList();
+    }
+
+    @Override
+    public List<FactionMemberRow> findFactionMembers(int campaignId) {
+        return entityManager.createQuery("""
+                SELECT new %sFactionMemberRow(f.id, n.npc_ID, m.role, m.title)
+                FROM FactionMember m JOIN m.faction f JOIN m.npc n
+                WHERE f.campaign.id = :campaignId
+                """.formatted(ROW), FactionMemberRow.class)
                 .setParameter("campaignId", campaignId)
                 .getResultList();
     }

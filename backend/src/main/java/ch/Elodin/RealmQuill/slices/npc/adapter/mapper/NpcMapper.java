@@ -39,6 +39,7 @@ import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 
 import org.springframework.stereotype.Component;
 
@@ -105,6 +106,10 @@ public class NpcMapper {
     private void setPlace(NpcReadDTO dto, Npc npc) {
         dto.setLocationId(valueOf(npc.getLocation(), Location::getId));
         dto.setLocationName(valueOf(npc.getLocation(), Location::toString));
+        dto.setHomeLocationId(valueOf(npc.getHomeLocation(), Location::getId));
+        dto.setHomeLocationName(valueOf(npc.getHomeLocation(), Location::toString));
+        dto.setHomeMarkerId(valueOf(npc.getHomeMarker(), MapMarker::getId));
+        dto.setHomeMarkerLabel(valueOf(npc.getHomeMarker(), MapMarker::getLabel));
         final ShopRelations relation = npc.getShop_relations_ID();
         if (relation == null) {
             return;

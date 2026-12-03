@@ -2,12 +2,13 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
+import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
-import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.world.entity.MarkerNoteSource;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapMarkerRequest;
+import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** Markers on the map of a location: list, set, change, note, remove. */
+/** Markers on a map (place, world, floor of a shop interior): list, set, change, note, remove. */
 @Service
 public class MapMarkerInteractor {
 
@@ -27,30 +28,40 @@ public class MapMarkerInteractor {
      * knows the images; the backend only checks the form, so a new building image needs no backend change.
      */
     private static final Pattern FLAG = Pattern.compile("[a-z]|[a-z][a-z_]{1,39}");
+    /** Color: key of the palette of the frontend (for example "red"); the backend checks only the form. */
+    private static final Pattern COLOR = Pattern.compile("[a-z]{1,20}");
 
     private final MapMarkerGateway markerGateway;
     private final EntityGatewayCatalog gatewayCatalog;
     private final EntityNoteUpdater noteUpdater;
+    private final MapScopes mapScopes;
 
     public MapMarkerInteractor(MapMarkerGateway markerGateway, EntityGatewayCatalog gatewayCatalog,
-                               EntityNoteUpdater noteUpdater) {
+                               EntityNoteUpdater noteUpdater, MapScopes mapScopes) {
         this.markerGateway = markerGateway;
         this.gatewayCatalog = gatewayCatalog;
         this.noteUpdater = noteUpdater;
+        this.mapScopes = mapScopes;
     }
 
     @Transactional(readOnly = true)
-    public List<MapMarker> list(int locationId) {
-        location(locationId);
-        return markerGateway.findByLocationId(locationId);
+    public List<MapMarker> list(MapScope scope) {
+        mapScopes.requireVisible(scope);
+        return markerGateway.findOn(scope);
     }
 
     @Transactional
-    public MapMarker create(int locationId, MapMarkerRequest request) {
+    public MapMarker create(MapScope scope, MapMarkerRequest request) {
         final MapMarker marker = new MapMarker();
-        marker.setLocation(location(locationId));
+        mapScopes.assign(scope, marker);
         apply(marker, request);
         return markerGateway.save(marker);
+    }
+
+    /** A floor of a shop interior is deleted: its markers and their notes go with it. */
+    @Transactional
+    public void deleteAllOnFloor(long imageId) {
+        markerGateway.findOn(new MapScope.Floor(imageId)).forEach(this::remove);
     }
 
     @Transactional
@@ -67,7 +78,10 @@ public class MapMarkerInteractor {
     /** The note of the marker goes with it. */
     @Transactional
     public void delete(int markerId) {
-        final MapMarker marker = markerGateway.getById(markerId);
+        remove(markerGateway.getById(markerId));
+    }
+
+    private void remove(MapMarker marker) {
         noteUpdater.remove(marker);
         markerGateway.delete(marker);
     }
@@ -77,13 +91,12 @@ public class MapMarkerInteractor {
         marker.setY(position(request.y(), "y"));
         marker.setLabel(validLabel(request.label()));
         marker.setFlag(validFlag(request.flag()));
+        marker.setColor(validColor(request.color()));
+        marker.setClan(request.clanId() == null ? null : gatewayCatalog.<Clan, Integer>gatewayFor(Clan.class).getById(request.clanId()));
         marker.setShop(request.shopId() == null ? null : gatewayCatalog.<Shop, Integer>gatewayFor(Shop.class).getById(request.shopId()));
         marker.setNpc(request.npcId() == null ? null : gatewayCatalog.<Npc, Integer>gatewayFor(Npc.class).getById(request.npcId()));
         marker.setNoteSource(request.noteSource() == null ? MarkerNoteSource.OWN : request.noteSource());
-    }
-
-    private Location location(int locationId) {
-        return gatewayCatalog.<Location, Integer>gatewayFor(Location.class).getById(locationId);
+        marker.setLinkedLocation(request.linkedLocationId() == null ? null : mapScopes.location(request.linkedLocationId()));
     }
 
     static double position(Double value, String axis) {
@@ -112,5 +125,15 @@ public class MapMarkerInteractor {
             throw new IllegalArgumentException("Unbekannte Flagge: " + flag);
         }
         return flag;
+    }
+
+    static String validColor(String color) {
+        if (color == null || color.isBlank()) {
+            return null;
+        }
+        if (!COLOR.matcher(color).matches()) {
+            throw new IllegalArgumentException("Unbekannte Farbe: " + color);
+        }
+        return color;
     }
 }

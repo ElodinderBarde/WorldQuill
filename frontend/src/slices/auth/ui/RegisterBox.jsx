@@ -13,7 +13,7 @@ export default function RegisterBox({ onClose }) {
     const form = useRegisterForm(onClose);
 
     return (
-        <Modal onClose={onClose} closeOn={CLOSE_ON.OVERLAY} showCloseButton>
+        <Modal contentClassName="modal-content auth-scope" onClose={onClose} closeOn={CLOSE_ON.OVERLAY} showCloseButton>
             <h2>Registrieren</h2>
             {form.errorMessage && <p className="error">{form.errorMessage}</p>}
 

@@ -17,12 +17,12 @@ const NPC_LOADERS = {
     [SHOP_NPC_KIND.CUSTOMERS]: getShopCustomers,
 };
 
-/** Employees or customers of a shop. */
+/** Employees or customers of a shop; reload after a change of the assignment. */
 export function useShopNpcs(shopId, kind) {
     const load = useCallback(
         () => (shopId ? NPC_LOADERS[kind](shopId) : EMPTY_LIST),
         [shopId, kind]
     );
-    const { data } = useResource(load, EMPTY_LIST);
-    return data ?? EMPTY_LIST;
+    const { data, reload } = useResource(load, EMPTY_LIST);
+    return { npcs: data ?? EMPTY_LIST, reload };
 }

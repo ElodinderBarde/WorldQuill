@@ -1,0 +1,9 @@
+{
+  "page-bg-color": "#000000", "text-color": "#ffffff", "text-muted-color": "#d6d6d6", "accent-color": "#ffd400",
+  "accent-text-color": "#000000", "danger-color": "#ff6b6b", "success-color": "#4ade80",
+  "grid-item-bg-color": "#000000", "grid-item-opacity": "1", "grid-item-outline-color": "#ffffff",
+  "grid-item-outline-width": "2px", "grid-item-text-color": "#ffffff",
+  "button-bg-color": "#000000", "button-text-color": "#ffffff",
+  "surface-color": "#000000", "border-color": "#ffffff", "input-bg-color": "#000000",
+  "stat-mod-positive-color": "#4ade80", "stat-mod-zero-color": "#8a8a8a", "stat-mod-negative-color": "#ff6b6b"
+}

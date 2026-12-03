@@ -2,11 +2,18 @@ import EntityList from '@/core/ui/list/EntityList.jsx';
 import { getQuestDisplayName, getQuestLocation, isQuestCompleted, questGold, questItem } from '../adapter/questConverter.js';
 import { canActivateQuest, isInSeries } from '../usecase/questFilter.js';
 
+// The board table has a fixed layout (equal columns): the button columns get the width of their button.
+const STATUS_COLUMN_WIDTH = '8.5rem';
+const ACTIVE_COLUMN_WIDTH = '4.5rem';
+const NOTES_COLUMN_WIDTH = '7rem';
+const REMOVE_COLUMN_WIDTH = '3rem';
+
 export default function QuestList({ quests, onToggleActive, onComplete, onReopen, onOpenNotes, onRemove }) {
     const columns = [
         {
             key: 'status',
             label: 'Status',
+            width: STATUS_COLUMN_WIDTH,
             className: 'text-center',
             render: (quest) => (isQuestCompleted(quest) ? (
                 <p onDoubleClick={() => onReopen(quest)} className="text-muted-foreground cursor-pointer" title="Doppelklick zum Reaktivieren">
@@ -14,7 +21,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
                 </p>
             ) : (
                 <button type="button" onClick={() => onComplete(quest)}
-                    className="bg-primary text-primary-foreground px-2 py-1 rounded hover:opacity-90">
+                    className="bg-primary text-primary-foreground px-2 py-1 rounded hover:opacity-90 whitespace-nowrap">
                     Abschließen
                 </button>
             )),
@@ -22,6 +29,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
         {
             key: 'active',
             label: 'Aktiv',
+            width: ACTIVE_COLUMN_WIDTH,
             className: 'text-center',
             render: (quest) => (isQuestCompleted(quest) ? (
                 <span className="text-muted-foreground">–</span>
@@ -39,6 +47,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
         {
             key: 'notes',
             label: 'Notizen',
+            width: NOTES_COLUMN_WIDTH,
             className: 'text-center',
             render: (quest) => (
                 <button type="button" className="text-primary underline" onClick={() => onOpenNotes(quest)}>Notizen</button>
@@ -48,6 +57,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
         {
             key: 'remove',
             label: '',
+            width: REMOVE_COLUMN_WIDTH,
             className: 'text-center',
             render: (quest) => (
                 <button type="button" className="quest-remove" title="Quest entfernen" aria-label="Quest entfernen"

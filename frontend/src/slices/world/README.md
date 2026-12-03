@@ -22,6 +22,7 @@ Hinweis: Der Slice `world` enthält auch die Karte mit Markierungen. Die Karte e
 | WORLD-10 | Als Spielleiter möchte ich Shops, NPCs, Clans und Quests direkt in der Welt-Ansicht löschen, damit ich nicht auf die Fachseite wechseln muss. | teilweise |
 | WORLD-11 | Als neuer Spielleiter möchte ich beim ersten Start durch ein Intro geführt werden (Name, Beschreibung, erste Ortschaft, erste Party, Tour), damit ich sofort mit einer Welt arbeiten kann. | umgesetzt |
 | WORLD-12 | Als Spielleiter möchte ich, dass alle Seiten dieselbe aktive Welt verwenden, damit z. B. eine neue Quest in der gewählten Welt landet. | teilweise |
+| WORLD-13 | Als Spielleiter möchte ich die Tageszeit der Welt (Morgen, Mittag, Abend, Nacht) in der Navigationsleiste weiterschalten, damit die NPCs zeigen, wo sie gerade sind. | umgesetzt |
 
 WORLD-10 ist teilweise umgesetzt: Löschen gibt es im Baum nur für Fraktionen und Ortschaften (`isEditableEntry`). Für andere Einträge führt das Kontextmenü auf die Detailseite.
 
@@ -31,6 +32,10 @@ Baum (links):
 
 - Die Auswahl **Welt** wählt die aktive Welt für alle Seiten (`WorldsProvider`, `useWorlds()`). Die Auswahl bleibt nach dem Neuladen erhalten (`world.campaignId`).
 - **+ Neue Welt** öffnet das Intro.
+- Eine gewählte Stadt, ein Dorf oder ein anderer Ort zeigt in der Mitte unter dem Steckbrief die **Karte** des Ortes (wie auf der Startseite, mit Markierungen, Gebieten und „Weltkarte“). Auf- und Zuklappen gilt für alle Orte (`world.settlementMapOpen`).
+- Eine Fraktion oder Religion zeigt unter sich „Repräsentanten“ und „Mitglieder“ (NPCs mit Titel in Klammern). Sie sind unabhängig vom Clan: Ein NPC kann im Clan A sein und die Fraktion B vertreten. Gepflegt werden sie in der Mitte unter „Repräsentanten und Mitglieder“ (NPC suchen, Rolle wählen, Titel eintragen).
+- Ein Clan mit „Historisch = Ja“ (Steckbrief) steht in der Gruppe „Historische Clans“ am Ende der Clans.
+- Die Hauptgruppen (Ortschaften, Religionen, Clans, Partys, Alle NPCs, Alle Quests) haben links einen farbigen Balken. Die Farben stehen im Theme-Dialog unter „Welt-Baum: Hauptgruppen“ (`worldCategoryOf`, Tokens `--rq-world-*-color`).
 
 Intro (`WorldIntroDialog`):
 
@@ -74,6 +79,8 @@ Rechte Spalte:
 |---|---|---|
 | `comproot/routes.jsx` | Comproot | Route `/World` auf `WorldPage` |
 | `ui/WorldPage.jsx` | UI | Seite mit drei Spalten, Dialoge, Aktionen des Kontextmenüs |
+| `ui/TimeOfDaySwitch.jsx` | UI | Navigationsleiste: Tageszeit der aktiven Welt wählen, "»" schaltet weiter (nach der Nacht wieder Morgen) |
+| `usecase/timeOfDay.js` | Use Case | Tageszeiten, Beschriftung, nächste Tageszeit (rein) |
 | `ui/WorldTreePanel.jsx` | UI | Baum, Kontextmenü, Tastenkürzel, Drag and Drop, Umbenennen |
 | `ui/WorldNotePanel.jsx` | UI | Notiz, Steckbrief, Notiztyp, Inventar |
 | `ui/EntitySummary.jsx` | UI | Steckbrief aus Feldliste des Backends |

@@ -75,7 +75,7 @@ Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 | GET | `/api/auth/test`, `/api/auth/debug` | Erreichbarkeit des Controllers; das Frontend nutzt sie nicht |
 
 - Backend-Slice: `slices/auth` (`AuthController`, `AuthInteractor`, `UserAccountInteractor`, `SecurityContextCurrentUserGateway`).
-- `AuthInteractor`: Login (BCrypt-Vergleich, Token über den Port `TokenIssuer`), Registrierung mit Code (Port `RegistrationAccess`), Verfügbarkeit. Nach der Registrierung erzeugt der Port `NewUserInitializer` die Startdaten des Benutzers.
+- `AuthInteractor`: Login (BCrypt-Vergleich, Token über den Port `TokenIssuer`), Registrierung mit Code (Port `RegistrationAccess`), Verfügbarkeit. Nach der Registrierung erzeugen alle Implementierungen des Ports `NewUserInitializer` die Startdaten des Benutzers: die Startnotizen (Slice `notes`) und, falls `TEMPLATE_USER` gesetzt ist, die Kopie des Template-Kontos (Slice `backup`, nach dem Commit).
 - `UserAccountInteractor`: legt beim Start den Default-User an und ersetzt Klartext-Passwörter durch BCrypt-Hashes (aufgerufen von `core/framework/config/DataInitializer`).
 - Sicherheit im Kern: `core/framework/config/SecurityConfig` (zustandslos, öffentliche Pfade `/api/auth/**`, `/api/chat/public/**`, Swagger), `JwtAuthenticationFilter`, `JwtService` (HS256, Claim `role`).
 - Konfiguration über Umgebungsvariablen: `AUTH_ENABLED` (Standard: an), `DEFAULT_USER_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRATION`.
