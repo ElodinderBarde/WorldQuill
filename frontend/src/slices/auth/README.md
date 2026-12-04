@@ -50,7 +50,7 @@ Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 | `comproot/routes.jsx` | comproot | Route `/login`, ausserhalb von App-Layout und `ProtectedRoute` |
 | `comproot/authPaths.js` | comproot | Pfad der Login-Seite und Standardziel nach dem Login |
 | `comproot/configureAuth.js` | comproot | Meldet den Token-Speicher beim `apiClient` an; ein 401 löscht das Token und meldet ab |
-| `ui/AuthHomePage.jsx` | ui | Login-Seite mit den zwei Knöpfen |
+| `ui/AuthHomePage.jsx` | ui | Login-Seite mit den zwei Knöpfen; unten der Speicherhinweis (`legal/ui/StorageNotice.jsx`) |
 | `ui/LoginBox.jsx` | ui | Login-Fenster (Modal), Navigation zum Ziel |
 | `ui/RegisterBox.jsx` | ui | Registrieren-Fenster mit Hinweisen zur Verfügbarkeit |
 | `ui/AuthProvider.jsx` | ui | Hält Benutzer und `loginRequired` im Kontext |

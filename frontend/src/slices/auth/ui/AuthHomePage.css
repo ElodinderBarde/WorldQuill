@@ -2,6 +2,8 @@
 .home-page {
     min-height: 100vh;
     padding: 2rem;
+    /* Space for the storage notice at the bottom (legal/ui/StorageNotice.jsx). */
+    padding-bottom: 6rem;
     box-sizing: border-box;
     display: flex;
     align-items: center;
