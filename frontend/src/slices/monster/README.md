@@ -19,6 +19,7 @@ Der Spielleiter durchsucht den gemeinsamen Monster-Katalog. Er filtert nach Buch
 | MONSTER-5 | Als Spielleiter möchte ich ein neues Monster mit Quelle, Seiten, Schlagwort und Beschreibung anlegen, damit der Katalog meine eigenen Gegner enthält. | teilweise |
 | MONSTER-6 | Als Spielleiter möchte ich ein Monster als Favorit markieren oder die Markierung entfernen, damit ich oft genutzte Monster finde. | teilweise |
 | MONSTER-7 | Als Spielleiter möchte ich nach dem Namen eines Monsters suchen, damit ich ein bekanntes Monster direkt finde. | offen |
+| MONSTER-8 | Als Spielleiter möchte ich Monster für mich ausblenden, damit Listen und Auswahlen nur die Monster zeigen, die ich brauche. | umgesetzt |
 
 Hinweise zu den Stories:
 - MONSTER-5 "teilweise": Das neue Monster erscheint erst nach einem Neuladen der Seite (`MonsterBoardPage` übergibt kein `onCreated`).
@@ -34,6 +35,7 @@ Formular (links oben):
 Filter (links unten):
 - "Buch", "Herausforderungsgrad", "Schlagwort": Auswahl aus den Werten im Katalog. Das Schlagwort passt auch als Teil eines längeren Schlagwort-Texts.
 - "Sortierung": A–Z, Z–A, HG aufsteigend, HG absteigend, Favoriten zuerst, Shiftable zuerst.
+- „Ausgeblendete zeigen“: zeigt auch die Monster, die der Benutzer ausgeblendet hat.
 - Ein gewähltes Monster, das der Filter ausblendet, verschwindet auch aus dem Detail.
 
 Liste (Mitte):
@@ -45,6 +47,7 @@ Liste (Mitte):
 Detail (rechts):
 - Zeigt Schlagwort, Herausforderungsgrad, Quelle, Quellenseiten, Shiftable und Beschreibung.
 - "Seiten anzeigen" öffnet den PDF-Dialog.
+- „Ausblenden“ (im Detail) blendet den Eintrag nur für den eigenen Benutzer aus. Er fehlt danach in der Liste und in den Auswahlen (Kampf, Inventar, Shop). Der Filter „Ausgeblendete zeigen“ zeigt ihn mit „(ausgeblendet)“; „Wieder einblenden“ hebt das Ausblenden auf.
 
 PDF-Dialog:
 - Zeigt das PDF des Quellbuchs im PDF-Viewer des Browsers auf der ersten Quellenseite.
@@ -64,7 +67,7 @@ Jeder Benutzer lädt eigene PDF-Kopien hoch. Nur er sieht sie.
 - Gleicher Name: Rückfrage, dann ersetzt das neue PDF das alte.
 - Grenzen: 100 MB pro Datei (Cloudflare nimmt pro Anfrage höchstens 100 MB an), 500 MB pro Benutzer. Der Browser prüft vor dem Senden.
 - Ein eigenes PDF schaltet die Monster des Buchs nicht frei. Welche Monster ein Benutzer sieht, regelt weiterhin die Zugriffsdatei (siehe „Datenschutz der Quellbücher“).
-- Das Monsterboard ist ein Feature-Flag (`MONSTER_BOARD`). Ohne Freigabe durch den Admin erreicht ein Benutzer „Seiten anzeigen“ nicht.
+- Das Monsterboard ist ein Feature-Flag (`MONSTER_BOARD`), seit V46 für alle Benutzer eingeschaltet. Der Admin kann es auf der Admin-Seite einschränken.
 
 ## Testseite Board-Layout (`/monster/testsetup`)
 
@@ -117,11 +120,12 @@ Bilder: Unter der Beschreibung steht die Galerie des Monsters (Slice `gallery`, 
 
 ## Backend und API
 
-Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/monster/`. Interactor: `MonsterInteractor`, `OwnSourceBookInteractor` (eigene PDFs, Port `SourceBookFiles` mit Adapter `FileSystemSourceBookFiles`, Ordner `app.own-source-books.directory`). Port `SourceBookStorage` mit Adapter `FileSystemSourceBookStorage` (Ordner `app.source-books.directory`, Standard `./data/source-books`, Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`).
+Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/monster/`. Interactor: `MonsterInteractor` (Ausblenden über `HiddenCatalogInteractor` im Slice `catalog`), `OwnSourceBookInteractor` (eigene PDFs, Port `SourceBookFiles` mit Adapter `FileSystemSourceBookFiles`, Ordner `app.own-source-books.directory`). Port `SourceBookStorage` mit Adapter `FileSystemSourceBookStorage` (Ordner `app.source-books.directory`, Standard `./data/source-books`, Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`).
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/monsters` | Alle Monster |
+| GET | `/api/monsters` | Alle sichtbaren Monster ohne die ausgeblendeten (Auswahlen, z. B. Kampf); `?withHidden=true` (Board): alle, je mit `hidden` |
+| PUT | `/api/monsters/{id}/hidden` | `{ hidden }`: Monster für den Benutzer aus- oder einblenden; fremdes Buch ohne Freigabe: 404 |
 | POST | `/api/monsters` | Monster anlegen (201) |
 | GET | `/api/monsters/books` | Bücher aus dem Katalog |
 | GET | `/api/monsters/challenge-ratings` | Herausforderungsgrade aus dem Katalog |
@@ -143,7 +147,7 @@ Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der
 
 - Benutzer mit Rolle ADMIN (der Default-Benutzer) und der Betrieb ohne Login sehen alles.
 - Andere Benutzer sehen nur die Quellbücher, die ihnen die Zugriffsdatei (`SOURCE_ACCESS_FILE`, Vorlage `deploy/source-access.example.json`) freigibt. `"*"` gibt alle Bücher frei.
-- Einträge ohne Quellbuch (eigene Inhalte, Homebrew) und die Bücher unter `publicSources` sehen alle.
+- Eigene Inhalte sehen alle Benutzer: Einträge ohne Quellbuch und Einträge mit der Quelle „Eigene“ (`SourceGrant.OWN_CREATIONS`, Gross/Klein egal). Dazu die Bücher unter `publicSources`.
 - Ein gesperrtes PDF antwortet mit 404 wie ein fehlendes PDF.
 - Fehlt die Datei oder ist sie defekt, gelten nur die eigenen Inhalte. Änderungen an der Datei gelten ohne Neustart.
 

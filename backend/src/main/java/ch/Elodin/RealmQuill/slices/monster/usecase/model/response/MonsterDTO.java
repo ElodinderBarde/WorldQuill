@@ -15,4 +15,6 @@ public class MonsterDTO {
     private Integer isFavorite;
     private String keyword;
     private Integer monsterIndex;
+    // Read only: the current user has hidden the monster (only in the list of the board).
+    private boolean hidden;
 }

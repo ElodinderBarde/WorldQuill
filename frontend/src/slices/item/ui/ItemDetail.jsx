@@ -1,4 +1,5 @@
 import DetailPanel from '@/core/ui/detail/DetailPanel.jsx';
+import HiddenToggle from '@/core/ui/catalog/HiddenToggle.jsx';
 
 const ITEM_FIELDS = [
     { key: 'itemType', label: 'Typ' },
@@ -6,7 +7,7 @@ const ITEM_FIELDS = [
     { key: 'rarity', label: 'Seltenheit' },
 ];
 
-export default function ItemDetail({ item }) {
+export default function ItemDetail({ item, hiding }) {
     return (
         <DetailPanel
             data={item}
@@ -15,6 +16,7 @@ export default function ItemDetail({ item }) {
             className="item-detail"
             emptyText="Wähle ein Item, um Details anzuzeigen."
         >
+            {item && <HiddenToggle entry={item} hiding={hiding} />}
             <p>{item?.description ? item.description : <em>Keine Beschreibung vorhanden. </em>}</p>
         </DetailPanel>
     );

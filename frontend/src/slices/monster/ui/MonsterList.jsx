@@ -2,7 +2,11 @@ import EntityList from '@/core/ui/list/EntityList.jsx';
 import { toShiftableLabel } from '../adapter/monsterConverter.js';
 
 const MONSTER_COLUMNS = [
-    { key: 'name', label: 'Name', render: (monster) => <strong>{monster.name ?? '-'}</strong> },
+    {
+        key: 'name',
+        label: 'Name',
+        render: (monster) => <><strong>{monster.name ?? '-'}</strong>{monster.hidden && <span className="rq-hint"> (ausgeblendet)</span>}</>,
+    },
     { key: 'challengeRating', label: 'Herausforderungsgrad' },
     { key: 'keyword', label: 'Schlagworte' },
     { key: 'isShiftable', label: 'Shiftable', render: toShiftableLabel },

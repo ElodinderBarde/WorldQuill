@@ -19,6 +19,15 @@ class SourceGrantTest {
     }
 
     @Test
+    void ownSourceEigene_isVisibleWithoutGrant() {
+        final SourceGrant nothing = SourceGrant.of(List.of(), List.of());
+
+        assertTrue(nothing.allows(SourceGrant.OWN_CREATIONS));
+        assertTrue(nothing.allows(" eigene "));
+        assertFalse(nothing.allows("Eigene Bücher"));
+    }
+
+    @Test
     void grantedAndPublicSources_ignoreCaseAndOuterSpaces() {
         final SourceGrant grant = SourceGrant.of(List.of(" monster manual "), List.of("Homebrew"));
 

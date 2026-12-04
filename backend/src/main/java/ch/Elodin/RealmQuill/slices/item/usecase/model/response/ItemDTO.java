@@ -14,4 +14,6 @@ public class ItemDTO {
     private Integer page3;
     private String attunement;
     private String description;
+    // Read only: the current user has hidden the item (only in the list of the board).
+    private boolean hidden;
 }

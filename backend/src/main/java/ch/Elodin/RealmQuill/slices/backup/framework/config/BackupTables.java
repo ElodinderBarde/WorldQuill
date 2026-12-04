@@ -99,6 +99,8 @@ final class BackupTables {
                 BackupTable.owned("grid_layout", "id", OWNER).matchBy("page"),
                 BackupTable.owned("user_theme", "id", OWNER).matchBy("name"),
                 // Own source books: only the list. The PDF files stay out (size); the user uploads them again.
-                BackupTable.owned("own_source_book", "id", OWNER).matchBy("name").omit("file_key")));
+                BackupTable.owned("own_source_book", "id", OWNER).matchBy("name").omit("file_key"),
+                // entry_id points to the shared catalog (monster, items) and keeps its value.
+                BackupTable.owned("hidden_catalog_entry", "id", OWNER).matchBy("catalog", "entry_id")));
     }
 }

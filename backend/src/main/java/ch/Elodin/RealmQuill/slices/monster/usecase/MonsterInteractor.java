@@ -1,6 +1,9 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+import ch.Elodin.RealmQuill.slices.catalog.entity.CatalogKind;
+import ch.Elodin.RealmQuill.slices.catalog.usecase.HiddenCatalogInteractor;
+import ch.Elodin.RealmQuill.slices.catalog.usecase.model.CatalogListing;
 import ch.Elodin.RealmQuill.slices.monster.entity.Monster;
 import ch.Elodin.RealmQuill.slices.sourceaccess.usecase.SourceAccessInteractor;
 
@@ -17,33 +20,44 @@ public class MonsterInteractor {
 
     private final MonsterGateway monsterGateway;
     private final SourceAccessInteractor sourceAccess;
+    private final HiddenCatalogInteractor hiddenCatalog;
 
-    public MonsterInteractor(MonsterGateway monsterGateway, SourceAccessInteractor sourceAccess) {
+    public MonsterInteractor(MonsterGateway monsterGateway, SourceAccessInteractor sourceAccess,
+                             HiddenCatalogInteractor hiddenCatalog) {
         this.monsterGateway = monsterGateway;
         this.sourceAccess = sourceAccess;
+        this.hiddenCatalog = hiddenCatalog;
     }
 
     // Every read goes through visible(): monsters of a source book the user may not see do not exist for him.
+    // The lists for pickers also leave out the monsters that the user has hidden (shown()).
 
     public List<Monster> getAll() {
-        return visible(monsterGateway.findAll());
+        return shown(visible(monsterGateway.findAll()));
+    }
+
+    /** All visible monsters with the hidden ids, for the board. */
+    public CatalogListing<Monster> getCatalog() {
+        return hiddenCatalog.listing(CatalogKind.MONSTER, visible(monsterGateway.findAll()));
     }
 
     public List<Monster> getByKeyword(String keyword) {
-        return visible(monsterGateway.findByKeywordContaining(keyword));
+        return shown(visible(monsterGateway.findByKeywordContaining(keyword)));
     }
 
     public List<Monster> getByChallengeRating(Double challengeRating) {
-        return visible(monsterGateway.findByChallengeRating(challengeRating));
+        return shown(visible(monsterGateway.findByChallengeRating(challengeRating)));
     }
 
     public List<Monster> searchByName(String name) {
-        return visible(monsterGateway.findByNameContainingIgnoreCase(name));
+        return shown(visible(monsterGateway.findByNameContainingIgnoreCase(name)));
     }
+
+    // The filter values include hidden monsters: the board shows them again on request.
 
     /** Keywords are stored comma separated in one column. */
     public List<String> getKeywords() {
-        return getAll().stream()
+        return visible(monsterGateway.findAll()).stream()
                 .map(Monster::getKeyword)
                 .filter(Objects::nonNull)
                 .flatMap(keywords -> Arrays.stream(keywords.split(KEYWORD_SEPARATOR)))
@@ -54,11 +68,11 @@ public class MonsterInteractor {
     }
 
     public List<Double> getChallengeRatings() {
-        return getAll().stream().map(Monster::getChallengeRating).distinct().toList();
+        return visible(monsterGateway.findAll()).stream().map(Monster::getChallengeRating).distinct().toList();
     }
 
     public List<String> getBooks() {
-        return getAll().stream()
+        return visible(monsterGateway.findAll()).stream()
                 .map(Monster::getSourceBook)
                 .filter(book -> book != null && !book.isBlank())
                 .distinct()
@@ -73,10 +87,7 @@ public class MonsterInteractor {
     }
 
     public Monster setFavorite(int id, Integer isFavorite) {
-        final Monster monster = monsterGateway.getById(id);
-        if (!sourceAccess.mayRead(monster.getSourceBook())) {
-            throw new NotFoundException("Monster", id);
-        }
+        final Monster monster = readable(id);
         if (isFavorite == null) {
             throw new IllegalArgumentException("isFavorite fehlt");
         }
@@ -84,7 +95,26 @@ public class MonsterInteractor {
         return monsterGateway.save(monster);
     }
 
+    /** Hides the monster for the current user or shows it again. */
+    public Monster setHidden(int id, boolean hidden) {
+        final Monster monster = readable(id);
+        hiddenCatalog.setHidden(CatalogKind.MONSTER, id, hidden);
+        return monster;
+    }
+
+    private Monster readable(int id) {
+        final Monster monster = monsterGateway.getById(id);
+        if (!sourceAccess.mayRead(monster.getSourceBook())) {
+            throw new NotFoundException("Monster", id);
+        }
+        return monster;
+    }
+
     private List<Monster> visible(List<Monster> monsters) {
         return sourceAccess.visible(monsters, Monster::getSourceBook);
+    }
+
+    private List<Monster> shown(List<Monster> monsters) {
+        return hiddenCatalog.shown(CatalogKind.MONSTER, monsters, Monster::getId);
     }
 }

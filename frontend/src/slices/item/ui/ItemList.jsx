@@ -1,7 +1,11 @@
 import EntityList from '@/core/ui/list/EntityList.jsx';
 
 const ITEM_COLUMNS = [
-    { key: 'name', label: 'Bezeichunung', render: (item) => <strong>{item.name}</strong> },
+    {
+        key: 'name',
+        label: 'Bezeichunung',
+        render: (item) => <><strong>{item.name}</strong>{item.hidden && <span className="rq-hint"> (ausgeblendet)</span>}</>,
+    },
     { key: 'itemType', label: 'Typ' },
     { key: 'rarity', label: 'Seltenheit' },
     { key: 'price', label: 'Wert' },

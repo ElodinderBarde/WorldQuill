@@ -372,7 +372,9 @@ Spalte "FE": x = vom Frontend verwendet. "-" = im Frontend nicht verwendet, im B
 
 ### item
 
-Unveraendert: `GET/POST /api/items`, `GET /api/items/resources`, `/rarities`, `/types` (alle FE).
+Unveraendert: `POST /api/items`, `GET /api/items/resources`, `/rarities`, `/types` (alle FE).
+
+Katalog pro Benutzer (V47): `GET /api/items` liefert die sichtbaren Items ohne die ausgeblendeten (Auswahlen in Inventar und Shop). `GET /api/items?withHidden=true` (Itemboard) liefert alle sichtbaren Items, je mit `hidden`. `PUT /api/items/{id}/hidden` mit `{ hidden: true|false }` blendet ein Item für den Benutzer aus oder ein (Antwort: ItemDTO; Buch ohne Freigabe: 404).
 
 ### monster
 
@@ -380,7 +382,11 @@ Unveraendert: `GET/POST /api/items`, `GET /api/items/resources`, `/rarities`, `/
 |---|---|---|
 | `GET /api/monsters/search?name=x` | `GET /api/monsters?name=x` (ohne `name`: alle) | - |
 
-Unveraendert: `GET/POST /api/monsters` (FE), `/keywords`, `/challenge-ratings`, `/books` (FE), `/by-keyword/{keyword}`, `/by-challenge-rating/{cr}`, `PUT /{id}/favorite`.
+Unveraendert: `POST /api/monsters` (FE), `/keywords`, `/challenge-ratings`, `/books` (FE), `/by-keyword/{keyword}`, `/by-challenge-rating/{cr}`, `PUT /{id}/favorite`.
+
+Katalog pro Benutzer (V47): `GET /api/monsters` (auch `?name=`, `/by-keyword`, `/by-challenge-rating`) liefert die sichtbaren Monster ohne die ausgeblendeten. `GET /api/monsters?withHidden=true` (Monsterboard) liefert alle sichtbaren Monster, je mit `hidden`. `PUT /api/monsters/{id}/hidden` mit `{ hidden: true|false }` blendet aus oder ein. Die Filterwerte (`/books`, `/keywords`, `/challenge-ratings`) enthalten auch ausgeblendete Monster.
+
+Sichtbar heisst: Quelle leer oder „Eigene“ (für alle Benutzer), sonst nur mit Freigabe in `source-access.json`; ADMIN sieht alles.
 
 ### notes (Weltnotizen)
 

@@ -15,6 +15,7 @@ Der Spielleiter durchsucht den gemeinsamen Item-Katalog. Er filtert nach Buch, T
 | ITEM-5 | Als Spielleiter möchte ich ein eigenes Item mit Preis, Typ, Seltenheit, Quelle, Seite und Einstimmung anlegen, damit der Katalog meine Hausregeln enthält. | teilweise |
 | ITEM-6 | Als Spielleiter möchte ich nach dem Namen eines Items suchen, damit ich ein bekanntes Item direkt finde. | offen |
 | ITEM-7 | Als Spielleiter möchte ich ein Item ändern oder löschen, damit Fehler im Katalog korrigierbar sind. | offen |
+| ITEM-8 | Als Spielleiter möchte ich Items für mich ausblenden, damit Listen und Auswahlen nur die Items zeigen, die ich brauche. | umgesetzt |
 
 Hinweise zu den Stories:
 - ITEM-5 "teilweise": Das Formular hat nur "Buchseite" (`page1`); `page2` und `page3` fehlen. Das neue Item erscheint erst nach einem Neuladen der Seite in der Liste.
@@ -31,6 +32,7 @@ Filter (links unten):
 - "Buch", "Typ", "Seltenheit": Auswahl aus den Werten im Katalog.
 - "Sortierung": Preis auf- oder absteigend, A–Z, Z–A.
 - Ein Typ-Filter sortiert die Liste zusätzlich nach Name.
+- „Ausgeblendete zeigen“ (nur im Board, nicht im Auswahldialog): zeigt auch die ausgeblendeten Items.
 
 Liste (Mitte):
 - Spalten: Bezeichnung, Typ, Seltenheit, Wert.
@@ -39,6 +41,7 @@ Liste (Mitte):
 
 Detail (rechts):
 - Zeigt Name, Typ, Preis, Seltenheit und Beschreibung.
+- „Ausblenden“ (im Detail) blendet den Eintrag nur für den eigenen Benutzer aus. Er fehlt danach in der Liste und in den Auswahlen (Kampf, Inventar, Shop). Der Filter „Ausgeblendete zeigen“ zeigt ihn mit „(ausgeblendet)“; „Wieder einblenden“ hebt das Ausblenden auf.
 
 Tastenkürzel, Drag and Drop und Kontextmenü: keine.
 
@@ -71,7 +74,8 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/item/`. Intera
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/items` | Alle Items |
+| GET | `/api/items` | Alle sichtbaren Items ohne die ausgeblendeten (Auswahlen); `?withHidden=true` (Board): alle, je mit `hidden` |
+| PUT | `/api/items/{id}/hidden` | `{ hidden }`: Item für den Benutzer aus- oder einblenden |
 | POST | `/api/items` | Item anlegen (ItemDTO) |
 | GET | `/api/items/resources` | Bücher (verschiedene Werte von `sourceBook`) |
 | GET | `/api/items/types` | Typen (verschiedene Werte im Katalog) |
@@ -85,7 +89,7 @@ Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der
 
 - Benutzer mit Rolle ADMIN (der Default-Benutzer) und der Betrieb ohne Login sehen alles.
 - Andere Benutzer sehen nur die Quellbücher, die ihnen die Zugriffsdatei (`SOURCE_ACCESS_FILE`, Vorlage `deploy/source-access.example.json`) freigibt. `"*"` gibt alle Bücher frei.
-- Einträge ohne Quellbuch (eigene Inhalte, Homebrew) und die Bücher unter `publicSources` sehen alle.
+- Eigene Inhalte sehen alle Benutzer: Einträge ohne Quellbuch und Einträge mit der Quelle „Eigene“ (`SourceGrant.OWN_CREATIONS`, Gross/Klein egal). Dazu die Bücher unter `publicSources`.
 - Ein gesperrtes PDF antwortet mit 404 wie ein fehlendes PDF.
 - Fehlt die Datei oder ist sie defekt, gelten nur die eigenen Inhalte. Änderungen an der Datei gelten ohne Neustart.
 
@@ -94,6 +98,7 @@ Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der
 - Tabelle `items` (Baseline V1). Keine eigene Migration ändert die Tabelle.
 - V5: Der Katalog ist für alle Benutzer gemeinsam und hat kein `owner_id`.
 - V12: `inventory_item.item_id` verweist auf `items` (Inventar der Spieler).
+- V47: `hidden_catalog_entry` (pro Benutzer, `catalog` = `ITEM`): die ausgeblendeten Items. Slice `catalog` im Backend.
 - Bei einer Neuinstallation nur mit Struktur (`dnd_3.sql`) ist der Katalog leer (siehe [DATENBANK.md](../../../../docs/DATENBANK.md)).
 
 ## Tests

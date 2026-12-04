@@ -8,13 +8,18 @@ import java.util.stream.Stream;
 
 /**
  * Source books whose content (monsters, items, PDF pages) a user may see. The content comes from books the
- * owner of the server has bought, so it is not public. Entries without source book are own creations
- * (homebrew) and are visible to everybody. Names are compared without case and outer spaces.
+ * owner of the server has bought, so it is not public. Own creations are visible to everybody: entries without
+ * source book and entries with the source "Eigene". Names are compared without case and outer spaces.
  */
 public final class SourceGrant {
 
     /** Entry in the access file that grants every source book. */
     public static final String ALL_SOURCES = "*";
+
+    /** Source of the own creations of the users (homebrew); shared with every user, also without access file. */
+    public static final String OWN_CREATIONS = "Eigene";
+
+    private static final String OWN_CREATIONS_KEY = normalize(OWN_CREATIONS);
 
     private static final SourceGrant EVERYTHING = new SourceGrant(true, Set.of());
 
@@ -44,7 +49,7 @@ public final class SourceGrant {
 
     public boolean allows(String sourceBook) {
         final String source = normalize(sourceBook);
-        return everything || source.isEmpty() || sources.contains(source);
+        return everything || source.isEmpty() || OWN_CREATIONS_KEY.equals(source) || sources.contains(source);
     }
 
     private static String normalize(String source) {

@@ -1,7 +1,8 @@
 import { applyNamedSort, compareText } from '@/core/usecase/sorting.js';
+import { withoutHidden } from '@/core/usecase/hiddenEntries.js';
 
 // Filter names are the backend column names, as before.
-export const EMPTY_MONSTER_FILTERS = { source_book: '', challenge_rating: '', keyword: '', sort: '' };
+export const EMPTY_MONSTER_FILTERS = { source_book: '', challenge_rating: '', keyword: '', sort: '', showHidden: false };
 
 const MONSTER_SORTS = {
     'alpha-asc': (left, right) => compareText(left.name, right.name),
@@ -12,8 +13,8 @@ const MONSTER_SORTS = {
     shiftable: (left, right) => (right.isShiftable ?? 0) - (left.isShiftable ?? 0),
 };
 
-export function filterMonsters(monsters, { source_book, challenge_rating, keyword, sort }) {
-    let result = monsters;
+export function filterMonsters(monsters, { source_book, challenge_rating, keyword, sort, showHidden }) {
+    let result = withoutHidden(monsters, showHidden);
 
     if (source_book) result = result.filter((monster) => monster.sourceBook === source_book);
     if (challenge_rating) {

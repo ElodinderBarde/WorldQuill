@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.monster.adapter.mapper;
 
+import ch.Elodin.RealmQuill.slices.catalog.usecase.model.CatalogListing;
 import ch.Elodin.RealmQuill.slices.monster.entity.Monster;
 import ch.Elodin.RealmQuill.slices.monster.usecase.model.response.MonsterDTO;
 
@@ -28,6 +29,17 @@ public class MonsterMapper {
         dto.setIsFavorite(monster.getIsFavorite());
         dto.setKeyword(monster.getKeyword());
         dto.setMonsterIndex(monster.getMonsterIndex());
+        return dto;
+    }
+
+    /** Board list: every monster with the mark whether the current user has hidden it. */
+    public List<MonsterDTO> toDTOList(CatalogListing<Monster> listing) {
+        return listing.entries().stream().map(monster -> withHidden(monster, listing.isHidden(monster.getId()))).toList();
+    }
+
+    public MonsterDTO withHidden(Monster monster, boolean hidden) {
+        final MonsterDTO dto = toDTO(monster);
+        dto.setHidden(hidden);
         return dto;
     }
 

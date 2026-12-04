@@ -1,4 +1,5 @@
 import FilterPanel from '@/core/ui/filter/FilterPanel.jsx';
+import { FILTER_FIELD_TYPE } from '@/core/ui/filter/filterFieldType.js';
 import { uniqueSorted } from '@/core/usecase/sorting.js';
 import { toOptions } from '@/core/usecase/text.js';
 
@@ -17,6 +18,7 @@ export default function MonsterFilterPanel({ lookups, values, onChange }) {
         { name: 'challenge_rating', label: 'Herausforderungsgrad', options: toOptions(uniqueSorted(lookups.challengeRatings)), keepOrder: true },
         { name: 'keyword', label: 'Schlagwort', options: toOptions(uniqueSorted(lookups.keywords)) },
         { name: 'sort', label: 'Sortierung', emptyLabel: 'Keine', options: SORT_OPTIONS, keepOrder: true },
+        { name: 'showHidden', label: 'Ausgeblendete zeigen', type: FILTER_FIELD_TYPE.CHECKBOX },
     ];
 
     return <FilterPanel title="Filter" fields={fields} values={values} onChange={onChange} />;

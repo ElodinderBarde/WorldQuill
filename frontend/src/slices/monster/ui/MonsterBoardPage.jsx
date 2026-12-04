@@ -19,7 +19,7 @@ export default function MonsterBoardPage() {
                 form={<MonsterForm books={lookups.books} />}
                 filter={<MonsterFilterPanel lookups={lookups} values={board.filters} onChange={board.setFilter} />}
                 list={<MonsterList monsters={board.monsters} onSelect={board.select} onDoubleClick={board.clear} />}
-                detail={<MonsterDetail monster={board.selected} onOpenPdf={pdf.open} />}
+                detail={<MonsterDetail monster={board.selected} onOpenPdf={pdf.open} hiding={board.hiding} />}
                 hasSelection={Boolean(board.selected)}
                 loading={board.loading}
                 error={board.error}

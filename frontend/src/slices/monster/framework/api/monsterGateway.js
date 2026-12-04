@@ -2,7 +2,14 @@ import { apiClient } from '@/core/framework/http/apiClient.js';
 
 const MONSTERS_PATH = '/api/monsters';
 
+/** Monsters for pickers, without the ones that the user has hidden. */
 export const getMonsters = () => apiClient.get(MONSTERS_PATH);
+
+/** All monsters for the board, each with "hidden" (hidden by the current user). */
+export const getMonsterCatalog = () => apiClient.get(`${MONSTERS_PATH}?withHidden=true`);
+
+/** Hides the monster for the current user (hidden true) or shows it again. */
+export const setMonsterHidden = (id, hidden) => apiClient.put(`${MONSTERS_PATH}/${id}/hidden`, { hidden });
 
 export const createMonster = (monster) => apiClient.post(MONSTERS_PATH, monster);
 

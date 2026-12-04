@@ -61,6 +61,8 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 43 | Tagesablauf: `npc_day_location.shop_id` (FK `shop`) und `marker_id` (FK `map_marker`), je ON DELETE SET NULL; höchstens eines von beiden, geprüft im Use Case (MySQL verbietet CHECK auf Spalten mit ON DELETE SET NULL) |
 | 44 | Galerie: `gallery_image.sort_order` (INT NOT NULL, Standard 0) = Reihenfolge der Bilder einer Entität (Stockwerke); bestehende Bilder nach `created_at` nummeriert |
 | 45 | Eigene Quellbücher: `own_source_book` (owner_id FK `app_users` ON DELETE CASCADE, `name` bis 100, eindeutig pro Benutzer, `file_key` NULL = Datei fehlt, `size_bytes`, `created_at`); die PDFs liegen als Dateien im Ordner `app.own-source-books.directory` |
+| 46 | Itemboard und Monster für alle Benutzer: `feature_flag.everyone` = TRUE für `ITEM_BOARD` und `MONSTER_BOARD` (der Inhalt bleibt durch `source-access.json` begrenzt) |
+| 47 | Ausgeblendete Katalogeinträge: `hidden_catalog_entry` (owner_id FK `app_users` ON DELETE CASCADE, `catalog` MONSTER oder ITEM mit CHECK, `entry_id` = `monster.id` oder `items.id` ohne FK, eindeutig pro Benutzer) |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 

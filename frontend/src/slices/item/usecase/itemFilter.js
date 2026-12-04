@@ -1,6 +1,7 @@
 import { applyNamedSort, compareText, sortedBy } from '@/core/usecase/sorting.js';
+import { withoutHidden } from '@/core/usecase/hiddenEntries.js';
 
-export const EMPTY_ITEM_FILTERS = { sourceBook: '', itemType: '', rarity: '', sort: '' };
+export const EMPTY_ITEM_FILTERS = { sourceBook: '', itemType: '', rarity: '', sort: '', showHidden: false };
 
 const ITEM_SORTS = {
     'price-asc': (left, right) => left.price - right.price,
@@ -10,8 +11,8 @@ const ITEM_SORTS = {
 };
 
 /** Filters and sorts items. A type filter also sorts by name (existing behaviour). */
-export function filterItems(items, { sourceBook, itemType, rarity, sort }) {
-    let result = items;
+export function filterItems(items, { sourceBook, itemType, rarity, sort, showHidden }) {
+    let result = withoutHidden(items, showHidden);
 
     if (sourceBook) result = result.filter((item) => item?.sourceBook === sourceBook);
     if (itemType) {
