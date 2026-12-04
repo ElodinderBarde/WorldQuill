@@ -1,0 +1,59 @@
+.own-source-books {
+    max-width: 560px;
+    width: calc(100vw - 32px);
+    padding: 16px 20px;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.own-source-books h2 {
+    margin-top: 0;
+}
+
+.own-source-books__usage {
+    font-weight: 600;
+}
+
+.own-source-books__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+}
+
+.own-source-books__list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Long book names stay on one line; the size and the button keep their place. */
+.own-source-books__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.own-source-books__form {
+    display: grid;
+    gap: 8px;
+}
+
+.own-source-books__form label {
+    display: grid;
+    gap: 2px;
+}
+
+.own-source-books__form p {
+    margin: 0;
+}
+
+.own-source-books__error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}

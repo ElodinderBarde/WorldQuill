@@ -99,8 +99,18 @@ Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`); Dateiname = Name der Quelle + `.pdf
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/monsters/source-books` | `{ books, location }` |
-| `GET /api/monsters/source-books/{name}` | PDF (application/pdf); fehlt die Datei: 404 |
+| `GET /api/monsters/source-books` | `{ books, location }`: eigene PDFs des Benutzers und freigegebene geteilte PDFs |
+| `GET /api/monsters/source-books/{name}` | PDF (application/pdf): zuerst das eigene PDF, sonst das geteilte (mit Freigabe); fehlt beides: 404 |
+
+Eigene PDFs der Benutzer (Einstellungen, „Quellbücher“): Tabelle `own_source_book` (V45), Dateien im Ordner
+`app.own-source-books.directory` (Standard: Unterordner `own` des Ordners der geteilten Bücher, Umgebungsvariable
+`OWN_SOURCE_BOOKS_DIRECTORY`). Nur der Besitzer sieht sie. Grenzen: 100 MB pro Datei, 500 MB pro Benutzer.
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/own-source-books` | `{ books: [{ id, name, sizeBytes, createdAt, available }], usedBytes, quotaBytes, maxFileBytes }`; `available` false: Datei fehlt (Buch aus einer Sicherung) |
+| `POST /api/own-source-books` | Multipart `name` (Quelle der Monster, max. 100, ohne `/` und `\`), `file` (PDF). Gleicher Name ersetzt das Buch. Kein PDF, leer, Name ungültig, Kontingent voll -> 400; über 100 MB -> 413 |
+| `DELETE /api/own-source-books/{id}` | Buch und Datei löschen; fremdes Buch -> 404 |
 
 ## Papierkorb der Notizen
 
@@ -288,7 +298,7 @@ schreibt das Backend selbst (Port `core/usecase/gamelog/GameLog`, gleiche Transa
 Inhalt der ZIP: `manifest.json` (`formatVersion`, `createdAt`, `tables`), `data/<tabelle>.json` (Zeilen ohne Besitzerspalte),
 `images/<schlüssel>.<endung>`, `notes/<ordner>/<titel>.md` (nur zum Lesen; der Import nutzt die JSON-Daten).
 Ohne Anmeldung (bei eingeschalteter Anmeldung) -> 401. Grenzen beim Lesen: 20 000 Dateien, 50 MB pro Datei, 300 MB gesamt;
-die Grösse des Uploads begrenzt zuerst `UPLOAD_MAX_FILE_SIZE` (Standard 10 MB).
+die Grösse des Uploads begrenzt zuerst `UPLOAD_MAX_FILE_SIZE` (Standard 100 MB) und nginx (`client_max_body_size` 10M ausser für `/api/own-source-books`).
 
 ## Zuordnung alt -> neu
 

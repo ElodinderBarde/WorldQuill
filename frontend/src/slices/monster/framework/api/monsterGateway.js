@@ -12,9 +12,9 @@ export const getMonsterChallengeRatings = () => apiClient.get(`${MONSTERS_PATH}/
 
 export const getMonsterKeywords = () => apiClient.get(`${MONSTERS_PATH}/keywords`);
 
-/** Available source books as PDF: { books: [names], location: folder on the server }. */
+/** Source books as PDF that the user may open (own and shared): { books: [names], location: folder of the shared books }. */
 export const getSourceBooks = () => apiClient.get(`${MONSTERS_PATH}/source-books`);
 
-/** PDF of a source book as Blob (with login token, so it also works when the login is on). */
+/** PDF of a source book as Blob, the own copy first (with login token, so it also works when the login is on). */
 export const getSourceBookPdf = (bookName) =>
     apiClient.get(`${MONSTERS_PATH}/source-books/${encodeURIComponent(bookName)}`, { responseType: 'blob' });

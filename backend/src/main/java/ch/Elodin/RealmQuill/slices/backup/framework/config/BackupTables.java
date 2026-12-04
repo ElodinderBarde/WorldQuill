@@ -97,6 +97,8 @@ final class BackupTables {
                 BackupTable.owned("game_log_entry", "id", OWNER).refs("campaign_id", WORLD_TABLE),
                 // Settings of the user: the import overwrites them.
                 BackupTable.owned("grid_layout", "id", OWNER).matchBy("page"),
-                BackupTable.owned("user_theme", "id", OWNER).matchBy("name")));
+                BackupTable.owned("user_theme", "id", OWNER).matchBy("name"),
+                // Own source books: only the list. The PDF files stay out (size); the user uploads them again.
+                BackupTable.owned("own_source_book", "id", OWNER).matchBy("name").omit("file_key")));
     }
 }

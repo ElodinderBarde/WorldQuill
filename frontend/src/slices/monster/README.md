@@ -49,10 +49,22 @@ Detail (rechts):
 PDF-Dialog:
 - Zeigt das PDF des Quellbuchs im PDF-Viewer des Browsers auf der ersten Quellenseite.
 - Je Quellenseite gibt es einen Button, der auf diese Seite springt.
-- Fehlt die Datei, nennt der Dialog den Dateinamen (`<Quelle>.pdf`) und den Ordner im Backend.
+- Das eigene PDF des Benutzers hat Vorrang vor dem geteilten PDF des Admins.
+- Fehlt das PDF, nennt der Dialog beide Wege: eigenes PDF unter Zahnrad → „Quellbücher“ mit dem Namen der Quelle, oder (Admin) die Datei `<Quelle>.pdf` im Ordner des Backends.
 - Hat das Monster keine Quelle, erscheint "Das Monster hat keine Quelle."
 
 Tastenkürzel, Drag and Drop und Kontextmenü: keine.
+
+## Eigene Quellbücher (Zahnrad → „Quellbücher“)
+
+Jeder Benutzer lädt eigene PDF-Kopien hoch. Nur er sieht sie.
+- Liste mit Name, Grösse und „✕“ (Löschen mit Rückfrage); oben der belegte Platz.
+- PDF wählen, Name prüfen (Vorschlag: Dateiname; beim Tippen die Quellen der Monster), „Hochladen“ mit Fortschrittsbalken.
+- Der Name muss der Quelle der Monster entsprechen, sonst findet „Seiten anzeigen“ das PDF nicht. Gross- und Kleinschreibung zählt nicht.
+- Gleicher Name: Rückfrage, dann ersetzt das neue PDF das alte.
+- Grenzen: 100 MB pro Datei (Cloudflare nimmt pro Anfrage höchstens 100 MB an), 500 MB pro Benutzer. Der Browser prüft vor dem Senden.
+- Ein eigenes PDF schaltet die Monster des Buchs nicht frei. Welche Monster ein Benutzer sieht, regelt weiterhin die Zugriffsdatei (siehe „Datenschutz der Quellbücher“).
+- Das Monsterboard ist ein Feature-Flag (`MONSTER_BOARD`). Ohne Freigabe durch den Admin erreicht ein Benutzer „Seiten anzeigen“ nicht.
 
 ## Testseite Board-Layout (`/monster/testsetup`)
 
@@ -93,6 +105,10 @@ Bilder: Unter der Beschreibung steht die Galerie des Monsters (Slice `gallery`, 
 | `usecase/useMonsterForm.js` | UseCase | Formularzustand und Anlegen |
 | `usecase/usePdfViewer.js` | UseCase | Welches Monster im PDF-Dialog steht |
 | `usecase/useSourceBookPdf.js` | UseCase | PDF laden, Objekt-URL, fehlende Datei erkennen (404) |
+| `framework/api/ownSourceBookGateway.js` | Framework | Eigene Quellbücher: Liste, Upload mit Fortschritt, Löschen |
+| `usecase/ownSourceBookRules.js` | UseCase | Prüfung vor dem Upload (PDF, Grösse, Kontingent, Name), MB-Text (rein) |
+| `usecase/useOwnSourceBooks.js` | UseCase | Liste, Upload, Löschen, Fortschritt |
+| `ui/OwnSourceBooksPanel.jsx` | UI | Einstellungsfenster „Quellbücher“ (registriert in `comproot/App.jsx`) |
 | `usecase/useTestBoard.js`, `testBoardData.js` | UseCase | Zustand und Beispieldaten der Testseite |
 | `ui/MonsterBoardPage.jsx` | UI | Seite Monsterboard |
 | `ui/MonsterForm.jsx`, `MonsterFilterPanel.jsx`, `MonsterList.jsx`, `MonsterDetail.jsx` | UI | Bereiche des Boards |
@@ -101,7 +117,7 @@ Bilder: Unter der Beschreibung steht die Galerie des Monsters (Slice `gallery`, 
 
 ## Backend und API
 
-Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/monster/`. Interactor: `MonsterInteractor`. Port `SourceBookStorage` mit Adapter `FileSystemSourceBookStorage` (Ordner `app.source-books.directory`, Standard `./data/source-books`, Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`).
+Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/monster/`. Interactor: `MonsterInteractor`, `OwnSourceBookInteractor` (eigene PDFs, Port `SourceBookFiles` mit Adapter `FileSystemSourceBookFiles`, Ordner `app.own-source-books.directory`). Port `SourceBookStorage` mit Adapter `FileSystemSourceBookStorage` (Ordner `app.source-books.directory`, Standard `./data/source-books`, Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`).
 
 | Methode | Pfad | Zweck |
 |---|---|---|
@@ -111,7 +127,9 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/monster/`. Int
 | GET | `/api/monsters/challenge-ratings` | Herausforderungsgrade aus dem Katalog |
 | GET | `/api/monsters/keywords` | Schlagworte (Spalte mit Komma getrennt, einzeln geliefert) |
 | GET | `/api/monsters/source-books` | `{ books, location }`: vorhandene PDFs und Ordner |
-| GET | `/api/monsters/source-books/{name}` | PDF eines Quellbuchs; fehlt die Datei: 404 |
+| GET | `/api/monsters/source-books/{name}` | PDF eines Quellbuchs, zuerst das eigene; fehlt es: 404 |
+| GET, POST | `/api/own-source-books` | Eigene Quellbücher: Liste mit Platz und Grenzen; Upload (Multipart `name`, `file`) |
+| DELETE | `/api/own-source-books/{id}` | Eigenes Quellbuch löschen |
 
 Nicht verwendet: `GET /api/monsters?name=`, `/by-keyword/{keyword}`, `/by-challenge-rating/{cr}`, `PUT /{id}/favorite`.
 

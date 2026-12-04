@@ -6,7 +6,8 @@ import './PdfViewer.css';
 
 /**
  * Source book of a monster on its page (PDF viewer of the browser, "#page=").
- * The PDFs are own copies of the user in the folder of the backend (app.source-books.directory).
+ * The PDF: the own copy of the user (settings, "Quellbücher"), else the shared copy in the folder of the backend
+ * (app.source-books.directory).
  */
 export default function PdfViewer({ monster, onClose }) {
     const pages = toSourcePages(monster).filter(Boolean);
@@ -37,8 +38,9 @@ export default function PdfViewer({ monster, onClose }) {
                 {pdf.error && <p className="pdf-viewer__error">{pdf.error}</p>}
                 {pdf.missingIn && (
                     <p className="pdf-viewer__error">
-                        Für die Quelle „{monster.sourceBook}“ liegt kein PDF vor. Legen Sie die Datei
-                        „{monster.sourceBook}.pdf“ in den Ordner <code>{pdf.missingIn}</code> des Backends.
+                        Für die Quelle „{monster.sourceBook}“ liegt kein PDF vor. Eigenes PDF hochladen: Zahnrad → „Quellbücher“,
+                        Name „{monster.sourceBook}“. Für alle Benutzer (Admin): Datei „{monster.sourceBook}.pdf“ in den
+                        Ordner <code>{pdf.missingIn}</code> des Backends legen.
                     </p>
                 )}
                 {pdf.url && (

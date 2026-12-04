@@ -19,6 +19,8 @@ Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
 | Android-App der Spieler | `/srv/worldquill/assets/downloads/realmquill-chat.apk` | nicht im Git, Nginx liefert sie unter `/downloads/` aus; Link auf der Seite `/chat` |
 | Datenbank-Oberfläche | Container `worldquill-adminer` | nur bei Bedarf (`--profile admin`), nur `127.0.0.1:8082`, Zugriff per SSH-Tunnel |
 | Hochgeladene Bilder | `/srv/worldquill/images` | `IMAGE_DIRECTORY` |
+| Quellbücher des Admins (geteilt) | `/srv/worldquill/source-books` | `SOURCE_BOOKS_DIRECTORY`. Dateiname = Quelle der Monster + `.pdf`. Kopieren vom PC: `scp -r .\source-books\ <benutzer>@<server>:/srv/worldquill/` (Doppelpunkt nach dem Server nicht vergessen). Kein Neustart nötig. |
+| Eigene Quellbücher der Benutzer | `/srv/worldquill/source-books/own` | `OWN_SOURCE_BOOKS_DIRECTORY` (optional). Upload über die Seite; das Backend legt den Ordner selbst an. Nicht in der täglichen Datenbanksicherung. |
 | Freigabe der Quellbücher | `/srv/worldquill/source-access.json` | `SOURCE_ACCESS_FILE`, Vorlage `source-access.example.json`. Fehlt die Datei, sehen Benutzer ohne Admin-Rolle nur eigene Inhalte (Homebrew). Änderungen gelten ohne Neustart. |
 | Sicherungen | `/mnt/usb/backup/worldquill` | täglich 03:00, 14 Tage; sonst `~/backup/worldquill` |
 

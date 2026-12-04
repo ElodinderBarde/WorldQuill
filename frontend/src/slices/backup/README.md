@@ -55,4 +55,5 @@ Slice `backup`: `BackupTables` (Tabellenbeschreibung), `BackupSchemaCheck`, `Bac
 
 - Links in Notiztexten mit Ids (z. B. `/npc/5`) zeigen nach einem Import auf alte Ids. Wiki-Links mit Titel (`[[Titel]]`) funktionieren weiter.
 - Liegen die Bilder im Dateispeicher und scheitert der Import, bleiben die schon kopierten Bilddateien ungenutzt liegen.
-- Upload-Grenze: `UPLOAD_MAX_FILE_SIZE` (Standard 10 MB). Grössere Sicherungen mit vielen Bildern brauchen einen höheren Wert auf dem Server.
+- Upload-Grenze: `UPLOAD_MAX_FILE_SIZE` (Standard 100 MB) und nginx (`client_max_body_size` 10M). Grössere Sicherungen mit vielen Bildern brauchen auf dem Server einen höheren Wert in nginx.
+- Eigene Quellbücher (`own_source_book`): Die Sicherung enthält nur die Liste, ohne PDF-Dateien und ohne `file_key`. Nach einem Import zeigt „Quellbücher“ die Bücher mit „Datei fehlt“; der Benutzer lädt sie neu hoch. Ohne `file_key` kann ein importiertes Buch nie auf die Datei eines anderen Kontos zeigen.
