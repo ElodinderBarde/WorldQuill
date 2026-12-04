@@ -148,9 +148,17 @@ function MapFrame({
     const searchLocationId = frame?.kind === FRAME_KIND.PLACE ? frame.id : rootLocationId;
 
     const uploadLabels = UPLOAD_LABELS[frame?.kind ?? FRAME_KIND.PLACE];
+    // A place with only the old file from public/Maps has no own map yet, so the button says "hochladen".
+    const uploadLabel = source.hasUploadedImage ? uploadLabels.next : uploadLabels.first;
     const mapUpload = (label) => (
         <ImageUploadButton label={label} disabled={source.gallery.status.busy || frame == null}
                            onFiles={(files) => source.gallery.upload(files)} />
+    );
+    const uploadState = (
+        <>
+            <UploadProgress progress={source.gallery.progress} />
+            {source.gallery.status.error && <p className="map-panel__error">{source.gallery.status.error}</p>}
+        </>
     );
 
     if (!source.imagePath) {
@@ -391,6 +399,7 @@ function MapFrame({
                         onChange={(event) => setIconScale(Number(event.target.value))}>
                     {ICON_SCALES.map((scale) => <option key={scale.value} value={scale.value}>Symbole: {scale.label}</option>)}
                 </select>
+                {frame != null && !expanded && mapUpload(uploadLabel)}
                 {filtered && (
                     <button type="button" className="map-toolbar__filter" onClick={() => changeFilter(MARKER_FILTER_ALL)}
                             title="Filter aufheben">Filter: {filterText(filter)} ✕</button>
@@ -400,6 +409,7 @@ function MapFrame({
                             title="Alle Ebenen zeigen">Ebenen: {hiddenLayers.length} ausgeblendet ✕</button>
                 )}
             </div>
+            {!expanded && uploadState}
             {!expanded && floorTabs}
             <div className="location-map__map">{!expanded && mapView(true)}</div>
             {selected && !expanded && (
@@ -440,11 +450,10 @@ function MapFrame({
                             {placeButton}
                             {zoneButton}
                             {zonesToggle}
-                            {mapUpload(uploadLabels.next)}
+                            {mapUpload(uploadLabel)}
                         </div>
                         {floorTabs}
-                        <UploadProgress progress={source.gallery.progress} />
-                        {source.gallery.status.error && <p className="map-panel__error">{source.gallery.status.error}</p>}
+                        {uploadState}
                         {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
                         {zoneApi.status.message && <p className="map-panel__error">{zoneApi.status.message}</p>}
                         {panel()}

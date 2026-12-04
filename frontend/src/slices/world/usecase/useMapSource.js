@@ -8,8 +8,9 @@ const NO_FLOORS = [];
 /**
  * Image and marker scope of a map frame. Place and world: the uploaded map (gallery); a place falls back to the
  * old file in public/Maps. Shop: one gallery image per floor; frame.floorId chooses it (null: the first floor).
- * @returns {{ gallery: object, floors: Array, floorId: number|null, imagePath: string|null, scope: object|null }}
- *   gallery: images of the frame (upload, status); scope: null while there is no image
+ * @returns {{ gallery: object, floors: Array, floorId: number|null, imagePath: string|null, hasUploadedImage: boolean, scope: object|null }}
+ *   gallery: images of the frame (upload, status); hasUploadedImage: false also when only the old file is shown;
+ *   scope: null while there is no image
  */
 export function useMapSource(frame) {
     const subject = FRAME_IMAGE_SUBJECT[frame?.kind ?? FRAME_KIND.PLACE];
@@ -22,5 +23,5 @@ export function useMapSource(frame) {
     const uploadedUrl = useGalleryImageUrl(image?.id ?? null);
     const imagePath = uploadedUrl ?? (frame?.kind === FRAME_KIND.PLACE ? toLocationMapPath(frame.location) : null);
     const floorId = isShop ? image?.id ?? null : null;
-    return { gallery, floors, floorId, imagePath, scope: imagePath ? markerScope(frame, floorId) : null };
+    return { gallery, floors, floorId, imagePath, hasUploadedImage: image != null, scope: imagePath ? markerScope(frame, floorId) : null };
 }

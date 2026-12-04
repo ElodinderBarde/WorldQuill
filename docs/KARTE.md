@@ -96,9 +96,13 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
 
 ## Eigene Karte hochladen
 
-- Ohne Karte zeigt die Startseite "Karte hochladen". In der grossen Karte ersetzt "Karte ersetzen" das Bild.
-- Eine hochgeladene Karte (Slice `gallery`, Thema `LOCATION_MAP`, ein Bild je Ort) hat Vorrang vor dem Pfad
-  `location.location_map` (Bilder in `frontend/public`).
+- Ohne Karte zeigt die Karte (Startseite und Welt-Ansicht) "Karte hochladen". Der Knopf steht auch in der Werkzeugleiste
+  der kleinen Karte und in der grossen Karte. Nach dem Upload heisst er "Karte ersetzen".
+- Eine hochgeladene Karte (Slice `gallery`, Thema `LOCATION_MAP`, ein Bild je Ort) hat Vorrang vor dem alten Pfad
+  `city.citymap` bzw. `village.villagemap` (Bilder in `frontend/public/Maps`). Ein Ort mit nur dem alten Pfad gilt als
+  ohne eigene Karte; der Knopf heisst dann "Karte hochladen". Fehlt die alte Datei, bleibt die Fläche leer, bis eine
+  Karte hochgeladen ist.
+- Während des Uploads zeigt ein Balken den Fortschritt; Bilder über 10 MB weist die Seite vor dem Senden ab.
 - Die Markierungen bleiben beim Ersetzen an ihrer relativen Position (siehe unten).
 
 ## Unterschiedliche Bildformen
