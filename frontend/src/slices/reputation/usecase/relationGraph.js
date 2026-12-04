@@ -1,6 +1,8 @@
 // Graph of the clan relations and of the factions above the clans. Pure functions, no React, no DOM.
 // Layout: the factions on an inner circle, the clans on an outer circle; the clans of a faction stand together
 // and near their faction, so the membership lines stay short.
+// A faction and its core clan ("Kern-Clan", the same group under two names) are one node: the faction node carries
+// the relations of the clan, and the clan has no node of its own.
 
 export const GRAPH_SIZE = { width: 1000, height: 640 };
 const CENTER = { x: GRAPH_SIZE.width / 2, y: GRAPH_SIZE.height / 2 };
@@ -23,16 +25,25 @@ function onCircle(index, count, radius, offset = 0) {
 
 /**
  * @param clans     [{ id, clan, factionId }]
- * @param factions  [{ id, name, kind: POLITICAL | RELIGIOUS }]
+ * @param factions  [{ id, name, kind: POLITICAL | RELIGIOUS, coreClanId }]
  * @param relations [{ sourceClanId, targetClanId, relation, sharePercent }]
- * @returns {{ nodes: Array<{ id, kind, refId, name, x, y }>, edges: Array<{ id, kind, from, to, relation, share, width }> }}
+ * @returns {{ nodes: Array<{ id, kind, refId, name, x, y, coreClanName? }>, edges: Array<{ id, kind, from, to, relation, share, width }> }}
  */
 export function buildGraph(clans, factions, relations) {
     const sortedFactions = [...factions].sort(byName);
     const factionOrder = new Map(sortedFactions.map((faction, index) => [faction.id, index]));
     const noFaction = sortedFactions.length;
+    const clanIds = new Set(clans.map((clan) => clan.id));
+    // Core clan id -> node id of its faction; only clans that exist, so an unknown core clan changes nothing.
+    const coreNode = new Map(sortedFactions
+        .filter((faction) => faction.coreClanId != null && clanIds.has(faction.coreClanId))
+        .map((faction) => [faction.coreClanId, `faction-${faction.id}`]));
+    const nodeOfClan = (clanId) => coreNode.get(clanId) ?? `clan-${clanId}`;
+    const clanName = (clan) => clan.clan ?? `Clan ${clan.id}`;
+    const coreClanNames = new Map(clans.filter((clan) => coreNode.has(clan.id)).map((clan) => [coreNode.get(clan.id), clanName(clan)]));
     const sortedClans = clans
-        .map((clan) => ({ id: clan.id, name: clan.clan ?? `Clan ${clan.id}`, factionId: clan.factionId ?? null }))
+        .filter((clan) => !coreNode.has(clan.id))
+        .map((clan) => ({ id: clan.id, name: clanName(clan), factionId: clan.factionId ?? null }))
         .sort((left, right) => (factionOrder.get(left.factionId) ?? noFaction) - (factionOrder.get(right.factionId) ?? noFaction)
             || byName(left, right));
 
@@ -47,24 +58,27 @@ export function buildGraph(clans, factions, relations) {
                 members.reduce((sum, node) => sum + Math.sin(node.angle), 0),
                 members.reduce((sum, node) => sum + Math.cos(node.angle), 0)) - START_ANGLE)
             : onCircle(index, sortedFactions.length, INNER_RADIUS);
+        const id = `faction-${faction.id}`;
         return {
-            id: `faction-${faction.id}`,
+            id,
             kind: faction.kind === 'RELIGIOUS' ? NODE_KIND.RELIGION : NODE_KIND.FACTION,
             refId: faction.id,
             name: faction.name,
             x: position.x,
             y: position.y,
+            ...(coreClanNames.has(id) ? { coreClanName: coreClanNames.get(id) } : {}),
         };
     });
 
-    const known = new Set(clanNodes.map((node) => node.refId));
     const relationEdges = relations
-        .filter((relation) => known.has(relation.sourceClanId) && known.has(relation.targetClanId))
+        .filter((relation) => clanIds.has(relation.sourceClanId) && clanIds.has(relation.targetClanId))
+        // A relation between a faction and its own core clan would be a line from the node to itself.
+        .filter((relation) => nodeOfClan(relation.sourceClanId) !== nodeOfClan(relation.targetClanId))
         .map((relation) => ({
             id: `rel-${relation.sourceClanId}-${relation.targetClanId}`,
             kind: EDGE_KIND.RELATION,
-            from: `clan-${relation.sourceClanId}`,
-            to: `clan-${relation.targetClanId}`,
+            from: nodeOfClan(relation.sourceClanId),
+            to: nodeOfClan(relation.targetClanId),
             relation: relation.relation,
             share: relation.sharePercent,
             width: 1 + Math.abs(relation.sharePercent) / SHARE_PER_WIDTH,

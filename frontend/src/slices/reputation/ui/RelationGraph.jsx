@@ -74,6 +74,7 @@ export default function RelationGraph({ clans, factions, relations, layout, onSe
                        onMouseEnter={() => setHovered(node.id)} onMouseLeave={() => setHovered(null)}
                        {...nodeHandlers(node)} role="button" tabIndex={0} onKeyDown={(event) => onNodeKey(event, node)}
                        aria-label={`${node.name}: Enter wählt, Pfeiltasten verschieben`}>
+                        <title>{node.coreClanName ? `${node.name} (gleich wie Clan ${node.coreClanName})` : node.name}</title>
                         <NodeShape node={node} />
                         <text x={node.x} y={node.y + NODE_RADIUS[node.kind] + 16} textAnchor="middle">{node.name}</text>
                     </g>

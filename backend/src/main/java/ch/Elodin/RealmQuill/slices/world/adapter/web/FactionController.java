@@ -23,7 +23,7 @@ import java.util.List;
 public class FactionController {
 
     /** kind: POLITICAL or RELIGIOUS. */
-    public record FactionDTO(int id, String name, String kind, Integer campaignId) {
+    public record FactionDTO(int id, String name, String kind, Integer campaignId, Integer coreClanId) {
     }
 
     /** Body of PUT /api/factions/clans/{clanId}: factionId null = the clan belongs to no faction. */
@@ -42,7 +42,8 @@ public class FactionController {
         return gatewayCatalog.<Faction, Integer>gatewayFor(Faction.class).findAll().stream()
                 .sorted(Comparator.comparing(Faction::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(faction -> new FactionDTO(faction.getId(), faction.getName(), faction.getKind().name(),
-                        faction.getCampaign() == null ? null : faction.getCampaign().getId()))
+                        faction.getCampaign() == null ? null : faction.getCampaign().getId(),
+                        faction.getCoreClan() == null ? null : faction.getCoreClan().getId()))
                 .toList();
     }
 

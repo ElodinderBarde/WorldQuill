@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getClans } from '@/slices/clan/framework/api/clanGateway.js';
 import { getPlayerCharacters } from '@/slices/players/framework/api/playerCharacterGateway.js';
+import { mergeClanIntoFaction, releaseCoreClan } from '@/slices/world/framework/api/worldGateway.js';
 import {
     applyReputationChange,
     deleteClanRelation,
@@ -138,11 +139,28 @@ export function useReputation() {
         setRelations(asList(await getClanRelations()));
     }, 'Beziehung gespeichert.'), [run]);
 
-    /** The clan goes under another faction (or none); the graph and the faction filter follow. */
+    /**
+     * The clan goes under another faction (or none); the graph and the faction filter follow. The factions load
+     * again, because the backend releases the clan as core clan of its old faction.
+     */
     const setClanFaction = useCallback((clan, factionId) => run(async () => {
         await saveClanFaction(clan.id, factionId);
-        setClans(asList(await getClans()));
+        const [loadedClans, loadedFactions] = await Promise.all([getClans(), getFactions()]);
+        setClans(asList(loadedClans));
+        setFactions(asList(loadedFactions));
     }, `${clan.clan} zugeordnet.`), [run]);
+
+    /**
+     * Same group under two names: the clan becomes the core clan of its faction ("Kern-Clan" of the World view), and
+     * the graph shows both as one node. same false releases it; the clan stays in the faction.
+     */
+    const setSameAsFaction = useCallback((clan, faction, same) => run(async () => {
+        if (same) await mergeClanIntoFaction(faction.campaignId, faction.id, clan.id);
+        else await releaseCoreClan(faction.campaignId, faction.id);
+        const [loadedClans, loadedFactions] = await Promise.all([getClans(), getFactions()]);
+        setClans(asList(loadedClans));
+        setFactions(asList(loadedFactions));
+    }, same ? `${clan.clan} ist jetzt gleich wie ${faction.name}.` : `${clan.clan} ist wieder ein eigener Knoten.`), [run]);
 
     /** Node of the graph: selects the cell of the whole party in its row (the filter is lifted when it hides the row). */
     const selectGraphNode = useCallback((node) => {
@@ -166,6 +184,7 @@ export function useReputation() {
         rowFilter,
         setRowFilter,
         setClanFaction,
+        setSameAsFaction,
         selectGraphNode,
         selected,
         select: (row, column) => setSelection({ rowKey: row.key, columnKey: column.key }),

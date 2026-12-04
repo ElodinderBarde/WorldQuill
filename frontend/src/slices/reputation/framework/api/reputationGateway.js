@@ -12,7 +12,8 @@ export const previewReputationChange = (change) => apiClient.post(`${REPUTATIONS
 
 export const applyReputationChange = (change) => apiClient.post(`${REPUTATIONS_PATH}/changes`, change);
 
-/** Factions of the World view (political and religious): [{ id, name, kind, campaignId }]. */
+/** Factions of the World view (political and religious): [{ id, name, kind, campaignId, coreClanId }]. coreClanId: the clan that is
+ * the same group as the faction ("Kern-Clan"). */
 export const getFactions = () => apiClient.get('/api/factions');
 
 /** Places the clan under a faction; factionId null = no faction. */

@@ -20,6 +20,7 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
 | REP-8 | Als Spielleiter möchte ich die Tabelle nach Name, Art, Fraktion und vorhandenem Ruf filtern, damit ich in grossen Welten schnell finde. | umgesetzt |
 | REP-9 | Als Spielleiter möchte ich eine einzelne falsche Buchung im Verlauf löschen, damit ich einen Fehler korrigiere, ohne den ganzen Ruf zu verlieren. | umgesetzt |
 | REP-10 | Als Spielleiter möchte ich die Knoten der Grafik verschieben, und die Anordnung soll erhalten bleiben, damit die Grafik meiner Vorstellung der Welt entspricht. | umgesetzt |
+| REP-11 | Als Spielleiter möchte ich einen Clan mit einer Fraktion oder Religion gleichsetzen, damit doppelt angelegte Gruppen in der Grafik nur einmal erscheinen. | umgesetzt |
 
 ## Bedienung
 
@@ -41,7 +42,7 @@ Die Seite zeigt den Ruf der Gruppe und jedes Spielercharakters bei Clans, politi
   - Formular: Clan, Beziehung, anderer Clan, Notiz, "Hinzufügen". Gleiche Clans sind gesperrt.
 - "Verlauf" (Mitte rechts): Änderungen der gewählten Zelle, neueste zuerst, mit Betrag, neuem Wert, Grund und Zeitpunkt. Folgeänderungen aus der Ausbreitung sind markiert. "Eintrag entfernen" löscht den Ruf mit Verlauf (mit Rückfrage). "✕" in einer Zeile löscht nur diese Buchung (mit Rückfrage). Folgebuchungen bei verbundenen Clans werden mitgelöscht. Danach rechnet das Backend die Werte aus den restlichen Buchungen neu (mit den Grenzen −1000 bis 1000).
 - "Beziehungen als Grafik" (unten links): SVG mit Clans, Fraktionen und Religionen. Mauszeiger auf einem Knoten hebt seine Nachbarn hervor. Klick wählt in der Tabelle die Zelle "Gruppe" dieser Zeile. Verdeckt der Filter die Zeile, hebt die Seite den Filter auf. Ziehen verschiebt einen Knoten (Maus, Stift oder Finger); auf einem Knoten mit Fokus verschieben die Pfeiltasten um 10 Einheiten. Die Position wird sofort pro Benutzer gespeichert. "Anordnung zurücksetzen" (mit Rückfrage) stellt die automatische Anordnung für alle Knoten wieder her.
-- "Clans und Fraktionen" (unten rechts): je Clan ein Auswahlfeld für die Fraktion. Eine Änderung speichert sofort.
+- "Clans und Fraktionen" (unten rechts): je Clan ein Auswahlfeld für die Fraktion. Eine Änderung speichert sofort. Die Spalte "Gleich" setzt Clan und Fraktion oder Religion gleich (mit Rückfrage): Die Grafik zeigt dann nur einen Knoten, und die Beziehungen des Clans hängen an diesem Knoten. Technisch wird der Clan zum Kern-Clan der Fraktion (wie "Clan zusammenführen" im Welt-Baum). Seine Notiz wird an die Notiz der Fraktion angehängt. Lösen stellt die Notiz nicht wieder her. Eine Fraktion hat höchstens einen Kern-Clan; die Checkbox der übrigen Clans ist dann gesperrt.
 - Das Raster ist statisch. Tastenkürzel und Kontextmenüs gibt es nicht. Drag and Drop gibt es nur in der Grafik.
 
 ## Aufbau im Frontend

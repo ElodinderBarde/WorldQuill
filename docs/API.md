@@ -24,6 +24,8 @@ Die gemeinsamen Listen der NPC-Merkmale (`slices/npc/adapter/web/attribute`, Unt
 
 | Endpunkt | Zweck |
 |---|---|
+| `GET /api/factions` | Fraktionen und Religionen der Welt: `[{ id, name, kind, campaignId, coreClanId }]`. `coreClanId` ist der Clan, der dieselbe Gruppe ist (Kern-Clan), sonst `null` |
+| `PUT /api/factions/clans/{clanId}` | Clan einer Fraktion zuordnen oder lösen; wechselt der Clan die Fraktion, endet seine Rolle als Kern-Clan |
 | `GET /api/factions/{factionId}/members` | `[{ id, factionId, npcId, npcName, role, title }]`, Repräsentanten zuerst |
 | `POST /api/factions/{factionId}/members` | Body `{ npcId, role, title }`; `role` REPRESENTATIVE oder MEMBER (Default MEMBER); 400 bei doppeltem NPC oder NPC einer anderen Welt |
 | `PUT /api/faction-members/{id}` | Body `{ role, title }`; der NPC bleibt |

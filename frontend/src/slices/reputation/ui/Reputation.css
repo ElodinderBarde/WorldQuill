@@ -342,6 +342,10 @@
     width: 100%;
 }
 
+.reputation-clan-factions__same {
+    text-align: center;
+}
+
 /* No browser box around a node after a click; the thicker outline of :focus-visible shows the keyboard focus. */
 .relation-graph__node:focus {
     outline: none;
