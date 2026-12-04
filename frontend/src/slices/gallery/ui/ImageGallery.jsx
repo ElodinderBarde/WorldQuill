@@ -2,6 +2,7 @@ import ImageWithZoom from '@/core/ui/image/ImageWithZoom.jsx';
 import { useGalleryImages } from '../usecase/useGalleryImages.js';
 import { useGalleryImageUrl } from '../usecase/useGalleryImageUrl.js';
 import ImageUploadButton from './ImageUploadButton.jsx';
+import UploadProgress from './UploadProgress.jsx';
 import './Gallery.css';
 
 function GalleryThumbnail({ image, onRemove, disabled }) {
@@ -34,6 +35,7 @@ export default function ImageGallery({ subject, subjectId, title, single = false
                 <ImageUploadButton label={single && gallery.images.length > 0 ? 'Ersetzen' : 'Bild hinzufügen'}
                     multiple={!single} disabled={gallery.status.busy} onFiles={(files) => gallery.upload(files)} />
             </header>
+            <UploadProgress progress={gallery.progress} />
             {gallery.status.error && <p className="gallery__error">{gallery.status.error}</p>}
             {gallery.images.length === 0
                 ? <p className="gallery__empty">{emptyText}</p>

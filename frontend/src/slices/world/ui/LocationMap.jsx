@@ -18,6 +18,7 @@ import { countByLayer, knownHiddenKeys, toggleLayer, visibleOnLayers } from '../
 import { useMapSource } from '../usecase/useMapSource.js';
 import { useWorlds } from '../usecase/worldsContext.js';
 import ImageUploadButton from '@/slices/gallery/ui/ImageUploadButton.jsx';
+import UploadProgress from '@/slices/gallery/ui/UploadProgress.jsx';
 import MapView from './MapView.jsx';
 import MapMarkerForm from './MapMarkerForm.jsx';
 import MapMarkerDetails from './MapMarkerDetails.jsx';
@@ -160,6 +161,7 @@ function MapFrame({
                     {navigationBar}
                     {frame != null && mapUpload(uploadLabels.first)}
                 </div>
+                <UploadProgress progress={source.gallery.progress} />
                 {source.gallery.status.error && <span className="map-panel__error">{source.gallery.status.error}</span>}
             </div>
         );
@@ -441,6 +443,7 @@ function MapFrame({
                             {mapUpload(uploadLabels.next)}
                         </div>
                         {floorTabs}
+                        <UploadProgress progress={source.gallery.progress} />
                         {source.gallery.status.error && <p className="map-panel__error">{source.gallery.status.error}</p>}
                         {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
                         {zoneApi.status.message && <p className="map-panel__error">{zoneApi.status.message}</p>}

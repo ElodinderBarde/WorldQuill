@@ -198,7 +198,7 @@ Tabelle `gallery_image` (Flyway V24), Dateien über den Port `ImageStorage`.
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/gallery-images?subject=&subjectId=` | Bilder einer Entität; ohne `subjectId` alle Bilder des Themas; `[{ id, subject, subjectId, caption, createdAt }]` |
-| `POST /api/gallery-images` | Multipart `subject`, `subjectId`, `file` (PNG, JPEG, WebP, max. 10 MB), `caption` (max. 200); bei `CLAN_CREST`, `LOCATION_MAP` und `WORLD_MAP` ersetzt das neue Bild das alte |
+| `POST /api/gallery-images` | Multipart `subject`, `subjectId`, `file` (PNG, JPEG, WebP, max. 10 MB), `caption` (max. 200); bei `CLAN_CREST`, `LOCATION_MAP` und `WORLD_MAP` ersetzt das neue Bild das alte. Über der Grenze des Servers (`UPLOAD_MAX_FILE_SIZE`): 413 mit Meldung |
 | `GET /api/gallery-images/{id}/content` | Bilddaten |
 | `DELETE /api/gallery-images/{id}` | Bild und Datei löschen |
 

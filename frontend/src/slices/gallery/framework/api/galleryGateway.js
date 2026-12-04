@@ -15,13 +15,14 @@ export const IMAGE_SUBJECT = {
 export const getGalleryImages = (subject, subjectId) =>
     apiClient.get(GALLERY_PATH, { query: subjectId == null ? { subject } : { subject, subjectId } });
 
-export const uploadGalleryImage = (subject, subjectId, file, caption) => {
+/** onProgress({ phase, fraction }): see apiClient.upload. */
+export const uploadGalleryImage = (subject, subjectId, file, caption, onProgress) => {
     const form = new FormData();
     form.append('subject', subject);
     form.append('subjectId', String(subjectId));
     form.append('file', file);
     if (caption) form.append('caption', caption);
-    return apiClient.post(GALLERY_PATH, form);
+    return apiClient.upload(GALLERY_PATH, form, { onProgress });
 };
 
 /** The content needs the login token, so an <img> cannot load it directly: the caller makes an object URL. */

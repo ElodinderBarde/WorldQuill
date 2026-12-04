@@ -1,10 +1,13 @@
-// Single HTTP access point of the frontend. No other module calls fetch.
+// Single HTTP access point of the frontend. No other module calls fetch or XMLHttpRequest.
 // Slice gateways (slices/*/framework/api) call the functions of apiClient with the
 // backend path (for example '/api/shops'). The paths are listed in docs/API.md.
 
 const DEFAULT_BASE_URL = 'http://localhost:8081';
 const HTTP_NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
+const HTTP_PAYLOAD_TOO_LARGE = 413;
+// nginx answers 413 with an HTML page before the backend sees the request.
+const TOO_LARGE_MESSAGE = 'Die Datei ist zu gross für den Server.';
 
 // '??' and not '||': an empty VITE_API_BASE_URL means "same origin", which sends
 // all requests through the Vite proxy (see vite.config.js).
@@ -52,8 +55,19 @@ function buildHeaders(hasBody, auth, extraHeaders = {}) {
     return headers;
 }
 
+const fallbackMessage = (status) => (status === HTTP_PAYLOAD_TOO_LARGE ? TOO_LARGE_MESSAGE : `HTTP ${status}`);
+
+/** Message of an error body ({ message }); a fallback for other bodies (HTML of a proxy, empty). */
+function errorMessageOf(text, status) {
+    try {
+        return JSON.parse(text)?.message || fallbackMessage(status);
+    } catch {
+        return fallbackMessage(status);
+    }
+}
+
 async function readErrorMessage(response) {
-    const fallback = `HTTP ${response.status}`;
+    const fallback = fallbackMessage(response.status);
     try {
         const errorBody = await response.json();
         return errorBody?.message || fallback;
@@ -117,10 +131,47 @@ async function request(method, path, { body, query, responseType = 'json', auth 
     }
 }
 
+/** Phases of an upload: the bytes go out, then the server stores the file. */
+export const UPLOAD_PHASE = { SENDING: 'sending', PROCESSING: 'processing' };
+
+/**
+ * POST of a FormData with progress. fetch reports no upload progress, so this uses XMLHttpRequest.
+ * onProgress({ phase, fraction }): SENDING with fraction 0..1 while the bytes go out (null if the size is unknown),
+ * then PROCESSING (fraction null) until the server answers. The answer is read as JSON.
+ */
+function upload(path, form, { onProgress = () => {}, auth = true } = {}) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', buildUrl(path));
+        Object.entries(buildHeaders(false, auth)).forEach(([name, value]) => xhr.setRequestHeader(name, value));
+        xhr.upload.onprogress = (event) => onProgress({
+            phase: UPLOAD_PHASE.SENDING,
+            fraction: event.lengthComputable ? event.loaded / event.total : null,
+        });
+        xhr.upload.onload = () => onProgress({ phase: UPLOAD_PHASE.PROCESSING, fraction: null });
+        xhr.onerror = () => reject(new ApiError('Keine Verbindung zum Server.', 0));
+        xhr.onload = () => {
+            if (xhr.status < 200 || xhr.status >= 300) {
+                if (auth && xhr.status === HTTP_UNAUTHORIZED) authConfiguration.onUnauthorized();
+                reject(new ApiError(errorMessageOf(xhr.responseText, xhr.status), xhr.status));
+                return;
+            }
+            try {
+                resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null);
+            } catch (err) {
+                reject(err);
+            }
+        };
+        onProgress({ phase: UPLOAD_PHASE.SENDING, fraction: 0 });
+        xhr.send(form);
+    });
+}
+
 export const apiClient = {
     get: (path, options) => request('GET', path, options),
     post: (path, body, options) => request('POST', path, { ...options, body }),
     put: (path, body, options) => request('PUT', path, { ...options, body }),
     patch: (path, body, options) => request('PATCH', path, { ...options, body }),
     delete: (path, options) => request('DELETE', path, options),
+    upload,
 };

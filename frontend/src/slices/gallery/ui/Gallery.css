@@ -117,3 +117,17 @@
     aspect-ratio: auto;
     object-fit: contain;
 }
+
+/* Progress of an upload: bar and text in one line. */
+.upload-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.upload-progress progress {
+    flex: 1 1 120px;
+    max-width: 240px;
+    accent-color: var(--rq-accent-color);
+}
