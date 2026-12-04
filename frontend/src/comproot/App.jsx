@@ -9,6 +9,7 @@ import SettingsMenu from '@/core/ui/settings/SettingsMenu.jsx';
 import HomeModeSwitch from '@/slices/home/ui/HomeModeSwitch.jsx';
 import WorldsProvider from '@/slices/world/ui/WorldsProvider.jsx';
 import NewWorldNavButton from '@/slices/world/ui/NewWorldNavButton.jsx';
+import SupportNavButton from '@/slices/support/ui/SupportNavButton.jsx';
 import TimeOfDaySwitch from '@/slices/world/ui/TimeOfDaySwitch.jsx';
 import PanelTabsMenu from '@/core/ui/layout/PanelTabsMenu.jsx';
 import TourDialog from '@/core/ui/tutorial/TourDialog.jsx';
@@ -61,7 +62,7 @@ function AppShell() {
         <WorldsProvider tourStops={tourStops}>
             <Navbar
                 links={links}
-                actions={<><PanelTabsMenu /><NewWorldNavButton /><TimeOfDaySwitch /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
+                actions={<><PanelTabsMenu /><SupportNavButton /><NewWorldNavButton /><TimeOfDaySwitch /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
             />
             {pageDraftAllowed && <PageDraftBar />}
             <div className="app-page">

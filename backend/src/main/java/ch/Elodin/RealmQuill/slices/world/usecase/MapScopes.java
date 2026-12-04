@@ -3,13 +3,14 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapLayer;
 import ch.Elodin.RealmQuill.slices.world.entity.MapScoped;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
 
 import org.springframework.stereotype.Component;
 
 /**
- * Checks and assigns the map of markers and zones. A map must belong to the current user: the place and the world
+ * Checks and assigns the map and the layer of markers and zones. A map must belong to the current user: the place and the world
  * through their owner column, the floor through the gallery (InteriorFloorCheck). Else NotFoundException.
  */
 @Component
@@ -48,6 +49,11 @@ public class MapScopes {
 
     public Location location(int locationId) {
         return gatewayCatalog.<Location, Integer>gatewayFor(Location.class).getById(locationId);
+    }
+
+    /** Layer of a marker or zone; null: no layer. A layer of another user is not found (NotFoundException). */
+    public MapLayer layer(Integer layerId) {
+        return layerId == null ? null : gatewayCatalog.<MapLayer, Integer>gatewayFor(MapLayer.class).getById(layerId);
     }
 
     private Campaign campaign(int campaignId) {

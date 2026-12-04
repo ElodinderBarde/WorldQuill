@@ -165,3 +165,8 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.info-panel__actions {
+    display: flex;
+    gap: 0.4rem;
+}

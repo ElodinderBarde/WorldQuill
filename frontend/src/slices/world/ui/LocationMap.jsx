@@ -13,6 +13,8 @@ import { DEFAULT_ZONE_COLOR, DEFAULT_ZONE_OPACITY, MIN_ZONE_POINTS } from '../ad
 import { useMapMarkers } from '../usecase/useMapMarkers.js';
 import { useMapZones } from '../usecase/useMapZones.js';
 import { useMapFilterGroups } from '../usecase/useMapFilterGroups.js';
+import { useMapLayers } from '../usecase/useMapLayers.js';
+import { countByLayer, knownHiddenKeys, toggleLayer, visibleOnLayers } from '../adapter/mapLayerView.js';
 import { useMapSource } from '../usecase/useMapSource.js';
 import { useWorlds } from '../usecase/worldsContext.js';
 import ImageUploadButton from '@/slices/gallery/ui/ImageUploadButton.jsx';
@@ -22,6 +24,7 @@ import MapMarkerDetails from './MapMarkerDetails.jsx';
 import MapMarkerFilter from './MapMarkerFilter.jsx';
 import MapMarkerList from './MapMarkerList.jsx';
 import { MapZoneList, ZoneDetails, ZoneDrawing, ZoneForm } from './MapZonePanel.jsx';
+import { MapLayerPanel } from './MapLayerPanel.jsx';
 import './MapView.css';
 
 const MODE = { VIEW: 'view', EDIT: 'edit', NEW: 'new', DRAW_ZONE: 'drawZone', ZONE_FORM: 'zoneForm' };
@@ -31,6 +34,8 @@ const FILTER_KEY = 'map.filter';
 const LABELS_KEY = 'map.showLabels';
 const ICON_SCALE_KEY = 'map.iconScale';
 const ZONES_KEY = 'map.showZones';
+// Hidden layers (keys, see mapLayerView.js): the same on every map, like the layers themselves.
+const HIDDEN_LAYERS_KEY = 'map.hiddenLayers';
 const NEW_ZONE = { name: '', color: DEFAULT_ZONE_COLOR, opacity: DEFAULT_ZONE_OPACITY, points: [] };
 const NO_LOCATIONS = [];
 const NO_TRAIL = [];
@@ -74,6 +79,7 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
     const { data: locations } = useResource(getLocations, NO_LOCATIONS);
     // Loaded once here: the groups are the same on every map, a change of the map must not load them again.
     const filterGroups = useMapFilterGroups();
+    const layerApi = useMapLayers();
     const [expanded, setExpanded] = useState(false);
     // The opened maps belong to the selected location; another location starts again at its own map.
     const [navigation, setNavigation] = useState({ rootId: locationId, trail: NO_TRAIL });
@@ -104,14 +110,14 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
                   locations={Array.isArray(locations) ? locations : NO_LOCATIONS} navigationBar={navigationBar}
                   expanded={expanded} onExpand={setExpanded} onOpen={open} onSelectFloor={selectFloor}
                   shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
-                  filterGroups={filterGroups} />
+                  filterGroups={filterGroups} layerApi={layerApi} />
     );
 }
 
 /** One map (place, world or shop interior) with its markers; a new frame starts with a new selection. */
 function MapFrame({
     frame, nested, rootLocationId, locations, navigationBar, expanded, onExpand, onOpen, onSelectFloor,
-    shops, allShops, onSelectShop, onSelectNpc, filterGroups,
+    shops, allShops, onSelectShop, onSelectNpc, filterGroups, layerApi,
 }) {
     const source = useMapSource(frame);
     const markerApi = useMapMarkers(source.scope);
@@ -128,6 +134,9 @@ function MapFrame({
     const [storedIconScale, setIconScale] = usePersistedState(ICON_SCALE_KEY);
     const [storedShowZones, setShowZones] = usePersistedState(ZONES_KEY);
     const showZones = storedShowZones ?? true;
+    const [storedHiddenLayers, setHiddenLayers] = usePersistedState(HIDDEN_LAYERS_KEY);
+    const hiddenLayers = knownHiddenKeys(storedHiddenLayers, layerApi.layers);
+    const changeLayer = (key) => setHiddenLayers(toggleLayer(hiddenLayers, key));
     const filter = withFilterGroup({ ...MARKER_FILTER_ALL, ...storedFilter }, filterGroups.groups);
     // Only the choice is stored; the name and the symbols of the group come from the database.
     const changeFilter = (next) => setFilter({ kind: next.kind, flag: next.flag, groupId: next.groupId ?? null });
@@ -161,10 +170,26 @@ function MapFrame({
     const drawing = mode === MODE.DRAW_ZONE;
     // The zone in the form shows its new color and opacity at once; a new zone appears once it has its corners.
     const previewZone = mode === MODE.ZONE_FORM && zoneDraft?.points.length >= MIN_ZONE_POINTS ? zoneDraft : null;
+    // Zones and markers of hidden layers are not on the map; the zone in the form stays visible.
+    const layerZones = visibleOnLayers(zoneApi.zones, hiddenLayers);
     const shownZones = previewZone
-        ? [...zoneApi.zones.filter((zone) => zone.id !== previewZone.id), { ...previewZone, id: previewZone.id ?? DRAFT_ID }]
-        : zoneApi.zones;
-    const visibleMarkers = filterMarkers(markerApi.markers, filter);
+        ? [...layerZones.filter((zone) => zone.id !== previewZone.id), { ...previewZone, id: previewZone.id ?? DRAFT_ID }]
+        : layerZones;
+    const layerMarkers = visibleOnLayers(markerApi.markers, hiddenLayers);
+    const visibleMarkers = filterMarkers(layerMarkers, filter);
+    const layerCounts = countByLayer([...markerApi.markers, ...zoneApi.zones]);
+    // A deleted layer leaves its markers and zones without layer, here as in the database.
+    const layerPanelApi = {
+        ...layerApi,
+        remove: async (layer) => {
+            const removed = await layerApi.remove(layer);
+            if (removed) {
+                markerApi.forgetLayer(layer.id);
+                zoneApi.forgetLayer(layer.id);
+            }
+            return removed;
+        },
+    };
     const shownMarkers = draft ? [...visibleMarkers, { ...draft, id: DRAFT_ID }] : visibleMarkers;
     const filtered = isFiltered(filter);
 
@@ -241,7 +266,7 @@ function MapFrame({
             return;
         }
         setPlacing(false);
-        setDraft({ ...share, label: '', flag: null, shopId: null, npcId: null, notes: '' });
+        setDraft({ ...share, label: '', flag: null, shopId: null, npcId: null, notes: '', layerId: null });
         setMode(MODE.NEW);
         onExpand(true);
     };
@@ -274,7 +299,7 @@ function MapFrame({
 
     const form = (marker, onSave) => (
         <MapMarkerForm marker={marker} locationId={searchLocationId} shops={shops} allShops={allShops}
-                       locations={locations} busy={markerApi.status.busy} onSave={onSave} onCancel={cancel} />
+                       locations={locations} layers={layerApi.layers} busy={markerApi.status.busy} onSave={onSave} onCancel={cancel} />
     );
 
     const panel = () => {
@@ -285,11 +310,14 @@ function MapFrame({
             );
         }
         if (mode === MODE.ZONE_FORM && zoneDraft) {
-            return <ZoneForm zone={zoneDraft} busy={zoneApi.status.busy} onPreview={changeZoneDraft} onSave={saveZone} onCancel={cancel} />;
+            return (
+                <ZoneForm zone={zoneDraft} layers={layerApi.layers} busy={zoneApi.status.busy}
+                          onPreview={changeZoneDraft} onSave={saveZone} onCancel={cancel} />
+            );
         }
         if (selectedZone) {
             return (
-                <ZoneDetails zone={selectedZone} onRedraw={() => startZone(selectedZone)} onRemove={() => removeZone(selectedZone)}
+                <ZoneDetails zone={selectedZone} layers={layerApi.layers} onRedraw={() => startZone(selectedZone)} onRemove={() => removeZone(selectedZone)}
                              onEdit={() => { setZoneDraft({ ...selectedZone }); setMode(MODE.ZONE_FORM); }} />
             );
         }
@@ -365,6 +393,10 @@ function MapFrame({
                     <button type="button" className="map-toolbar__filter" onClick={() => changeFilter(MARKER_FILTER_ALL)}
                             title="Filter aufheben">Filter: {filterText(filter)} ✕</button>
                 )}
+                {hiddenLayers.length > 0 && (
+                    <button type="button" className="map-toolbar__filter" onClick={() => setHiddenLayers([])}
+                            title="Alle Ebenen zeigen">Ebenen: {hiddenLayers.length} ausgeblendet ✕</button>
+                )}
             </div>
             {!expanded && floorTabs}
             <div className="location-map__map">{!expanded && mapView(true)}</div>
@@ -388,11 +420,12 @@ function MapFrame({
             {expanded && (
                 <Modal onClose={() => onExpand(false)} contentClassName="map-workspace" lockBodyScroll>
                     <aside className="map-workspace__list">
-                        <h3>Markierungen ({visibleMarkers.length}{filtered ? ` von ${markerApi.markers.length}` : ''})</h3>
+                        <MapLayerPanel layerApi={layerPanelApi} hiddenKeys={hiddenLayers} counts={layerCounts} onToggle={changeLayer} />
+                        <h3>Markierungen ({visibleMarkers.length}{visibleMarkers.length !== markerApi.markers.length ? ` von ${markerApi.markers.length}` : ''})</h3>
                         <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={changeFilter}
                                          showLabels={showLabels} onToggleLabels={setShowLabels} filterGroups={filterGroups} />
                         <MapMarkerList markers={visibleMarkers} selectedId={selectedId} onSelect={select} />
-                        <MapZoneList zones={zoneApi.zones} selectedZoneId={selectedZoneId} onSelect={selectZone} />
+                        <MapZoneList zones={layerZones} layers={layerApi.layers} selectedZoneId={selectedZoneId} onSelect={selectZone} />
                     </aside>
                     <div className="map-workspace__map">{mapView(false)}</div>
                     <aside className="map-workspace__panel">

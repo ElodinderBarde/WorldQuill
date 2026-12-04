@@ -95,6 +95,7 @@ public class MapMarkerController {
                 marker.getClan() == null ? null : marker.getClan().getClan(),
                 marker.getLinkedLocation() == null ? null : marker.getLinkedLocation().getId(),
                 marker.getLinkedLocation() == null ? null : marker.getLinkedLocation().getLocationName(),
-                marker.shownNoteOwner().getNoteId(), marker.shownNotes(), marker.getNoteSource().name());
+                marker.shownNoteOwner().getNoteId(), marker.shownNotes(), marker.getNoteSource().name(),
+                marker.getLayer() == null ? null : marker.getLayer().getId());
     }
 }

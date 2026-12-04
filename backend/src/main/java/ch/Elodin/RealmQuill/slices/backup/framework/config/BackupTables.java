@@ -77,12 +77,14 @@ final class BackupTables {
                         .subject("subject_id", "subject", Map.of("SHOP_INTERIOR", "shop", "CLAN_CREST", "npc_clan",
                                 "LOCATION_MAP", "location", "WORLD_MAP", WORLD_TABLE))
                         .image("image_key"),
+                BackupTable.owned("map_layer", "id", OWNER).matchBy("name"),
                 BackupTable.owned("map_marker", "id", OWNER)
-                        .refs("campaign_id", WORLD_TABLE, "clan_id", "npc_clan", "image_id", "gallery_image",
+                        .refs("campaign_id", WORLD_TABLE, "clan_id", "npc_clan", "image_id", "gallery_image", "layer_id", "map_layer",
                                 "linked_location_id", "location", "location_id", "location", NOTE_ID, NOTE, "npc_id", "npc",
                                 "shop_id", "shop"),
                 BackupTable.owned("map_zone", "id", OWNER)
-                        .refs("campaign_id", WORLD_TABLE, "image_id", "gallery_image", "location_id", "location"),
+                        .refs("campaign_id", WORLD_TABLE, "image_id", "gallery_image", "layer_id", "map_layer",
+                                "location_id", "location"),
                 BackupTable.owned("map_filter_group", "id", OWNER).matchBy("name"),
                 BackupTable.owned("inventory_item", "id", OWNER).refs("player_character_id", "player_character", "party_id", "party"),
                 BackupTable.owned("reputation", "id", OWNER)

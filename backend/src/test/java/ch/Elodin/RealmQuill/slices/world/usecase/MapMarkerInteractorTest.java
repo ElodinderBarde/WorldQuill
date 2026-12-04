@@ -7,6 +7,7 @@ import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapLayer;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapMarkerRequest;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,6 +40,7 @@ class MapMarkerInteractorTest {
     private static final int CITY_ID = 4;
     private static final long FLOOR_ID = 11L;
     private static final long OTHER_IMAGE_ID = 12L;
+    private static final int LAYER_ID = 6;
     private static final MapScope PLACE = new MapScope.Place(LOCATION_ID);
 
     private final MapMarkerGateway markerGateway = mock(MapMarkerGateway.class);
@@ -49,6 +52,8 @@ class MapMarkerInteractorTest {
     private final EntityGateway<Shop, Integer> shopGateway = mock(EntityGateway.class);
     @SuppressWarnings("unchecked")
     private final EntityGateway<Campaign, Integer> campaignGateway = mock(EntityGateway.class);
+    @SuppressWarnings("unchecked")
+    private final EntityGateway<MapLayer, Integer> layerGateway = mock(EntityGateway.class);
     private final InteriorFloorCheck floorCheck = mock(InteriorFloorCheck.class);
     private final MapMarkerInteractor interactor =
             new MapMarkerInteractor(markerGateway, catalog, noteUpdater, new MapScopes(catalog, floorCheck));
@@ -56,12 +61,15 @@ class MapMarkerInteractorTest {
     private final Location city = new Location();
     private final Campaign campaign = new Campaign();
     private final Shop shop = new Shop();
+    private final MapLayer layer = new MapLayer();
 
     @BeforeEach
     void setUp() {
         when(catalog.<Location, Integer>gatewayFor(Location.class)).thenReturn(locationGateway);
         when(catalog.<Shop, Integer>gatewayFor(Shop.class)).thenReturn(shopGateway);
         when(catalog.<Campaign, Integer>gatewayFor(Campaign.class)).thenReturn(campaignGateway);
+        when(catalog.<MapLayer, Integer>gatewayFor(MapLayer.class)).thenReturn(layerGateway);
+        when(layerGateway.getById(LAYER_ID)).thenReturn(layer);
         when(locationGateway.getById(LOCATION_ID)).thenReturn(location);
         when(locationGateway.getById(CITY_ID)).thenReturn(city);
         when(campaignGateway.getById(CAMPAIGN_ID)).thenReturn(campaign);
@@ -107,7 +115,7 @@ class MapMarkerInteractorTest {
 
     @Test
     void colorIsAKeyOfThePalette() {
-        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "A", null, null, null, null, "red", null, null));
+        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "A", null, null, null, null, "red", null, null, null));
 
         final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);
         verify(markerGateway).save(saved.capture());
@@ -120,13 +128,24 @@ class MapMarkerInteractorTest {
     @Test
     void aCityOnTheWorldMapLeadsToItsPlaceMap() {
         interactor.create(new MapScope.World(CAMPAIGN_ID),
-                new MapMarkerRequest(0.5, 0.5, "Hafenstadt", null, null, null, null, null, null, CITY_ID));
+                new MapMarkerRequest(0.5, 0.5, "Hafenstadt", null, null, null, null, null, null, CITY_ID, null));
 
         final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);
         verify(markerGateway).save(saved.capture());
         assertSame(campaign, saved.getValue().getCampaign());
         assertNull(saved.getValue().getLocation());
         assertSame(city, saved.getValue().getLinkedLocation());
+    }
+
+    @Test
+    void aMarkerLiesOnALayerOrOnNone() {
+        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Wache", null, null, null, null, null, null, null, LAYER_ID));
+        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Brunnen", null, null, null));
+
+        final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);
+        verify(markerGateway, times(2)).save(saved.capture());
+        assertSame(layer, saved.getAllValues().get(0).getLayer());
+        assertNull(saved.getAllValues().get(1).getLayer());
     }
 
     @Test

@@ -49,6 +49,11 @@ public class JpaInfoGateway implements InfoGateway {
     }
 
     @Override
+    public void deleteText(InfoTextKey key) {
+        texts.deleteById(key);
+    }
+
+    @Override
     public List<FeedbackEntry> newestFeedback(int limit) {
         return feedback.findAllByOrderByCreatedAtDescIdDesc(PageRequest.of(0, limit));
     }

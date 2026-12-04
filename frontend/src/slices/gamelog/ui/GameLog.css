@@ -1,24 +1,12 @@
-.game-log {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
-    gap: var(--rq-panel-gap, 8px);
-    padding: var(--rq-panel-gap, 8px);
-}
-
-@media (max-width: 700px) {
-    .game-log {
-        grid-template-columns: 1fr;
-    }
-}
-
+/* The panels come from the grid (grid-stack-item-content): background, border and gap of the theme. */
 .game-log__entries,
 .game-log__statistics {
-    background: var(--rq-surface-color);
-    color: var(--rq-surface-text-color);
-    border: 1px solid var(--rq-border-color);
-    border-radius: var(--rq-radius);
-    padding: 12px 16px;
     min-width: 0;
+}
+
+.game-log__entries h2,
+.game-log__statistics h2 {
+    margin-top: 0;
 }
 
 .game-log__add {
@@ -127,7 +115,7 @@
 }
 
 .game-log-chart__slot:hover {
-    background: color-mix(in srgb, var(--rq-surface-text-color) 8%, transparent);
+    background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .game-log-chart__bar {

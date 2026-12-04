@@ -43,6 +43,10 @@ public class MapMarker implements NoteOwner, MapScoped {
     @ManyToOne
     @JoinColumn(name = "linked_location_id")
     private Location linkedLocation;
+    /** Layer of the map that shows or hides it with others; null: no layer. */
+    @ManyToOne
+    @JoinColumn(name = "layer_id")
+    private MapLayer layer;
     @Column(name = "pos_x", nullable = false)
     private double x;
     @Column(name = "pos_y", nullable = false)

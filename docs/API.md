@@ -166,6 +166,29 @@ Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemei
 
 Siehe `docs/CHAT.md` (oeffentliche Pfade `/api/chat/public/**` mit Token, Raeume des DM unter `/api/chat/sessions`).
 
+## Support-Nachrichten
+
+Zwischen dem Betreiber (ADMIN) und einem Benutzer; ohne Mandantentrennung. Ein Benutzer liest nur die eigene
+Unterhaltung (`userId` = eigene ID aus `/status`), ADMIN jede.
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/support/status` | `{ userId, admin, unread }` |
+| `GET /api/support/conversations` | nur ADMIN (403): `[{ userId, username, lastMessageAt, unread }]` |
+| `GET/POST /api/support/conversations/{userId}/messages` | Nachrichten (neueste 200, alt nach neu) `[{ id, text, fromAdmin, authorName, createdAt, read }]`; `POST { text }` (1 bis 2000) |
+| `PUT /api/support/conversations/{userId}/read` | Nachrichten der anderen Seite gelesen (204) |
+
+Details: `frontend/src/slices/support/README.md`.
+
+## Kartenebenen
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET/POST /api/map-layers` | Ebenen des Benutzers `[{ id, name }]`, nach Name; `POST { name }` (1 bis 40, eindeutig) |
+| `PUT/DELETE /api/map-layers/{id}` | Umbenennen; Löschen lässt Markierungen und Gebiete ohne Ebene |
+
+Markierungen und Gebiete haben das Feld `layerId` (Anfrage und Antwort). Details: `docs/KARTE.md`, Abschnitt "Ebenen".
+
 ## Bilder (Galerie)
 
 Bilder zu Monstern (`MONSTER`), Shops (`SHOP_INTERIOR`), Clans (`CLAN_CREST`, ein Bild), Orten (`LOCATION_MAP`, ein Bild) und Welten (`WORLD_MAP`, ein Bild).
@@ -187,8 +210,8 @@ Ohne Mandantentrennung: alle angemeldeten Benutzer sehen dieselben Inhalte. Mode
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET/PUT /api/info/texts/IN_WORK` | Text "In Arbeit" `{ content, updatedAt, editable }`; `PUT { content }` nur ADMIN (403) |
-| `GET/POST /api/info/feedback` | Vorschläge und Fehler (neueste 200) mit `page`, `seen`, `votes`, `votedByMe`, `mayVote`, `mayDelete`, `mayModerate`, `comments`; `POST { kind: SUGGESTION oder BUG, page (optional, FeedbackPage), text }` (max. 2000) |
+| `GET/PUT/DELETE /api/info/texts/{key}` | Text "In Arbeit" (`IN_WORK`) oder "Patchnotes" (`PATCH_NOTES`) `{ content, updatedAt, editable }`; `PUT { content }` und `DELETE` nur ADMIN (403) |
+| `GET/POST /api/info/feedback` | Vorschläge und Fehler (neueste 200) mit `page`, `seen`, `votes`, `votedByMe`, `mayVote`, `mayDelete`, `mayModerate`, `comments`, `authorId` (nur für ADMIN, sonst null); `POST { kind: SUGGESTION oder BUG, page (optional, FeedbackPage), text }` (max. 2000) |
 | `DELETE /api/info/feedback/{id}` | Verfasser oder ADMIN, sonst 403; löscht Stimmen und Kommentare mit |
 | `PUT/DELETE /api/info/feedback/{id}/vote` | Stimme geben oder zurücknehmen (204); eigener Eintrag 403 |
 | `PUT /api/info/feedback/{id}/seen` | `{ seen }`, nur ADMIN (403) |

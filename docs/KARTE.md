@@ -37,7 +37,8 @@ in `BUILDING_FLAGS` (`world/adapter/mapMarkerView.js`) ergänzen. Das Backend br
 - **Filter:** erst Alle, nur Gebäude oder nur NPC, dann ein einzelnes Symbol. Der Filter gilt auch für die kleine
   Karte (Knopf „Filter: … ✕“ hebt ihn auf).
 - **Verknüpfen:** ein Suchfeld für Shops und NPCs. Leer zeigt es Shops und NPCs dieses Ortes, mit Text alle
-  Treffer. Ein Klick verknüpft, die Chips lösen die Verknüpfung wieder.
+  Treffer. Ein Klick verknüpft, die Chips lösen die Verknüpfung wieder. Die Karte der Welt-Ansicht lädt die Shops
+  selbst (`SettlementMapSection`); vorher bot sie nur NPCs und Orte an, und ein Shop-Interieur war dort nicht erreichbar.
 - **Notiz der Markierung:** eigene Notiz, Notiz des Shops oder Notiz des NPC. Bei Shop oder NPC teilen Karte und
   Welt-Ansicht dieselbe Notiz; die eigene Notiz der Markierung bleibt erhalten. Ein Wechsel der Quelle wirkt nach dem
   Speichern; bis dahin ist das Notizfeld gesperrt, damit keine Notiz versehentlich überschrieben wird.
@@ -77,6 +78,22 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
   Der Knopf „Namen“ blendet auch die Namen der Gebiete aus.
 - Gebiete gibt es auf allen Karten: Ort, Weltkarte und Stockwerk.
 
+## Ebenen
+
+- Eine Ebene ist eine benannte Gruppe von Markierungen und Gebieten, zum Beispiel "Politik", "Handel" oder
+  "Geheimnisse". So stehen Gebiete für verschiedene Zwecke (Königreiche, Stadtviertel, Klima) getrennt.
+- Die Ebenen gelten pro Benutzer für alle Karten (wie die Filtergruppen). Tabelle `map_layer` (V41).
+- **Zuordnen:** Im Formular einer Markierung und eines Gebiets wählt "Ebene" eine Ebene oder "Ohne Ebene".
+- **Ein- und ausblenden:** Die grosse Karte zeigt links oben "Ebenen" mit einer Checkbox pro Ebene und "Ohne Ebene".
+  Die Zahl in Klammern zählt die Markierungen und Gebiete dieser Karte. Mehrere Ebenen sind gleichzeitig sichtbar.
+  Die Wahl bleibt im Browser (`map.hiddenLayers`) und gilt für alle Karten. Ein ausgeblendetes Gebiet erscheint auch
+  nicht in der Liste "Gebiete"; die Liste der Markierungen zählt "n von m".
+- **Kleine Karte:** "Ebenen: n ausgeblendet ✕" zeigt alle Ebenen wieder.
+- **Gruppiert:** Die Liste "Gebiete" ist nach Ebenen gruppiert, "Ohne Ebene" zuletzt.
+- **Ändern:** "+ Ebene" legt eine an, ✎ benennt um, ✕ löscht. Der Name ist pro Benutzer eindeutig (bis 40 Zeichen).
+  Eine gelöschte Ebene lässt ihre Markierungen und Gebiete bestehen, ohne Ebene (`ON DELETE SET NULL`).
+- Filter (Art, Symbol, Filtergruppe) und Ebenen wirken zusammen: Eine Markierung erscheint nur, wenn beide sie zeigen.
+
 ## Eigene Karte hochladen
 
 - Ohne Karte zeigt die Startseite "Karte hochladen". In der grossen Karte ersetzt "Karte ersetzen" das Bild.
@@ -109,6 +126,10 @@ der Name hängt darunter. Darum wandert ein Symbol beim Zoomen nicht.
   `useMapMarkers.js` (nach Scope), `useMapSource.js` (Bild und Scope eines Rahmens), `adapter/mapFrames.js`
   (Rahmen: Ort, Welt, Shop), `ui/MapView.jsx`, `ui/LocationMap.jsx` (Navigationsstapel).
 - Bildthema `WORLD_MAP` (ein Bild je Welt, `subjectId` = Kampagne).
+- Ebenen: Tabelle `map_layer` (V41), Spalte `layer_id` in `map_marker` und `map_zone`. Endpunkte
+  `GET/POST /api/map-layers`, `PUT/DELETE /api/map-layers/{id}`; Markierung und Gebiet nehmen `layerId` an (eine Ebene
+  eines anderen Benutzers: 404). Frontend: `adapter/mapLayerView.js` (Sichtbarkeit, Gruppen, Zähler),
+  `usecase/useMapLayers.js`, `ui/MapLayerPanel.jsx`.
 - Gebiete: Tabelle `map_zone` (V30), Eckpunkte als JSON-Array `[{x, y}]` (Anteile 0 bis 1). Endpunkte
   `GET/POST /api/{locations|worlds|floors}/{id}/zones`, `PUT/DELETE /api/zones/{id}`. `MapScopes` prüft und
   setzt die Karte für Markierungen und Gebiete. Frontend: `adapter/mapZoneView.js` (Geometrie, Treffer per

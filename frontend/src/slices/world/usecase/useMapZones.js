@@ -59,5 +59,9 @@ export function useMapZones(scope) {
         });
     }, [run]);
 
-    return { zones, status, create, update, remove };
+    /** A deleted layer: the zones stay, without layer (the database does the same, ON DELETE SET NULL). */
+    const forgetLayer = useCallback((layerId) => setZones((current) => current.map((zone) => (
+        zone.layerId === layerId ? { ...zone, layerId: null } : zone))), []);
+
+    return { zones, status, create, update, remove, forgetLayer };
 }

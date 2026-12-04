@@ -8,6 +8,7 @@ import {
 } from '../adapter/mapMarkerView.js';
 import { toLocationDisplayName } from '../adapter/locationConverter.js';
 import MapColorPicker from './MapColorPicker.jsx';
+import { LayerSelect } from './MapLayerPanel.jsx';
 
 const MAX_LABEL_LENGTH = 60;
 const NPC_RESULTS = 50;
@@ -179,7 +180,9 @@ function LinkedLocationChoice({ value, locations, onChange }) {
  * Fields of a marker: name, flag, links to shop and NPC, note source and note. A changed note source shows the other
  * note only after saving; until then the note field is locked, so no note is overwritten by mistake.
  */
-export default function MapMarkerForm({ marker, locationId, shops, allShops = shops, locations = [], busy, onSave, onCancel }) {
+export default function MapMarkerForm({
+    marker, locationId, shops, allShops = shops, locations = [], layers = [], busy, onSave, onCancel,
+}) {
     const [draft, setDraft] = useState(marker);
     const [notes, setNotes] = useState(marker.notes ?? '');
     // Only another marker starts the form again; a moved marker keeps the unsaved input.
@@ -194,7 +197,9 @@ export default function MapMarkerForm({ marker, locationId, shops, allShops = sh
     return (
         <form className="map-marker-form" onSubmit={(event) => {
             event.preventDefault();
-            if (valid) onSave({ ...draft, noteSource: source }, sourceChanged ? null : notes);
+            // A layer deleted meanwhile counts as no layer.
+            const layerId = layers.some((layer) => layer.id === draft.layerId) ? draft.layerId : null;
+            if (valid) onSave({ ...draft, noteSource: source, layerId }, sourceChanged ? null : notes);
         }}>
             <label>Name
                 <input value={draft.label ?? ''} maxLength={MAX_LABEL_LENGTH} autoFocus
@@ -204,9 +209,11 @@ export default function MapMarkerForm({ marker, locationId, shops, allShops = sh
             <FlagPicker value={draft.flag} onChange={(flag) => change({ flag })} />
             <span className="map-marker-form__caption">Farbe</span>
             <MapColorPicker value={draft.color} label="Farbe der Markierung" onChange={(color) => change({ color })} />
+            <span className="map-marker-form__caption">Ebene</span>
+            <LayerSelect value={draft.layerId} layers={layers} onChange={(layerId) => change({ layerId })} />
             <span className="map-marker-form__caption">{draft.flag === CLAN_HOUSE_FLAG ? 'Clan (Wappen auf der Karte)' : 'Clan'}</span>
             <ClanChoice value={draft.clanId} onChange={change} />
-            <span className="map-marker-form__caption">Führt zu Ort (Doppelklick öffnet seine Karte)</span>
+            <span className="map-marker-form__caption">Führt zu Ort (Doppelklick öffnet seine Karte; ohne Ort: Interieur des verknüpften Shops)</span>
             <LinkedLocationChoice value={draft.linkedLocationId} locations={locations} onChange={change} />
             <span className="map-marker-form__caption">Verknüpfen</span>
             <LinkSearch locationId={locationId} shops={shops} allShops={allShops} draft={draft} onChange={change} />

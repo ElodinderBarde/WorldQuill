@@ -55,6 +55,9 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 37 | Spiel-Log: `game_log_entry` (owner_id, campaign_id FK `campaign` ON DELETE CASCADE und NULL erlaubt, created_at, kind mit CHECK auf fünf Arten, text bis 500 Zeichen) |
 | 38 | Beziehungsgrafik: `relation_graph_position` (Position eines Knotens pro Benutzer; `clan_id` FK `npc_clan` oder `faction_id` FK `faction`, je ON DELETE CASCADE, genau eines gesetzt, geprüft im Use Case; eindeutig pro Benutzer und Knoten; `x`, `y` DOUBLE) |
 | 39 | Korrektur Legacy-Schema: AUTO_INCREMENT für `quest_npc.quest_npc_id`, `shop_employee.shop_employee_ID`, `shop_customer.shop_customer_ID` (die Entities nutzen IDENTITY; jeder Insert scheiterte mit 500); `shop_customer.position` von ENUM zu VARCHAR(50) wie bei `shop_employee` |
+| 40 | Info-Seite: `info_feedback.page` (Seiten-Tag, NULL = allgemein) und `info_feedback.seen`; `info_feedback_vote` (PK Eintrag und Benutzer) und `info_feedback_comment`, alle FK ON DELETE CASCADE |
+| 41 | Kartenebenen: `map_layer` (pro Benutzer, Name eindeutig, ON DELETE CASCADE mit dem Benutzer); `map_marker.layer_id` und `map_zone.layer_id` (ON DELETE SET NULL) |
+| 42 | Support-Nachrichten: `support_message` (ohne owner_id; `user_id` = Unterhaltung, ON DELETE CASCADE; `author_id` ON DELETE SET NULL; `from_admin`, `text` bis 2000, `created_at`, `read_at`); siehe frontend/src/slices/support/README.md |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 

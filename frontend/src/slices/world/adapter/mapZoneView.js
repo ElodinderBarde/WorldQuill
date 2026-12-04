@@ -41,4 +41,5 @@ export const toZoneRequest = (zone) => ({
     color: zone.color || DEFAULT_ZONE_COLOR,
     opacity: zone.opacity ?? DEFAULT_ZONE_OPACITY,
     points: zone.points.map((point) => ({ x: point.x, y: point.y })),
+    layerId: zone.layerId ?? null,
 });

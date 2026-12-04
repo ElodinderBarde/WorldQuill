@@ -16,6 +16,7 @@ Der Spiel-Log hält fest, was in den Sitzungen passiert ist. Die Anwendung schre
 
 ## Bedienung (`/log`, Link "Log")
 
+- Zwei Kacheln im Raster wie auf den anderen Seiten (`GridItem`, `useGridStack`): links "Spiel-Log" (8 Spalten), rechts "Statistik" (4 Spalten). Auf schmalen Bildschirmen stehen sie untereinander. Die Kacheln scrollen einzeln.
 - Der Log zeigt die Einträge der aktiven Welt, neueste zuerst (höchstens 200).
 - Feld "Was ist passiert?" und "Eintragen": freier Eintrag (bis 500 Zeichen).
 - "Art": Filter Notiz, Kampf, Ruf, Item, Quest.
@@ -42,7 +43,7 @@ Die Slices melden über den Port `core/usecase/gamelog/GameLog` (Backend). Sie h
 | `usecase/gameLogKinds.js` | Use Case | Arten, Beschriftung, Filter (rein) |
 | `usecase/useGameLog.js` | Use Case | Liste, Statistik, Eintragen, Löschen |
 | `usecase/recordCombatEnd.js` | Use Case | Kampfende melden (vom Kampf-Slice genutzt) |
-| `ui/GameLogPage.jsx`, `ui/GameLogStatistics.jsx`, `ui/GameLog.css` | UI | Seite und Statistik |
+| `ui/GameLogPage.jsx`, `ui/GameLogStatistics.jsx`, `ui/GameLog.css` | UI | Seite mit zwei Raster-Kacheln (`gameLogEntries`, `gameLogStatistics`), Statistik |
 
 ## Backend
 

@@ -5,6 +5,7 @@ import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapLayer;
 import ch.Elodin.RealmQuill.slices.world.entity.MapZone;
 import ch.Elodin.RealmQuill.slices.world.entity.ZonePoint;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.MapScope;
@@ -36,6 +37,7 @@ class MapZoneInteractorTest {
     private static final long FLOOR_ID = 11L;
     private static final long OTHER_IMAGE_ID = 12L;
     private static final double HALF = 0.5;
+    private static final int LAYER_ID = 6;
     private static final List<ZonePoint> TRIANGLE =
             List.of(new ZonePoint(0.1, 0.1), new ZonePoint(0.9, 0.1), new ZonePoint(HALF, 0.8));
 
@@ -49,6 +51,9 @@ class MapZoneInteractorTest {
     private final MapZoneInteractor interactor = new MapZoneInteractor(zoneGateway, new MapScopes(catalog, floorCheck));
     private final Location location = new Location();
     private final Campaign campaign = new Campaign();
+    @SuppressWarnings("unchecked")
+    private final EntityGateway<MapLayer, Integer> layerGateway = mock(EntityGateway.class);
+    private final MapLayer layer = new MapLayer();
 
     @BeforeEach
     void setUp() {
@@ -56,6 +61,8 @@ class MapZoneInteractorTest {
         when(catalog.<Campaign, Integer>gatewayFor(Campaign.class)).thenReturn(campaignGateway);
         when(locationGateway.getById(LOCATION_ID)).thenReturn(location);
         when(campaignGateway.getById(CAMPAIGN_ID)).thenReturn(campaign);
+        when(catalog.<MapLayer, Integer>gatewayFor(MapLayer.class)).thenReturn(layerGateway);
+        when(layerGateway.getById(LAYER_ID)).thenReturn(layer);
         doThrow(new NotFoundException("Stockwerk", OTHER_IMAGE_ID)).when(floorCheck).requireFloor(OTHER_IMAGE_ID);
         when(zoneGateway.save(any())).thenAnswer(call -> call.getArgument(0));
     }
@@ -77,6 +84,13 @@ class MapZoneInteractorTest {
         assertEquals("Nordreich", zone.getName());
         assertEquals(MapZoneInteractor.DEFAULT_OPACITY, zone.getOpacity());
         assertEquals(TRIANGLE, zone.getPoints());
+    }
+
+    @Test
+    void aZoneCanLieOnALayer() {
+        interactor.create(new MapScope.World(CAMPAIGN_ID), new MapZoneRequest("Nordreich", "blue", null, TRIANGLE, LAYER_ID));
+
+        assertSame(layer, saved().getLayer());
     }
 
     @Test

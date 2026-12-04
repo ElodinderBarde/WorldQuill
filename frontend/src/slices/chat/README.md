@@ -4,6 +4,8 @@ Der Slice enthält zwei Seiten: den Chat der Spieler auf dem Handy (`/chat`) und
 
 Für die Spieler gibt es zusätzlich eine native Android-App im eigenen Projekt `RealmQuillChat` (ausserhalb dieses Repositorys). Sie spricht direkt mit denselben öffentlichen Endpunkten. Dieses Dokument beschreibt die App nicht. Die Seite `/chat` zeigt unter dem Formular den Link **Android-App herunterladen** (`/downloads/realmquill-chat.apk`, Konstante in `usecase/chatApp.js`). Ablage der Datei auf dem Server: siehe [deploy/README.md](../../../../deploy/README.md).
 
+Die Seite `/chat-manager` zeigt rechts zusätzlich die Kachel "Support-Nachrichten" aus dem Slice `support` (Nachrichten zwischen Betreiber und Benutzern, siehe [../support/README.md](../support/README.md)).
+
 ## Seite 1: Chat der Spieler (`/chat`)
 
 ### Zweck

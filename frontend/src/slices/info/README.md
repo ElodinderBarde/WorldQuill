@@ -17,12 +17,15 @@ Der Reiter "Info" zeigt, woran der Betreiber zurzeit arbeitet. Alle Benutzer mel
 | INFO-7 | Als Betreiber (ADMIN) möchte ich eine Meldung als gesehen markieren und kommentieren, damit die Benutzer wissen, dass ich sie gelesen habe. | umgesetzt |
 | INFO-8 | Als Benutzer möchte ich Meldungen anderer Benutzer mit einer Stimme unterstützen, damit der Betreiber sieht, was vielen wichtig ist. | umgesetzt |
 | INFO-9 | Als Benutzer möchte ich bei einer Meldung die betroffene Seite angeben, damit der Betreiber den Fehler schneller findet. | umgesetzt |
+| INFO-10 | Als Betreiber (ADMIN) möchte ich unter "In Arbeit" Patchnotes zeigen und wieder entfernen, damit die Benutzer sehen, was das letzte Update gebracht hat. | umgesetzt |
 
 ## Bedienung
 
-"In Arbeit" (links):
-- Zeigt einen Markdown-Text und den Stand (Datum der letzten Änderung).
+"In Arbeit" und "Patchnotes" (links, eine Kachel):
+- Beide zeigen einen Markdown-Text und den Stand (Datum der letzten Änderung).
 - "Bearbeiten" sieht nur ein ADMIN. Ohne Login (lokaler Betrieb) gilt der einzige Benutzer als Betreiber.
+- "Patchnotes" ist entfernbar: "Entfernen" (ADMIN, mit Rückfrage) löscht den Text. Ohne Text sehen die Benutzer den Abschnitt nicht. ADMIN sieht dann "Nicht angezeigt" und "Anlegen".
+- Ein gespeicherter leerer Text bleibt sichtbar (mit "Zurzeit ist nichts eingetragen."). Nur "Entfernen" blendet den Abschnitt aus.
 
 "Vorschläge und Fehler" (rechts):
 - Art wählen (Vorschlag oder Fehler), optional die betroffene Seite ("Seite: allgemein" = keine), Text eingeben (max. 2000 Zeichen), "Senden".
@@ -30,6 +33,7 @@ Der Reiter "Info" zeigt, woran der Betreiber zurzeit arbeitet. Alle Benutzer mel
 - Filter über der Liste: Art, Seite ("Allgemein" = Einträge ohne Seite), Reihenfolge ("Neueste" oder "Stimmen"; bei gleich vielen Stimmen zuerst der neuere Eintrag), "Gesehene ausblenden".
 - ▲ gibt eine Stimme oder nimmt sie zurück. Für eigene Einträge ist der Knopf gesperrt.
 - "gesehen": ADMIN setzt die Checkbox. Die anderen Benutzer sehen "✓ gesehen".
+- "Anschreiben" (nur ADMIN) öffnet die Support-Nachrichten mit dem Verfasser auf der Chat-Seite, mit einem Zitat der Meldung im Textfeld (Slice `support`).
 - "Kommentieren" (nur ADMIN) öffnet ein Textfeld unter dem Eintrag. Alle Benutzer sehen die Kommentare eingerückt unter dem Eintrag. ADMIN löscht Kommentare mit ✕.
 - ✕ beim Eintrag erscheint beim eigenen Eintrag und für ADMIN bei jedem Eintrag (mit Rückfrage). Stimmen und Kommentare werden mitgelöscht.
 - Checkbox und Stimme zeigen den neuen Zustand erst nach der Antwort des Servers (die Liste lädt neu).
@@ -50,9 +54,9 @@ Der Reiter "Info" zeigt, woran der Betreiber zurzeit arbeitet. Alle Benutzer mel
 | `framework/api/infoGateway.js` | Framework | HTTP-Aufrufe |
 | `usecase/feedbackRules.js` | UseCase | Reine Regeln: Arten, Seiten, Länge, Filter und Reihenfolge |
 | `usecase/useFeedback.js` | UseCase | Liste, Formular, Löschen, Stimme, gesehen, Kommentare |
-| `usecase/useInfoText.js` | UseCase | Text lesen und bearbeiten |
+| `usecase/useInfoText.js` | UseCase | Text lesen, bearbeiten und entfernen |
 | `ui/InfoPage.jsx` | UI | Seite mit zwei Panels (GridStack) |
-| `ui/InWorkPanel.jsx`, `ui/FeedbackPanel.jsx` | UI | Panels (FeedbackPanel: Formular, Filter, Liste) |
+| `ui/InfoTextPanel.jsx`, `ui/FeedbackPanel.jsx` | UI | Text des Betreibers ("In Arbeit", "Patchnotes", optional entfernbar); FeedbackPanel: Formular, Filter, Liste |
 | `ui/FeedbackEntryItem.jsx` | UI | Ein Eintrag mit Stimme, gesehen und Kommentaren |
 
 ## Backend und API
@@ -61,9 +65,10 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/info/`. Intera
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/info/texts/IN_WORK` | `{ content, updatedAt, editable }` |
-| PUT | `/api/info/texts/IN_WORK` | `{ content }`, nur ADMIN (403), max. 20 000 Zeichen |
-| GET | `/api/info/feedback` | neueste 200 Einträge `[{ id, kind, page, text, authorName, createdAt, seen, votes, votedByMe, mayVote, mayDelete, mayModerate, comments }]` |
+| GET | `/api/info/texts/{key}` | `{ content, updatedAt, editable }`; key `IN_WORK` oder `PATCH_NOTES`; ohne Text `updatedAt` null |
+| PUT | `/api/info/texts/{key}` | `{ content }`, nur ADMIN (403), max. 20 000 Zeichen |
+| DELETE | `/api/info/texts/{key}` | Text entfernen, nur ADMIN (403), 204 |
+| GET | `/api/info/feedback` | neueste 200 Einträge `[{ id, kind, page, text, authorName, createdAt, seen, votes, votedByMe, mayVote, mayDelete, mayModerate, comments, authorId }]`; `authorId` nur für ADMIN |
 | POST | `/api/info/feedback` | `{ kind: SUGGESTION oder BUG, page (optional), text }` |
 | DELETE | `/api/info/feedback/{id}` | Verfasser oder ADMIN (sonst 403), 204 |
 | PUT, DELETE | `/api/info/feedback/{id}/vote` | Stimme geben oder zurücknehmen, 204; eigener Eintrag 403 |

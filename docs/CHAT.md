@@ -56,6 +56,14 @@ Die Handys rufen das Frontend über die IP-Adresse des PCs auf, nicht über `loc
 - Die Endpunkte arbeiten mit dem Login, nicht mit dem DM-Token. Grund: `game-master-access` erzeugt einen neuen
   Token, und eine offene Chat-Manager-Seite würde dann die Verbindung verlieren.
 
+## Support-Nachrichten
+
+Die Chat-Seite (`/chat-manager`) hat rechts die Kachel "Support-Nachrichten". Dort schreibt der Betreiber (ADMIN)
+einem Benutzer, zum Beispiel eine Rückfrage zu einer Meldung, und der Benutzer antwortet. Das ist kein Spiel-Chat:
+Es braucht ein Benutzerkonto, die Nachrichten bleiben gespeichert (Tabelle `support_message`, V42), und es gibt keine
+Push-Verbindung. Die Navigation zeigt "✉ n" bei ungelesenen Nachrichten (Abfrage jede Minute).
+Details: `frontend/src/slices/support/README.md`.
+
 ## Schnittstellen
 
 | Endpunkt | Zugang | Zweck |

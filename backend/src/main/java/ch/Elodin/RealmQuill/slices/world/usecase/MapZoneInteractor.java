@@ -59,6 +59,7 @@ public class MapZoneInteractor {
         zone.setColor(validColor(request.color()));
         zone.setOpacity(validOpacity(request.opacity()));
         zone.setPoints(validPoints(request.points()));
+        zone.setLayer(mapScopes.layer(request.layerId()));
     }
 
     static String validName(String name) {

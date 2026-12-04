@@ -135,6 +135,7 @@ export const toMarkerRequest = (marker) => ({
     color: marker.color || null,
     clanId: marker.clanId ?? null,
     linkedLocationId: marker.linkedLocationId ?? null,
+    layerId: marker.layerId ?? null,
 });
 
 /** Short text of the links of a marker: "Shop Anker · NPC Bo · Clan Eisenfaust". */

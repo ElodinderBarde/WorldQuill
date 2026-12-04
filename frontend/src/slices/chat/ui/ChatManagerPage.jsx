@@ -3,6 +3,7 @@ import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { useGridStack, VIEWPORT_GRID_OPTIONS } from '@/core/ui/layout/useGridStack.js';
 import { closeChatSession, getChatSessions, getGameMasterAccess, openChatSession } from '../framework/api/chatGateway.js';
 import ChatRoom from './ChatRoom.jsx';
+import SupportPanel from '@/slices/support/ui/SupportPanel.jsx';
 import './Chat.css';
 
 const playerLink = (code) => `${window.location.origin}/chat?code=${code}`;
@@ -66,10 +67,13 @@ export default function ChatManagerPage() {
                     </div>
                 )}
             </GridItem>
-            <GridItem x="2" y="0" w="10" h="13" contentClassName="chat-manager__chat">
+            <GridItem x="2" y="0" w="7" h="13" contentClassName="chat-manager__chat">
                 {access
                     ? <ChatRoom key={access.token} token={access.token} onDenied={() => setAccess(null)} />
                     : <p className="chat-hint">Chatraum öffnen oder links wählen.</p>}
+            </GridItem>
+            <GridItem id="chatSupport" title="Support" x="9" y="0" w="3" h="13">
+                <SupportPanel />
             </GridItem>
         </div>
     );

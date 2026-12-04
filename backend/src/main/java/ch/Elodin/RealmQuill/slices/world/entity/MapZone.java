@@ -34,6 +34,10 @@ public class MapZone implements MapScoped {
     private Campaign campaign;
     @Column(name = "image_id")
     private Long imageId;
+    /** Layer of the map that shows or hides it with others; null: no layer. */
+    @ManyToOne
+    @JoinColumn(name = "layer_id")
+    private MapLayer layer;
     @Column(name = "name", nullable = false, length = 60)
     private String name;
     /** Key of the color palette of the frontend (for example "red"). */

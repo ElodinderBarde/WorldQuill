@@ -5,7 +5,7 @@ const MARKERS = 'markers';
 
 /**
  * [{ id, x, y, label, flag, color, shopId, shopName, npcId, npcName, clanId, clanName, linkedLocationId,
- * linkedLocationName, noteId, notes, noteSource }]
+ * linkedLocationName, noteId, notes, noteSource, layerId }]
  */
 export const getMapMarkers = (scope) => apiClient.get(mapScopeUrl(scope, MARKERS));
 

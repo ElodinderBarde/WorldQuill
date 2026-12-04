@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supportLinkFor } from '@/slices/support/usecase/supportRules.js';
 import { FEEDBACK_KIND_LABEL, MAX_FEEDBACK_LENGTH, canSendFeedback, pageLabel } from '../usecase/feedbackRules.js';
 
 const formatTime = (instant) => new Date(instant).toLocaleString('de-CH');
@@ -68,6 +70,7 @@ function Comments({ entry, feedback, disabled }) {
 /** One suggestion or bug report with votes, "seen" flag and comments of the operator. */
 export default function FeedbackEntryItem({ entry, feedback, disabled }) {
     const [commenting, setCommenting] = useState(false);
+    const navigate = useNavigate();
     const page = pageLabel(entry.page);
     return (
         <li className={`info-feedback__entry info-feedback__entry--${entry.kind.toLowerCase()}`}>
@@ -80,6 +83,12 @@ export default function FeedbackEntryItem({ entry, feedback, disabled }) {
                 <SeenMark entry={entry} feedback={feedback} disabled={disabled} />
                 {entry.mayModerate && !commenting && (
                     <button type="button" onClick={() => setCommenting(true)} disabled={disabled}>Kommentieren</button>
+                )}
+                {entry.mayModerate && entry.authorId != null && (
+                    <button type="button" onClick={() => navigate(supportLinkFor(entry.authorId, entry.text))}
+                            title={`${entry.authorName} eine Support-Nachricht schreiben`}>
+                        Anschreiben
+                    </button>
                 )}
                 {entry.mayDelete && (
                     <button type="button" className="info-feedback__remove" onClick={() => feedback.remove(entry)} disabled={disabled}

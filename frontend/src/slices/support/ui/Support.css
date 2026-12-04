@@ -1,0 +1,130 @@
+.support {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+}
+
+.support h2,
+.support h4 {
+    margin: 0;
+}
+
+.support__hint {
+    margin: 0;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+}
+
+.support__error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}
+
+.support__new {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.support__conversations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.support__conversations button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.support__conversations button.is-selected {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
+}
+
+.support__badge,
+.support-nav {
+    border-radius: 999px;
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.support__badge {
+    padding: 0 0.4rem;
+}
+
+.support-nav {
+    padding: 0.15rem 0.6rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.support__conversation {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.support__messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.support__message {
+    align-self: flex-start;
+    max-width: 90%;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.support__message--own {
+    align-self: flex-end;
+    border-color: var(--rq-accent-color);
+}
+
+.support__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+}
+
+.support__read {
+    font-style: italic;
+}
+
+.support__text {
+    margin: 0.2rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.support__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.support__form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.support__form button {
+    align-self: flex-end;
+}

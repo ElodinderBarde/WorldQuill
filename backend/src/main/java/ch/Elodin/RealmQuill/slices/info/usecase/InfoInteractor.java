@@ -69,6 +69,13 @@ public class InfoInteractor {
         return new InfoTextDTO(saved.getContent(), saved.getUpdatedAt(), true);
     }
 
+    /** Removes the text; the page then hides a removable text (PATCH_NOTES) for the users. */
+    @Transactional
+    public void removeText(InfoTextKey key) {
+        requireModerator(currentUserGateway.currentUser());
+        gateway.deleteText(key);
+    }
+
     @Transactional(readOnly = true)
     public List<FeedbackEntryDTO> feedback() {
         return toDTOs(gateway.newestFeedback(MAX_LISTED_FEEDBACK), currentUserGateway.currentUser());
@@ -155,7 +162,8 @@ public class InfoInteractor {
                         entry.getPage() == null ? null : entry.getPage().name(), entry.getText(),
                         entry.getAuthor().getUsername(), entry.getCreatedAt(), entry.isSeen(),
                         votes.getOrDefault(entry.getId(), 0L), ownVotes.contains(entry.getId()), !entry.isWrittenBy(user),
-                        moderator || entry.isWrittenBy(user), moderator, comments.getOrDefault(entry.getId(), List.of())))
+                        moderator || entry.isWrittenBy(user), moderator, comments.getOrDefault(entry.getId(), List.of()),
+                        moderator ? entry.getAuthor().getId() : null))
                 .toList();
     }
 

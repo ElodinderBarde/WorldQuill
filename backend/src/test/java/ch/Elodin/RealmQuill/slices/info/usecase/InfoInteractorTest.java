@@ -27,6 +27,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -94,11 +95,13 @@ class InfoInteractorTest {
 
         when(currentUser.currentUser()).thenReturn(bo);
         assertFalse(info.feedback().getFirst().mayDelete());
+        assertNull(info.feedback().getFirst().authorId(), "only the operator sees the id of the author");
         assertThrows(ForbiddenException.class, () -> info.deleteFeedback(7L));
         verify(gateway, never()).deleteFeedback(any());
 
         when(currentUser.currentUser()).thenReturn(admin);
         assertTrue(info.feedback().getFirst().mayDelete());
+        assertEquals(anna.getId(), info.feedback().getFirst().authorId());
         info.deleteFeedback(7L);
         verify(gateway).deleteFeedback(entry);
     }
@@ -117,6 +120,17 @@ class InfoInteractorTest {
         final InfoInteractor local = new InfoInteractor(gateway, currentUser, () -> false, Clock.fixed(NOW, ZoneOffset.UTC));
         when(currentUser.currentUser()).thenReturn(anna);
         assertTrue(local.text(InfoTextKey.IN_WORK).editable());
+    }
+
+    @Test
+    void onlyTheAdminRemovesTheText() {
+        when(currentUser.currentUser()).thenReturn(anna);
+        assertThrows(ForbiddenException.class, () -> info.removeText(InfoTextKey.PATCH_NOTES));
+        verify(gateway, never()).deleteText(any());
+
+        when(currentUser.currentUser()).thenReturn(admin);
+        info.removeText(InfoTextKey.PATCH_NOTES);
+        verify(gateway).deleteText(InfoTextKey.PATCH_NOTES);
     }
 
     @Test

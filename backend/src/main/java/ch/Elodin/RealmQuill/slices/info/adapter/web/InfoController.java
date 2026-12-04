@@ -43,6 +43,13 @@ public class InfoController {
         return info.updateText(key, request.content());
     }
 
+    /** Only ADMIN (403 otherwise). */
+    @DeleteMapping("/texts/{key}")
+    public ResponseEntity<Void> removeText(@PathVariable InfoTextKey key) {
+        info.removeText(key);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/feedback")
     public List<FeedbackEntryDTO> feedback() {
         return info.feedback();

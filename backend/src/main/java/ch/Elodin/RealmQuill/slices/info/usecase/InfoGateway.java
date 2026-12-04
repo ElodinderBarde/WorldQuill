@@ -18,6 +18,8 @@ public interface InfoGateway {
 
     InfoText saveText(InfoText text);
 
+    void deleteText(InfoTextKey key);
+
     /** The newest entries first, at most limit entries. */
     List<FeedbackEntry> newestFeedback(int limit);
 

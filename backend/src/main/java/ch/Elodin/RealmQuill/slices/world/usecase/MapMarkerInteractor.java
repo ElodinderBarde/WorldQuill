@@ -97,6 +97,7 @@ public class MapMarkerInteractor {
         marker.setNpc(request.npcId() == null ? null : gatewayCatalog.<Npc, Integer>gatewayFor(Npc.class).getById(request.npcId()));
         marker.setNoteSource(request.noteSource() == null ? MarkerNoteSource.OWN : request.noteSource());
         marker.setLinkedLocation(request.linkedLocationId() == null ? null : mapScopes.location(request.linkedLocationId()));
+        marker.setLayer(mapScopes.layer(request.layerId()));
     }
 
     static double position(Double value, String axis) {

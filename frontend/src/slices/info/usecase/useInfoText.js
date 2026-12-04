@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
-import { getInfoText, updateInfoText } from '../framework/api/infoGateway.js';
+import { getInfoText, removeInfoText, updateInfoText } from '../framework/api/infoGateway.js';
 
 const EMPTY_TEXT = { content: '', updatedAt: null, editable: false };
 
-/** A text of the operator (for example "In Arbeit"): read for all, edit for ADMIN. */
+/** A text of the operator (for example "In Arbeit"): read for all, edit and remove for ADMIN. */
 export function useInfoText(key) {
     const load = useCallback(() => getInfoText(key), [key]);
     const { data, setData, loading } = useResource(load, EMPTY_TEXT);
@@ -22,6 +22,16 @@ export function useInfoText(key) {
         }
     };
 
+    const remove = async () => {
+        try {
+            await removeInfoText(key);
+            setData({ ...EMPTY_TEXT, editable: text.editable });
+            setError(null);
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
     return {
         text,
         loading,
@@ -31,6 +41,7 @@ export function useInfoText(key) {
         startEdit: () => setDraft(text.content),
         cancelEdit: () => { setDraft(null); setError(null); },
         save,
+        remove,
         error,
     };
 }

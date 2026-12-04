@@ -32,7 +32,7 @@ Baum (links):
 
 - Die Auswahl **Welt** wählt die aktive Welt für alle Seiten (`WorldsProvider`, `useWorlds()`). Die Auswahl bleibt nach dem Neuladen erhalten (`world.campaignId`).
 - **+ Neue Welt** öffnet das Intro.
-- Eine gewählte Stadt, ein Dorf oder ein anderer Ort zeigt in der Mitte unter dem Steckbrief die **Karte** des Ortes (wie auf der Startseite, mit Markierungen, Gebieten und „Weltkarte“). Auf- und Zuklappen gilt für alle Orte (`world.settlementMapOpen`).
+- Eine gewählte Stadt, ein Dorf oder ein anderer Ort zeigt in der Mitte unter dem Steckbrief die **Karte** des Ortes (wie auf der Startseite, mit Markierungen, Gebieten, Ebenen und „Weltkarte“). Die Karte kennt die Shops des Ortes: Eine Markierung lässt sich mit einem Shop verknüpfen, und ein Doppelklick öffnet dessen Interieur. Auf- und Zuklappen gilt für alle Orte (`world.settlementMapOpen`).
 - Eine Fraktion oder Religion zeigt unter sich „Repräsentanten“ und „Mitglieder“ (NPCs mit Titel in Klammern). Sie sind unabhängig vom Clan: Ein NPC kann im Clan A sein und die Fraktion B vertreten. Gepflegt werden sie in der Mitte unter „Repräsentanten und Mitglieder“ (NPC suchen, Rolle wählen, Titel eintragen).
 - Ein Clan mit „Historisch = Ja“ (Steckbrief) steht in der Gruppe „Historische Clans“ am Ende der Clans.
 - Die Hauptgruppen (Ortschaften, Religionen, Clans, Partys, Alle NPCs, Alle Quests) haben links einen farbigen Balken. Die Farben stehen im Theme-Dialog unter „Welt-Baum: Hauptgruppen“ (`worldCategoryOf`, Tokens `--rq-world-*-color`).
@@ -140,13 +140,13 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md), Architektur: [ARC
 - Einträge: `shop`, `npc_clan`, `quest`, `npc` mit `note_id` (V4), `npc.location_id` (V21), `quest.is_main_quest` (V15).
 - Spieler im Baum: `party.note_id`, `player_character.note_id`, `player_character.backstory_note_id` (V18).
 - Notizen: `worldnotes_note` (V4 `kind` FREE oder ENTITY), `worldnotes_folder` (V19 `faction_id`), `worldnotes_category`, `notes_trash_item` (V10).
-- Karte: `map_marker` (V16, V17, V20).
+- Karte: `map_marker` (V16, V17, V20), `map_zone` (V30), `map_filter_group` (V31), `map_layer` (V41, Ebenen; `layer_id` in Markierung und Gebiet).
 
 Übersicht der Migrationen: [DATENBANK.md](../../../../docs/DATENBANK.md).
 
 ## Tests
 
-- Backend: `WorldTreeInteractorTest`, `WorldEntryInteractorTest`, `QuestLinesTest`, `MapMarkerInteractorTest`, `NoteSearchInteractorTest`, `NotesTrashInteractorTest`.
+- Backend: `WorldTreeInteractorTest`, `WorldEntryInteractorTest`, `QuestLinesTest`, `MapMarkerInteractorTest`, `MapZoneInteractorTest`, `MapLayerInteractorTest`, `NoteSearchInteractorTest`, `NotesTrashInteractorTest`.
 - Skripte: `backend/database/migration-test/run-trash-test.sh` (Papierkorb), `run-tenant-test.sh` (fremder Baum, fremde Notizen, Suche).
 - Frontend: keine. Die reinen Funktionen in `adapter/` haben keine Tests.
 

@@ -75,6 +75,7 @@ public class MapZoneController {
     }
 
     private static MapZoneDTO toDto(MapZone zone) {
-        return new MapZoneDTO(zone.getId(), zone.getName(), zone.getColor(), zone.getOpacity(), zone.getPoints());
+        return new MapZoneDTO(zone.getId(), zone.getName(), zone.getColor(), zone.getOpacity(), zone.getPoints(),
+                zone.getLayer() == null ? null : zone.getLayer().getId());
     }
 }

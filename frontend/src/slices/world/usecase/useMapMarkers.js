@@ -76,5 +76,9 @@ export function useMapMarkers(scope) {
         });
     }, [run]);
 
-    return { markers, status, create, update, move, saveNote, remove };
+    /** A deleted layer: the markers stay, without layer (the database does the same, ON DELETE SET NULL). */
+    const forgetLayer = useCallback((layerId) => setMarkers((current) => current.map((marker) => (
+        marker.layerId === layerId ? { ...marker, layerId: null } : marker))), []);
+
+    return { markers, status, create, update, move, saveNote, remove, forgetLayer };
 }

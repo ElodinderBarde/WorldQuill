@@ -7,5 +7,5 @@ package ch.Elodin.RealmQuill.slices.world.usecase.model.response;
 public record MapMarkerDTO(int id, double x, double y, String label, String flag, String color,
                            Integer shopId, String shopName, Integer npcId, String npcName, Integer clanId, String clanName,
                            Integer linkedLocationId, String linkedLocationName,
-                           Long noteId, String notes, String noteSource) {
+                           Long noteId, String notes, String noteSource, Integer layerId) {
 }
