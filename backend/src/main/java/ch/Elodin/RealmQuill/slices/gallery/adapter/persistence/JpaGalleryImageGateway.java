@@ -22,11 +22,11 @@ public class JpaGalleryImageGateway extends JpaEntityGateway<GalleryImage, Long>
 
     @Override
     public List<GalleryImage> findBySubject(ImageSubject subject, int subjectId) {
-        return repository.findBySubjectAndSubjectIdOrderByCreatedAtAscIdAsc(subject, subjectId);
+        return repository.findBySubjectAndSubjectIdOrderBySortOrderAscIdAsc(subject, subjectId);
     }
 
     @Override
     public List<GalleryImage> findBySubject(ImageSubject subject) {
-        return repository.findBySubjectOrderByCreatedAtAscIdAsc(subject);
+        return repository.findBySubjectOrderBySubjectIdAscSortOrderAscIdAsc(subject);
     }
 }

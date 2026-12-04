@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,6 +33,14 @@ public class GalleryImageController {
     private static final long MAX_IMAGE_BYTES = 10L * 1024 * 1024;
 
     private final GalleryInteractor gallery;
+
+    /** imageIds: every image of the entity, in the new order. */
+    public record OrderRequest(ImageSubject subject, int subjectId, List<Long> imageIds) {
+    }
+
+    /** caption empty: no caption. */
+    public record CaptionRequest(String caption) {
+    }
 
     public GalleryImageController(GalleryInteractor gallery) {
         this.gallery = gallery;
@@ -58,6 +68,21 @@ public class GalleryImageController {
         } catch (IOException e) {
             throw new UncheckedIOException("Upload konnte nicht gelesen werden", e);
         }
+    }
+
+    /** New order of the images of one entity (floors of a shop interior); 400 if an image is missing or foreign. */
+    @PutMapping("/order")
+    public List<GalleryImageDTO> reorder(@RequestBody OrderRequest request) {
+        if (request.subject() == null) {
+            throw new IllegalArgumentException("Das Thema der Bilder fehlt.");
+        }
+        return gallery.reorder(request.subject(), request.subjectId(), request.imageIds()).stream()
+                .map(GalleryImageDTO::of).toList();
+    }
+
+    @PutMapping("/{id}/caption")
+    public GalleryImageDTO rename(@PathVariable long id, @RequestBody CaptionRequest request) {
+        return GalleryImageDTO.of(gallery.rename(id, request.caption()));
     }
 
     @GetMapping("/{id}/content")

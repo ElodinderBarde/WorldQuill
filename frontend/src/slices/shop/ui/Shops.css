@@ -141,3 +141,60 @@
     margin: 0;
     color: var(--rq-danger-color);
 }
+
+.shop-interior {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.shop-interior h3 {
+    margin: 0;
+}
+
+.shop-interior__add,
+.shop-interior__rename {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.shop-interior__add input,
+.shop-interior__rename input {
+    flex: 1;
+    min-width: 0;
+}
+
+.shop-interior__floors {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 2px;
+}
+
+.shop-interior__floor {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* The panel is narrow (two grid columns): the icon buttons stay small, the name takes the rest. */
+.shop-interior__floor button {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 2px 5px;
+}
+
+.shop-interior__floor .shop-interior__open {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shop-interior__error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}

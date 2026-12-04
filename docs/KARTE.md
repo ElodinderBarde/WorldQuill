@@ -65,6 +65,8 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
 - **Stockwerke:** Jedes Interieur-Bild eines Shops (Galerie `SHOP_INTERIOR`) ist ein Stockwerk. Die Beschriftung
   des Bildes ist der Name des Reiters, sonst „Stockwerk n“. „+ Stockwerk“ lädt ein weiteres Bild hoch. Jedes
   Stockwerk hat eigene Markierungen. Ein gelöschtes Stockwerk entfernt seine Markierungen und deren Notizen.
+  Die Reihenfolge der Reiter und der Name stellt die Liste „Interieur“ auf der Shop-Seite ein (▲, ▼, ✎). Ein Klick
+  dort öffnet das Stockwerk direkt in der grossen Karte (`ShopInteriorMap`, ohne kleine Karte).
 
 ## Gebiete
 
@@ -128,7 +130,8 @@ der Name hängt darunter. Darum wandert ein Symbol beim Zoomen nicht.
   Löschen entfernt auch die Notiz.
 - Frontend: `world/usecase/mapGeometry.js` (Einpassen, Zoom um den Zeiger, Grenzen, Anteil), `useMapView.js`,
   `useMapMarkers.js` (nach Scope), `useMapSource.js` (Bild und Scope eines Rahmens), `adapter/mapFrames.js`
-  (Rahmen: Ort, Welt, Shop), `ui/MapView.jsx`, `ui/LocationMap.jsx` (Navigationsstapel).
+  (Rahmen: Ort, Welt, Shop), `usecase/useMapTrail.js` (Navigationsstapel), `ui/MapView.jsx`, `ui/LocationMap.jsx`
+  (`LocationMap` für Orte, `ShopInteriorMap` für ein Interieur direkt in der grossen Karte; beide über `MapNavigator`).
 - Bildthema `WORLD_MAP` (ein Bild je Welt, `subjectId` = Kampagne).
 - Ebenen: Tabelle `map_layer` (V41), Spalte `layer_id` in `map_marker` und `map_zone`. Endpunkte
   `GET/POST /api/map-layers`, `PUT/DELETE /api/map-layers/{id}`; Markierung und Gebiet nehmen `layerId` an (eine Ebene

@@ -59,12 +59,59 @@ class GalleryInteractorTest {
     }
 
     @Test
-    void shopInteriorsAreCollected() {
+    void shopInteriorsAreCollected_andANewFloorComesLast() {
+        final GalleryImage cellar = floor(11L, 0);
+        final GalleryImage attic = floor(12L, 4);
+        when(gateway.findBySubject(ImageSubject.SHOP_INTERIOR, SHOP_ID)).thenReturn(List.of(cellar, attic));
+
         final GalleryImage added = gallery.add(ImageSubject.SHOP_INTERIOR, SHOP_ID, PICTURE, " Schankraum ");
 
         assertEquals("Schankraum", added.getCaption());
-        verify(gateway, never()).findBySubject(ImageSubject.SHOP_INTERIOR, SHOP_ID);
+        assertEquals(5, added.getSortOrder());
         verify(gateway, never()).delete(any());
+    }
+
+    @Test
+    void theFirstFloorHasOrderZero() {
+        when(gateway.findBySubject(ImageSubject.SHOP_INTERIOR, SHOP_ID)).thenReturn(List.of());
+
+        assertEquals(0, gallery.add(ImageSubject.SHOP_INTERIOR, SHOP_ID, PICTURE, null).getSortOrder());
+    }
+
+    @Test
+    void reorder_numbersTheFloorsInTheGivenOrder() {
+        final GalleryImage ground = floor(11L, 0);
+        final GalleryImage cellar = floor(12L, 1);
+        final GalleryImage attic = floor(13L, 2);
+        when(gateway.findBySubject(ImageSubject.SHOP_INTERIOR, SHOP_ID)).thenReturn(List.of(ground, cellar, attic));
+
+        final List<GalleryImage> ordered = gallery.reorder(ImageSubject.SHOP_INTERIOR, SHOP_ID, List.of(12L, 11L, 13L));
+
+        assertEquals(List.of(cellar, ground, attic), ordered);
+        assertEquals(0, cellar.getSortOrder());
+        assertEquals(1, ground.getSortOrder());
+        assertEquals(2, attic.getSortOrder());
+        verify(gateway).save(cellar);
+    }
+
+    @Test
+    void reorder_withAMissingDoubleOrForeignImage_isRejected_andNothingIsSaved() {
+        when(gateway.findBySubject(ImageSubject.SHOP_INTERIOR, SHOP_ID)).thenReturn(List.of(floor(11L, 0), floor(12L, 1)));
+
+        assertThrows(IllegalArgumentException.class, () -> gallery.reorder(ImageSubject.SHOP_INTERIOR, SHOP_ID, List.of(11L)));
+        assertThrows(IllegalArgumentException.class, () -> gallery.reorder(ImageSubject.SHOP_INTERIOR, SHOP_ID, List.of(11L, 11L)));
+        assertThrows(IllegalArgumentException.class, () -> gallery.reorder(ImageSubject.SHOP_INTERIOR, SHOP_ID, List.of(11L, 99L)));
+        assertThrows(IllegalArgumentException.class, () -> gallery.reorder(ImageSubject.SHOP_INTERIOR, SHOP_ID, null));
+        verify(gateway, never()).save(any());
+    }
+
+    @Test
+    void rename_trimsTheCaption_andAnEmptyCaptionRemovesIt() {
+        final GalleryImage ground = floor(11L, 0);
+        when(gateway.getById(11L)).thenReturn(ground);
+
+        assertEquals("Erdgeschoss", gallery.rename(11L, " Erdgeschoss ").getCaption());
+        assertNull(gallery.rename(11L, " ").getCaption());
     }
 
     @Test
@@ -89,6 +136,13 @@ class GalleryInteractorTest {
         when(storage.load("drache.png")).thenReturn(Optional.of(PICTURE));
 
         assertEquals(PICTURE, gallery.content(5L));
+    }
+
+    private static GalleryImage floor(long id, int sortOrder) {
+        final GalleryImage floor = image(ImageSubject.SHOP_INTERIOR, SHOP_ID, "stock" + id + ".png");
+        floor.setId(id);
+        floor.setSortOrder(sortOrder);
+        return floor;
     }
 
     private static GalleryImage image(ImageSubject subject, int subjectId, String key) {

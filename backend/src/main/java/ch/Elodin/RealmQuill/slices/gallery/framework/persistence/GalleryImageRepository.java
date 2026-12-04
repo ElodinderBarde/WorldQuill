@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface GalleryImageRepository extends JpaRepository<GalleryImage, Long> {
 
-    List<GalleryImage> findBySubjectAndSubjectIdOrderByCreatedAtAscIdAsc(ImageSubject subject, int subjectId);
+    List<GalleryImage> findBySubjectAndSubjectIdOrderBySortOrderAscIdAsc(ImageSubject subject, int subjectId);
 
-    List<GalleryImage> findBySubjectOrderByCreatedAtAscIdAsc(ImageSubject subject);
+    List<GalleryImage> findBySubjectOrderBySubjectIdAscSortOrderAscIdAsc(ImageSubject subject);
 }

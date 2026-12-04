@@ -101,7 +101,11 @@ Mitarbeitende (links unten) und Kund:innen (rechts):
 
 Tastenkürzel, Drag and Drop und Kontextmenü: keine. Das Raster setzt `staticGrid: false`, aber Ziehen und Grössenänderung bleiben über `disableDrag`/`disableResize` gesperrt. Ob Elemente verschiebbar sein sollen, ist unklar.
 
-Innenansichten: Das Panel "Interior" der Detailseite zeigt die Bilder des Shops (Slice `gallery`, Thema `SHOP_INTERIOR`). Hochladen mit Bildtext, Löschen mit Rückfrage.
+Interieur: Das Panel "Interieur" der Detailseite zeigt die Stockwerke des Shops als Liste (Slice `gallery`, Thema `SHOP_INTERIOR`; ein Bild pro Stockwerk).
+- Ein Klick auf den Namen öffnet das Stockwerk direkt in der grossen Karte (Markierungen, Gebiete, Reiter der übrigen Stockwerke, „Weltkarte“). Schliessen führt zur Liste zurück; dort im Kartenfenster hochgeladene Stockwerke erscheinen danach in der Liste.
+- "▲" und "▼" ändern die Reihenfolge. Sie gilt auch für die Reiter der Karte. Das erste Stockwerk ist das Stockwerk, das die Karte ohne Auswahl zeigt (Doppelklick auf eine Markierung mit Shop).
+- "✎" benennt ein Stockwerk um (leer: "Stockwerk n" nach der Position). "✕" löscht es mit Rückfrage; seine Markierungen und Gebiete gehen mit.
+- "+ Stockwerk" lädt Bilder hoch, mit optionalem Namen. Ein neues Stockwerk kommt ans Ende.
 
 ## Aufbau im Frontend
 
@@ -119,6 +123,7 @@ Innenansichten: Das Panel "Interior" der Detailseite zeigt die Bilder des Shops 
 | `usecase/useShopNpcAssignment.js` | UseCase | Rollen laden, NPC zuordnen oder entfernen |
 | `ui/detail/ShopNpcAssign.jsx` | UI | Suche, Rolle und Link „Neuer NPC …“ |
 | `usecase/useShopDetail.js` | UseCase | Shop, Mitarbeitende, Kund:innen |
+| `ui/detail/ShopInteriorList.jsx` | UI | Stockwerke als Liste (Reihenfolge, Name, Löschen); öffnet `world/ui/LocationMap.jsx` → `ShopInteriorMap` |
 | `usecase/useShopItems.js` | UseCase | Bestand laden, Filter "an Lager" |
 | `usecase/useShopInventory.js` | UseCase | Auswahl und Mengenänderung |
 | `usecase/useAddPresetItems.js` | UseCase | Items per Preset hinzufügen (die manuelle Auswahl ist `item/ui/ItemPickerModal.jsx`) |

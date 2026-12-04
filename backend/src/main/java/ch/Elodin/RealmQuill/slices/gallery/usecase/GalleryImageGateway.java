@@ -8,9 +8,9 @@ import java.util.List;
 
 public interface GalleryImageGateway extends EntityGateway<GalleryImage, Long> {
 
-    /** Oldest first. */
+    /** In the order of the entity (sortOrder). */
     List<GalleryImage> findBySubject(ImageSubject subject, int subjectId);
 
-    /** All images of one kind of subject, for example every uploaded map. */
+    /** All images of one kind of subject, for example every uploaded map; per entity in its order. */
     List<GalleryImage> findBySubject(ImageSubject subject);
 }

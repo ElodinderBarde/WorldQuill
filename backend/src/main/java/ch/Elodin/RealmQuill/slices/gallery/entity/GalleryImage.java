@@ -42,6 +42,10 @@ public class GalleryImage {
     @Column(name = "caption")
     private String caption;
 
+    // Place in the list of the entity (floors of a shop interior), 0 = first.
+    @Column(name = "sort_order", nullable = false)
+    private int sortOrder;
+
     @Column(name = "image_key", nullable = false)
     private String imageKey;
 

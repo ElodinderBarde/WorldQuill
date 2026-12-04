@@ -284,6 +284,13 @@
     box-shadow: var(--rq-shadow);
 }
 
+/* Large map opened directly (shop page) while the floor loads or has no image. */
+.map-workspace--empty {
+    width: auto;
+    height: auto;
+    min-width: 320px;
+}
+
 .map-workspace__map {
     flex: 1;
     min-width: 0;

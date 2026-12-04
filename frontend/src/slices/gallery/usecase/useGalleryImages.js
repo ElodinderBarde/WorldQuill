@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { deleteGalleryImage, getGalleryImages, uploadGalleryImage } from '../framework/api/galleryGateway.js';
+import {
+    deleteGalleryImage, getGalleryImages, renameGalleryImage, reorderGalleryImages, uploadGalleryImage,
+} from '../framework/api/galleryGateway.js';
 import { tooLargeFiles, tooLargeMessage } from './galleryUploadRules.js';
+import { movedImageIds } from './galleryOrder.js';
 
 const NO_IMAGES = [];
 const IDLE = { busy: false, error: '' };
 
-/** Images of one entity: load, upload (several files at once), delete. subjectId null: nothing to show. */
+/** Images of one entity: load, upload (several files at once), order, rename, delete. subjectId null: nothing to show. */
 export function useGalleryImages(subject, subjectId) {
     const [images, setImages] = useState(NO_IMAGES);
+    // false until the first answer: "no image" is not known yet.
+    const [loaded, setLoaded] = useState(false);
     const [status, setStatus] = useState(IDLE);
     // Upload in progress: { current, total, phase, fraction }; null otherwise.
     const [progress, setProgress] = useState(null);
@@ -18,6 +23,7 @@ export function useGalleryImages(subject, subjectId) {
             return;
         }
         setImages(await getGalleryImages(subject, subjectId));
+        setLoaded(true);
     }, [subject, subjectId]);
 
     const run = useCallback(async (action) => {
@@ -59,10 +65,20 @@ export function useGalleryImages(subject, subjectId) {
         setStatus((current) => ({ busy: false, error: [earlierError(current), tooLargeMessage(refused)].filter(Boolean).join(' ') }));
     }, [run, subject, subjectId]);
 
-    const remove = useCallback((image) => {
-        if (!window.confirm('Bild löschen?')) return undefined;
+    /** question: text of the confirmation, for example when more than the image is lost. */
+    const remove = useCallback((image, question = 'Bild löschen?') => {
+        if (!window.confirm(question)) return undefined;
         return run(() => deleteGalleryImage(image.id));
     }, [run]);
 
-    return { images, status, progress, upload, remove, reload: load };
+    /** offset: MOVE.UP or MOVE.DOWN (galleryOrder.js); the first and the last image do not move further. */
+    const move = useCallback((image, offset) => {
+        const imageIds = movedImageIds(images, image.id, offset);
+        if (!imageIds) return undefined;
+        return run(() => reorderGalleryImages(subject, subjectId, imageIds));
+    }, [images, run, subject, subjectId]);
+
+    const rename = useCallback((image, caption) => run(() => renameGalleryImage(image.id, caption)), [run]);
+
+    return { images, loaded, status, progress, upload, move, rename, remove, reload: load };
 }

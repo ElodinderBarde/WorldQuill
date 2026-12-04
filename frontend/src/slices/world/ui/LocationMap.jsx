@@ -6,7 +6,7 @@ import {
     DEFAULT_ICON_SCALE, ICON_SCALES, MARKER_FILTER_ALL, filterMarkers, flagLabel, isFiltered, linkText, withFilterGroup,
 } from '../adapter/mapMarkerView.js';
 import {
-    FRAME_KIND, floorLabel, frameKey, leadsToMap, placeFrame, targetFrame, worldFrame,
+    FRAME_KIND, floorLabel, frameKey, leadsToMap, placeFrame, shopFrame, targetFrame, worldFrame,
 } from '../adapter/mapFrames.js';
 import { getLocations } from '../framework/api/locationGateway.js';
 import { DEFAULT_ZONE_COLOR, DEFAULT_ZONE_OPACITY, MIN_ZONE_POINTS } from '../adapter/mapZoneView.js';
@@ -16,6 +16,7 @@ import { useMapFilterGroups } from '../usecase/useMapFilterGroups.js';
 import { useMapLayers } from '../usecase/useMapLayers.js';
 import { countByLayer, knownHiddenKeys, toggleLayer, visibleOnLayers } from '../adapter/mapLayerView.js';
 import { useMapSource } from '../usecase/useMapSource.js';
+import { useMapTrail } from '../usecase/useMapTrail.js';
 import { useWorlds } from '../usecase/worldsContext.js';
 import ImageUploadButton from '@/slices/gallery/ui/ImageUploadButton.jsx';
 import UploadProgress from '@/slices/gallery/ui/UploadProgress.jsx';
@@ -39,7 +40,7 @@ const ZONES_KEY = 'map.showZones';
 const HIDDEN_LAYERS_KEY = 'map.hiddenLayers';
 const NEW_ZONE = { name: '', color: DEFAULT_ZONE_COLOR, opacity: DEFAULT_ZONE_OPACITY, points: [] };
 const NO_LOCATIONS = [];
-const NO_TRAIL = [];
+const NO_SHOPS = [];
 
 const KIND_LABELS = { building: 'Gebäude', special: 'Spezial', npc: 'NPC' };
 
@@ -75,30 +76,42 @@ function FloorTabs({ floors, floorId, onSelect }) {
  * "Weltkarte" opens the world map of the active world.
  */
 export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc }) {
+    const [expanded, setExpanded] = useState(false);
     const locationId = selectedLocation?.locationId ?? null;
+    return (
+        <MapNavigator rootKey={`place:${locationId}`} rootFrame={selectedLocation ? placeFrame(selectedLocation) : null}
+                      rootLocationId={locationId} expanded={expanded} onExpand={setExpanded}
+                      shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc} />
+    );
+}
+
+/**
+ * Interior of a shop directly in the large map (shop page), starting at the given floor. onClose: the large map was
+ * closed. locationId: place of the shop (the link search starts there); shops: shops of that place.
+ */
+export function ShopInteriorMap({ shopId, shopName, floorId, locationId, shops = NO_SHOPS, allShops = shops, onClose }) {
+    return (
+        <MapNavigator rootKey={`shop:${shopId}`} rootFrame={shopFrame(shopId, shopName, floorId)} rootLocationId={locationId}
+                      workspaceOnly expanded onExpand={(open) => { if (!open) onClose(); }}
+                      shops={shops} allShops={allShops} />
+    );
+}
+
+/** Start map with the maps opened from it ("Zurück", "Weltkarte"). */
+function MapNavigator({
+    rootKey, rootFrame, rootLocationId, workspaceOnly = false, expanded, onExpand, shops, allShops, onSelectShop, onSelectNpc,
+}) {
     const worlds = useWorlds();
     const { data: locations } = useResource(getLocations, NO_LOCATIONS);
     // Loaded once here: the groups are the same on every map, a change of the map must not load them again.
     const filterGroups = useMapFilterGroups();
     const layerApi = useMapLayers();
-    const [expanded, setExpanded] = useState(false);
-    // The opened maps belong to the selected location; another location starts again at its own map.
-    const [navigation, setNavigation] = useState({ rootId: locationId, trail: NO_TRAIL });
-    const trail = navigation.rootId === locationId ? navigation.trail : NO_TRAIL;
-    const rootFrame = selectedLocation ? placeFrame(selectedLocation) : null;
-    const frame = trail.at(-1) ?? rootFrame;
+    const { frame, nested, open, back, selectFloor } = useMapTrail(rootKey, rootFrame);
     const activeWorld = worlds?.worlds.find((world) => world.id === worlds.activeWorldId) ?? null;
-
-    const open = (next) => setNavigation({ rootId: locationId, trail: [...trail, next] });
-    const back = () => setNavigation({ rootId: locationId, trail: trail.slice(0, -1) });
-    const selectFloor = (floorId) => setNavigation({
-        rootId: locationId,
-        trail: trail.map((entry, index) => (index === trail.length - 1 ? { ...entry, floorId } : entry)),
-    });
 
     const navigationBar = (
         <>
-            {trail.length > 0 && <button type="button" onClick={back} title="Zur vorherigen Karte">← Zurück</button>}
+            {nested && <button type="button" onClick={back} title="Zur vorherigen Karte">← Zurück</button>}
             {activeWorld && frame?.kind !== FRAME_KIND.WORLD && (
                 <button type="button" onClick={() => open(worldFrame(activeWorld))}
                         title={`Weltkarte von ${activeWorld.campaignName}`}>Weltkarte</button>
@@ -107,17 +120,20 @@ export default function LocationMap({ selectedLocation, shops = [], allShops = s
     );
 
     return (
-        <MapFrame key={frameKey(frame)} frame={frame} nested={trail.length > 0} rootLocationId={locationId}
+        <MapFrame key={frameKey(frame)} frame={frame} nested={nested} rootLocationId={rootLocationId}
                   locations={Array.isArray(locations) ? locations : NO_LOCATIONS} navigationBar={navigationBar}
-                  expanded={expanded} onExpand={setExpanded} onOpen={open} onSelectFloor={selectFloor}
+                  workspaceOnly={workspaceOnly} expanded={expanded} onExpand={onExpand} onOpen={open} onSelectFloor={selectFloor}
                   shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
                   filterGroups={filterGroups} layerApi={layerApi} />
     );
 }
 
-/** One map (place, world or shop interior) with its markers; a new frame starts with a new selection. */
+/**
+ * One map (place, world or shop interior) with its markers; a new frame starts with a new selection.
+ * workspaceOnly: only the large map (without the small view), for example on the shop page.
+ */
 function MapFrame({
-    frame, nested, rootLocationId, locations, navigationBar, expanded, onExpand, onOpen, onSelectFloor,
+    frame, nested, rootLocationId, locations, navigationBar, workspaceOnly, expanded, onExpand, onOpen, onSelectFloor,
     shops, allShops, onSelectShop, onSelectNpc, filterGroups, layerApi,
 }) {
     const source = useMapSource(frame);
@@ -162,7 +178,7 @@ function MapFrame({
     );
 
     if (!source.imagePath) {
-        return (
+        const empty = (
             <div className="map-panel__hint map-panel__empty">
                 <span>{nested ? `${title}: keine Karte` : 'Keine Karte verfügbar'}</span>
                 <div className="map-toolbar">
@@ -172,6 +188,12 @@ function MapFrame({
                 <UploadProgress progress={source.gallery.progress} />
                 {source.gallery.status.error && <span className="map-panel__error">{source.gallery.status.error}</span>}
             </div>
+        );
+        if (!workspaceOnly) return empty;
+        return (
+            <Modal onClose={() => onExpand(false)} contentClassName="map-workspace map-workspace--empty" lockBodyScroll>
+                {!source.gallery.loaded && !source.gallery.status.error ? <p className="map-panel__hint">Karte wird geladen …</p> : empty}
+            </Modal>
         );
     }
 
@@ -385,6 +407,40 @@ function MapFrame({
                  onPlace={place} onSelect={select} onMove={move} onOpen={openBehind} onSelectZone={selectZone} />
     );
 
+    const workspace = expanded && (
+        <Modal onClose={() => onExpand(false)} contentClassName="map-workspace" lockBodyScroll>
+            <aside className="map-workspace__list">
+                <MapLayerPanel layerApi={layerPanelApi} hiddenKeys={hiddenLayers} counts={layerCounts} onToggle={changeLayer} />
+                <h3>Markierungen ({visibleMarkers.length}{visibleMarkers.length !== markerApi.markers.length ? ` von ${markerApi.markers.length}` : ''})</h3>
+                <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={changeFilter}
+                                 showLabels={showLabels} onToggleLabels={setShowLabels} filterGroups={filterGroups} />
+                <MapMarkerList markers={visibleMarkers} selectedId={selectedId} onSelect={select} />
+                <MapZoneList zones={layerZones} layers={layerApi.layers} selectedZoneId={selectedZoneId} onSelect={selectZone} />
+            </aside>
+            <div className="map-workspace__map">{mapView(false)}</div>
+            <aside className="map-workspace__panel">
+                <div className="map-workspace__head">
+                    <h2>{title}</h2>
+                    <button type="button" onClick={() => { cancel(); onExpand(false); }} title="Schliessen">✖</button>
+                </div>
+                <div className="map-toolbar">
+                    {navigationBar}
+                    {placeButton}
+                    {zoneButton}
+                    {zonesToggle}
+                    {mapUpload(uploadLabel)}
+                </div>
+                {floorTabs}
+                {uploadState}
+                {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
+                {zoneApi.status.message && <p className="map-panel__error">{zoneApi.status.message}</p>}
+                {panel()}
+            </aside>
+        </Modal>
+    );
+
+    if (workspaceOnly) return workspace;
+
     return (
         <div className="location-map">
             <div className="map-toolbar">
@@ -429,37 +485,7 @@ function MapFrame({
             {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
             {zoneApi.status.message && <p className="map-panel__error">{zoneApi.status.message}</p>}
 
-            {expanded && (
-                <Modal onClose={() => onExpand(false)} contentClassName="map-workspace" lockBodyScroll>
-                    <aside className="map-workspace__list">
-                        <MapLayerPanel layerApi={layerPanelApi} hiddenKeys={hiddenLayers} counts={layerCounts} onToggle={changeLayer} />
-                        <h3>Markierungen ({visibleMarkers.length}{visibleMarkers.length !== markerApi.markers.length ? ` von ${markerApi.markers.length}` : ''})</h3>
-                        <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={changeFilter}
-                                         showLabels={showLabels} onToggleLabels={setShowLabels} filterGroups={filterGroups} />
-                        <MapMarkerList markers={visibleMarkers} selectedId={selectedId} onSelect={select} />
-                        <MapZoneList zones={layerZones} layers={layerApi.layers} selectedZoneId={selectedZoneId} onSelect={selectZone} />
-                    </aside>
-                    <div className="map-workspace__map">{mapView(false)}</div>
-                    <aside className="map-workspace__panel">
-                        <div className="map-workspace__head">
-                            <h2>{title}</h2>
-                            <button type="button" onClick={() => { cancel(); onExpand(false); }} title="Schliessen">✖</button>
-                        </div>
-                        <div className="map-toolbar">
-                            {navigationBar}
-                            {placeButton}
-                            {zoneButton}
-                            {zonesToggle}
-                            {mapUpload(uploadLabel)}
-                        </div>
-                        {floorTabs}
-                        {uploadState}
-                        {markerApi.status.message && <p className="map-panel__error">{markerApi.status.message}</p>}
-                        {zoneApi.status.message && <p className="map-panel__error">{zoneApi.status.message}</p>}
-                        {panel()}
-                    </aside>
-                </Modal>
-            )}
+            {workspace}
         </div>
     );
 }

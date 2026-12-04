@@ -8,8 +8,7 @@ import { SHOP_NPC_KIND, useShopDetail } from '../../usecase/useShopDetail.js';
 import { useShopDetailNotes } from '../../usecase/useShopNotes.js';
 import ShopItemsPanel from './ShopItemsPanel.jsx';
 import ShopNpcList from './ShopNpcList.jsx';
-import ImageGallery from '@/slices/gallery/ui/ImageGallery.jsx';
-import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js';
+import ShopInteriorList from './ShopInteriorList.jsx';
 import '../Shops.css';
 
 // The detail page grid is not static (as before).
@@ -60,8 +59,7 @@ export default function ShopDetailPage() {
                         title="Kund:innen" emptyText="Keine Kunden gefunden." />
                 </GridItem>
                 <GridItem id="shopInterior" x="0" y="1" w="2" h="2" contentStyle={{ padding: '0.75rem', overflowY: 'auto' }}>
-                    <ImageGallery subject={IMAGE_SUBJECT.SHOP_INTERIOR} subjectId={resolvedShopId == null ? null : Number(resolvedShopId)}
-                        title="Interior" emptyText="Noch keine Bilder vom Innenraum." />
+                    <ShopInteriorList shopId={resolvedShopId == null ? null : Number(resolvedShopId)} />
                 </GridItem>
                 <GridItem id="ShopNotes" x="8" y="0" w="4" h="11">
                     <ShopDetailNotes shopId={resolvedShopId} />

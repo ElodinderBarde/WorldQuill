@@ -11,7 +11,7 @@ export const IMAGE_SUBJECT = {
     WORLD_MAP: 'WORLD_MAP',
 };
 
-/** [{ id, subject, subjectId, caption, createdAt }], oldest first. Without subjectId: all of the subject. */
+/** [{ id, subject, subjectId, caption, createdAt }] in the order of the entity. Without subjectId: all of the subject. */
 export const getGalleryImages = (subject, subjectId) =>
     apiClient.get(GALLERY_PATH, { query: subjectId == null ? { subject } : { subject, subjectId } });
 
@@ -29,3 +29,10 @@ export const uploadGalleryImage = (subject, subjectId, file, caption, onProgress
 export const getGalleryImageContent = (imageId) => apiClient.get(`${GALLERY_PATH}/${imageId}/content`, { responseType: 'blob' });
 
 export const deleteGalleryImage = (imageId) => apiClient.delete(`${GALLERY_PATH}/${imageId}`);
+
+/** imageIds: every image of the entity in the new order. Returns the images in that order. */
+export const reorderGalleryImages = (subject, subjectId, imageIds) =>
+    apiClient.put(`${GALLERY_PATH}/order`, { subject, subjectId, imageIds });
+
+/** Empty caption: none. */
+export const renameGalleryImage = (imageId, caption) => apiClient.put(`${GALLERY_PATH}/${imageId}/caption`, { caption });

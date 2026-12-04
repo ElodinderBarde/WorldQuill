@@ -23,7 +23,7 @@ export const placeFrame = (location) => ({
 export const worldFrame = (world) => ({ kind: FRAME_KIND.WORLD, id: world.id, title: `Weltkarte ${world.campaignName}` });
 
 /** floorId null: the first floor. */
-export const shopFrame = (shopId, shopName) => ({ kind: FRAME_KIND.SHOP, id: shopId, title: `Interieur ${shopName}`, floorId: null });
+export const shopFrame = (shopId, shopName, floorId = null) => ({ kind: FRAME_KIND.SHOP, id: shopId, title: `Interieur ${shopName}`, floorId });
 
 /** Stable key of a frame; the floor is not part of it, so a change of the floor keeps the frame. */
 export const frameKey = (frame) => (frame ? `${frame.kind}:${frame.id}` : 'none');

@@ -195,12 +195,15 @@ Markierungen und Gebiete haben das Feld `layerId` (Anfrage und Antwort). Details
 
 Bilder zu Monstern (`MONSTER`), Shops (`SHOP_INTERIOR`), Clans (`CLAN_CREST`, ein Bild), Orten (`LOCATION_MAP`, ein Bild) und Welten (`WORLD_MAP`, ein Bild).
 Ein Bild von `SHOP_INTERIOR` ist zugleich ein Stockwerk der Karte; Löschen entfernt dessen Markierungen.
-Tabelle `gallery_image` (Flyway V24), Dateien über den Port `ImageStorage`.
+Tabelle `gallery_image` (Flyway V24, Reihenfolge `sort_order` V44), Dateien über den Port `ImageStorage`.
+Die Bilder einer Entität haben eine Reihenfolge (Stockwerke eines Interieurs); ein neues Bild kommt ans Ende.
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/gallery-images?subject=&subjectId=` | Bilder einer Entität; ohne `subjectId` alle Bilder des Themas; `[{ id, subject, subjectId, caption, createdAt }]` |
+| `GET /api/gallery-images?subject=&subjectId=` | Bilder einer Entität in ihrer Reihenfolge; ohne `subjectId` alle Bilder des Themas; `[{ id, subject, subjectId, caption, createdAt }]` |
 | `POST /api/gallery-images` | Multipart `subject`, `subjectId`, `file` (PNG, JPEG, WebP, max. 10 MB), `caption` (max. 200); bei `CLAN_CREST`, `LOCATION_MAP` und `WORLD_MAP` ersetzt das neue Bild das alte. Über der Grenze des Servers (`UPLOAD_MAX_FILE_SIZE`): 413 mit Meldung |
+| `PUT /api/gallery-images/order` | Body `{ subject, subjectId, imageIds }`: alle Bilder der Entität genau einmal, in der neuen Reihenfolge; Antwort wie `GET`. Fehlt ein Bild, kommt eines doppelt vor oder gehört es nicht dazu: 400. Fremde Entität: 404 |
+| `PUT /api/gallery-images/{id}/caption` | Body `{ caption }` (max. 200, leer = keine); Antwort ein Bild |
 | `GET /api/gallery-images/{id}/content` | Bilddaten |
 | `DELETE /api/gallery-images/{id}` | Bild und Datei löschen |
 
