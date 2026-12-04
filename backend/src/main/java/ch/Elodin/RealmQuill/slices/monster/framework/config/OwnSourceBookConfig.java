@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.monster.framework.config;
 
 import ch.Elodin.RealmQuill.slices.monster.usecase.MonsterInteractor;
 import ch.Elodin.RealmQuill.slices.monster.usecase.OwnSourceBookGateway;
+import ch.Elodin.RealmQuill.slices.monster.usecase.OfficialRulesBook;
 import ch.Elodin.RealmQuill.slices.monster.usecase.OwnSourceBookInteractor;
 import ch.Elodin.RealmQuill.slices.monster.usecase.SourceBookFiles;
 import ch.Elodin.RealmQuill.slices.monster.usecase.SourceBookInteractor;
@@ -27,7 +28,7 @@ public class OwnSourceBookConfig {
     @Bean
     public SourceBookInteractor sourceBookInteractor(OwnSourceBookInteractor ownBooks, SourceBookStorage sharedBooks,
                                                      SourceAccessInteractor sourceAccess, MonsterInteractor monsters,
-                                                     SourceBookPages pages) {
-        return new SourceBookInteractor(ownBooks, sharedBooks, sourceAccess, monsters, pages);
+                                                     SourceBookPages pages, OfficialRulesBook officialRules) {
+        return new SourceBookInteractor(ownBooks, sharedBooks, sourceAccess, monsters, pages, officialRules);
     }
 }

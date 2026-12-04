@@ -12,4 +12,10 @@ public interface MonsterGateway extends EntityGateway<Monster, Integer> {
     List<Monster> findByKeywordContaining(String keyword);
 
     List<Monster> findByNameContainingIgnoreCase(String name);
+
+    /** Monsters from the official rules file (srd_key set). */
+    List<Monster> findOfficial();
+
+    /** Book monsters that point to an official twin (official_ref_id set). */
+    List<Monster> findLinkedToOfficial();
 }

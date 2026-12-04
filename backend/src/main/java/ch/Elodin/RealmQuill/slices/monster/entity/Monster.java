@@ -31,6 +31,16 @@ public class Monster {
     private Integer monsterIndex;
     @Column(name = "description")
     private String description;
+    /** Key of the official rules file; null for monsters from books and own monsters. */
+    @Column(name = "srd_key", length = 80)
+    private String srdKey;
+    @Column(name = "content_hash", length = 64)
+    private String contentHash;
+    @Column(name = "name_en", length = 80)
+    private String nameEn;
+    /** Book monster: id of the official monster with the same stat block. Plain id, no relation (join limit). */
+    @Column(name = "official_ref_id")
+    private Integer officialRefId;
 
     /** The pages of the monster in its PDF (1 = first page): ascending, each once, without empty or invalid values. */
     public List<Integer> sourcePages() {

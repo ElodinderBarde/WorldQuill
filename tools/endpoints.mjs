@@ -49,6 +49,8 @@ for (const file of walk(path.join(root, 'frontend/src/slices'), '.js').filter((f
         let raw = m[2];
         if (/^\w+$/.test(raw)) raw = consts[raw];
         else raw = raw.slice(1, -1);
+        // A path built at run time (function, template constant) cannot be read here; it is skipped.
+        if (raw === undefined) continue;
         raw = raw.replace(/\$\{(\w+)\}/g, (all, v) => (consts[v] ?? `{${v}}`));
         const paths = raw.includes('{resource}') ? presetResources.map((r) => raw.replace('{resource}', r)) : [raw];
         for (const p of paths) frontend.push({ method: m[1].toUpperCase(), path: p, file: path.basename(file) });

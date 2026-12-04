@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
+import ch.Elodin.RealmQuill.core.entity.OfficialRules;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.slices.monster.entity.Monster;
 import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
@@ -31,7 +32,9 @@ class SourceBookInteractorTest {
     private final SourceAccessInteractor sourceAccess = mock(SourceAccessInteractor.class);
     private final MonsterInteractor monsters = mock(MonsterInteractor.class);
     private final SourceBookPages pages = mock(SourceBookPages.class);
-    private final SourceBookInteractor interactor = new SourceBookInteractor(ownBooks, sharedBooks, sourceAccess, monsters, pages);
+    private final OfficialRulesBook officialRules = mock(OfficialRulesBook.class);
+    private final SourceBookInteractor interactor =
+            new SourceBookInteractor(ownBooks, sharedBooks, sourceAccess, monsters, pages, officialRules);
 
     private final SourceBookFile own = new SourceBookFile(Path.of("eigen.pdf"), "own:eigen.pdf");
     private final SourceBookFile shared = new SourceBookFile(Path.of("geteilt.pdf"), "shared:geteilt.pdf");
@@ -54,6 +57,16 @@ class SourceBookInteractorTest {
 
         when(sourceAccess.mayRead(BOOK)).thenReturn(true);
         assertSame(shared, interactor.book(BOOK));
+    }
+
+    @Test
+    void book_officialRules_withoutGrantAndNotReplaceableByAnOwnCopy() {
+        final SourceBookFile official = new SourceBookFile(Path.of("official-rules.pdf"), "official:1");
+        when(officialRules.file()).thenReturn(official);
+
+        assertSame(official, interactor.book(" " + OfficialRules.SOURCE_NAME.toUpperCase() + " "));
+        verify(ownBooks, never()).locate(any());
+        verify(sourceAccess, never()).mayRead(any());
     }
 
     @Test

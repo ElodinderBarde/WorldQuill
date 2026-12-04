@@ -113,6 +113,28 @@ Eigene PDFs der Benutzer (Einstellungen, „Quellbücher“): Tabelle `own_sourc
 `app.own-source-books.directory` (Standard: Unterordner `own` des Ordners der geteilten Bücher, Umgebungsvariable
 `OWN_SOURCE_BOOKS_DIRECTORY`). Nur der Besitzer sieht sie. Grenzen: 100 MB pro Datei, 500 MB pro Benutzer.
 
+## Offizielle Grundregeln (deutsches SRD 5.2.1, CC-BY-4.0)
+
+Quelle aller offiziellen Einträge: `Offizielle Grundregeln 5.2.1` (`OfficialRules.SOURCE_NAME`). Sie ist für alle
+Benutzer sichtbar. `POST /api/monsters` mit dieser Quelle: 400 (sonst könnte ein Benutzer eigene Inhalte für alle
+veröffentlichen). Das PDF liegt im Backend (`resources/srd/official-rules.pdf`); `source-books/{name}` und
+`source-pages` liefern es ohne Freigabe. Ein eigenes PDF mit demselben Namen ersetzt es nicht. Kopie beim ersten
+Zugriff im Ordner `app.official-rules.directory` (Standard: Unterordner `official` der geteilten Bücher,
+Umgebungsvariable `OFFICIAL_RULES_DIRECTORY`).
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/rules/spells` | Alle Zauber ohne Text (`id`, `nameDe`, `nameEn`, `level`, `school`, `classes`, `concentration`, `ritual`), sortiert nach deutschem Namen |
+| `GET /api/rules/spells/{id}` | Ein Zauber mit Kopfzeile, Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer, Text und Seite |
+| `GET /api/rules/feats` | Talente mit Text (`category` ORIGIN, GENERAL, FIGHTING_STYLE, EPIC_BOON) |
+| `GET /api/rules/class-features` | Klassen- und Unterklassenmerkmale mit Text, sortiert nach Klasse, Unterklasse und Stufe |
+| `GET /api/rules/origins` | Spezies und Hintergründe (`kind` SPECIES, BACKGROUND) mit Text |
+| `GET /api/monsters/{id}/stat-block` | Werteblock: eigener oder der des offiziellen Zwillings (`official_ref_id`). `sourceMonsterId` nennt das Monster des Werteblocks. `actions` in der Reihenfolge des Buchs; leerer `name` = Einleitung des Abschnitts. Kein Werteblock: 404 |
+
+Monsterlisten: Ein offizielles Monster verschwindet, wenn der Benutzer ein Buchmonster sieht, das darauf zeigt
+(`official_ref_id`). Ohne Freigabe für das Buch sieht er das offizielle Monster. `MonsterDTO` hat neu `nameEn`
+und `officialRefId` (nur lesen).
+
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/own-source-books` | `{ books: [{ id, name, sizeBytes, createdAt, available }], usedBytes, quotaBytes, maxFileBytes }`; `available` false: Datei fehlt (Buch aus einer Sicherung) |

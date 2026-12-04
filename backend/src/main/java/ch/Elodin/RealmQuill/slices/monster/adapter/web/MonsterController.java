@@ -3,6 +3,8 @@ package ch.Elodin.RealmQuill.slices.monster.adapter.web;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.model.HiddenRequest;
 import ch.Elodin.RealmQuill.slices.monster.adapter.mapper.MonsterMapper;
 import ch.Elodin.RealmQuill.slices.monster.usecase.MonsterInteractor;
+import ch.Elodin.RealmQuill.slices.monster.usecase.MonsterStatBlockInteractor;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.response.MonsterStatBlockDTO;
 import ch.Elodin.RealmQuill.slices.monster.usecase.model.response.MonsterDTO;
 
 import org.springframework.http.ResponseEntity;
@@ -17,10 +19,13 @@ public class MonsterController {
 
     private final MonsterInteractor monsterInteractor;
     private final MonsterMapper monsterMapper;
+    private final MonsterStatBlockInteractor statBlocks;
 
-    public MonsterController(MonsterInteractor monsterInteractor, MonsterMapper monsterMapper) {
+    public MonsterController(MonsterInteractor monsterInteractor, MonsterMapper monsterMapper,
+                             MonsterStatBlockInteractor statBlocks) {
         this.monsterInteractor = monsterInteractor;
         this.monsterMapper = monsterMapper;
+        this.statBlocks = statBlocks;
     }
 
     /**
@@ -62,6 +67,12 @@ public class MonsterController {
     @GetMapping("/by-challenge-rating/{cr}")
     public List<MonsterDTO> byChallengeRating(@PathVariable("cr") Double challengeRating) {
         return monsterMapper.toDTOList(monsterInteractor.getByChallengeRating(challengeRating));
+    }
+
+    /** Own stat block or the one of the official twin; 404 if neither exists. */
+    @GetMapping("/{id}/stat-block")
+    public MonsterStatBlockDTO statBlock(@PathVariable int id) {
+        return monsterMapper.toDTO(statBlocks.of(id));
     }
 
     @PostMapping

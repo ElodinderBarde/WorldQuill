@@ -9,4 +9,6 @@ public interface MonsterRepository extends JpaRepository<Monster, Integer> {
     List<Monster> findByChallengeRating(Double cr);
     List<Monster> findByKeywordContaining(String keyword);
     List<Monster> findByMonsterNameContainingIgnoreCase(String name);
+    List<Monster> findBySrdKeyIsNotNull();
+    List<Monster> findByOfficialRefIdIsNotNull();
 }

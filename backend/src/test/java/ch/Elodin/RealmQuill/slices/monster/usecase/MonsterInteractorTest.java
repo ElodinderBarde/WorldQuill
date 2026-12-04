@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
+import ch.Elodin.RealmQuill.core.entity.OfficialRules;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.slices.catalog.entity.CatalogKind;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.HiddenCatalogGateway;
@@ -30,6 +31,7 @@ class MonsterInteractorTest {
     private static final int OWN_ID = 1;
     private static final int HIDDEN_ID = 2;
     private static final int OFFICIAL_ID = 3;
+    private static final int SRD_ID = 4;
 
     private MonsterGateway monsterGateway;
     private SourceAccessInteractor sourceAccess;
@@ -83,6 +85,38 @@ class MonsterInteractorTest {
 
         assertThrows(NotFoundException.class, () -> interactor.setHidden(OFFICIAL_ID, true));
         verify(hiddenGateway, never()).save(any());
+    }
+
+    @Test
+    void getAll_withoutGrantForTheBook_showsTheOfficialTwin() {
+        final Monster srd = monster(SRD_ID, "Aboleth", OfficialRules.SOURCE_NAME);
+        official.setOfficialRefId(SRD_ID);
+        when(monsterGateway.findAll()).thenReturn(List.of(own, official, srd));
+        when(monsterGateway.findLinkedToOfficial()).thenReturn(List.of(official));
+
+        assertEquals(List.of(own, srd), interactor.getAll());
+    }
+
+    @Test
+    void getAll_withGrantForTheBook_hidesTheOfficialTwin_alsoInASearch() {
+        final Monster srd = monster(SRD_ID, "Aboleth", OfficialRules.SOURCE_NAME);
+        official.setOfficialRefId(SRD_ID);
+        doAnswer(call -> call.getArgument(0)).when(sourceAccess).visible(org.mockito.ArgumentMatchers.<List<Monster>>any(), any());
+        when(monsterGateway.findAll()).thenReturn(List.of(own, official, srd));
+        when(monsterGateway.findLinkedToOfficial()).thenReturn(List.of(official));
+        // The search finds only the official row: the twin must still disappear.
+        when(monsterGateway.findByNameContainingIgnoreCase("Abo")).thenReturn(List.of(srd));
+
+        assertEquals(List.of(own, official), interactor.getAll());
+        assertEquals(List.of(), interactor.searchByName("Abo"));
+    }
+
+    @Test
+    void create_withTheOfficialSource_isRejected() {
+        final Monster forged = monster(0, "Falscher Drache", " " + OfficialRules.SOURCE_NAME.toLowerCase() + " ");
+
+        assertThrows(IllegalArgumentException.class, () -> interactor.create(forged));
+        verify(monsterGateway, never()).save(any());
     }
 
     private static Monster monster(int id, String name, String sourceBook) {

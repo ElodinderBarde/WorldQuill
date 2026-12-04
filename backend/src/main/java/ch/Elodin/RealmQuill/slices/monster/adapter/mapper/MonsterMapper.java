@@ -2,6 +2,9 @@ package ch.Elodin.RealmQuill.slices.monster.adapter.mapper;
 
 import ch.Elodin.RealmQuill.slices.catalog.usecase.model.CatalogListing;
 import ch.Elodin.RealmQuill.slices.monster.entity.Monster;
+import ch.Elodin.RealmQuill.slices.monster.entity.MonsterStatBlock;
+import ch.Elodin.RealmQuill.slices.monster.usecase.MonsterStatBlockInteractor;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.response.MonsterStatBlockDTO;
 import ch.Elodin.RealmQuill.slices.monster.usecase.model.response.MonsterDTO;
 
 import org.springframework.stereotype.Component;
@@ -29,6 +32,8 @@ public class MonsterMapper {
         dto.setIsFavorite(monster.getIsFavorite());
         dto.setKeyword(monster.getKeyword());
         dto.setMonsterIndex(monster.getMonsterIndex());
+        dto.setNameEn(monster.getNameEn());
+        dto.setOfficialRefId(monster.getOfficialRefId());
         return dto;
     }
 
@@ -48,6 +53,19 @@ public class MonsterMapper {
             return List.of();
         }
         return monsters.stream().filter(Objects::nonNull).map(this::toDTO).toList();
+    }
+
+    public MonsterStatBlockDTO toDTO(MonsterStatBlockInteractor.StatBlock statBlock) {
+        final MonsterStatBlock values = statBlock.values();
+        return new MonsterStatBlockDTO(values.getMonsterId(), values.getCreatureType(), values.getArmorClass(),
+                values.getArmorClassText(), values.getHitPoints(), values.getHitPointsText(), values.getInitiative(),
+                values.getSpeed(), values.getSkills(), values.getResistances(), values.getVulnerabilities(),
+                values.getImmunities(), values.getGear(), values.getSenses(), values.getLanguages(),
+                values.getChallengeText(), values.getExperience(), values.getAbilities(), values.isSummoned(),
+                statBlock.actions().stream()
+                        .map(action -> new MonsterStatBlockDTO.Action(action.getSection(), action.getName(),
+                                action.getDescription()))
+                        .toList());
     }
 
     public Monster toEntity(MonsterDTO dto) {

@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
+import ch.Elodin.RealmQuill.core.entity.OfficialRules;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.slices.monster.entity.Monster;
 import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
@@ -22,14 +23,17 @@ public class SourceBookInteractor {
     private final SourceAccessInteractor sourceAccess;
     private final MonsterInteractor monsters;
     private final SourceBookPages pages;
+    private final OfficialRulesBook officialRules;
 
     public SourceBookInteractor(OwnSourceBookInteractor ownBooks, SourceBookStorage sharedBooks,
-                                SourceAccessInteractor sourceAccess, MonsterInteractor monsters, SourceBookPages pages) {
+                                SourceAccessInteractor sourceAccess, MonsterInteractor monsters, SourceBookPages pages,
+                                OfficialRulesBook officialRules) {
         this.ownBooks = ownBooks;
         this.sharedBooks = sharedBooks;
         this.sourceAccess = sourceAccess;
         this.monsters = monsters;
         this.pages = pages;
+        this.officialRules = officialRules;
     }
 
     /** The whole book. */
@@ -47,7 +51,11 @@ public class SourceBookInteractor {
         return pages.extract(book(monster.getSourceBook()), sourcePages);
     }
 
+    // The official rules come with the application; an own PDF with the same name cannot replace them.
     private Optional<SourceBookFile> locate(String bookName) {
+        if (OfficialRules.isOfficial(bookName)) {
+            return Optional.of(officialRules.file());
+        }
         return ownBooks.locate(bookName)
                 .or(() -> sourceAccess.mayRead(bookName) ? sharedBooks.locate(bookName) : Optional.empty());
     }

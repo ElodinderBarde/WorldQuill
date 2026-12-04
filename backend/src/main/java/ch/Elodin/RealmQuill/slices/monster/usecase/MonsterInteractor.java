@@ -1,6 +1,8 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
+import ch.Elodin.RealmQuill.core.entity.OfficialRules;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+import ch.Elodin.RealmQuill.core.usecase.official.OfficialTwinFilter;
 import ch.Elodin.RealmQuill.slices.catalog.entity.CatalogKind;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.HiddenCatalogInteractor;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.model.CatalogListing;
@@ -21,6 +23,7 @@ public class MonsterInteractor {
     private final MonsterGateway monsterGateway;
     private final SourceAccessInteractor sourceAccess;
     private final HiddenCatalogInteractor hiddenCatalog;
+    private final OfficialTwinFilter twins = new OfficialTwinFilter();
 
     public MonsterInteractor(MonsterGateway monsterGateway, SourceAccessInteractor sourceAccess,
                              HiddenCatalogInteractor hiddenCatalog) {
@@ -29,7 +32,8 @@ public class MonsterInteractor {
         this.hiddenCatalog = hiddenCatalog;
     }
 
-    // Every read goes through visible(): monsters of a source book the user may not see do not exist for him.
+    // Every read goes through visible(): monsters of a source book the user may not see do not exist for him, and an
+    // official monster disappears behind its visible book twin.
     // The lists for pickers also leave out the monsters that the user has hidden (shown()).
 
     public List<Monster> getAll() {
@@ -83,6 +87,10 @@ public class MonsterInteractor {
         if (monster == null) {
             throw new IllegalArgumentException("Monster fehlt");
         }
+        // The official source is public: with it, a user could publish own content to all users.
+        if (OfficialRules.isOfficial(monster.getSourceBook())) {
+            throw new IllegalArgumentException("Die Quelle " + OfficialRules.SOURCE_NAME + " ist für offizielle Einträge reserviert");
+        }
         return monsterGateway.save(monster);
     }
 
@@ -112,7 +120,9 @@ public class MonsterInteractor {
     }
 
     private List<Monster> visible(List<Monster> monsters) {
-        return sourceAccess.visible(monsters, Monster::getSourceBook);
+        return twins.withoutTwins(sourceAccess.visible(monsters, Monster::getSourceBook), Monster::getId,
+                sourceAccess.visible(monsterGateway.findLinkedToOfficial(), Monster::getSourceBook),
+                Monster::getOfficialRefId);
     }
 
     private List<Monster> shown(List<Monster> monsters) {

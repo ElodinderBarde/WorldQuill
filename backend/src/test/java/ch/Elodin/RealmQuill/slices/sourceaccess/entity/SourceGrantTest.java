@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.sourceaccess.entity;
 
+import ch.Elodin.RealmQuill.core.entity.OfficialRules;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -25,6 +26,15 @@ class SourceGrantTest {
         assertTrue(nothing.allows(SourceGrant.OWN_CREATIONS));
         assertTrue(nothing.allows(" eigene "));
         assertFalse(nothing.allows("Eigene Bücher"));
+    }
+
+    @Test
+    void officialRules_areVisibleWithoutGrant() {
+        final SourceGrant nothing = SourceGrant.of(List.of(), List.of());
+
+        assertTrue(nothing.allows(OfficialRules.SOURCE_NAME));
+        assertTrue(nothing.allows(" " + OfficialRules.SOURCE_NAME.toUpperCase() + " "));
+        assertFalse(nothing.allows("Offizielle Grundregeln"));
     }
 
     @Test

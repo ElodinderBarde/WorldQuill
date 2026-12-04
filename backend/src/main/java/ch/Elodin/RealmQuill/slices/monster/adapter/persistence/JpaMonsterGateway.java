@@ -33,4 +33,14 @@ public class JpaMonsterGateway extends JpaEntityGateway<Monster, Integer> implem
     public List<Monster> findByNameContainingIgnoreCase(String name) {
         return repository.findByMonsterNameContainingIgnoreCase(name);
     }
+
+    @Override
+    public List<Monster> findOfficial() {
+        return repository.findBySrdKeyIsNotNull();
+    }
+
+    @Override
+    public List<Monster> findLinkedToOfficial() {
+        return repository.findByOfficialRefIdIsNotNull();
+    }
 }
