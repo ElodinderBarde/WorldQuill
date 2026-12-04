@@ -7,13 +7,17 @@ import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
 import ch.Elodin.RealmQuill.slices.sourceaccess.entity.SourceGrant;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Which source books the current user may see. An administrator (the owner of the books) sees everything.
+ * Which source books the current user may see: catalog entries (monsters, items) and the shared PDFs.
+ * An administrator (the owner of the books) and a tester see everything; the role on the admin page decides.
  * Without login (local use) everything is visible too, because then only the owner uses the application.
  */
 public class SourceAccessInteractor {
+
+    private static final Set<RoleEnum> ROLES_WITH_ALL_SOURCES = Set.of(RoleEnum.ADMIN, RoleEnum.TESTER);
 
     private final CurrentUserGateway currentUserGateway;
     private final AuthenticationMode authenticationMode;
@@ -31,7 +35,9 @@ public class SourceAccessInteractor {
             return SourceGrant.everything();
         }
         final AppUser user = currentUserGateway.currentUser();
-        return user.getRole() == RoleEnum.ADMIN ? SourceGrant.everything() : grantGateway.grantFor(user.getUsername());
+        return ROLES_WITH_ALL_SOURCES.contains(user.getRole())
+                ? SourceGrant.everything()
+                : grantGateway.grantFor(user.getUsername());
     }
 
     /** The entries whose source book the current user may see. */

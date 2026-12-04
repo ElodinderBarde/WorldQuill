@@ -386,7 +386,7 @@ Unveraendert: `POST /api/monsters` (FE), `/keywords`, `/challenge-ratings`, `/bo
 
 Katalog pro Benutzer (V47): `GET /api/monsters` (auch `?name=`, `/by-keyword`, `/by-challenge-rating`) liefert die sichtbaren Monster ohne die ausgeblendeten. `GET /api/monsters?withHidden=true` (Monsterboard) liefert alle sichtbaren Monster, je mit `hidden`. `PUT /api/monsters/{id}/hidden` mit `{ hidden: true|false }` blendet aus oder ein. Die Filterwerte (`/books`, `/keywords`, `/challenge-ratings`) enthalten auch ausgeblendete Monster.
 
-Sichtbar heisst: Quelle leer oder „Eigene“ (für alle Benutzer), sonst nur mit Freigabe in `source-access.json`; ADMIN sieht alles.
+Sichtbar heisst: Quelle leer oder „Eigene“ (für alle Benutzer), sonst nur mit Freigabe in `source-access.json`; ADMIN und TESTER sehen alles.
 
 ### notes (Weltnotizen)
 

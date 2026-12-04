@@ -145,7 +145,7 @@ Siehe [API.md](../../../../docs/API.md), Abschnitt "Quellbuecher (Monster)".
 
 Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der Slice `sourceaccess` (Backend) filtert alle Lese-Endpunkte:
 
-- Benutzer mit Rolle ADMIN (der Default-Benutzer) und der Betrieb ohne Login sehen alles.
+- Benutzer mit Rolle ADMIN (der Default-Benutzer) oder TESTER und der Betrieb ohne Login sehen alles (Monster, Items und geteilte PDFs). Die Rolle setzt der Admin auf der Admin-Seite.
 - Andere Benutzer sehen nur die Quellbücher, die ihnen die Zugriffsdatei (`SOURCE_ACCESS_FILE`, Vorlage `deploy/source-access.example.json`) freigibt. `"*"` gibt alle Bücher frei.
 - Eigene Inhalte sehen alle Benutzer: Einträge ohne Quellbuch und Einträge mit der Quelle „Eigene“ (`SourceGrant.OWN_CREATIONS`, Gross/Klein egal). Dazu die Bücher unter `publicSources`.
 - Ein gesperrtes PDF antwortet mit 404 wie ein fehlendes PDF.

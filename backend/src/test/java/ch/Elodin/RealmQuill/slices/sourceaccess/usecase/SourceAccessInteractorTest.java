@@ -45,6 +45,16 @@ class SourceAccessInteractorTest {
     }
 
     @Test
+    void aTesterSeesEverythingWithoutEntryInTheAccessFile() {
+        when(authentication.isEnforced()).thenReturn(true);
+        when(currentUser.currentUser()).thenReturn(user("Tess", RoleEnum.TESTER));
+
+        assertEquals(List.of(BOOK, "Volo's Guide", ""), access.visible(List.of(BOOK, "Volo's Guide", ""), Function.identity()));
+        assertTrue(access.mayRead("Volo's Guide"));
+        verify(grants, never()).grantFor(any());
+    }
+
+    @Test
     void aUserSeesOnlyHisGrantedSources() {
         when(authentication.isEnforced()).thenReturn(true);
         when(currentUser.currentUser()).thenReturn(user("Mira", RoleEnum.USER));
