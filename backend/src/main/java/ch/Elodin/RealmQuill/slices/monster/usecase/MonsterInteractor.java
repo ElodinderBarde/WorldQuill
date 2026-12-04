@@ -86,8 +86,17 @@ public class MonsterInteractor {
         return monsterGateway.save(monster);
     }
 
+    /** The monster, if the current user may see its source book; else 404. */
+    public Monster getVisible(int id) {
+        final Monster monster = monsterGateway.getById(id);
+        if (!sourceAccess.mayRead(monster.getSourceBook())) {
+            throw new NotFoundException("Monster", id);
+        }
+        return monster;
+    }
+
     public Monster setFavorite(int id, Integer isFavorite) {
-        final Monster monster = readable(id);
+        final Monster monster = getVisible(id);
         if (isFavorite == null) {
             throw new IllegalArgumentException("isFavorite fehlt");
         }
@@ -97,16 +106,8 @@ public class MonsterInteractor {
 
     /** Hides the monster for the current user or shows it again. */
     public Monster setHidden(int id, boolean hidden) {
-        final Monster monster = readable(id);
+        final Monster monster = getVisible(id);
         hiddenCatalog.setHidden(CatalogKind.MONSTER, id, hidden);
-        return monster;
-    }
-
-    private Monster readable(int id) {
-        final Monster monster = monsterGateway.getById(id);
-        if (!sourceAccess.mayRead(monster.getSourceBook())) {
-            throw new NotFoundException("Monster", id);
-        }
         return monster;
     }
 

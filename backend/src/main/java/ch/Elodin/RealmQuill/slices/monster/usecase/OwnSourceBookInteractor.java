@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
 import ch.Elodin.RealmQuill.slices.monster.entity.OwnSourceBook;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,11 +32,13 @@ public class OwnSourceBookInteractor {
 
     private final OwnSourceBookGateway gateway;
     private final SourceBookFiles files;
+    private final SourceBookPages pages;
     private final Clock clock;
 
-    public OwnSourceBookInteractor(OwnSourceBookGateway gateway, SourceBookFiles files, Clock clock) {
+    public OwnSourceBookInteractor(OwnSourceBookGateway gateway, SourceBookFiles files, SourceBookPages pages, Clock clock) {
         this.gateway = gateway;
         this.files = files;
+        this.pages = pages;
         this.clock = clock;
     }
 
@@ -78,7 +81,7 @@ public class OwnSourceBookInteractor {
             throw e;
         }
         if (oldKey != null) {
-            files.delete(oldKey);
+            deleteFile(oldKey);
         }
         return saved;
     }
@@ -88,17 +91,23 @@ public class OwnSourceBookInteractor {
         final OwnSourceBook book = gateway.getById(id);
         gateway.delete(book);
         if (book.hasFile()) {
-            files.delete(book.getFileKey());
+            deleteFile(book.getFileKey());
         }
     }
 
     /** The PDF of the own book with this name; empty if there is none or its file is missing. */
     @Transactional(readOnly = true)
-    public Optional<InputStream> open(String name) {
+    public Optional<SourceBookFile> locate(String name) {
         if (name == null || name.isBlank()) {
             return Optional.empty();
         }
-        return gateway.findByName(name.trim()).filter(OwnSourceBook::hasFile).flatMap(book -> files.open(book.getFileKey()));
+        return gateway.findByName(name.trim()).filter(OwnSourceBook::hasFile).flatMap(book -> files.locate(book.getFileKey()));
+    }
+
+    // The cut pages of the book go with the file: nobody can open them after the delete.
+    private void deleteFile(String key) {
+        files.locate(key).ifPresent(pages::evict);
+        files.delete(key);
     }
 
     /** Names of the own books that have a file. */

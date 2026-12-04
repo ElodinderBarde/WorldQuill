@@ -20,6 +20,7 @@ Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
 | Datenbank-Oberfläche | Container `worldquill-adminer` | nur bei Bedarf (`--profile admin`), nur `127.0.0.1:8082`, Zugriff per SSH-Tunnel |
 | Hochgeladene Bilder | `/srv/worldquill/images` | `IMAGE_DIRECTORY` |
 | Quellbücher des Admins (geteilt) | `/srv/worldquill/source-books` | `SOURCE_BOOKS_DIRECTORY`. Dateiname = Quelle der Monster + `.pdf`. Kopieren vom PC: `scp -r .\source-books\ <benutzer>@<server>:/srv/worldquill/` (Doppelpunkt nach dem Server nicht vergessen). Kein Neustart nötig. |
+| Ausgeschnittene Seiten (Cache) | `/srv/worldquill/source-books/page-cache` | `SOURCE_BOOK_PAGES_DIRECTORY` (optional). Das Backend legt den Ordner an und räumt ihn selbst auf (30 Tage ungenutzt). Löschen ist jederzeit erlaubt; die Seiten entstehen beim nächsten Öffnen neu. |
 | Eigene Quellbücher der Benutzer | `/srv/worldquill/source-books/own` | `OWN_SOURCE_BOOKS_DIRECTORY` (optional). Upload über die Seite; das Backend legt den Ordner selbst an. Nicht in der täglichen Datenbanksicherung. |
 | Freigabe der Quellbücher | `/srv/worldquill/source-access.json` | `SOURCE_ACCESS_FILE`, Vorlage `source-access.example.json`. Admins und Tester sehen alle Bücher ohne Eintrag. Fehlt die Datei, sehen die übrigen Benutzer nur eigene Inhalte (Quelle leer oder „Eigene“). Änderungen gelten ohne Neustart. |
 | Sicherungen | `/mnt/usb/backup/worldquill` | täglich 03:00, 14 Tage; sonst `~/backup/worldquill` |

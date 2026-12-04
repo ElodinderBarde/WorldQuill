@@ -28,8 +28,10 @@ export function toCreateMonsterRequest(form) {
     };
 }
 
+/** Pages of the monster in its PDF: ascending, each once, only positive numbers (same rule as Monster.sourcePages). */
 export function toSourcePages(monster) {
-    return [monster?.page1, monster?.page2, monster?.page3].filter((page) => page != null);
+    const pages = [monster?.page1, monster?.page2, monster?.page3].filter((page) => Number.isInteger(page) && page > 0);
+    return [...new Set(pages)].sort((left, right) => left - right);
 }
 
 export function toSourcePagesText(monster) {

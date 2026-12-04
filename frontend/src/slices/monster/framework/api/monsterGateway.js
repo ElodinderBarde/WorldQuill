@@ -23,5 +23,9 @@ export const getMonsterKeywords = () => apiClient.get(`${MONSTERS_PATH}/keywords
 export const getSourceBooks = () => apiClient.get(`${MONSTERS_PATH}/source-books`);
 
 /** PDF of a source book as Blob, the own copy first (with login token, so it also works when the login is on). */
+/** Only the pages of the monster (page1 to page3, ascending) as a small PDF; the server cuts them out of the book. */
+export const getMonsterSourcePages = (monsterId) =>
+    apiClient.get(`${MONSTERS_PATH}/${monsterId}/source-pages`, { responseType: 'blob' });
+
 export const getSourceBookPdf = (bookName) =>
     apiClient.get(`${MONSTERS_PATH}/source-books/${encodeURIComponent(bookName)}`, { responseType: 'blob' });

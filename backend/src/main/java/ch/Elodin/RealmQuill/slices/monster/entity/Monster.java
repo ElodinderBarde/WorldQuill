@@ -2,6 +2,10 @@ package ch.Elodin.RealmQuill.slices.monster.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
+
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "monster")
 public class Monster {
@@ -27,4 +31,9 @@ public class Monster {
     private Integer monsterIndex;
     @Column(name = "description")
     private String description;
+
+    /** The pages of the monster in its PDF (1 = first page): ascending, each once, without empty or invalid values. */
+    public List<Integer> sourcePages() {
+        return Stream.of(page1, page2, page3).filter(Objects::nonNull).filter(page -> page > 0).distinct().sorted().toList();
+    }
 }

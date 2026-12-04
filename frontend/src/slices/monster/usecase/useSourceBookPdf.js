@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
-import { getSourceBookPdf, getSourceBooks } from '../framework/api/monsterGateway.js';
+import { getMonsterSourcePages, getSourceBookPdf, getSourceBooks } from '../framework/api/monsterGateway.js';
 
 const HTTP_NOT_FOUND = 404;
 
-/** Loads the PDF of the source book as object URL; missing: the folder where the file belongs. */
-export function useSourceBookPdf(bookName) {
+/**
+ * Loads the PDF as object URL: only the pages of the monster, or the whole book (wholeBook).
+ * Missing book: the folder where the file belongs. A page beyond the end of the PDF: the message of the server.
+ */
+export function useSourceBookPdf(monster, wholeBook) {
+    const bookName = monster?.sourceBook;
+    const monsterId = monster?.id;
     const [state, setState] = useState({ url: null, loading: true, missingIn: null, error: null });
 
     useEffect(() => {
@@ -15,7 +20,7 @@ export function useSourceBookPdf(bookName) {
             setState({ url: null, loading: false, missingIn: null, error: 'Das Monster hat keine Quelle.' });
             return undefined;
         }
-        getSourceBookPdf(bookName)
+        (wholeBook ? getSourceBookPdf(bookName) : getMonsterSourcePages(monsterId))
             .then((blob) => {
                 if (!active) return;
                 objectUrl = URL.createObjectURL(blob);
@@ -34,7 +39,7 @@ export function useSourceBookPdf(bookName) {
             active = false;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-    }, [bookName]);
+    }, [bookName, monsterId, wholeBook]);
 
     return state;
 }

@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.monster.framework.storage;
 
 import ch.Elodin.RealmQuill.slices.monster.usecase.SourceBookFiles;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,7 @@ public class FileSystemSourceBookFiles implements SourceBookFiles {
 
     private static final String PDF_SUFFIX = ".pdf";
     private static final Pattern KEY_PATTERN = Pattern.compile("[0-9a-f-]{36}\\.pdf");
+    private static final String VERSION_PREFIX = "own:";
 
     private final Path directory;
 
@@ -45,15 +47,11 @@ public class FileSystemSourceBookFiles implements SourceBookFiles {
     }
 
     @Override
-    public Optional<InputStream> open(String key) {
+    public Optional<SourceBookFile> locate(String key) {
         if (!isValid(key) || !Files.isRegularFile(directory.resolve(key))) {
             return Optional.empty();
         }
-        try {
-            return Optional.of(Files.newInputStream(directory.resolve(key)));
-        } catch (IOException e) {
-            throw new UncheckedIOException("Das PDF konnte nicht gelesen werden", e);
-        }
+        return Optional.of(new SourceBookFile(directory.resolve(key), VERSION_PREFIX + key));
     }
 
     @Override

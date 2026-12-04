@@ -100,7 +100,14 @@ Umgebungsvariable `SOURCE_BOOKS_DIRECTORY`); Dateiname = Name der Quelle + `.pdf
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/monsters/source-books` | `{ books, location }`: eigene PDFs des Benutzers und freigegebene geteilte PDFs |
-| `GET /api/monsters/source-books/{name}` | PDF (application/pdf): zuerst das eigene PDF, sonst das geteilte (mit Freigabe); fehlt beides: 404 |
+| `GET /api/monsters/source-books/{name}` | PDF (application/pdf): zuerst das eigene PDF, sonst das geteilte (mit Freigabe); fehlt beides: 404. Mit Range-Anfragen (206) |
+| `GET /api/monsters/{id}/source-pages` | Nur die Seiten des Monsters (`page1` bis `page3`, aufsteigend, je einmal; Seiten der PDF-Datei) als kleines PDF, aus demselben Buch wie oben. Monster ohne Freigabe: 404; keine Seiten oder Seite hinter dem Ende des PDFs: 400 mit Text |
+
+Beide PDF-Antworten: `ETag` und `Cache-Control: no-cache, private`. Der Browser behält die Datei und fragt mit
+`If-None-Match` nach; unverändert: 304. Die ausgeschnittenen Seiten liegen im Cache-Ordner `app.source-book-pages.directory`
+(Standard: Unterordner `page-cache` der geteilten Bücher, Umgebungsvariable `SOURCE_BOOK_PAGES_DIRECTORY`). Ein neues PDF
+(neue Datei des Admins, neuer Upload) ergibt neue Einträge; das Löschen eines eigenen Buchs löscht seine Einträge; Einträge,
+die 30 Tage niemand öffnet, löscht das Backend täglich um 4 Uhr.
 
 Eigene PDFs der Benutzer (Einstellungen, „Quellbücher“): Tabelle `own_source_book` (V45), Dateien im Ordner
 `app.own-source-books.directory` (Standard: Unterordner `own` des Ordners der geteilten Bücher, Umgebungsvariable

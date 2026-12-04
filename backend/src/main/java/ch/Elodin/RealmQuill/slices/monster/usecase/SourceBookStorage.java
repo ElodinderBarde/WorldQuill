@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
-import java.io.InputStream;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -14,7 +15,7 @@ public interface SourceBookStorage {
     List<String> bookNames();
 
     /** The PDF of the book; the name is compared without case. Empty when there is no such file. */
-    Optional<InputStream> open(String bookName);
+    Optional<SourceBookFile> locate(String bookName);
 
     /** Folder of the files, for the hint when a book is missing. */
     String location();

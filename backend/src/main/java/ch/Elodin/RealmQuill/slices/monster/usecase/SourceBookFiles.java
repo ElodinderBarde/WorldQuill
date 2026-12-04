@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
+
 import java.io.InputStream;
 import java.util.Optional;
 
@@ -9,8 +11,8 @@ public interface SourceBookFiles {
     /** Writes the content to a new file and returns its key. */
     String store(InputStream content);
 
-    /** Empty if the key is unknown or the file is missing. */
-    Optional<InputStream> open(String key);
+    /** Empty if the key is unknown or the file is missing. A new upload has a new key, so the key is the version. */
+    Optional<SourceBookFile> locate(String key);
 
     /** A missing file is no error. */
     void delete(String key);

@@ -1,12 +1,14 @@
 package ch.Elodin.RealmQuill.slices.monster.usecase;
 
 import ch.Elodin.RealmQuill.slices.monster.entity.OwnSourceBook;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -31,7 +33,8 @@ class OwnSourceBookInteractorTest {
 
     private final OwnSourceBookGateway gateway = mock(OwnSourceBookGateway.class);
     private final SourceBookFiles files = mock(SourceBookFiles.class);
-    private final OwnSourceBookInteractor ownBooks = new OwnSourceBookInteractor(gateway, files,
+    private final SourceBookPages pages = mock(SourceBookPages.class);
+    private final OwnSourceBookInteractor ownBooks = new OwnSourceBookInteractor(gateway, files, pages,
             Clock.fixed(Instant.parse("2026-12-04T12:00:00Z"), ZoneOffset.UTC));
 
     @BeforeEach
@@ -126,8 +129,8 @@ class OwnSourceBookInteractorTest {
 
         assertEquals(5 * MEGABYTE, ownBooks.usedBytes());
         assertEquals(List.of("B"), ownBooks.availableNames());
-        assertTrue(ownBooks.open(MONSTER_BOOK).isEmpty());
-        verify(files, never()).open(any());
+        assertTrue(ownBooks.locate(MONSTER_BOOK).isEmpty());
+        verify(files, never()).locate(any());
     }
 
     @Test
@@ -139,6 +142,18 @@ class OwnSourceBookInteractorTest {
 
         verify(gateway).delete(existing);
         verify(files).delete("weg.pdf");
+    }
+
+    @Test
+    void delete_removesTheCutPagesOfTheBook() {
+        final OwnSourceBook existing = book(5L, MONSTER_BOOK, "weg.pdf", MEGABYTE);
+        final SourceBookFile file = new SourceBookFile(Path.of("weg.pdf"), "own:weg.pdf");
+        when(gateway.getById(5L)).thenReturn(existing);
+        when(files.locate("weg.pdf")).thenReturn(Optional.of(file));
+
+        ownBooks.delete(5L);
+
+        verify(pages).evict(file);
     }
 
     private static InputStream pdf() {

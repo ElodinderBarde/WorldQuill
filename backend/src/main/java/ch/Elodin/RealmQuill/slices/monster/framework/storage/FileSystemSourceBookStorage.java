@@ -1,12 +1,12 @@
 package ch.Elodin.RealmQuill.slices.monster.framework.storage;
 
 import ch.Elodin.RealmQuill.slices.monster.usecase.SourceBookStorage;
+import ch.Elodin.RealmQuill.slices.monster.usecase.model.SourceBookFile;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,6 +23,8 @@ import java.util.stream.Stream;
 public class FileSystemSourceBookStorage implements SourceBookStorage {
 
     private static final String PDF_SUFFIX = ".pdf";
+    private static final String VERSION_PREFIX = "shared:";
+    private static final String VERSION_SEPARATOR = ":";
 
     private final Path directory;
 
@@ -36,7 +38,7 @@ public class FileSystemSourceBookStorage implements SourceBookStorage {
     }
 
     @Override
-    public Optional<InputStream> open(String bookName) {
+    public Optional<SourceBookFile> locate(String bookName) {
         if (bookName == null || bookName.isBlank()) {
             return Optional.empty();
         }
@@ -44,7 +46,7 @@ public class FileSystemSourceBookStorage implements SourceBookStorage {
         return pdfFiles()
                 .filter(file -> bookNameOf(file).toLowerCase(Locale.ROOT).equals(wanted))
                 .findFirst()
-                .map(FileSystemSourceBookStorage::openFile);
+                .map(FileSystemSourceBookStorage::bookFile);
     }
 
     @Override
@@ -70,9 +72,12 @@ public class FileSystemSourceBookStorage implements SourceBookStorage {
         return fileName.substring(0, fileName.length() - PDF_SUFFIX.length());
     }
 
-    private static InputStream openFile(Path file) {
+    // A new copy of the book (scp) changes the time or the size, so the cached pages of the old copy are not used.
+    private static SourceBookFile bookFile(Path file) {
         try {
-            return Files.newInputStream(file);
+            final String version = VERSION_PREFIX + file.getFileName() + VERSION_SEPARATOR
+                    + Files.getLastModifiedTime(file).toMillis() + VERSION_SEPARATOR + Files.size(file);
+            return new SourceBookFile(file, version);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
