@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.shop.adapter.web;
 
+import ch.Elodin.RealmQuill.slices.item.usecase.ItemPriceInteractor;
 import ch.Elodin.RealmQuill.slices.shop.adapter.mapper.ShopItemMapper;
 import ch.Elodin.RealmQuill.slices.shop.usecase.ShopItemInteractor;
 import ch.Elodin.RealmQuill.slices.shop.usecase.model.response.ShopItemDTO;
@@ -17,21 +18,25 @@ public class ShopItemController {
 
     private final ShopItemInteractor shopItemInteractor;
     private final ShopItemMapper shopItemMapper;
+    private final ItemPriceInteractor itemPrices;
 
-    public ShopItemController(ShopItemInteractor shopItemInteractor, ShopItemMapper shopItemMapper) {
+    public ShopItemController(ShopItemInteractor shopItemInteractor, ShopItemMapper shopItemMapper,
+                              ItemPriceInteractor itemPrices) {
         this.shopItemInteractor = shopItemInteractor;
         this.shopItemMapper = shopItemMapper;
+        this.itemPrices = itemPrices;
     }
 
     @GetMapping("/by-shop/{shopId}")
     public ResponseEntity<List<ShopItemDTO>> getItemsByShopId(@PathVariable("shopId") Integer shopId) {
-        return ResponseEntity.ok(shopItemMapper.toDTOList(shopItemInteractor.getItemsByShopId(shopId)));
+        return ResponseEntity.ok(shopItemMapper.toDTOList(shopItemInteractor.getItemsByShopId(shopId), itemPrices.ownPrices()));
     }
 
     @PostMapping
     public ResponseEntity<?> addItemsToShop(@RequestBody List<ShopItemDTO> itemsToAdd) {
         try {
-            return ResponseEntity.ok(shopItemMapper.toDTOList(shopItemInteractor.addItemsToShop(itemsToAdd)));
+            return ResponseEntity.ok(shopItemMapper.toDTOList(shopItemInteractor.addItemsToShop(itemsToAdd),
+                    itemPrices.ownPrices()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Fehler beim Hinzufügen von Items: " + e.getMessage());

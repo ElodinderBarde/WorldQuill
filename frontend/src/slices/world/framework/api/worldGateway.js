@@ -11,6 +11,10 @@ export const createWorld = (setup) => apiClient.post('/api/campaigns', setup);
 /** timeOfDay: MORNING, NOON, EVENING or NIGHT. */
 export const changeTimeOfDay = (campaignId, timeOfDay) => apiClient.put(`/api/campaigns/${campaignId}/time-of-day`, { timeOfDay });
 
+/** currencyMode: COINS or GOLD_ONLY (how the world shows prices). */
+export const changeCurrencyMode = (campaignId, currencyMode) =>
+    apiClient.put(`/api/campaigns/${campaignId}/currency-mode`, { currencyMode });
+
 /** Tree of one campaign: nodes { type, id, name, noteId, children }. */
 export const getWorldTree = (campaignId) => apiClient.get(`/api/world/campaigns/${campaignId}/tree`);
 

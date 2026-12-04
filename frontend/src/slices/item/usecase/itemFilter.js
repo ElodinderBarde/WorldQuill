@@ -1,11 +1,12 @@
 import { applyNamedSort, compareText, sortedBy } from '@/core/usecase/sorting.js';
 import { withoutHidden } from '@/core/usecase/hiddenEntries.js';
+import { comparePrices } from '@/core/usecase/coins.js';
 
 export const EMPTY_ITEM_FILTERS = { sourceBook: '', itemType: '', rarity: '', sort: '', showHidden: false };
 
 const ITEM_SORTS = {
-    'price-asc': (left, right) => left.price - right.price,
-    'price-desc': (left, right) => right.price - left.price,
+    'price-asc': (left, right) => comparePrices(left.priceCopper, right.priceCopper),
+    'price-desc': (left, right) => comparePrices(left.priceCopper, right.priceCopper, true),
     'alpha-asc': (left, right) => compareText(left.name, right.name),
     'alpha-desc': (left, right) => compareText(right.name, left.name),
 };

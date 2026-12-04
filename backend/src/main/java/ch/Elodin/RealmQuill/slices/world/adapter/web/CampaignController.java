@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.adapter.web;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.CurrencyMode;
 import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 import ch.Elodin.RealmQuill.slices.world.usecase.CampaignInteractor;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldSetupInteractor;
@@ -52,6 +53,16 @@ public class CampaignController {
 
     /** Body of PUT /{id}/time-of-day. */
     public record TimeOfDayRequest(TimeOfDay timeOfDay) {
+    }
+
+    /** Body {"currencyMode": "COINS" | "GOLD_ONLY"}. */
+    @PutMapping("/{id}/currency-mode")
+    public ResponseEntity<Campaign> changeCurrencyMode(@PathVariable int id, @RequestBody CurrencyModeRequest request) {
+        return ResponseEntity.ok(campaignInteractor.changeCurrencyMode(id, request.currencyMode()));
+    }
+
+    /** Body of PUT /{id}/currency-mode. */
+    public record CurrencyModeRequest(CurrencyMode currencyMode) {
     }
 
     @DeleteMapping("/{id}")

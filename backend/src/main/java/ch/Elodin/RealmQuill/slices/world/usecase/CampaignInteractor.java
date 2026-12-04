@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
+import ch.Elodin.RealmQuill.slices.world.entity.CurrencyMode;
 import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 
 import org.springframework.stereotype.Service;
@@ -35,6 +36,14 @@ public class CampaignInteractor {
             throw new IllegalArgumentException("Die Tageszeit fehlt.");
         }
         return campaignGateway.modify(id, campaign -> campaign.setTimeOfDay(timeOfDay));
+    }
+
+    /** How the world shows prices (coins or gold only). The stored prices do not change. */
+    public Campaign changeCurrencyMode(int id, CurrencyMode currencyMode) {
+        if (currencyMode == null) {
+            throw new IllegalArgumentException("Die Währungsart fehlt.");
+        }
+        return campaignGateway.modify(id, campaign -> campaign.setCurrencyMode(currencyMode));
     }
 
     public void delete(int id) {

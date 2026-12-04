@@ -2,6 +2,8 @@ package ch.Elodin.RealmQuill.slices.item.entity;
 import lombok.*;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
 @Entity @Table(name = "items")
 public class Item {
@@ -10,8 +12,9 @@ public class Item {
     private int id;
     @Column(name = "item_name")
     private String itemName;
-    @Column(name = "price")
-    private int price;
+    /** Catalog price in copper pieces (1 GM = 100); null = no price. A user may set an own price (UserItemPrice). */
+    @Column(name = "price_copper")
+    private Integer priceCopper;
     @Column(name = "item_type")
     private String itemType;
     @Column(name = "rarity")
@@ -25,6 +28,19 @@ public class Item {
     private String attunement;
     @Column(name = "description")
     private String description;
-
-
+    /** Key of an official item (items.json); null for every other item. */
+    @Column(name = "srd_key", length = 80)
+    private String srdKey;
+    @Column(name = "content_hash", length = 64)
+    private String contentHash;
+    @Column(name = "name_en", length = 80)
+    private String nameEn;
+    /** Book item: id of the official item with the same rules. Plain id, no relation. */
+    @Column(name = "official_ref_id")
+    private Integer officialRefId;
+    @Column(name = "weight_kg", precision = 9, scale = 2)
+    private BigDecimal weightKg;
+    /** One line of rule values: category of a magic item, damage, armor class, cost ... */
+    @Column(name = "details", length = 300)
+    private String details;
 }

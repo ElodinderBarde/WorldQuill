@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.shop.adapter.mapper;
 
 import ch.Elodin.RealmQuill.slices.item.adapter.mapper.ItemMapper;
+import ch.Elodin.RealmQuill.slices.item.usecase.model.ItemPrices;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopItem;
 import ch.Elodin.RealmQuill.slices.shop.usecase.model.response.ShopItemDTO;
 
@@ -17,7 +18,8 @@ public class ShopItemMapper {
         this.itemMapper = itemMapper;
     }
 
-    public ShopItemDTO toDTO(ShopItem shopItem) {
+    /** prices: own prices of the current user, so that the shop shows the same price as the catalog. */
+    public ShopItemDTO toDTO(ShopItem shopItem, ItemPrices prices) {
         final ShopItemDTO dto = new ShopItemDTO();
         dto.setShopItemId(shopItem.getId());
         dto.setShopId(shopItem.getShop().getShopId());
@@ -25,11 +27,11 @@ public class ShopItemMapper {
         dto.setQuantity(shopItem.getQuantity());
         dto.setSpecialPrice(shopItem.getSpecialPrice());
         dto.setDiscount(shopItem.getDiscount());
-        dto.setItem(itemMapper.toDTO(shopItem.getItem()));
+        dto.setItem(itemMapper.toDTO(shopItem.getItem(), prices));
         return dto;
     }
 
-    public List<ShopItemDTO> toDTOList(List<ShopItem> shopItems) {
-        return shopItems.stream().map(this::toDTO).toList();
+    public List<ShopItemDTO> toDTOList(List<ShopItem> shopItems, ItemPrices prices) {
+        return shopItems.stream().map(shopItem -> toDTO(shopItem, prices)).toList();
     }
 }

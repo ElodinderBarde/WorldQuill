@@ -22,7 +22,7 @@ function FormRow({ label, htmlFor, grow = false, children }) {
 
 /** New item: one field per row, labels in one column. Rarity: choose a known one or type a new one. */
 export default function ItemForm({ lookups }) {
-    const { item, handleChange, handleSubmit } = useItemForm();
+    const { item, priceText, setPriceText, priceExample, handleChange, handleSubmit } = useItemForm();
 
     return (
         <form onSubmit={handleSubmit} autoComplete="off" className="item-form">
@@ -30,7 +30,8 @@ export default function ItemForm({ lookups }) {
                 <input id="item-name" name="name" value={item.name} onChange={handleChange} />
             </FormRow>
             <FormRow label="Preis" htmlFor="item-price">
-                <input id="item-price" type="number" name="price" value={item.price} onChange={handleChange} />
+                <input id="item-price" value={priceText} onChange={(event) => setPriceText(event.target.value)}
+                    placeholder={priceExample} maxLength={40} />
             </FormRow>
             <FormRow label="Typ" htmlFor="item-type">
                 <select id="item-type" name="itemType" value={item.itemType} onChange={handleChange}>

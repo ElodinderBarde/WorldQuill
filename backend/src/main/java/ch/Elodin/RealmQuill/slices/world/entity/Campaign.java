@@ -30,6 +30,11 @@ public class Campaign implements NoteOwner {
     @Column(name = "time_of_day", nullable = false, length = 10)
     private TimeOfDay timeOfDay = TimeOfDay.MORNING;
 
+    // How this world shows prices; the prices stay in copper.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "currency_mode", nullable = false, length = 10)
+    private CurrencyMode currencyMode = CurrencyMode.COINS;
+
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
     @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
     @Setter(AccessLevel.NONE)

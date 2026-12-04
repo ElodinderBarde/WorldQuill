@@ -5,6 +5,7 @@ import { useSelection } from '@/core/adapter/hooks/useSelection.js';
 import { useHiddenToggle } from '@/core/adapter/hooks/useHiddenToggle.js';
 import { getItemCatalog, setItemHidden } from '../framework/api/itemGateway.js';
 import { EMPTY_ITEM_FILTERS, filterItems } from './itemFilter.js';
+import { useItemPriceEditor } from './useItemPriceEditor.js';
 
 const EMPTY_LIST = [];
 
@@ -19,6 +20,7 @@ export function useItemBoard() {
     const { filters, setFilter, filtered } = useFilter(items, filterItems, EMPTY_ITEM_FILTERS);
     const { selected, select, clear } = useSelection();
     const hiding = useHiddenToggle(setData, setItemHidden);
+    const pricing = useItemPriceEditor(setData);
 
     // A selection that the filter hides is not shown. The entry comes from the list, so it has the current mark.
     const visibleSelection = useMemo(
@@ -26,5 +28,5 @@ export function useItemBoard() {
         [selected, filtered]
     );
 
-    return { filters, setFilter, items: filtered, selected: visibleSelection, select, clear, hiding };
+    return { filters, setFilter, items: filtered, selected: visibleSelection, select, clear, hiding, pricing };
 }

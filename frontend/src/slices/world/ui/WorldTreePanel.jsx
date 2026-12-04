@@ -8,6 +8,7 @@ import {
 import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 import { useWorlds } from '../usecase/worldsContext.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import CurrencyModeSelect from './CurrencyModeSelect.jsx';
 
 const DRAG_TYPE = 'application/x-realmquill-tree';
 const PART_TYPES = [NODE_TYPE.PLAYER_BACKSTORY, NODE_TYPE.PLAYER_INVENTORY, NODE_TYPE.PARTY_INVENTORY];
@@ -147,7 +148,8 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
                     ))}
                 </select>
             </label>{' '}
-            <button type="button" onClick={startIntro} title="Neue Welt mit Intro anlegen">+ Neue Welt</button>
+            <button type="button" onClick={startIntro} title="Neue Welt mit Intro anlegen">+ Neue Welt</button>{' '}
+            <CurrencyModeSelect />
             <p className="world-hint">Strg+Klick: mehrere wählen. Rechtsklick: Aktionen.</p>
             {[ownNotes.message, entries.message, ...messages].filter(Boolean).map((message) => (
                 <p key={message} className="world-message world-message--error">{message}</p>

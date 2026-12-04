@@ -108,8 +108,7 @@ class ItemInteractorTest {
 
     @Test
     void create_copiesRequestIntoItemAndSavesIt() {
-        final ItemDTO request = new ItemDTO(0, "Test Item", 100, "Gift", "Selten",
-                "Buch X", 10, 11, 12, null, "Ein Test-Gegenstand", false);
+        final ItemDTO request = request("Buch X", 100);
         final Item saved = new Item();
         saved.setId(1);
         final ArgumentCaptor<Item> captor = ArgumentCaptor.forClass(Item.class);
@@ -120,10 +119,69 @@ class ItemInteractorTest {
         assertSame(saved, result);
         final Item item = captor.getValue();
         assertEquals("Test Item", item.getItemName());
-        assertEquals(100, item.getPrice());
+        assertEquals(100, item.getPriceCopper());
         assertEquals("Buch X", item.getSourceBook());
         assertEquals(12, item.getPage3());
         assertEquals("Ein Test-Gegenstand", item.getDescription());
+    }
+
+    @Test
+    void create_withTheOfficialSource_isRejected() {
+        final ItemDTO request = request(" offizielle grundregeln 5.2.1 ", 100);
+
+        assertThrows(IllegalArgumentException.class, () -> itemInteractor.create(request));
+        verify(itemGateway, never()).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void create_withANegativePrice_isRejected() {
+        assertThrows(IllegalArgumentException.class, () -> itemInteractor.create(request("Eigene", -1)));
+        verify(itemGateway, never()).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void getAll_hidesTheOfficialTwinOfAVisibleBookItem() {
+        final Item official = item("Seil, Hanf", "Offizielle Grundregeln 5.2.1");
+        official.setId(10);
+        final Item book = item("Hanfseil", "Spielerhandbuch");
+        book.setId(20);
+        book.setOfficialRefId(10);
+        final Item other = item("Fackel", "Offizielle Grundregeln 5.2.1");
+        other.setId(11);
+        when(itemGateway.findAll()).thenReturn(List.of(official, book, other));
+        when(itemGateway.findLinkedToOfficial()).thenReturn(List.of(book));
+
+        assertEquals(List.of(book, other), itemInteractor.getAll());
+    }
+
+    @Test
+    void getAll_withoutAccessToTheBook_keepsTheOfficialItem() {
+        final Item official = item("Seil, Hanf", "Offizielle Grundregeln 5.2.1");
+        official.setId(10);
+        final Item book = item("Hanfseil", "Spielerhandbuch");
+        book.setId(20);
+        book.setOfficialRefId(10);
+        when(itemGateway.findAll()).thenReturn(List.of(official, book));
+        when(itemGateway.findLinkedToOfficial()).thenReturn(List.of(book));
+        when(sourceAccess.visible(org.mockito.ArgumentMatchers.<List<Item>>any(), org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(call -> call.<List<Item>>getArgument(0).stream()
+                        .filter(entry -> !"Spielerhandbuch".equals(entry.getSourceBook())).toList());
+
+        assertEquals(List.of(official), itemInteractor.getAll());
+    }
+
+    private static ItemDTO request(String sourceBook, int priceCopper) {
+        final ItemDTO request = new ItemDTO();
+        request.setName("Test Item");
+        request.setPriceCopper(priceCopper);
+        request.setItemType("Gift");
+        request.setRarity("Selten");
+        request.setSourceBook(sourceBook);
+        request.setPage1(10);
+        request.setPage2(11);
+        request.setPage3(12);
+        request.setDescription("Ein Test-Gegenstand");
+        return request;
     }
 
     @Test

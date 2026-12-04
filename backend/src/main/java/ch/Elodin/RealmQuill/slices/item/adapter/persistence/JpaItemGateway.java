@@ -23,4 +23,14 @@ public class JpaItemGateway extends JpaEntityGateway<Item, Integer> implements I
     public List<String> findDistinctSourceBooks() {
         return repository.findDistinctSourceBooks();
     }
+
+    @Override
+    public List<Item> findOfficial() {
+        return repository.findBySrdKeyIsNotNull();
+    }
+
+    @Override
+    public List<Item> findLinkedToOfficial() {
+        return repository.findByOfficialRefIdIsNotNull();
+    }
 }

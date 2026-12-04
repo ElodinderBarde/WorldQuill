@@ -4,6 +4,7 @@ import EntityList from '@/core/ui/list/EntityList.jsx';
 import ItemFilterPanel from './ItemFilterPanel.jsx';
 import { useItemLookups } from '../usecase/useItemLookups.js';
 import { useItemPicker } from '../usecase/useItemPicker.js';
+import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import { CLOSE_BUTTON_STYLE, CONTENT_STYLE, OVERLAY_STYLE, WIDE_BUTTON_STYLE } from './itemModalStyles.js';
 
 const itemKey = (item, index) => item.id ?? index;
@@ -15,6 +16,7 @@ const itemKey = (item, index) => item.id ?? index;
 export default function ItemPickerModal({ title, confirmLabel, onConfirm, onClose }) {
     const lookups = useItemLookups();
     const picker = useItemPicker();
+    const currency = useCurrency();
     const [expandedKey, setExpandedKey] = useState(null);
     const [busy, setBusy] = useState(false);
 
@@ -50,7 +52,7 @@ export default function ItemPickerModal({ title, confirmLabel, onConfirm, onClos
             ),
         },
         { key: 'name', label: 'Name' },
-        { key: 'price', label: 'Preis', render: (item) => `${item.price}g` },
+        { key: 'priceCopper', label: 'Preis', render: (item) => currency.format(item.priceCopper) },
         { key: 'itemType', label: 'Typ' },
         { key: 'rarity', label: 'Seltenheit' },
         {

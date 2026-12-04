@@ -16,6 +16,9 @@ Der Spielleiter durchsucht den gemeinsamen Item-Katalog. Er filtert nach Buch, T
 | ITEM-6 | Als Spielleiter möchte ich nach dem Namen eines Items suchen, damit ich ein bekanntes Item direkt finde. | offen |
 | ITEM-7 | Als Spielleiter möchte ich ein Item ändern oder löschen, damit Fehler im Katalog korrigierbar sind. | offen |
 | ITEM-8 | Als Spielleiter möchte ich Items für mich ausblenden, damit Listen und Auswahlen nur die Items zeigen, die ich brauche. | umgesetzt |
+| ITEM-9 | Als Spielleiter möchte ich für ein Item einen eigenen Preis setzen, damit meine Shops meine Preise zeigen. Der Katalogpreis bleibt für alle anderen. | umgesetzt |
+| ITEM-10 | Als Spielleiter möchte ich pro Welt wählen, ob Preise in Münzen („2 GM 5 SM“) oder nur in Gold („2,5 GM“) erscheinen, damit sie zu meiner Kampagne passen. | umgesetzt |
+| ITEM-11 | Als Spielleiter möchte ich die Items der offiziellen Grundregeln (SRD 5.2.1) mit Werten, Gewicht und Preis im Katalog haben, damit ich sie ohne eigene Bücher nutze. | umgesetzt |
 
 Hinweise zu den Stories:
 - ITEM-5 "teilweise": Das Formular hat nur "Buchseite" (`page1`); `page2` und `page3` fehlen. Das neue Item erscheint erst nach einem Neuladen der Seite in der Liste.
@@ -24,7 +27,7 @@ Hinweise zu den Stories:
 ## Bedienung
 
 Formular (links oben):
-- Felder: Name, Preis, Typ (Auswahl), Seltenheit (Auswahl oder freie Eingabe), Buch (Auswahl), Buchseite, Einstimmung (Ja/Nein), Beschreibung.
+- Felder: Name, Preis (Text in der Währung der aktiven Welt, z. B. „2 GM 5 SM“ oder „2,5“; leer = kein Preis), Typ (Auswahl), Seltenheit (Auswahl oder freie Eingabe), Buch (Auswahl), Buchseite, Einstimmung (Ja/Nein), Beschreibung.
 - "Erstellen" speichert das Item. Eine Meldung bestätigt das Ergebnis. Danach leert das Formular nur Name und Beschreibung; die anderen Werte bleiben für das nächste Item.
 - Das Formular prüft keine Pflichtfelder.
 
@@ -40,8 +43,14 @@ Liste (Mitte):
 - Doppelklick hebt die Auswahl auf und schliesst das Detail.
 
 Detail (rechts):
-- Zeigt Name, Typ, Preis, Seltenheit und Beschreibung.
+- Zeigt Name, Typ, Preis, Seltenheit, Werte (Tabellenwerte und Kategorie offizieller Items), Gewicht und Beschreibung.
+- Eigener Preis: Eingabe und „Preis setzen“. Er gilt nur für den eigenen Benutzer, im Katalog und in den Shops; das Detail zeigt „(eigener Preis)“. „Katalogpreis“ entfernt ihn.
 - „Ausblenden“ (im Detail) blendet den Eintrag nur für den eigenen Benutzer aus. Er fehlt danach in der Liste und in den Auswahlen (Kampf, Inventar, Shop). Der Filter „Ausgeblendete zeigen“ zeigt ihn mit „(ausgeblendet)“; „Wieder einblenden“ hebt das Ausblenden auf.
+
+Preise:
+- Gespeichert in Kupfer (KM 1, SM 10, EM 50, GM 100, PM 1000). Die Anzeige richtet sich nach der aktiven Welt: „Münzen“ zeigt GM, SM, KM („2 GM 5 SM“), „Nur Gold“ zeigt Gold mit Dezimalen („2,5 GM“). Die Wahl steht auf der Seite „Welt“ neben „+ Neue Welt“.
+- Eingabe: mehrere Münzen („2 GM 5 SM“, „3 SM + 4 KM“), Tausender mit Punkt oder Apostroph („1.500 GM“), Dezimalen mit Komma. Eine Zahl ohne Münze ist Gold. „Nur Gold“ nimmt nur Gold an. Kleinster Betrag: 1 KM.
+- Ohne Preis: „–“. Sortiert nach Preis stehen Items ohne Preis in beiden Richtungen am Ende.
 
 Tastenkürzel, Drag and Drop und Kontextmenü: keine.
 
@@ -61,6 +70,11 @@ Tastenkürzel, Drag and Drop und Kontextmenü: keine.
 | `ui/ItemFilterPanel.jsx` | UI | Filter (auch im Shop-Dialog genutzt) |
 | `ui/ItemList.jsx` | UI | Tabelle der Items |
 | `ui/ItemDetail.jsx` | UI | Detailbereich |
+| `ui/ItemPriceEditor.jsx` | UI | Eigener Preis im Detail |
+| `usecase/useItemPriceEditor.js` | UseCase | Eigenen Preis speichern oder entfernen, Liste nachführen |
+| `usecase/itemPrices.js` | UseCase | Rein: Preise eines gespeicherten Items in die Liste übernehmen |
+| `core/usecase/coins.js` | Kern | Rein: Preis formatieren, Eingabe lesen, Preise vergleichen |
+| `world/usecase/useCurrency.js` | UseCase (Welt) | Währung der aktiven Welt: `format`, `parse`, `example` |
 | `usecase/itemPicker.js` | UseCase | Reine Funktionen der Auswahl (Item-Id und Menge) |
 | `usecase/useItemPicker.js` | UseCase | Gefilterter Katalog mit Auswahl und Menge |
 | `ui/ItemPickerModal.jsx` | UI | Dialog „Items wählen“, genutzt von Shop (Bestand) und Spielern (Inventar) |
@@ -76,7 +90,10 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/item/`. Intera
 |---|---|---|
 | GET | `/api/items` | Alle sichtbaren Items ohne die ausgeblendeten (Auswahlen); `?withHidden=true` (Board): alle, je mit `hidden` |
 | PUT | `/api/items/{id}/hidden` | `{ hidden }`: Item für den Benutzer aus- oder einblenden |
-| POST | `/api/items` | Item anlegen (ItemDTO) |
+| POST | `/api/items` | Item anlegen (ItemDTO; `priceCopper` = Katalogpreis) |
+| PUT | `/api/items/{id}/price` | `{ priceCopper }`: eigener Preis des Benutzers |
+| DELETE | `/api/items/{id}/price` | Eigener Preis weg, der Katalogpreis gilt wieder |
+| PUT | `/api/campaigns/{id}/currency-mode` | `{ currencyMode }`: COINS oder GOLD_ONLY |
 | GET | `/api/items/resources` | Bücher (verschiedene Werte von `sourceBook`) |
 | GET | `/api/items/types` | Typen (verschiedene Werte im Katalog) |
 | GET | `/api/items/rarities` | Seltenheiten (verschiedene Werte im Katalog) |
@@ -95,7 +112,9 @@ Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der
 
 ## Daten
 
-- Tabelle `items` (Baseline V1). Keine eigene Migration ändert die Tabelle.
+- Tabelle `items` (Baseline V1).
+- V48: `srd_key`, `content_hash`, `name_en`, `official_ref_id`, `weight_kg`, `details`. Das Backend schreibt beim Start die 473 Items aus `resources/srd/items.json` (Quelle „Offizielle Grundregeln 5.2.1“, für alle sichtbar). Ein Buch-Item mit `official_ref_id` verdeckt seinen offiziellen Zwilling.
+- V49: `price_copper` ersetzt `price` (Gold ×100, 0 wird NULL). `user_item_price` (pro Benutzer, in der Sicherung). `campaign.currency_mode`.
 - V5: Der Katalog ist für alle Benutzer gemeinsam und hat kein `owner_id`.
 - V12: `inventory_item.item_id` verweist auf `items` (Inventar der Spieler).
 - V47: `hidden_catalog_entry` (pro Benutzer, `catalog` = `ITEM`): die ausgeblendeten Items. Slice `catalog` im Backend.
@@ -103,15 +122,16 @@ Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der
 
 ## Tests
 
-- `backend/src/test/java/ch/Elodin/RealmQuill/slices/item/usecase/ItemInteractorTest.java`: Bücher ohne Doppel, Anlegen übernimmt alle Felder, jede Seltenheit einmal.
+- `backend/src/test/java/ch/Elodin/RealmQuill/slices/item/usecase/ItemInteractorTest.java`: Bücher ohne Doppel, Anlegen übernimmt alle Felder, offizielle Quelle und negativer Preis abgelehnt, Zwillinge, jede Seltenheit einmal.
+- `ItemPriceInteractorTest`, `OfficialItemCatalogTest`, `ClasspathOfficialRulesSourceTest` (items.json passt zum Katalog).
 - `backend/database/migration-test/run-migration-test.sh`: ruft alle GET-Endpunkte auf.
-- Frontend: keine.
+- Frontend: `coins.test.mjs` im Sicherungsordner von Schritt 106 (`node --test`): Formatieren, Lesen, Fehler, Sortierung, Liste nachführen.
 
 ## Offene Punkte
 
 - Nach "Erstellen" lädt die Liste nicht neu.
 - Keine Namenssuche, kein Ändern, kein Löschen.
-- Typen und Seltenheiten sind freie Texte. Die Enums `EnumItemTypes` und `EnumRarity` im Backend verwendet kein Code. Eine neue Seltenheit aus dem Formular erweitert die Werteliste ohne Prüfung.
+- Typen und Seltenheiten sind freie Texte. `EnumItemTypes` verwendet kein Code; `EnumRarity` übersetzt nur die Schlüssel der offiziellen Items in die deutsche Bezeichnung. Eine neue Seltenheit aus dem Formular erweitert die Werteliste ohne Prüfung.
 - `getAllTypes` und `getAllRarities` laden den ganzen Katalog und lesen die Werte im Speicher.
 - Da der Katalog gemeinsam ist, sieht jeder Benutzer neue Items aller Benutzer. Ob das gewollt ist, ist unklar.
-- Die Spaltenüberschrift heisst "Bezeichunung" (Tippfehler) und die Sortieroptionen "Price Ascending"/"Price Descending" sind englisch.
+- Das Formular meldet Fehler mit `alert` (auch einen ungültigen Preis).

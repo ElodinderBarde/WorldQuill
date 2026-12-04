@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import EntityList from '@/core/ui/list/EntityList.jsx';
+import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import { useShopInventory } from '../../usecase/useShopInventory.js';
 import AddItemsModal from './AddItemsModal.jsx';
 import AddPresetItemsModal from './AddPresetItemsModal.jsx';
@@ -8,9 +9,9 @@ const EVEN_ROW_COLOR = 'var(--rq-surface-color)';
 const ODD_ROW_COLOR = 'color-mix(in srgb, var(--rq-surface-color) 50%, var(--rq-page-bg-color))';
 const SELECTED_OUTLINE = '2px solid var(--rq-accent-color)';
 
-const COLUMNS = [
+const shopItemColumns = (formatPrice) => [
     { key: 'name', label: 'Name', render: (shopItem) => shopItem.item?.name || 'Unbekannt' },
-    { key: 'price', label: 'Preis', render: (shopItem) => `${shopItem.item?.price ?? '?'}g` },
+    { key: 'priceCopper', label: 'Preis', render: (shopItem) => formatPrice(shopItem.item?.priceCopper) },
     { key: 'itemType', label: 'Typ', render: (shopItem) => shopItem.item?.itemType || '-' },
     { key: 'rarity', label: 'Seltenheit', render: (shopItem) => shopItem.item?.rarity || '-' },
     { key: 'quantity', label: 'Menge', render: (shopItem) => shopItem.quantity ?? '-' },
@@ -21,6 +22,7 @@ const MODAL = { NONE: null, ADD: 'add', PRESET: 'preset' };
 /** Stock of a shop on the shop detail page. */
 export default function ShopItemsPanel({ shopId }) {
     const inventory = useShopInventory(shopId);
+    const currency = useCurrency();
     const [openModal, setOpenModal] = useState(MODAL.NONE);
 
     const closeModal = () => {
@@ -40,7 +42,7 @@ export default function ShopItemsPanel({ shopId }) {
                 ) : (
                     <EntityList
                         rows={inventory.shopItems}
-                        columns={COLUMNS}
+                        columns={shopItemColumns(currency.format)}
                         getRowKey={(shopItem, index) => shopItem.shopItemId ?? index}
                         onSelect={(shopItem) => inventory.toggleSelection(shopItem.shopItemId)}
                         isSelected={(shopItem) => shopItem.shopItemId === inventory.selectedShopItemId}

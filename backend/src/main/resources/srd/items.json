@@ -6210,7 +6210,7 @@
    "priceCopper": 150000,
    "weightKg": 32.5,
    "header": "Schwere Rüstung (10 Minuten zum An- und 5 Minuten zum Ablegen)",
-   "details": "Rüstungsklasse (RK): 18; Stärke: Stä. 15; Heimlichkeit: Nachteil; Gewicht: 32,5 kg 1.500 GM",
+   "details": "Rüstungsklasse (RK): 18; Stärke: Stä. 15; Heimlichkeit: Nachteil; Gewicht: 32,5 kg; Kosten: 1.500 GM",
    "text": "",
    "page": 104
   },
@@ -6240,7 +6240,7 @@
    "priceCopper": 100,
    "weightKg": 0.5,
    "header": "",
-   "details": "Anzahl: 20; wahrung: Köcher; Gewicht: 0,5 kg; Kosten: 1 GM",
+   "details": "Anzahl: 20; Aufbewahrung: Köcher; Gewicht: 0,5 kg; Kosten: 1 GM",
    "text": "",
    "page": 109
   },
@@ -6255,7 +6255,7 @@
    "priceCopper": 100,
    "weightKg": 0.75,
    "header": "",
-   "details": "Anzahl: 20; wahrung: Behälter; Gewicht: 0,75 kg; Kosten: 1 GM",
+   "details": "Anzahl: 20; Aufbewahrung: Behälter; Gewicht: 0,75 kg; Kosten: 1 GM",
    "text": "",
    "page": 109
   },
@@ -6270,7 +6270,7 @@
    "priceCopper": 300,
    "weightKg": 1.0,
    "header": "",
-   "details": "Anzahl: 10; wahrung: Beutel; Gewicht: 1 kg; Kosten: 3 GM",
+   "details": "Anzahl: 10; Aufbewahrung: Beutel; Gewicht: 1 kg; Kosten: 3 GM",
    "text": "",
    "page": 109
   },
@@ -6285,7 +6285,7 @@
    "priceCopper": 4,
    "weightKg": 0.75,
    "header": "",
-   "details": "Anzahl: 20; wahrung: Beutel; Gewicht: 0,75 kg; Kosten: 4 KM",
+   "details": "Anzahl: 20; Aufbewahrung: Beutel; Gewicht: 0,75 kg; Kosten: 4 KM",
    "text": "",
    "page": 109
   },
@@ -6300,7 +6300,7 @@
    "priceCopper": 100,
    "weightKg": 0.5,
    "header": "",
-   "details": "Anzahl: 50; wahrung: Beutel; Gewicht: 0,5 kg; Kosten: 1 GM",
+   "details": "Anzahl: 50; Aufbewahrung: Beutel; Gewicht: 0,5 kg; Kosten: 1 GM",
    "text": "",
    "page": 109
   },
@@ -6750,7 +6750,7 @@
    "priceCopper": 4000000,
    "weightKg": null,
    "header": "",
-   "details": "Bewegungsrate: 12,8 km/h; Besatzung: 10; Passagiere: 20; Fracht: 1; RK: 13; TP: 300; Schadens-: − 40.000 GM",
+   "details": "Bewegungsrate: 12,8 km/h; Besatzung: 10; Passagiere: 20; Fracht (Tonnen): 1; RK: 13; TP: 300; Schadensschwellenwert: −; Kosten: 40.000 GM",
    "text": "",
    "page": 114
   },
@@ -6765,7 +6765,7 @@
    "priceCopper": 3000000,
    "weightKg": null,
    "header": "",
-   "details": "Bewegungsrate: 6,4 km/h; Besatzung: 80; Passagiere: −; Fracht: 150; RK: 15; TP: 500; Schadens-: 20 30.000 GM",
+   "details": "Bewegungsrate: 6,4 km/h; Besatzung: 80; Passagiere: −; Fracht (Tonnen): 150; RK: 15; TP: 500; Schadensschwellenwert: 20; Kosten: 30.000 GM",
    "text": "",
    "page": 114
   },
@@ -6780,7 +6780,7 @@
    "priceCopper": 300000,
    "weightKg": null,
    "header": "",
-   "details": "Bewegungsrate: 1,6 km/h; Besatzung: 1; Passagiere: 6; Fracht: 1/2; RK: 15; TP: 100; Schadens-: 10 3.000 GM",
+   "details": "Bewegungsrate: 1,6 km/h; Besatzung: 1; Passagiere: 6; Fracht (Tonnen): 1/2; RK: 15; TP: 100; Schadensschwellenwert: 10; Kosten: 3.000 GM",
    "text": "",
    "page": 114
   },
@@ -6795,7 +6795,7 @@
    "priceCopper": 1000000,
    "weightKg": null,
    "header": "",
-   "details": "Bewegungsrate: 4,8 km/h; Besatzung: 40; Passagiere: 150; Fracht: 10; RK: 15; TP: 300; Schadens-: 15 10.000 GM",
+   "details": "Bewegungsrate: 4,8 km/h; Besatzung: 40; Passagiere: 150; Fracht (Tonnen): 10; RK: 15; TP: 300; Schadensschwellenwert: 15; Kosten: 10.000 GM",
    "text": "",
    "page": 114
   },
@@ -6810,7 +6810,7 @@
    "priceCopper": 5000,
    "weightKg": null,
    "header": "",
-   "details": "Bewegungsrate: 2,4 km/h; Besatzung: 1; Passagiere: 3; Fracht: −; RK: 11; TP: 50; Schadens-: −; Kosten: 50 GM",
+   "details": "Bewegungsrate: 2,4 km/h; Besatzung: 1; Passagiere: 3; Fracht (Tonnen): −; RK: 11; TP: 50; Schadensschwellenwert: −; Kosten: 50 GM",
    "text": "",
    "page": 114
   },
@@ -6825,7 +6825,7 @@
    "priceCopper": 1000000,
    "weightKg": null,
    "header": "",
-   "details": "Bewegungsrate: 3,2 km/h; Besatzung: 20; Passagiere: 20; Fracht: 100; RK: 15; TP: 300; Schadens-: 15 10.000 GM",
+   "details": "Bewegungsrate: 3,2 km/h; Besatzung: 20; Passagiere: 20; Fracht (Tonnen): 100; RK: 15; TP: 300; Schadensschwellenwert: 15; Kosten: 10.000 GM",
    "text": "",
    "page": 114
   },
@@ -6840,7 +6840,7 @@
    "priceCopper": 2500000,
    "weightKg": null,
    "header": "",
-   "details": "Bewegungsrate: 4 km/h; Besatzung: 60; Passagiere: 60; Fracht: 200; RK: 15; TP: 500; Schadens-: 20 25.000 GM",
+   "details": "Bewegungsrate: 4 km/h; Besatzung: 60; Passagiere: 60; Fracht (Tonnen): 200; RK: 15; TP: 500; Schadensschwellenwert: 20; Kosten: 25.000 GM",
    "text": "",
    "page": 114
   },

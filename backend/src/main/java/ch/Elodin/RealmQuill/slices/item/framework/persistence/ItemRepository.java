@@ -10,4 +10,7 @@ public interface ItemRepository extends JpaRepository<Item, Integer> {
     @Query("SELECT DISTINCT i.sourceBook FROM Item i WHERE i.sourceBook IS NOT NULL")
     List<String> findDistinctSourceBooks();
 
+    List<Item> findBySrdKeyIsNotNull();
+
+    List<Item> findByOfficialRefIdIsNotNull();
 }

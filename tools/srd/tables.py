@@ -5,6 +5,8 @@ from common import load, join_text
 TITLE = ("GillSans-SemiBold", 10.5)
 HEADER_SIZES = (9.2, 9.5)
 COLUMN_TOLERANCE = 8
+# A header of two lines ("Schadens-" / "schwellenwert"): the second line starts a few points beside the first.
+HEADER_STACK = 12
 
 
 def find_tables(name, pages):
@@ -21,7 +23,7 @@ def read_table(lines, index, page):
     while index < len(lines) and lines[index]["f"].startswith("GillSans-SemiBold") and lines[index]["s"] in HEADER_SIZES:
         header.append((lines[index]["x"], lines[index]["t"]))
         index += 1
-    header.sort()
+    header = sorted(stacked_headers_joined(header))
     columns = [x for x, _ in header]
     rows, group = [], None
     current = None
@@ -32,7 +34,7 @@ def read_table(lines, index, page):
                 index += 1  # repeated header of a second column block
                 continue
             break
-        column = max([i for i, x in enumerate(columns) if x - COLUMN_TOLERANCE <= line["x"]], default=0)
+        column = column_of(columns, line["x"], current["cells"] if current else {})
         if line["f"] == "GillSans-Italic" and column == 0:
             group = line["t"].strip()
             current = None
@@ -50,6 +52,29 @@ def read_table(lines, index, page):
     return {"page": page, "columns": names,
             "rows": [{"group": r["group"], "page": r["page"],
                       "values": [r["cells"].get(i, "") for i in range(len(names))]} for r in rows]}
+
+
+def column_of(columns, x, cells):
+    """The last column whose header starts left of x. A right-aligned value (cost "10.000 GM") may start left of its
+    header, in the area of the previous column. It belongs to the next column if the found cell of the row is already
+    filled, the next cell is empty and the next header is nearer. A centered "−" in an empty cell stays."""
+    found = max([i for i, start in enumerate(columns) if start - COLUMN_TOLERANCE <= x], default=0)
+    following = found + 1
+    if (found in cells and following < len(columns) and following not in cells
+            and columns[following] - x < x - columns[found]):
+        return following
+    return found
+
+
+def stacked_headers_joined(header):
+    """Header lines in reading order; the second line of a two-line header joins the first (leftmost x)."""
+    joined = []
+    for x, text in header:
+        if joined and abs(joined[-1][0] - x) <= HEADER_STACK:
+            joined[-1] = (min(joined[-1][0], x), join_text([joined[-1][1], text]))
+        else:
+            joined.append((x, text))
+    return joined
 
 
 COIN_EN = {"CP": 1, "SP": 10, "EP": 50, "GP": 100, "PP": 1000}

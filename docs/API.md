@@ -135,6 +135,9 @@ Monsterlisten: Ein offizielles Monster verschwindet, wenn der Benutzer ein Buchm
 (`official_ref_id`). Ohne Freigabe für das Buch sieht er das offizielle Monster. `MonsterDTO` hat neu `nameEn`
 und `officialRefId` (nur lesen).
 
+Items: Das Backend schreibt beim Start die 473 Items aus `resources/srd/items.json` in den Katalog (Quelle wie oben,
+Seltenheit als deutsche Bezeichnung). Zwillinge wie bei den Monstern. `POST /api/items` mit dieser Quelle: 400.
+
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/own-source-books` | `{ books: [{ id, name, sizeBytes, createdAt, available }], usedBytes, quotaBytes, maxFileBytes }`; `available` false: Datei fehlt (Buch aus einer Sicherung) |
@@ -405,6 +408,13 @@ Unveraendert: `POST /api/items`, `GET /api/items/resources`, `/rarities`, `/type
 
 Katalog pro Benutzer (V47): `GET /api/items` liefert die sichtbaren Items ohne die ausgeblendeten (Auswahlen in Inventar und Shop). `GET /api/items?withHidden=true` (Itemboard) liefert alle sichtbaren Items, je mit `hidden`. `PUT /api/items/{id}/hidden` mit `{ hidden: true|false }` blendet ein Item für den Benutzer aus oder ein (Antwort: ItemDTO; Buch ohne Freigabe: 404).
 
+Preise (V49), alle Beträge in Kupfer (1 GM = 100 KM). `ItemDTO.price` entfällt. Neu: `priceCopper` (Preis für den Benutzer: eigener Preis, sonst Katalogpreis; null = kein Preis), `catalogPriceCopper`, `ownPrice` (true = eigener Preis), `nameEn`, `weightKg`, `details`, `officialRefId` (nur lesen). Bei `POST /api/items` ist `priceCopper` der Katalogpreis (negativ: 400). `ShopItemDTO.item` zeigt dieselben Preise.
+
+| Endpunkt | Zweck |
+|---|---|
+| `PUT /api/items/{id}/price` | Body `{ priceCopper }` (≥ 0): eigener Preis des Benutzers. Antwort: ItemDTO ohne `hidden`. Negativ oder fehlt: 400; Buch ohne Freigabe: 404 |
+| `DELETE /api/items/{id}/price` | Eigener Preis weg, der Katalogpreis gilt wieder. Antwort: ItemDTO |
+
 ### monster
 
 | Alt | Neu | FE |
@@ -492,6 +502,8 @@ Unveraendert: `GET/POST /api/shops`, `GET/DELETE /api/shops/{id}`, `GET /api/sho
 Unveraendert: `GET /api/locations` (FE), `GET /api/locations/cities` (FE), `/api/campaigns` (alle).
 
 `PUT /api/campaigns/{id}/time-of-day`: Body `{ timeOfDay }` (MORNING, NOON, EVENING, NIGHT). Antwort: Kampagne mit `timeOfDay`. `GET /api/campaigns` liefert `timeOfDay` mit.
+
+`PUT /api/campaigns/{id}/currency-mode`: Body `{ currencyMode }` (COINS: „2 GM 5 SM“, GOLD_ONLY: „2,5 GM“). Antwort: Kampagne mit `currencyMode`. Die gespeicherten Preise bleiben in Kupfer.
 
 ## Pruefung
 

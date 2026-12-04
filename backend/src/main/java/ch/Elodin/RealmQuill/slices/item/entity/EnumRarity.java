@@ -8,7 +8,10 @@ public enum EnumRarity {
     UNCOMMON("uncommon", "Ungewöhnlich"),
     RARE("rare", "Selten"),
     VERY_RARE("very_rare", "Sehr selten"),
-    LEGENDARY("legendary", "Legendär");
+    LEGENDARY("legendary", "Legendär"),
+    // Official rules: the rarity depends on the variant (potion of giant strength, spell scroll ...).
+    VARIES("varies", "Variiert"),
+    ARTIFACT("artifact", "Artefakt");
 
     private final String key;
     private final String label;

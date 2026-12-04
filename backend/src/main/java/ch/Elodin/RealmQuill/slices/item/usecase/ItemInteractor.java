@@ -1,6 +1,8 @@
 package ch.Elodin.RealmQuill.slices.item.usecase;
 
+import ch.Elodin.RealmQuill.core.entity.OfficialRules;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+import ch.Elodin.RealmQuill.core.usecase.official.OfficialTwinFilter;
 import ch.Elodin.RealmQuill.slices.catalog.entity.CatalogKind;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.HiddenCatalogInteractor;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.model.CatalogListing;
@@ -18,6 +20,7 @@ public class ItemInteractor {
     private final ItemGateway itemGateway;
     private final SourceAccessInteractor sourceAccess;
     private final HiddenCatalogInteractor hiddenCatalog;
+    private final OfficialTwinFilter twins = new OfficialTwinFilter();
 
     public ItemInteractor(ItemGateway itemGateway, SourceAccessInteractor sourceAccess,
                           HiddenCatalogInteractor hiddenCatalog) {
@@ -46,18 +49,31 @@ public class ItemInteractor {
 
     /** Hides the item for the current user or shows it again. */
     public Item setHidden(int id, boolean hidden) {
-        final Item item = itemGateway.getById(id);
-        if (!sourceAccess.mayRead(item.getSourceBook())) {
-            throw new NotFoundException("Item", id);
-        }
+        final Item item = getReadable(id);
         hiddenCatalog.setHidden(CatalogKind.ITEM, id, hidden);
         return item;
     }
 
+    /** The item, if the current user may see its source book; an item of a closed book does not exist for him. */
+    public Item getReadable(int id) {
+        final Item item = itemGateway.getById(id);
+        if (!sourceAccess.mayRead(item.getSourceBook())) {
+            throw new NotFoundException("Item", id);
+        }
+        return item;
+    }
+
+    /** New catalog item; priceCopper of the request is the catalog price. */
     public Item create(ItemDTO request) {
+        if (OfficialRules.isOfficial(request.getSourceBook())) {
+            throw new IllegalArgumentException("Die Quelle " + OfficialRules.SOURCE_NAME + " ist für offizielle Einträge reserviert");
+        }
+        if (request.getPriceCopper() != null && request.getPriceCopper() < 0) {
+            throw new IllegalArgumentException("Der Preis darf nicht negativ sein.");
+        }
         final Item item = new Item();
         item.setItemName(request.getName());
-        item.setPrice(request.getPrice());
+        item.setPriceCopper(request.getPriceCopper());
         item.setItemType(request.getItemType());
         item.setRarity(request.getRarity());
         item.setSourceBook(request.getSourceBook());
@@ -79,7 +95,10 @@ public class ItemInteractor {
         return visible().stream().map(Item::getItemType).distinct().toList();
     }
 
+    // Items of a source book the user may not see do not exist for him, and an official item disappears behind its
+    // visible book twin.
     private List<Item> visible() {
-        return sourceAccess.visible(itemGateway.findAll(), Item::getSourceBook);
+        return twins.withoutTwins(sourceAccess.visible(itemGateway.findAll(), Item::getSourceBook), Item::getId,
+                sourceAccess.visible(itemGateway.findLinkedToOfficial(), Item::getSourceBook), Item::getOfficialRefId);
     }
 }

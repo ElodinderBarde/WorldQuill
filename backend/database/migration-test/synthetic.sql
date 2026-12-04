@@ -62,6 +62,8 @@ INSERT INTO reputation (id, amount, fk_clan_id, location_id, faction) VALUES (1,
 INSERT INTO shop_relations (shop_relations_ID, shop_ID) VALUES (1, 999);
 INSERT INTO shop_relations (shop_relations_ID, shop_ID) VALUES (2, 1);
 INSERT INTO items (id, item_name, price) VALUES (1, 'Testschwert', 10);
+-- V49: price 0 means "no price" and becomes NULL.
+INSERT INTO items (id, item_name, price) VALUES (2, 'Testseil', 0);
 INSERT INTO shop_items (shop_ID, itemID, quantity) VALUES (1, 1, 3);
 INSERT INTO npc_stats (npc_id, strength, dexterity, constitution, intelligence, wisdom, charisma) VALUES (1, 12, 11, 10, 9, 8, 13);
 
