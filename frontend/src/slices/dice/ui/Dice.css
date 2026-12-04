@@ -1,0 +1,124 @@
+.dice-menu {
+    position: relative;
+}
+
+.dice-button {
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0.4rem 0.6rem;
+}
+
+.dice-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.25rem);
+    z-index: 1500;
+    width: 24rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    box-shadow: var(--rq-shadow);
+}
+
+/* The panel stays mounted when closed (WebGL context); display: flex above would override the attribute. */
+.dice-panel[hidden] {
+    display: none;
+}
+
+.dice-tray {
+    position: relative;
+    height: 13rem;
+    border-radius: var(--rq-radius);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--rq-surface-color) 80%, #000);
+}
+
+.dice-tray canvas {
+    display: block;
+}
+
+.dice-tray-note {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    text-align: center;
+    font-size: var(--rq-hint-size);
+}
+
+.dice-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.dice-notation {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.dice-notation input {
+    flex: 1;
+    min-width: 0;
+}
+
+.dice-message {
+    margin: 0;
+    color: var(--rq-danger-color, #c0392b);
+    font-size: var(--rq-hint-size);
+}
+
+.dice-result {
+    margin: 0;
+    min-height: 1.6rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.dice-result strong {
+    font-size: 1.5rem;
+}
+
+.dice-gamelog {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--rq-hint-size);
+}
+
+.dice-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 9rem;
+    overflow-y: auto;
+}
+
+.dice-history button {
+    width: 100%;
+    text-align: left;
+    font-size: var(--rq-hint-size);
+    background: transparent;
+    border: none;
+    padding: 0.15rem 0.3rem;
+}
+
+/* Narrow screen (same width as the navbar media query): the panel uses the width of the screen. */
+@media (max-width: 700px) {
+    .dice-panel {
+        position: fixed;
+        top: 3.5rem;
+        left: 0.5rem;
+        right: 0.5rem;
+        width: auto;
+    }
+}

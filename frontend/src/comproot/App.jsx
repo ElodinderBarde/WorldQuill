@@ -11,6 +11,7 @@ import WorldsProvider from '@/slices/world/ui/WorldsProvider.jsx';
 import NewWorldNavButton from '@/slices/world/ui/NewWorldNavButton.jsx';
 import SupportNavButton from '@/slices/support/ui/SupportNavButton.jsx';
 import TimeOfDaySwitch from '@/slices/world/ui/TimeOfDaySwitch.jsx';
+import DiceNavButton from '@/slices/dice/ui/DiceNavButton.jsx';
 import PanelTabsMenu from '@/core/ui/layout/PanelTabsMenu.jsx';
 import TourDialog from '@/core/ui/tutorial/TourDialog.jsx';
 import UnsavedChangesGuard from '@/core/ui/unsaved/UnsavedChangesGuard.jsx';
@@ -64,7 +65,7 @@ function AppShell() {
         <WorldsProvider tourStops={tourStops}>
             <Navbar
                 links={links}
-                actions={<><PanelTabsMenu /><SupportNavButton /><NewWorldNavButton /><TimeOfDaySwitch /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
+                actions={<><PanelTabsMenu /><SupportNavButton /><NewWorldNavButton /><TimeOfDaySwitch /><DiceNavButton /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
             />
             {pageDraftAllowed && <PageDraftBar />}
             <div className="app-page">

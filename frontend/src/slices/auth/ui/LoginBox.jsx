@@ -31,6 +31,8 @@ export default function LoginBox({ onClose }) {
                 </div>
                 <button type="submit" disabled={form.loading}>{form.loading ? 'Logging in...' : 'Login'}</button>
             </form>
+            {/* Until the server can send e-mails, only the administrator can set a new password. */}
+            <p className="hint">Passwort vergessen? Zurücksetzen per E-Mail ist zurzeit nicht möglich. Wende dich an den Administrator.</p>
         </Modal>
     );
 }

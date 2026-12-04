@@ -32,7 +32,7 @@ export default function MonsterDetail({ monster, onOpenPdf, hiding }) {
             {monster && <HiddenToggle entry={monster} hiding={hiding} />}
             <p className="board-detail-text">{monster?.description ? monster.description : <em>Keine Beschreibung vorhanden.</em>}</p>
             <ImageGallery subject={IMAGE_SUBJECT.MONSTER} subjectId={monster?.id ?? null} title="Bilder"
-                emptyText="Keine Bilder. Eigene Bilder ergänzen das PDF." />
+                emptyText="Keine Bilder. Eigene Bilder erscheinen hier zusätzlich zu den Quellenseiten." />
         </DetailPanel>
     );
 }
