@@ -86,8 +86,8 @@ export default function NpcDetailPage() {
                     {npc && <NpcFamilyTree npcId={npcId} npc={npc} />}
                 </GridItem>
 
-                <GridItem title="Tagesablauf" x="0" y="12" w="6" h="3" contentStyle={{ overflow: 'auto' }}>
-                    {npc && <NpcDayRoutine npc={npc} locations={lists.locations ?? []} />}
+                <GridItem title="Tagesablauf" x="0" y="12" w="6" h="4" contentStyle={{ overflow: 'auto' }}>
+                    {npc && <NpcDayRoutine npc={npc} locations={lists.locations ?? []} shops={lists.shops ?? []} />}
                 </GridItem>
 
                 <GridItem title="Notizen" x="9" y="5" w="3" h="6" contentStyle={CENTERED}>

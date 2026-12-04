@@ -43,8 +43,11 @@ public class MapMarker implements NoteOwner, MapScoped {
     @ManyToOne
     @JoinColumn(name = "linked_location_id")
     private Location linkedLocation;
-    /** Layer of the map that shows or hides it with others; null: no layer. */
-    @ManyToOne
+    /**
+     * Layer of the map that shows or hides it with others; null: no layer. LAZY: Npc loads its home marker with all
+     * eager references in one join, and MySQL allows at most 61 tables per join; the DTO only needs the id.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "layer_id")
     private MapLayer layer;
     @Column(name = "pos_x", nullable = false)

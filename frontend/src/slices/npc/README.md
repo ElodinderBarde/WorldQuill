@@ -120,7 +120,7 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
   - Rolle im Shop: "keine Rolle", "Mitarbeiter" oder "Kunde", danach die Position.
   - Ein Link "Zum Shop ..." öffnet `/shops/{shopId}`.
 - Wohnort (unter Ort und Arbeitsplatz): "Wohnort ändern" öffnet Ort und Marker. Die Marker-Liste zeigt die Marker der Karte des gewählten Orts. Ein neuer Ort setzt den Marker zurück. "— ohne Wohnort —" entfernt beides.
-- Tagesablauf (unten links): je Tageszeit ein Ort (Auswahl, speichert sofort) und eine Position (Freitext bis 100 Zeichen, speichert beim Verlassen des Felds oder mit Enter). Kein Ort und keine Position löscht den Eintrag. Die aktuelle Tageszeit der Welt des NPCs ist mit "(jetzt)" markiert.
+- Tagesablauf (unten links): je Tageszeit ein Ort, "Wo genau" und eine Position. Der Ort filtert die Auswahl "Wo genau": die Shops des Ortes und die Markierungen seiner Karte (zum Beispiel Kirche oder Zuhause). Ohne Ort zeigt sie alle Shops der Welt. Ein Shop oder eine Markierung setzt den Ort selbst. Eine Markierung, die einen Shop zeigt, erscheint nur als Shop. Auswahlen speichern sofort, die Position (Freitext bis 100 Zeichen) beim Verlassen des Felds oder mit Enter. Alles leer löscht den Eintrag. Ein gelöschter Shop oder eine gelöschte Markierung lässt den Ort stehen. Die aktuelle Tageszeit der Welt des NPCs ist mit "(jetzt)" markiert.
 - Kampfwerte (Mitte): Klasse, Subklasse, Stufe, Rüstungsklasse als Einzelwerte. Die Schaltfläche "Attributwerte ändern" öffnet ein Formular für die sechs Werte (1 bis 30, mit Prüfung).
 - Optik (Mitte rechts): Kleidungsqualität, Oberteil, Beinkleid, Schmuck, Haarstil, Haarfarbe, Bartstil (nur bei männlichen NPCs).
 - Stammbaum (über den Notizen): Verwandte aus `GET /api/family-trees/{npcId}` mit Alter. Das Diagramm kommt aus dem Slice `generator` (`FamilyTreeDiagram`). Ein Klick auf einen Verwandten öffnet dessen NPC-Seite. Ohne Verwandte erscheint ein Hinweis auf den Generator.
@@ -144,7 +144,8 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
 | `ui/detail/NpcBasicsForm.jsx` | UI | Alter, Symbol, Clan, Clan-Position |
 | `ui/detail/NpcPlaceForm.jsx` | UI | Aufenthaltsort und Arbeitsplatz |
 | `ui/detail/NpcHomeForm.jsx` | UI | Wohnort mit optionalem Marker der Wohnort-Karte |
-| `ui/detail/NpcDayRoutine.jsx`, `usecase/useNpcDayRoutine.js` | UI, Use Case | Tagesablauf (Ort und Position je Tageszeit) |
+| `ui/detail/NpcDayRoutine.jsx`, `usecase/useNpcDayRoutine.js`, `adapter/npcDayRoutineView.js` | UI, Use Case, Adapter | Tagesablauf (Ort, Shop oder Markierung, Position je Tageszeit; Auswahl "Wo genau") |
+| `usecase/usePlaceMarkers.js` | Use Case | Markierungen der Karte eines Ortes (Tagesablauf, Wohnort) |
 | `ui/detail/NpcStatsEditor.jsx` | UI | Kampfwerte und Attributwerte |
 | `ui/detail/NpcStatsGrid.jsx` | UI | Anzeige der Attributwerte mit Modifikator (auch von `players` verwendet) |
 | `ui/detail/NpcPicture.jsx` | UI | Bild mit Zoom (`core/ui/image/ImageWithZoom`) |

@@ -58,6 +58,7 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 40 | Info-Seite: `info_feedback.page` (Seiten-Tag, NULL = allgemein) und `info_feedback.seen`; `info_feedback_vote` (PK Eintrag und Benutzer) und `info_feedback_comment`, alle FK ON DELETE CASCADE |
 | 41 | Kartenebenen: `map_layer` (pro Benutzer, Name eindeutig, ON DELETE CASCADE mit dem Benutzer); `map_marker.layer_id` und `map_zone.layer_id` (ON DELETE SET NULL) |
 | 42 | Support-Nachrichten: `support_message` (ohne owner_id; `user_id` = Unterhaltung, ON DELETE CASCADE; `author_id` ON DELETE SET NULL; `from_admin`, `text` bis 2000, `created_at`, `read_at`); siehe frontend/src/slices/support/README.md |
+| 43 | Tagesablauf: `npc_day_location.shop_id` (FK `shop`) und `marker_id` (FK `map_marker`), je ON DELETE SET NULL; höchstens eines von beiden, geprüft im Use Case (MySQL verbietet CHECK auf Spalten mit ON DELETE SET NULL) |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 

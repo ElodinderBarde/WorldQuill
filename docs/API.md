@@ -68,8 +68,8 @@ Jeder Aufruf antwortet mit dem geaenderten NPC (`NpcReadDTO`). `NpcReadDTO` enth
 | `PUT /api/npcs/{id}/place` | Body `{ locationId, shopId, employeeRoleId, customerRoleId }`. locationId: Aufenthaltsort. Shop mit Rolle als Mitarbeiter oder Kunde (beide Rollen: 400); alles null: kein Arbeitsplatz. Eine Shop-Beziehung, die mehrere NPCs teilen (alte Daten), bleibt fuer die anderen bestehen |
 | `PUT /api/npcs/{id}/workplace` | Body `{ shopId, employeeRoleId, customerRoleId }`. Nur der Arbeitsplatz (Shop-Seite); der Aufenthaltsort bleibt. Shop und genau eine Rolle gehören zusammen (sonst 400); alles null: der NPC verlässt den Shop. Antwort: NpcReadDTO |
 | `PUT /api/npcs/{id}/home` | Body `{ locationId, markerId }`. Wohnort, getrennt vom Aufenthaltsort. Der Marker muss auf der Karte des Wohnorts liegen (sonst 400); Marker ohne Wohnort: 400; beides null entfernt den Wohnort. Antwort: NpcReadDTO mit `homeLocationId`, `homeLocationName`, `homeMarkerId`, `homeMarkerLabel` |
-| `GET /api/npcs/{id}/day-routine` | Tagesablauf: vier Einträge `{ timeOfDay, locationId, locationName, position }` in der Reihenfolge MORNING, NOON, EVENING, NIGHT; ohne Eintrag sind die Felder null |
-| `PUT /api/npcs/{id}/day-routine/{timeOfDay}` | Body `{ locationId, position }`. Position höchstens 100 Zeichen; Ort einer anderen Welt: 400; beides leer: Eintrag gelöscht |
+| `GET /api/npcs/{id}/day-routine` | Tagesablauf: vier Einträge `{ timeOfDay, locationId, locationName, shopId, shopName, markerId, markerLabel, position }` in der Reihenfolge MORNING, NOON, EVENING, NIGHT; ohne Eintrag sind die Felder null |
+| `PUT /api/npcs/{id}/day-routine/{timeOfDay}` | Body `{ locationId, shopId, markerId, position }`. Ziel ist ein Shop oder eine Markierung einer Ortskarte (beide: 400); der Ort folgt aus dem Ziel, ein anderer Ort: 400. Position höchstens 100 Zeichen; Ort oder Shop einer anderen Welt: 400; alles leer: Eintrag gelöscht |
 
 ## World-Ansicht und Notizsuche (neu)
 

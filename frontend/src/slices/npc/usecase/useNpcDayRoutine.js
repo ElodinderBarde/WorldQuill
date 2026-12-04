@@ -10,10 +10,11 @@ export function useNpcDayRoutine(npcId) {
     const { data, reload } = useResource(load, NO_ROUTINE);
     const [message, setMessage] = useState('');
 
-    const save = async (timeOfDay, locationId, position) => {
+    /** place: { locationId, shopId, markerId, position }; the backend derives the place of a shop or marker. */
+    const save = async (timeOfDay, place) => {
         setMessage('');
         try {
-            await setNpcDayLocation(npcId, timeOfDay, { locationId, position });
+            await setNpcDayLocation(npcId, timeOfDay, place);
             await reload();
         } catch (err) {
             setMessage(err?.message ?? 'Fehler beim Speichern');

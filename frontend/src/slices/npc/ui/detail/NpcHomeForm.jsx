@@ -1,31 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toLocationDisplayName } from '@/slices/world/adapter/locationConverter.js';
-import { getMapMarkers } from '@/slices/world/framework/api/mapMarkerGateway.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import { markerLabel } from '../../adapter/npcDayRoutineView.js';
+import { usePlaceMarkers } from '../../usecase/usePlaceMarkers.js';
 
 const toId = (value) => (value === '' ? null : Number(value));
-const NO_MARKERS = [];
-const markerLabel = (marker) => marker.label || marker.npcName || marker.shopName || `Marker ${marker.id}`;
-
-/** Markers on the map of one place; none without a place. */
-function useMarkersOf(locationId) {
-    const [markers, setMarkers] = useState(NO_MARKERS);
-    useEffect(() => {
-        if (locationId == null) return undefined;
-        let active = true;
-        getMapMarkers({ kind: 'place', id: locationId })
-            .then((loaded) => { if (active) setMarkers(loaded ?? NO_MARKERS); })
-            .catch(() => { if (active) setMarkers(NO_MARKERS); });
-        return () => { active = false; };
-    }, [locationId]);
-    return locationId == null ? NO_MARKERS : markers;
-}
 
 /** Home of the NPC (where it lives) and optionally its marker on the map of the home. */
 export default function NpcHomeForm({ editor, lists }) {
     const { npc, status } = editor;
     const [draft, setDraft] = useState(null);
-    const markers = useMarkersOf(draft?.locationId ?? null);
+    const markers = usePlaceMarkers(draft?.locationId ?? null);
     if (!npc) return null;
 
     if (!draft) {

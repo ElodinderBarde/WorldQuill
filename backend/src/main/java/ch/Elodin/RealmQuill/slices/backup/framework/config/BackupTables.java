@@ -66,7 +66,8 @@ final class BackupTables {
                                 NOTE_ID, NOTE),
                 BackupTable.owned("npc_stats", "id", OWNER).refs("npc_id", "npc"),
                 BackupTable.owned("npc_family_relation", "id", OWNER).refs("source_npc_id", "npc", "related_npc_id", "npc"),
-                BackupTable.owned("npc_day_location", "id", OWNER).refs("npc_id", "npc", "location_id", "location"),
+                BackupTable.owned("npc_day_location", "id", OWNER)
+                        .refs("npc_id", "npc", "location_id", "location", "shop_id", "shop", "marker_id", "map_marker"),
                 BackupTable.owned("faction_member", "id", OWNER).refs("faction_id", "faction", "npc_id", "npc"),
                 BackupTable.owned("quest", "quest_ID", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "previous_quest_id", "quest", "questlocation", "location", NOTE_ID, NOTE),

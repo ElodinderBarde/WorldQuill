@@ -1,6 +1,8 @@
 package ch.Elodin.RealmQuill.slices.npc.entity;
 
+import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -35,6 +37,16 @@ public class NpcDayLocation {
     @ManyToOne
     @JoinColumn(name = "location_id")
     private Location location;
+
+    // Target inside the place: a shop or a marker of the place map, at most one of both.
+    // LAZY: both have many eager references; joined with the NPC they would pass the MySQL limit of 61 tables per join.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shop_id")
+    private Shop shop;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "marker_id")
+    private MapMarker marker;
 
     @Column(name = "position", length = 100)
     private String position;

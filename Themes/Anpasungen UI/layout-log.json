@@ -1,0 +1,27 @@
+{
+  "page": "/log",
+  "columns": 12,
+  "cellHeight": 100,
+  "viewportWidth": 2560,
+  "createdAt": "2026-12-04T08:35:44.479Z",
+  "items": [
+    {
+      "index": 0,
+      "id": "gameLogEntries",
+      "label": "Spiel-Log",
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 8
+    },
+    {
+      "index": 1,
+      "id": "gameLogStatistics",
+      "label": "Statistik",
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 8
+    }
+  ]
+}
