@@ -45,9 +45,9 @@ function TourPanel({ onClose }) {
 }
 
 const SETTINGS_PANELS = [
-    { id: 'backup', label: 'Sicherung', Panel: BackupPanel },
+    { id: 'backup', label: 'Sicherung', Panel: BackupPanel }
     { id: 'sourceBooks', label: 'Quellbücher', Panel: OwnSourceBooksPanel },
-    { id: 'apps', label: 'Android-Apps', Panel: AppDownloadsPanel },
+    { id: 'apps', label: 'Android-Apps(BETA)', Panel: AppDownloadsPanel },
     { id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel },
 ];
 
