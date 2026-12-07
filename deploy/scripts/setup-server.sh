@@ -125,26 +125,56 @@ import_database() {
     log "Export archiviert: $archive"
 }
 
+# Template with one instance per slot (worldquill-backend@8081, @8083); deploy.sh switches between them.
 install_backend_service() {
-    log "systemd-Service $WQ_SERVICE einrichten"
-    sed "s|__USER__|$USER|" "$WQ_DEPLOY_DIR/systemd/$WQ_SERVICE.service" \
-        | sudo tee "/etc/systemd/system/$WQ_SERVICE.service" >/dev/null
+    local unit="$WQ_SERVICE_TEMPLATE.service"
+    log "systemd-Template $unit einrichten"
+    sed "s|__USER__|$USER|" "$WQ_DEPLOY_DIR/systemd/$unit" | sudo tee "$WQ_SYSTEMD_DIR/$unit" >/dev/null
     sudo systemctl daemon-reload
-    sudo systemctl enable "$WQ_SERVICE" >/dev/null
 }
 
-# deploy.sh restarts the backend without a password prompt; only this one command is allowed.
-allow_service_restart() {
+# Runs after the switch to the first slot: nginx already sends every request there.
+retire_legacy_service() {
+    legacy_service_installed || return 0
+    log "Bisherigen Service $WQ_LEGACY_SERVICE durch die Slots ersetzen"
+    sudo systemctl disable --now "$WQ_LEGACY_SERVICE"
+    sudo rm -f "$WQ_SYSTEMD_DIR/$WQ_LEGACY_SERVICE.service"
+    sudo systemctl daemon-reload
+    rm -f "$WQ_LEGACY_JAR"
+}
+
+# deploy.sh and restart-backend.sh start, stop, enable and disable the slots without a password prompt;
+# only these commands for these two units are allowed.
+allow_slot_control() {
     local file=/etc/sudoers.d/worldquill
     local draft
-    log "Neustart des Backends ohne Passwort erlauben ($file)"
+    local port
+    local action
+    log "Steuerung der Backend-Slots ohne Passwort erlauben ($file)"
     draft="$(mktemp)"
-    printf '%s ALL=(root) NOPASSWD: /usr/bin/systemctl restart %s\n' "$USER" "$WQ_SERVICE" > "$draft"
+    for port in "${WQ_BACKEND_PORTS[@]}"; do
+        for action in start stop enable disable; do
+            printf '%s ALL=(root) NOPASSWD: /usr/bin/systemctl %s %s\n' "$USER" "$action" "$(backend_unit "$port")"
+        done
+    done > "$draft"
     if command -v visudo >/dev/null; then
         sudo visudo -cf "$draft" >/dev/null || fail "Die sudoers-Regel ist ungueltig."
     fi
     sudo install -m 440 -o root -g root "$draft" "$file"
     rm -f "$draft"
+}
+
+# Same switch as deploy.sh. At the first run after the old setup the single service still serves on its port:
+# the first slot starts beside it, and the single service stops only after nginx has switched.
+deploy_backend() {
+    local active
+    local target
+    active="$(active_backend_port)"
+    target="$(free_backend_port "$active")"
+    prepare_backend_slot "$target"
+    build_backend "$target"
+    switch_backend "$target" "$active"
+    retire_legacy_service
 }
 
 # The old update job never worked and is replaced by deploy.sh.
@@ -167,7 +197,7 @@ print_summary() {
 
   Im LAN:        http://$address
   Von aussen:    https://$WQ_PUBLIC_DOMAIN (Cloudflare Tunnel, keine Port-Weiterleitung noetig)
-  Backend-Log:   journalctl -u $WQ_SERVICE -f
+  Backend-Log:   journalctl -u '$WQ_SERVICE_TEMPLATE*' -f
   Tunnel-Log:    docker logs -f $WQ_TUNNEL_CONTAINER
   Aktualisieren: bash $WQ_DEPLOY_DIR/scripts/deploy.sh
 
@@ -184,13 +214,13 @@ main() {
     create_backend_env
     start_database
     import_database "${1:-}"
-    build_backend
     install_backend_service
-    restart_backend
     build_frontend
+    deploy_backend
+    publish_frontend
     reload_web_server
     start_tunnel
-    allow_service_restart
+    allow_slot_control
     update_crontab
     print_summary
 }

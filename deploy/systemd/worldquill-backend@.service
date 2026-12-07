@@ -1,0 +1,22 @@
+# Installed by deploy/scripts/setup-server.sh to /etc/systemd/system (__USER__ = user of the setup).
+# One instance per slot, the instance name is the port: worldquill-backend@8081, worldquill-backend@8083.
+# During an update both slots run for a short time; nginx sends the requests to one of them (deploy/scripts/deploy.sh).
+[Unit]
+Description=WorldQuill Backend (Spring Boot), slot %i
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=/opt/worldquill
+EnvironmentFile=/etc/worldquill/backend.env
+# A command line argument beats SERVER_PORT from backend.env (an EnvironmentFile would beat Environment=).
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/worldquill/backend-%i.jar --server.port=%i
+# 143 = stopped by SIGTERM (systemctl stop), not an error.
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

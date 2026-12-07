@@ -7,12 +7,25 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
 show_service() {
-    log "Backend-Service"
-    systemctl is-active "$WQ_SERVICE" || true
-    if curl -fsS -o /dev/null --max-time "$WQ_HTTP_TIMEOUT_SECONDS" "$WQ_BACKEND_URL" 2>/dev/null; then
-        log "Backend antwortet."
-    else
-        warn "Backend antwortet nicht."
+    log "Backend-Slots (aktiv = Nginx sendet die Anfragen dorthin)"
+    local active
+    local port
+    active="$(active_backend_port)"
+    local role
+    local answer
+    for port in "${WQ_BACKEND_PORTS[@]}"; do
+        role=frei
+        if [[ "$port" == "$active" ]]; then
+            role=aktiv
+        fi
+        answer="antwortet nicht"
+        if curl -fsS -o /dev/null --max-time "$WQ_HTTP_TIMEOUT_SECONDS" "$(backend_url "$port")" 2>/dev/null; then
+            answer=antwortet
+        fi
+        printf '  Slot %s (%s): %s, %s\n' "$port" "$role" "$(systemctl is-active "$(backend_unit "$port")" || true)" "$answer"
+    done
+    if legacy_service_installed; then
+        warn "Alter Service $WQ_LEGACY_SERVICE ist noch installiert: $(systemctl is-active "$WQ_LEGACY_SERVICE" || true)"
     fi
 }
 

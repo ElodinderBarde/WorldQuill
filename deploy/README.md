@@ -9,7 +9,8 @@ Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
 |---|---|---|
 | Datenbank | Container `worldquill-mysql` (MySQL 8.4.9) | Docker Compose, Port nur auf `127.0.0.1:3306` |
 | Daten der Datenbank | Volume `worldquill_mysql` | extern: `docker compose down -v` löscht es nicht |
-| Backend | `/opt/worldquill/backend.jar` | systemd-Service `worldquill-backend`, nur auf `127.0.0.1:8081` |
+| Backend | `/opt/worldquill/backend-<port>.jar` | zwei Slots: systemd-Template `worldquill-backend@.service`, Instanzen `worldquill-backend@8081` und `@8083`, nur auf `127.0.0.1`. Im Normalbetrieb läuft ein Slot. |
+| Aktiver Slot | `deploy/nginx/backend-upstream.inc` | erzeugt von `deploy.sh`, nicht im Git; Nginx sendet `/api` an diesen Port |
 | Konfiguration Backend | `/etc/worldquill/backend.env` | Vorlage `backend.env.example`, Rechte 600 |
 | Passwörter Datenbank | `deploy/.env` | Vorlage `.env.example`, Rechte 600, nicht im Git |
 | Webserver | Container `worldquill-nginx` | Host-Netz, Port 80, Konfiguration `nginx/default.conf` |
@@ -30,8 +31,9 @@ Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
 | Skript | Läuft auf | Zweck |
 |---|---|---|
 | `scripts/install-from-local.sh` | PC (Git Bash) | Ersteinrichtung in einem Schritt: lokale Datenbank exportieren, Export und Bilder kopieren, Server-Repository auf `origin/main` setzen, `setup-server.sh` starten |
-| `scripts/setup-server.sh` | Server | Ordner, Passwörter, Datenbank, Import, Backend-Service, Frontend, Nginx, sudo-Regel, Cronjob. Jeder Schritt prüft zuerst seinen Zustand. Das Skript darf mehrmals laufen. |
-| `scripts/deploy.sh` | Server | Aktualisieren: `git pull`, bauen, Datenbank sichern, Backend neu starten, Nginx neu laden |
+| `scripts/setup-server.sh` | Server | Ordner, Passwörter, Datenbank, Import, Backend-Slots, Frontend, Nginx, sudo-Regel, Cronjob. Ersetzt den alten Einzel-Service. Jeder Schritt prüft zuerst seinen Zustand. Das Skript darf mehrmals laufen. |
+| `scripts/deploy.sh` | Server | Aktualisieren ohne Ausfall: `git pull`, bauen, Datenbank sichern, neues Backend im freien Slot starten, Nginx umschalten, alten Slot stoppen, Frontend veröffentlichen |
+| `scripts/restart-backend.sh` | Server | Backend ohne Ausfall neu starten, gleiche Version (nach einer Änderung an `backend.env`) |
 | `scripts/backup-db.sh` | Server | Datenbank sichern (gzip), alte Sicherungen löschen |
 | `scripts/import-dump.sh` | Server | Export importieren (MySQL oder MariaDB). Ohne `--replace` nur in eine leere Datenbank. |
 | `scripts/db-status.sh` | Server | Fehlersuche beim Start: Service, letzte Flyway-Migrationen, Verbindungen, offene Transaktionen, blockierende Verbindungen. Liest keine Tabelleninhalte und keine SQL-Texte. `--kill-blockers` beendet blockierende Verbindungen nach einer Rückfrage. |
@@ -79,8 +81,62 @@ Flyway legt dann das Schema an. In `/etc/worldquill/backend.env` vorher `DEFAULT
 bash ~/WorldQuill/deploy/scripts/deploy.sh
 ```
 
-Das Skript sichert die Datenbank vor dem Neustart. Neue Flyway-Migrationen laufen beim Start des Backends.
 Es gibt absichtlich keine automatische Aktualisierung: Eine Migration soll nicht unbeaufsichtigt auf echten Daten laufen.
+
+Ablauf (Blue/Green auf einem Host). Das bisherige Backend bedient bis zum Umschalten alle Anfragen:
+
+1. `git pull`, Backend in den freien Slot bauen (`/opt/worldquill/backend-<freier port>.jar`), Frontend nach `frontend/dist` bauen.
+2. Datenbank sichern.
+3. Freien Slot starten. Flyway führt dabei neue Migrationen aus. Das Skript wartet, bis `/api/auth/config` auf dem neuen Port antwortet.
+4. `deploy/nginx/backend-upstream.inc` auf den neuen Port setzen, `nginx -s reload`. Laufende Anfragen enden auf dem alten Slot.
+5. Neuen Slot für den Systemstart aktivieren, alten Slot deaktivieren und stoppen. Spring Boot wartet bis 30 s auf laufende Anfragen. Offene Chat-Verbindungen bauen sich danach selbst neu auf und laden verpasste Nachrichten.
+6. Frontend veröffentlichen: zuerst die neuen Dateien, dann `index.html`, zuletzt das Löschen alter Dateien.
+
+Startet der neue Slot nicht (Zeitablauf 240 s): Das Skript zeigt das Log dieses Starts und die blockierenden Verbindungen, stoppt den neuen Slot und bricht ab.
+Das bisherige Backend und das bisherige Frontend bleiben aktiv. Ausnahme: Wartet die Migration auf eine Metadatensperre, bleibt der neue Slot gestartet (ohne Anfragen).
+Ein Stopp würde das wartende `ALTER TABLE` in MySQL zurücklassen; es liefe später ohne Eintrag in `flyway_schema_history`.
+Dann: `db-status.sh --kill-blockers`, danach `deploy.sh` erneut starten (siehe Prüfen und Fehlersuche).
+
+Während eines Updates laufen zwei Java-Prozesse (je `-Xmx1g` aus `JAVA_OPTS`). Der Server braucht dafür freien Arbeitsspeicher.
+
+### Migrationen
+
+Während Schritt 3 bis 5 arbeitet das alte Backend mit dem neuen Schema. Darum gilt für jede Migration: rückwärtskompatibel.
+
+- Erlaubt: neue Tabelle, neue Spalte mit `NULL` oder mit `DEFAULT`, neuer Index.
+- Nicht in einem Schritt: Spalte oder Tabelle umbenennen oder löschen, Typ ändern, `NOT NULL` ohne `DEFAULT`.
+  Vorgehen in zwei Releases: zuerst neu hinzufügen und beides schreiben, im nächsten Release das Alte entfernen.
+- Geht das nicht: Wartungsfenster ansagen. Das Update läuft technisch gleich, aber das alte Backend kann bis zum Umschalten Fehler liefern.
+
+### Umstellung auf zwei Backend-Slots (einmalig)
+
+Gilt für einen Server, der noch den Einzel-Service `worldquill-backend` hat. Auf dem Server:
+
+```bash
+cd ~/WorldQuill
+git pull --ff-only
+bash deploy/scripts/backup-db.sh
+free -h                                   # während der Umstellung laufen zwei Backends
+bash deploy/scripts/setup-server.sh
+```
+
+`setup-server.sh` fragt einmal nach dem sudo-Passwort. Es installiert das Template, startet Slot 8083 neben dem alten Service,
+schaltet Nginx um, stoppt und entfernt danach den alten Service samt `/opt/worldquill/backend.jar` und ersetzt die sudo-Regel.
+Die Seite bleibt dabei erreichbar.
+
+Prüfen:
+
+```bash
+cat ~/WorldQuill/deploy/nginx/backend-upstream.inc     # server 127.0.0.1:8083;
+systemctl list-units 'worldquill-backend*'             # nur worldquill-backend@8083 aktiv
+sudo -l | grep worldquill-backend                      # start/stop/enable/disable für @8081 und @8083
+bash ~/WorldQuill/deploy/scripts/db-status.sh
+```
+
+Optional: die Zeile `SERVER_PORT=8081` in `/etc/worldquill/backend.env` löschen. Sie wirkt nicht mehr, weil der Slot den Port als Argument übergibt.
+
+Lief zuerst noch das alte `deploy.sh`: Es bricht bei `nginx -t` ab, weil `backend-upstream.inc` fehlt.
+Nginx behält dabei die geladene Konfiguration, die Seite bleibt erreichbar. Danach die Schritte oben ausführen.
 
 ## Registrierungscode
 
@@ -89,7 +145,7 @@ Ohne Code ist die Registrierung geschlossen, und die Login-Seite zeigt den Knopf
 
 ```bash
 nano /etc/worldquill/backend.env      # Zeile REGISTRATION_CODE=... setzen oder ändern
-sudo systemctl restart worldquill-backend
+bash ~/WorldQuill/deploy/scripts/restart-backend.sh
 ```
 
 Einen Code nur an Beta-Tester weitergeben und nach der Beta ändern oder leeren.
@@ -101,7 +157,7 @@ Nach jeder Registrierung kopiert das Backend die Daten dieses Kontos in das neue
 
 ```bash
 nano /etc/worldquill/backend.env      # Zeile TEMPLATE_USER=vorlage setzen; leer = neue Konten starten leer
-sudo systemctl restart worldquill-backend
+bash ~/WorldQuill/deploy/scripts/restart-backend.sh
 ```
 
 - Die Kopie läuft nach der Registrierung in einer eigenen Transaktion. Scheitert sie, bleibt das Konto bestehen und startet leer. Das Log enthält dann eine Warnung (`TemplateAccountInitializer`).
@@ -121,8 +177,9 @@ bash ~/WorldQuill/deploy/scripts/import-dump.sh --replace /mnt/usb/backup/worldq
 
 | Prüfung | Befehl |
 |---|---|
-| Backend-Log | `journalctl -u worldquill-backend -f` |
-| Backend direkt | `curl -i http://127.0.0.1:8081/api/auth/config` |
+| Aktiver Slot | `cat ~/WorldQuill/deploy/nginx/backend-upstream.inc` |
+| Backend-Log (beide Slots) | `journalctl -u 'worldquill-backend@*' -f` |
+| Backend direkt | `curl -i http://127.0.0.1:<port>/api/auth/config` (Port des aktiven Slots) |
 | Über Nginx | `curl -i http://127.0.0.1/api/auth/config` |
 | Über den Tunnel | `curl -i https://realmquill.com/api/auth/config` |
 | Tunnel-Log | `docker logs -f worldquill-cloudflared` |
@@ -136,10 +193,12 @@ SSH-Tunnel) hat eine offene Transaktion auf derselben Tabelle. MySQL wartet dann
 
 1. `bash ~/WorldQuill/deploy/scripts/db-status.sh` zeigt die blockierende Verbindung (`blocking_pid`, Benutzer und Host).
 2. Das Programm dieser Verbindung schliessen, oder `bash ~/WorldQuill/deploy/scripts/db-status.sh --kill-blockers`.
-3. Die Migration läuft danach von selbst weiter. Ein Neustart des Backends ist nicht nötig.
-   Prüfen: `curl -i http://127.0.0.1:8081/api/auth/config` und `db-status.sh` (neue Zeile in der Flyway-Liste mit `success` 1).
+3. Die Migration läuft danach im neuen Slot von selbst weiter.
+   Prüfen: `db-status.sh` (neue Zeile in der Flyway-Liste mit `success` 1, neuer Slot antwortet).
+4. `deploy.sh` erneut starten. Es stoppt den wartenden Slot (die Migration ist dann fertig), baut neu und schaltet um.
 
-`deploy.sh` warnt vor dem Neustart vor offenen Transaktionen und zeigt nach einem Zeitablauf die blockierenden Verbindungen.
+`deploy.sh` warnt vor dem Start des neuen Slots vor offenen Transaktionen und zeigt nach einem Zeitablauf die blockierenden Verbindungen.
+Solange die Migration wartet, können auch Anfragen des aktiven Backends auf dieselbe Tabelle hängen: MySQL stellt sie hinter das wartende `ALTER TABLE`.
 
 Ein Import aus MariaDB scheitert an einer Stelle, die `import-dump.sh` nicht umwandelt: Meldung und Zeilennummer notieren,
 die Regel in `convert_for_mysql` ergänzen, dann `import-dump.sh --replace` erneut ausführen.
@@ -151,7 +210,7 @@ die Regel in `convert_for_mysql` ergänzen, dann `import-dump.sh --replace` erne
   Im Router ist kein Port offen; aus dem Internet geht es nur über den Tunnel (HTTPS).
 - Cloudflare sieht den Datenverkehr unverschlüsselt (Ende der HTTPS-Verbindung bei Cloudflare).
 - `docker compose down -v` löscht das Volume der Datenbank nicht (extern). Ein Löschen braucht `docker volume rm worldquill_mysql`.
-- Die sudo-Regel erlaubt ohne Passwort nur `systemctl restart worldquill-backend`.
+- Die sudo-Regel erlaubt ohne Passwort nur `systemctl start|stop|enable|disable` für `worldquill-backend@8081` und `worldquill-backend@8083`.
 
 ## Offene Punkte
 
