@@ -49,21 +49,28 @@ export function useHomeSelection() {
     const loadSelectedStaff = useCallback(() => loadStaff(selectedShop?.id), [selectedShop?.id]);
     const { data: staff } = useResource(loadSelectedStaff, EMPTY_STAFF);
 
-    const selectLocation = (newLocation) => {
-        setLocation(newLocation);
-        if (!newLocation) {
-            setShopType(null);
-            setShopId(null);
-            setNpc(null);
-        }
+    // Shop, its NPC and its item belong to the old choice: without this, the page shows a shop of the old place
+    // although its shop type is not offered at the new place.
+    const clearShopChoice = () => {
+        setShopId(null);
+        setNpc(null);
+        setSelectedShopItem(null);
     };
 
+    /** Another place (or none) starts the chain anew; the same place again keeps the choice. */
+    const selectLocation = (newLocation) => {
+        const samePlace = newLocation != null && location != null && newLocation.locationId === location.locationId;
+        setLocation(newLocation);
+        if (samePlace) return;
+        setShopType(null);
+        clearShopChoice();
+    };
+
+    /** Another shop type (or none) clears the shop; the same type again keeps it. */
     const selectShopType = (newShopType) => {
+        const sameType = newShopType != null && shopType != null && newShopType.id === shopType.id;
         setShopType(newShopType);
-        if (!newShopType) {
-            setShopId(null);
-            setNpc(null);
-        }
+        if (!sameType) clearShopChoice();
     };
 
     const selectShop = (newShopId) => {

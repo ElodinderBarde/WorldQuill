@@ -41,6 +41,7 @@ Modus Rollenspiel, Ortschaft und Shops:
 - Ein Doppelklick auf einen Shop öffnet die Shop-Seite (`/shops/{id}`).
 - Das Shop-Inventar zeigt die Items des gewählten Shops. Ein Klick wählt ein Item. Der Knopf **−1 Menge** verringert den Bestand im Backend.
 - Ortschaft, Shop-Typ, Shop und NPC bleiben nach dem Neuladen gewählt (Browser-Speicher).
+- Eine andere Ortschaft leert Shop-Typ, Shop, NPC und Item. Ein anderer Shop-Typ leert Shop, NPC und Item. Dieselbe Auswahl noch einmal ändert nichts.
 
 Modus Rollenspiel, Karte (Komponente aus dem Slice `world`, Details in [KARTE.md](../../../../docs/KARTE.md)):
 
