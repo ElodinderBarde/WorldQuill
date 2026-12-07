@@ -26,3 +26,13 @@
 .app-downloads__audience {
     font-weight: normal;
 }
+
+.app-downloads__beta {
+    padding: 0 0.4em;
+    border-radius: var(--rq-radius);
+    font-size: 0.7em;
+    font-weight: normal;
+    vertical-align: middle;
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+}
