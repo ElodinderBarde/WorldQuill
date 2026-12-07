@@ -71,13 +71,17 @@ show_open_transactions() {
 
 # A migration (ALTER TABLE) waits for a metadata lock as long as another connection uses the table in an open
 # transaction; MySQL waits up to lock_wait_timeout (default one year) and writes nothing to the log.
+# The view also lists the waiting connection as blocker of itself (its own SHARED_UPGRADABLE lock of the ALTER):
+# that row is left out, otherwise --kill-blockers would end the migration itself.
+LOCK_WAITS_OF_OTHERS="FROM sys.schema_table_lock_waits WHERE object_schema = '$WQ_DB_NAME' AND blocking_pid <> waiting_pid"
+
 show_lock_waits() {
     db_query_table "SELECT object_name, waiting_pid, waiting_lock_type, blocking_pid, blocking_lock_type, blocking_account
-                    FROM sys.schema_table_lock_waits WHERE object_schema = '$WQ_DB_NAME'"
+                    $LOCK_WAITS_OF_OTHERS"
 }
 
 blocking_connection_ids() {
-    db_query "SELECT DISTINCT blocking_pid FROM sys.schema_table_lock_waits WHERE object_schema = '$WQ_DB_NAME'"
+    db_query "SELECT DISTINCT blocking_pid $LOCK_WAITS_OF_OTHERS"
 }
 
 kill_blocking_connections() {
