@@ -34,6 +34,7 @@ Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
 | `scripts/deploy.sh` | Server | Aktualisieren: `git pull`, bauen, Datenbank sichern, Backend neu starten, Nginx neu laden |
 | `scripts/backup-db.sh` | Server | Datenbank sichern (gzip), alte Sicherungen löschen |
 | `scripts/import-dump.sh` | Server | Export importieren (MySQL oder MariaDB). Ohne `--replace` nur in eine leere Datenbank. |
+| `scripts/db-status.sh` | Server | Fehlersuche beim Start: Service, letzte Flyway-Migrationen, Verbindungen, offene Transaktionen, blockierende Verbindungen. Liest keine Tabelleninhalte und keine SQL-Texte. `--kill-blockers` beendet blockierende Verbindungen nach einer Rückfrage. |
 | `scripts/common.sh` | Server | Gemeinsame Pfade und Funktionen |
 
 ## Ersteinrichtung
@@ -128,6 +129,17 @@ bash ~/WorldQuill/deploy/scripts/import-dump.sh --replace /mnt/usb/backup/worldq
 | Container | `docker compose --project-directory ~/WorldQuill/deploy ps` |
 | Nginx-Konfiguration | `docker exec worldquill-nginx nginx -t` |
 | Tabellen in der Datenbank | `docker exec worldquill-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "SHOW TABLES" worldquill'` |
+
+Das Backend bleibt bei "Migrating schema ... to version N" stehen:
+Die Migration wartet auf eine Metadatensperre. Eine andere Verbindung (MySQL-Konsole, Adminer, lokales Backend über einen
+SSH-Tunnel) hat eine offene Transaktion auf derselben Tabelle. MySQL wartet dann ohne Meldung im Log.
+
+1. `bash ~/WorldQuill/deploy/scripts/db-status.sh` zeigt die blockierende Verbindung (`blocking_pid`, Benutzer und Host).
+2. Das Programm dieser Verbindung schliessen, oder `bash ~/WorldQuill/deploy/scripts/db-status.sh --kill-blockers`.
+3. Die Migration läuft danach von selbst weiter. Ein Neustart des Backends ist nicht nötig.
+   Prüfen: `curl -i http://127.0.0.1:8081/api/auth/config` und `db-status.sh` (neue Zeile in der Flyway-Liste mit `success` 1).
+
+`deploy.sh` warnt vor dem Neustart vor offenen Transaktionen und zeigt nach einem Zeitablauf die blockierenden Verbindungen.
 
 Ein Import aus MariaDB scheitert an einer Stelle, die `import-dump.sh` nicht umwandelt: Meldung und Zeilennummer notieren,
 die Regel in `convert_for_mysql` ergänzen, dann `import-dump.sh --replace` erneut ausführen.

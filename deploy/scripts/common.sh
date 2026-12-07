@@ -50,6 +50,64 @@ db_query() {
     docker exec -i "$WQ_DB_CONTAINER" sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot -N -B -e "$1"' sh "$1"
 }
 
+# Same as db_query, but as a table with column names (for people, not for scripts).
+db_query_table() {
+    docker exec -i "$WQ_DB_CONTAINER" sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot -t -e "$1"' sh "$1"
+}
+
+# The diagnosis below reads only states, never table contents or SQL texts: the tables hold personal data.
+show_flyway_history() {
+    db_query_table "SELECT installed_rank, version, description, success, installed_on
+                    FROM $WQ_DB_NAME.flyway_schema_history ORDER BY installed_rank DESC LIMIT 5"
+}
+
+show_open_transactions() {
+    db_query_table "SELECT t.trx_mysql_thread_id AS id, p.user, p.host, p.command, t.trx_state, t.trx_started,
+                           TIMESTAMPDIFF(SECOND, t.trx_started, NOW()) AS seconds
+                    FROM information_schema.innodb_trx t
+                    LEFT JOIN information_schema.processlist p ON p.id = t.trx_mysql_thread_id
+                    ORDER BY t.trx_started"
+}
+
+# A migration (ALTER TABLE) waits for a metadata lock as long as another connection uses the table in an open
+# transaction; MySQL waits up to lock_wait_timeout (default one year) and writes nothing to the log.
+show_lock_waits() {
+    db_query_table "SELECT object_name, waiting_pid, waiting_lock_type, blocking_pid, blocking_lock_type, blocking_account
+                    FROM sys.schema_table_lock_waits WHERE object_schema = '$WQ_DB_NAME'"
+}
+
+blocking_connection_ids() {
+    db_query "SELECT DISTINCT blocking_pid FROM sys.schema_table_lock_waits WHERE object_schema = '$WQ_DB_NAME'"
+}
+
+kill_blocking_connections() {
+    local ids
+    ids="$(blocking_connection_ids)"
+    if [[ -z "$ids" ]]; then
+        log "Keine blockierende Verbindung."
+        return
+    fi
+    warn "Diese Verbindungen blockieren: $(echo $ids). Ihre offenen Transaktionen gehen verloren (Rollback)."
+    local answer
+    read -r -p "Verbindungen beenden? (ja/nein) " answer
+    [[ "$answer" == ja ]] || { log "Nichts beendet."; return; }
+    local id
+    for id in $ids; do
+        db_query "KILL $id"
+        log "Verbindung $id beendet."
+    done
+}
+
+# Warns before a restart: an open transaction of another program blocks every migration on its tables.
+warn_open_transactions() {
+    local count
+    count="$(db_query "SELECT COUNT(*) FROM information_schema.innodb_trx")"
+    if (( count > 0 )); then
+        warn "$count offene Transaktion(en). Eine Migration auf denselben Tabellen wartet, bis sie enden."
+        show_open_transactions
+    fi
+}
+
 tunnel_configured() {
     grep -q '^CLOUDFLARE_TUNNEL_TOKEN=.' "$WQ_DEPLOY_DIR/.env" 2>/dev/null
 }
@@ -105,10 +163,16 @@ build_backend() {
 
 restart_backend() {
     log "Backend starten (Flyway prueft dabei die Migrationen)"
+    warn_open_transactions
+    local started_at
+    started_at="$(date '+%Y-%m-%d %H:%M:%S')"
     sudo systemctl restart "$WQ_SERVICE"
     if ! wait_for_url "$WQ_BACKEND_URL" "$WQ_START_TIMEOUT_SECONDS"; then
-        journalctl -u "$WQ_SERVICE" -n 60 --no-pager
-        fail "Das Backend antwortet nicht. Log oben pruefen."
+        # Only the log of this start: the tail of the old process (stack traces) hides the cause.
+        journalctl -u "$WQ_SERVICE" --since "$started_at" --no-pager | tail -n 60
+        log "Blockierende Verbindungen (leer = keine)"
+        show_lock_waits
+        fail "Das Backend antwortet nicht. Log und Sperren oben pruefen. Details: bash $WQ_DEPLOY_DIR/scripts/db-status.sh"
     fi
 }
 
