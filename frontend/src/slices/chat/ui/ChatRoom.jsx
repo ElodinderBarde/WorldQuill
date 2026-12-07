@@ -3,6 +3,7 @@ import { useChatRoom } from '../usecase/useChatRoom.js';
 import { useChatImage } from '../usecase/useChatImage.js';
 import { useChatThreads } from '../usecase/useChatThreads.js';
 import { formatTime, toggleRecipient } from '../usecase/chatMessages.js';
+import { removeChatParticipant, revealChatHistory } from '../framework/api/chatGateway.js';
 import './Chat.css';
 
 const NO_SELECTION = [];
@@ -81,6 +82,50 @@ function PrivateChatPicker({ others, onStart, onCancel }) {
 }
 
 /**
+ * Participants for the DM: "Verlauf freigeben" shows a player the public messages from before its join,
+ * "Entfernen" ends its access (with the code it can join again as a new participant).
+ */
+function MemberList({ room, onChanged, onClose }) {
+    const [error, setError] = useState('');
+    const players = room.participants.filter((participant) => !participant.gameMaster);
+    const act = async (action) => {
+        setError('');
+        try {
+            await action();
+            onChanged();
+        } catch (err) {
+            setError(err?.message ?? 'Aktion fehlgeschlagen.');
+        }
+    };
+    const remove = (player) => {
+        if (window.confirm(`${player.name} aus dem Raum entfernen? Mit dem Code kann ${player.name} wieder beitreten.`)) {
+            act(() => removeChatParticipant(room.sessionId, player.id));
+        }
+    };
+    return (
+        <div className="chat-picker" role="group" aria-label="Teilnehmer">
+            <ul className="chat-members">
+                {players.map((player) => (
+                    <li key={player.id}>
+                        <span>{player.name}</span>
+                        {!player.historyVisible && (
+                            <button type="button" onClick={() => act(() => revealChatHistory(room.sessionId, player.id))}
+                                title="Zeigt die öffentlichen Nachrichten von vor dem Beitritt">Verlauf freigeben</button>
+                        )}
+                        <button type="button" onClick={() => remove(player)}>Entfernen</button>
+                    </li>
+                ))}
+                {players.length === 0 && <li className="chat-hint">Noch keine Spieler im Raum.</li>}
+            </ul>
+            {error && <p className="chat-error">{error}</p>}
+            <div className="chat-picker__buttons">
+                <button type="button" onClick={onClose}>Zurück zum Chat</button>
+            </div>
+        </div>
+    );
+}
+
+/**
  * Chat room for players (phone) and DM: room chat and private chats (1:1 and group) as tabs; DM also pictures.
  * The open chat decides the recipients: room = to all, private chat = to its members.
  */
@@ -90,6 +135,7 @@ export default function ChatRoom({ token, onDenied, header }) {
     const [text, setText] = useState('');
     const [caption, setCaption] = useState('');
     const [picking, setPicking] = useState(false);
+    const [managing, setManaging] = useState(false);
     const fileInput = useRef(null);
     const endRef = useRef(null);
     const openMessages = threads.openChat?.messages ?? [];
@@ -124,11 +170,18 @@ export default function ChatRoom({ token, onDenied, header }) {
                     <h1>{chat.room.sessionName}</h1>
                     <small>{chat.room.participantName} · {chat.connected ? 'verbunden' : 'verbinde …'}</small>
                 </div>
+                {chat.room.gameMaster && (
+                    <button type="button" onClick={() => setManaging((current) => !current)} aria-pressed={managing}>
+                        Teilnehmer ({others.length})
+                    </button>
+                )}
                 {header}
             </header>
             <ChatTabs threads={threads} onNewPrivateChat={() => setPicking(true)} />
 
-            {picking ? (
+            {managing ? (
+                <MemberList room={chat.room} onChanged={chat.reloadRoom} onClose={() => setManaging(false)} />
+            ) : picking ? (
                 <PrivateChatPicker others={others} onStart={startPrivateChat} onCancel={() => setPicking(false)} />
             ) : (
                 <>

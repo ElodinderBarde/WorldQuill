@@ -22,6 +22,12 @@ export const getChatMe = (token) => apiClient.get(`${PUBLIC_PATH}/me`, withToken
 export const getChatMessages = (token, afterId) =>
     apiClient.get(`${PUBLIC_PATH}/messages`, { ...withToken(token), query: { after: afterId } });
 
+/** The player leaves the room; the name is free, a later join with the same name takes the participant back. */
+export const leaveChat = (token) => apiClient.post(`${PUBLIC_PATH}/leave`, {}, withToken(token));
+
+/** The client has shown the messages up to this id (unread count of the DM). */
+export const markChatRead = (token, lastMessageId) => apiClient.put(`${PUBLIC_PATH}/read`, { lastMessageId }, withToken(token));
+
 /** recipientIds empty = to all. */
 export const sendChatText = (token, text, recipientIds) =>
     apiClient.post(`${PUBLIC_PATH}/messages`, { text, recipientIds }, withToken(token));
@@ -49,6 +55,17 @@ export const closeChatSession = (sessionId) => apiClient.put(`${SESSIONS_PATH}/$
 
 /** Participants of an own open room; works with the login, so the token of an open chat page stays valid. */
 export const getChatSessionParticipants = (sessionId) => apiClient.get(`${SESSIONS_PATH}/${sessionId}/participants`);
+
+/** [{ sessionId, unread }] of the own open rooms with unread messages of other participants. */
+export const getChatUnread = () => apiClient.get(`${SESSIONS_PATH}/unread`);
+
+/** Removes a player; with the code it can join again as a new participant. */
+export const removeChatParticipant = (sessionId, participantId) =>
+    apiClient.delete(`${SESSIONS_PATH}/${sessionId}/participants/${participantId}`);
+
+/** Shows a player the public messages from before its join. */
+export const revealChatHistory = (sessionId, participantId) =>
+    apiClient.put(`${SESSIONS_PATH}/${sessionId}/participants/${participantId}/history`);
 
 /** Picture from any page of the DM; recipientIds empty = to all. */
 export function sendChatImageAsGameMaster(sessionId, file, caption, recipientIds) {

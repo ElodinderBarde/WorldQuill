@@ -52,4 +52,10 @@ public class ChatMessage {
     public boolean isVisibleFor(long participantId) {
         return recipientIds.isEmpty() || recipientIds.contains(participantId) || sender.getId() == participantId;
     }
+
+    /** As isVisibleFor(id), and messages from before the join only with history revealed by the DM. */
+    public boolean isVisibleFor(ChatParticipant participant) {
+        return isVisibleFor(participant.getId())
+                && (participant.isHistoryVisible() || !createdAt.isBefore(participant.getJoinedAt()));
+    }
 }

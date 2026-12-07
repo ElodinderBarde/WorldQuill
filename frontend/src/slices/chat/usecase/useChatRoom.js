@@ -1,11 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-    chatStreamUrl, getChatMe, getChatMessages, sendChatImage, sendChatText,
+    chatStreamUrl, getChatMe, getChatMessages, markChatRead, sendChatImage, sendChatText,
 } from '../framework/api/chatGateway.js';
 import { lastMessageId, mergeMessages } from './chatMessages.js';
+import { announceChatRead } from './chatEvents.js';
 
 const RECONNECT_DELAY_MS = 3000;
+// Several messages in a row cause one request.
+const READ_DELAY_MS = 2000;
 const NONE = [];
+
+/** Tells the server the newest shown message while the page is visible (unread count in the navigation). */
+function useReadMark(token, messages) {
+    const sentRef = useRef(0);
+    useEffect(() => {
+        const newest = lastMessageId(messages);
+        if (!token || newest <= sentRef.current) return undefined;
+        const timer = window.setTimeout(() => {
+            if (document.visibilityState !== 'visible') return;
+            sentRef.current = newest;
+            markChatRead(token, newest).then(announceChatRead).catch(() => {});
+        }, READ_DELAY_MS);
+        return () => window.clearTimeout(timer);
+    }, [token, messages]);
+}
 
 /**
  * Chat room with the token of a participant: loads the room and the messages, keeps a push connection
@@ -20,6 +38,8 @@ export function useChatRoom(token, onDenied) {
     const [historyId, setHistoryId] = useState(null);
     const messagesRef = useRef(NONE);
     messagesRef.current = messages;
+
+    useReadMark(token, messages);
 
     const loadMissed = useCallback(async () => {
         const loaded = await getChatMessages(token, lastMessageId(messagesRef.current));
@@ -42,6 +62,16 @@ export function useChatRoom(token, onDenied) {
                 setMessages((current) => mergeMessages(current, [incoming]));
                 // A join message: the list of participants changed.
                 if (!incoming.id) refreshRoom().catch(() => {});
+            });
+            // The DM revealed the older messages: load all again.
+            source.addEventListener('history', () => {
+                getChatMessages(token, 0).then((loaded) => setMessages((current) => mergeMessages(current, loaded))).catch(() => {});
+            });
+            // Removed by the DM: the token is invalid; no reconnect.
+            source.addEventListener('removed', () => {
+                active = false;
+                source.close();
+                onDenied?.();
             });
             source.onerror = () => {
                 setConnected(false);
@@ -72,8 +102,11 @@ export function useChatRoom(token, onDenied) {
         }
     }, []);
 
+    const reloadRoom = useCallback(() => getChatMe(token).then(setRoom).catch(() => {}), [token]);
+
     return {
         room,
+        reloadRoom,
         messages,
         historyId,
         connected,

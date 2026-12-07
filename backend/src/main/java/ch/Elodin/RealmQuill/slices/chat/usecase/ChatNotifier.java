@@ -8,4 +8,7 @@ import java.util.Collection;
 public interface ChatNotifier {
 
     void publish(Collection<Long> participantIds, ChatMessageDTO message);
+
+    /** Tells the connections of one participant that its access changed (see ChatAccessChange). */
+    void accessChanged(long participantId, ChatAccessChange change);
 }

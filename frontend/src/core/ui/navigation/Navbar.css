@@ -21,9 +21,42 @@
 .nav {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
     flex: 1;
     min-width: 0;
     gap: 0.5rem;
+}
+
+/* One block per group (Spiel, Planung, System): frame and name show which pages belong together. */
+.nav-group,
+.navbar-action-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    background-color: color-mix(in srgb, var(--rq-nav-bg-color) 92%, var(--rq-accent-color));
+}
+
+/* Tools that the current page does not show (e.g. no active world) leave no empty frame. */
+.navbar-action-group:empty {
+    display: none;
+}
+
+.nav-group__label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
+    color: var(--rq-nav-link-text-color);
+    font-family: var(--rq-font-family);
+}
+
+.nav-group--compact a {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.8rem;
 }
 
 .nav a {
@@ -68,6 +101,11 @@
         gap: 0.3rem;
         order: 2;
         flex-basis: 100%;
+    }
+
+    .nav-group {
+        flex-basis: 100%;
+        box-sizing: border-box;
     }
 
     .nav:not(.is-open) {

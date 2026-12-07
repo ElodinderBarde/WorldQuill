@@ -15,7 +15,9 @@ public interface ChatParticipantRepository extends JpaRepository<ChatParticipant
     @EntityGraph(attributePaths = "session", type = EntityGraph.EntityGraphType.LOAD)
     Optional<ChatParticipant> findByTokenHash(String tokenHash);
 
-    List<ChatParticipant> findBySessionIdOrderByJoinedAtAsc(Long sessionId);
+    List<ChatParticipant> findBySessionIdAndLeftAtIsNullOrderByJoinedAtAsc(Long sessionId);
+
+    Optional<ChatParticipant> findFirstBySessionIdAndNameIgnoreCase(Long sessionId, String name);
 
     Optional<ChatParticipant> findFirstBySessionIdAndGameMasterTrue(Long sessionId);
 }

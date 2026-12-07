@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.core.framework.config;
 
 import ch.Elodin.RealmQuill.core.framework.security.JwtAuthenticationFilter;
 
+import jakarta.servlet.DispatcherType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -72,6 +73,9 @@ public class SecurityConfig {
     private void authorizeRequests(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
         auth.requestMatchers(PUBLIC_PATHS).permitAll();
+        // The ASYNC dispatch continues a request that was authorized already (SSE stream of the DM with login);
+        // the JWT filter does not run again there, so "authenticated" would refuse it.
+        auth.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll();
         if (securityProperties.enabled()) {
             auth.anyRequest().authenticated();
             return;

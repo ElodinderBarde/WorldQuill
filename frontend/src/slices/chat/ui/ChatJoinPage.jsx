@@ -93,7 +93,9 @@ export default function ChatJoinPage() {
             <div className="chat-header__actions">
                 <button type="button" onClick={() => setOpenToken(null)}>Räume</button>
                 <button type="button" onClick={() => {
-                    if (window.confirm('Raum verlassen? Mit dem Code kommst du wieder hinein, aber nur mit einem anderen Namen.')) leave(openToken);
+                    if (window.confirm('Raum verlassen? Mit dem Code und deinem Namen kommst du später wieder hinein.')) {
+                        profile.leaveRoom(openToken).finally(() => setOpenToken(null));
+                    }
                 }}>Verlassen</button>
             </div>
         );

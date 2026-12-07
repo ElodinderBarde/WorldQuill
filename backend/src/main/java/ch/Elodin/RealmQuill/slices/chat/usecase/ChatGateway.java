@@ -22,7 +22,11 @@ public interface ChatGateway {
 
     Optional<ChatParticipant> findParticipantByTokenHash(String tokenHash);
 
+    /** Active participants (not left, not removed), in the order of their join. */
     List<ChatParticipant> findParticipants(long sessionId);
+
+    /** Participant with this name, also a left one (the name compares without case). */
+    Optional<ChatParticipant> findParticipantByName(long sessionId, String name);
 
     Optional<ChatParticipant> findGameMaster(long sessionId);
 

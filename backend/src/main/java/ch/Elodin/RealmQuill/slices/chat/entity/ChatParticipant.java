@@ -36,6 +36,25 @@ public class ChatParticipant {
     @Column(name = "game_master", nullable = false)
     private boolean gameMaster;
 
+    /** Start of the visible public messages without revealed history; a new join after a removal sets it anew. */
     @Column(name = "joined_at", nullable = false)
     private Instant joinedAt;
+
+    /** Left or removed: the token is invalid and the name is free. */
+    @Column(name = "left_at")
+    private Instant leftAt;
+
+    @Column(nullable = false)
+    private boolean removed;
+
+    /** Sees the public messages from before joinedAt (revealed by the DM). */
+    @Column(name = "history_visible", nullable = false)
+    private boolean historyVisible;
+
+    @Column(name = "last_read_message_id", nullable = false)
+    private long lastReadMessageId;
+
+    public boolean isActive() {
+        return leftAt == null;
+    }
 }

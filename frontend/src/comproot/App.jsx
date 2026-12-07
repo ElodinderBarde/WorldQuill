@@ -18,6 +18,7 @@ import UnsavedChangesGuard from '@/core/ui/unsaved/UnsavedChangesGuard.jsx';
 import { authRoutes } from '@/slices/auth/comproot/routes.jsx';
 import { chatPublicRoutes } from '@/slices/chat/comproot/routes.jsx';
 import ChatImageShareMenu from '@/slices/chat/ui/ChatImageShareMenu.jsx';
+import ChatUnreadBadge from '@/slices/chat/ui/ChatUnreadBadge.jsx';
 import { useArrangeHomeEntry } from '@/slices/layout/usecase/useArrangeHomeEntry.js';
 import { useArrangePageDraftEntry } from '@/slices/layout/usecase/usePageDraft.js';
 import PageDraftBar from '@/slices/layout/ui/PageDraftBar.jsx';
@@ -28,7 +29,7 @@ import { legalRoutes } from '@/slices/legal/comproot/routes.jsx';
 import BackupPanel from '@/slices/backup/ui/BackupPanel.jsx';
 import OwnSourceBooksPanel from '@/slices/monster/ui/OwnSourceBooksPanel.jsx';
 import AppDownloadsPanel from '@/slices/apps/ui/AppDownloadsPanel.jsx';
-import { NAVIGATION_LINKS } from './navigationLinks.js';
+import { NAVIGATION_GROUPS, NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
 import { TOUR_STOPS } from './tourStops.js';
 import { ROUTE_ACCESS } from './routeAccess.js';
@@ -50,6 +51,9 @@ const SETTINGS_PANELS = [
     { id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel },
 ];
 
+// Element after the label of a navigation link, by its path.
+const NAVIGATION_BADGES = { '/chat-manager': <ChatUnreadBadge /> };
+
 // WorldsProvider inside ProtectedRoute: the worlds are loaded only after the login.
 // ChatImageShareMenu only here: the public chat page (/chat) has no login and no DM rights.
 function AppShell() {
@@ -66,8 +70,21 @@ function AppShell() {
     return (
         <WorldsProvider tourStops={tourStops}>
             <Navbar
+                groups={NAVIGATION_GROUPS}
                 links={links}
-                actions={<><PanelTabsMenu /><SupportNavButton /><NewWorldNavButton /><TimeOfDaySwitch /><DiceNavButton /><HomeModeSwitch /><SettingsMenu extraPanels={settingsEntries} /><LogoutButton /></>}
+                badges={NAVIGATION_BADGES}
+                actions={(
+                    <>
+                        <PanelTabsMenu />
+                        <SupportNavButton />
+                        <NewWorldNavButton />
+                        <span className="navbar-action-group" role="group" aria-label="Spielwerkzeuge">
+                            <HomeModeSwitch /><TimeOfDaySwitch /><DiceNavButton />
+                        </span>
+                        <SettingsMenu extraPanels={settingsEntries} />
+                        <LogoutButton />
+                    </>
+                )}
             />
             {pageDraftAllowed && <PageDraftBar />}
             <div className="app-page">

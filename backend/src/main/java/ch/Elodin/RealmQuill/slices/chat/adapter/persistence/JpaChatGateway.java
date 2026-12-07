@@ -47,7 +47,11 @@ public class JpaChatGateway implements ChatGateway {
     }
 
     @Override public List<ChatParticipant> findParticipants(long sessionId) {
-        return participants.findBySessionIdOrderByJoinedAtAsc(sessionId);
+        return participants.findBySessionIdAndLeftAtIsNullOrderByJoinedAtAsc(sessionId);
+    }
+
+    @Override public Optional<ChatParticipant> findParticipantByName(long sessionId, String name) {
+        return participants.findFirstBySessionIdAndNameIgnoreCase(sessionId, name);
     }
 
     @Override public Optional<ChatParticipant> findGameMaster(long sessionId) {

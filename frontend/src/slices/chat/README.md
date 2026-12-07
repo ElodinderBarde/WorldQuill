@@ -22,7 +22,7 @@ Die Spieler schreiben während der Spielrunde auf dem Handy mit dem Spielleiter 
 | CHAT-4 | Als Spieler möchte ich an alle oder an ausgewählte Teilnehmer schreiben, damit ich private Absprachen treffen kann. | umgesetzt |
 | CHAT-5 | Als Spieler möchte ich neue Nachrichten sofort sehen und nach einer Unterbrechung verpasste Nachrichten erhalten, damit ich nichts verpasse. | umgesetzt |
 | CHAT-6 | Als Spieler möchte ich Bilder des Spielleiters gross ansehen, damit ich Karten lesen kann. | umgesetzt |
-| CHAT-7 | Als Spieler möchte ich nach "Verlassen" mit demselben Namen wieder beitreten, damit ich nach einem Gerätewechsel weiterspielen kann. | offen |
+| CHAT-7 | Als Spieler möchte ich nach "Verlassen" mit demselben Namen wieder beitreten, damit ich nach einem Gerätewechsel weiterspielen kann. | umgesetzt |
 
 ### Bedienung
 
@@ -40,7 +40,8 @@ Chatraum
 Senden
 - Empfänger: "Alle" oder einer bzw. mehrere Teilnehmer (Mehrfachauswahl). Der Spielleiter trägt den Zusatz "(SL)".
 - Textfeld (max. 2000 Zeichen); Enter oder "Senden" schickt die Nachricht.
-- "Verlassen" löscht nur den Zugang auf dem Gerät.
+- "Verlassen" meldet den Spieler im Raum ab und löscht den Zugang auf dem Gerät. Mit Code und demselben Namen kommt er später als derselbe Teilnehmer zurück.
+- Neue Teilnehmer sehen die öffentlichen Nachrichten erst ab ihrem Beitritt, bis der Spielleiter den Verlauf freigibt.
 
 Tastenkürzel: keine eigenen. Enter sendet das Formular.
 
@@ -59,7 +60,10 @@ Der Spielleiter öffnet für eine Sitzung einen Chatraum und gibt den Spielern d
 | CHAT-10 | Als Spielleiter möchte ich Bilder (PNG, JPEG, WebP, max. 8 MB) an alle oder an einzelne Spieler senden, damit ich Karten und NPC-Bilder zeige. | umgesetzt |
 | CHAT-11 | Als Spielleiter möchte ich private Nachrichten an einzelne Spieler senden, damit ich geheime Informationen weitergebe. | umgesetzt |
 | CHAT-12 | Als Spielleiter möchte ich einen Raum schliessen, damit danach niemand mehr hineinkommt. | umgesetzt |
-| CHAT-13 | Als Spielleiter möchte ich einen Raum auf zwei Geräten gleichzeitig offen haben, damit ich zwischen PC und Tablet wechseln kann. | offen |
+| CHAT-13 | Als Spielleiter möchte ich einen Raum auf zwei Geräten gleichzeitig offen haben, damit ich zwischen PC und Tablet wechseln kann. | teilweise (Web und Android-App mit Login gleichzeitig; zwei Browser nicht) |
+| CHAT-14 | Als Spielleiter möchte ich einen Spieler aus dem Raum entfernen, damit er nicht mehr mitliest. | umgesetzt |
+| CHAT-15 | Als Spielleiter möchte ich einem neuen Spieler den bisherigen Verlauf freigeben, damit er aufholen kann. | umgesetzt |
+| CHAT-16 | Als Spielleiter möchte ich in der Navigation sehen, dass neue Nachrichten da sind, damit ich auf anderen Seiten nichts verpasse. | umgesetzt |
 
 ### Bedienung
 
@@ -73,6 +77,10 @@ Linke Spalte (Räume)
 Rechte Spalte (Chat)
 - Dieselbe Ansicht wie bei den Spielern (siehe Seite 1).
 - Zusätzlich: Feld "Bildtext (optional)" und Knopf "Bild senden" (Dateiauswahl PNG, JPEG, WebP). Das Bild geht an die gewählten Empfänger.
+- Knopf "Teilnehmer (n)": Liste der Spieler mit "Verlauf freigeben" (nur ohne freigegebenen Verlauf) und "Entfernen" (mit Bestätigung).
+
+Navigation
+- Der Link "Chat" zeigt die Zahl der ungelesenen Nachrichten anderer Teilnehmer in den offenen eigenen Räumen (`ui/ChatUnreadBadge.jsx`, Abfrage alle 30 s und nach dem Lesen).
 
 Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 
@@ -80,7 +88,7 @@ Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 
 - **Profil (`/chat`):** Der Spieler legt einmal einen Namen fest (`chat.name` im localStorage). Jeder Beitritt verwendet diesen Namen. "Name ändern" gilt nur für spätere Beitritte.
 - **Mehrere Räume:** Die Liste der Zugänge steht in `chat.rooms` (`token`, `sessionId`, `sessionName`, `joinCode`). Ein Token gilt nur für seinen Raum. Der alte Einzelzugang (`chat.token`) wird einmal in die Liste übernommen. Verbunden ist nur der geöffnete Raum.
-- **Verlassen** entfernt den Zugang vom Gerät. Der Teilnehmer bleibt im Backend, darum ist derselbe Name in diesem Raum danach belegt.
+- **Verlassen** meldet den Teilnehmer im Backend ab (`POST /api/chat/public/leave`) und entfernt den Zugang vom Gerät. Der Name ist danach frei; ein Beitritt mit demselben Namen gibt den alten Teilnehmer zurück.
 - **Private Chats (Spieler und Spielleiter):** Reiter "Raum" (an alle) und ein Reiter pro Gruppe von Teilnehmern. Der Chat einer Nachricht ergibt sich aus Absender und Empfängern ohne den Leser (`usecase/chatThreads.js`); gleiche Teilnehmer = gleicher Chat, für 1:1 und Gruppen. "+ PM" öffnet einen neuen Chat. Die Zahl am Reiter zählt Nachrichten seit dem ersten Laden, die der Leser im Reiter noch nicht gesehen hat. Das Backend ist unverändert.
 
 ## Aufbau im Frontend
@@ -114,7 +122,13 @@ Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 | POST | `/api/chat/public/messages` | Text `{ text, recipientIds }`; leere Liste = an alle |
 | POST | `/api/chat/public/images` | Bild (Multipart `file`, `caption`, `recipientIds`); nur Spielleiter |
 | GET | `/api/chat/public/images/{key}` | Bild, falls für den Teilnehmer sichtbar |
-| GET | `/api/chat/public/stream?token=` | Push mit Server-Sent Events (Ereignisse `ready`, `message`; Ping alle 25 s) |
+| GET | `/api/chat/public/stream?token=` | Push mit Server-Sent Events (Ereignisse `ready`, `message`, `removed`, `history`; Ping alle 25 s) |
+| POST | `/api/chat/public/leave` | Raum verlassen; Name frei |
+| PUT | `/api/chat/public/read` | `{ lastMessageId }` gelesen |
+| GET | `/api/chat/sessions/unread` | Ungelesene Nachrichten je offenem eigenem Raum (Login) |
+| DELETE | `/api/chat/sessions/{id}/participants/{pid}` | Spieler entfernen (Login) |
+| PUT | `/api/chat/sessions/{id}/participants/{pid}/history` | Verlauf freigeben (Login) |
+| GET, POST, PUT | `/api/chat/sessions/{id}/room`, `/messages`, `/read`, `/images/{key}`, `/stream` | Chat des Spielleiters mit Login statt DM-Token (Android-App) |
 
 - Backend-Slice: `slices/chat`. Controller: `ChatSessionController` (Login), `ChatPublicController` (öffentlich, Token). Push: `SseChatNotifier`.
 - Interactor: `ChatInteractor` (Raum, Beitritt, Nachrichten, Bilder, Sichtbarkeit). Konfiguration: `ChatConfig`.
@@ -124,18 +138,19 @@ Tastenkürzel: keine eigenen. Enter sendet das jeweilige Formular.
 
 ## Daten
 
+- Migration `V52__chat_membership.sql`: `chat_participant.left_at`, `removed`, `history_visible`, `last_read_message_id`.
 - Migration `V14__chat.sql`: Tabellen `chat_session` (Code eindeutig, `owner_id` auf `app_users`), `chat_participant` (Name je Raum eindeutig, Token-Hash), `chat_message` (Text oder Bildschlüssel), `chat_message_recipient` (keine Zeile = an alle).
 - Bilddateien liegen im Dateisystem, nicht in der Datenbank.
 - Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 
 ## Tests
 
-- `backend/src/test/.../slices/chat/usecase/ChatInteractorTest.java`: Token nur als Hash, Code ohne Gross-/Kleinschreibung, eindeutiger Name, private Nachrichten, Bilder nur vom Spielleiter und nur für Empfänger, geschlossener Raum, neues Token des Spielleiters.
+- `backend/src/test/.../slices/chat/usecase/ChatInteractorTest.java`: Token nur als Hash, Code ohne Gross-/Kleinschreibung, eindeutiger Name, private Nachrichten, Bilder nur vom Spielleiter und nur für Empfänger, geschlossener Raum, neues Token des Spielleiters, Verlassen und Wiedereintritt, Entfernen, Verlauf ab Beitritt und Freigabe, Ungelesen-Zähler, Chat des Spielleiters mit Login.
 - Für Controller, `SseChatNotifier` und das Frontend gibt es keine Tests. Die Migrationstest-Skripte enthalten keine Chat-Daten.
 
 ## Offene Punkte
 
-- "Verlassen" löscht nur das Token im Browser. Der Teilnehmer bleibt im Raum, und sein Name bleibt belegt. Ein erneuter Beitritt mit demselben Namen scheitert.
+- Ein freier Name ist nicht geschützt: Wer den Code kennt, kann den Namen eines Spielers übernehmen, der den Raum verlassen hat, und sieht dann dessen private Nachrichten.
 - Ein Klick auf einen Raum in `/chat-manager` erzeugt ein neues Token des Spielleiters. Ein zweites Gerät oder Tab des Spielleiters verliert damit den Zugang.
 - Ein Abruf liefert höchstens 200 Nachrichten, die ältesten zuerst. In einem Raum mit mehr als 200 Nachrichten fehlen beim ersten Laden die neueren Nachrichten. Ob das gewollt ist, ist unklar.
 - Die Info "X ist beigetreten" ist nicht gespeichert und fehlt nach dem Neuladen.

@@ -15,7 +15,9 @@ import org.junit.jupiter.api.Test;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,7 +64,11 @@ class ChatInteractorTest {
             return participants.stream().filter(p -> p.getTokenHash().equals(hash)).findFirst();
         }
         @Override public List<ChatParticipant> findParticipants(long sessionId) {
-            return participants.stream().filter(p -> p.getSession().getId() == sessionId).toList();
+            return participants.stream().filter(p -> p.getSession().getId() == sessionId && p.isActive()).toList();
+        }
+        @Override public Optional<ChatParticipant> findParticipantByName(long sessionId, String name) {
+            return participants.stream()
+                    .filter(p -> p.getSession().getId() == sessionId && p.getName().equalsIgnoreCase(name)).findFirst();
         }
         @Override public Optional<ChatParticipant> findGameMaster(long sessionId) {
             return findParticipants(sessionId).stream().filter(ChatParticipant::isGameMaster).findFirst();
@@ -79,11 +86,26 @@ class ChatInteractorTest {
         }
     }
 
+    /** Time that the test moves on, so that messages lie before or after a join. */
+    private static final class StepClock extends Clock {
+        private Instant now = Instant.EPOCH;
+        void advance() { now = now.plus(Duration.ofMinutes(1)); }
+        @Override public ZoneId getZone() { return ZoneOffset.UTC; }
+        @Override public Clock withZone(ZoneId zone) { return this; }
+        @Override public Instant instant() { return now; }
+    }
+
     private final MemoryGateway gateway = new MemoryGateway();
     private final List<Collection<Long>> pushed = new ArrayList<>();
+    private final List<String> accessEvents = new ArrayList<>();
     private final ImageStorage imageStorage = mock(ImageStorage.class);
-    private final ChatInteractor chat = new ChatInteractor(gateway, (ids, message) -> pushed.add(List.copyOf(ids)),
-            imageStorage, new ChatTokens(new SecureRandom()), Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
+    private final StepClock clock = new StepClock();
+    private final ChatInteractor chat = new ChatInteractor(gateway, new ChatNotifier() {
+        @Override public void publish(Collection<Long> ids, ChatMessageDTO message) { pushed.add(List.copyOf(ids)); }
+        @Override public void accessChanged(long participantId, ChatAccessChange change) {
+            accessEvents.add(participantId + ":" + change.eventName());
+        }
+    }, imageStorage, new ChatTokens(new SecureRandom()), clock);
 
     private ChatJoinDTO dm;
     private ChatJoinDTO anna;
@@ -171,5 +193,77 @@ class ChatInteractorTest {
         assertThrows(IllegalArgumentException.class, () -> chat.participantsOf(OWNER, dm.sessionId()));
         assertThrows(IllegalArgumentException.class,
                 () -> chat.sendImageAsGameMaster(OWNER, dm.sessionId(), crest, null, List.of()));
+    }
+
+    @Test
+    void leavingFreesTheName_andTheSameNameComesBackWithItsPrivateMessages() {
+        chat.sendText(dm.token(), "Nur Anna", List.of(anna.participantId()));
+        chat.leave(anna.token());
+
+        assertThrows(ChatAccessDeniedException.class, () -> chat.me(anna.token()));
+        assertEquals(2, chat.me(bo.token()).participants().size());
+        final ChatJoinDTO back = chat.join(dm.joinCode(), "ANNA");
+
+        assertEquals(anna.participantId(), back.participantId());
+        assertEquals(List.of("Nur Anna"), chat.messages(back.token(), 0).stream().map(ChatMessageDTO::text).toList());
+        assertThrows(IllegalArgumentException.class, () -> chat.leave(dm.token()));
+    }
+
+    @Test
+    void removedParticipant_losesAccess_andStartsAfreshWithTheSameName() {
+        chat.sendText(dm.token(), "Nur Bo", List.of(bo.participantId()));
+        clock.advance();
+        chat.removeParticipant(OWNER, dm.sessionId(), bo.participantId());
+
+        assertEquals(List.of(bo.participantId() + ":removed"), accessEvents);
+        assertThrows(ChatAccessDeniedException.class, () -> chat.messages(bo.token(), 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> chat.removeParticipant(OWNER, dm.sessionId(), dm.participantId()));
+        assertThrows(IllegalArgumentException.class,
+                () -> chat.removeParticipant(OWNER + 1, dm.sessionId(), anna.participantId()));
+
+        final ChatJoinDTO again = chat.join(dm.joinCode(), "Bo");
+        assertTrue(chat.messages(again.token(), 0).isEmpty());
+    }
+
+    @Test
+    void newParticipantSeesPublicMessagesOnlyFromItsJoin_untilTheGameMasterRevealsThem() {
+        chat.sendText(dm.token(), "Vorher", List.of());
+        clock.advance();
+        final ChatJoinDTO cara = chat.join(dm.joinCode(), "Cara");
+        chat.sendText(dm.token(), "Nachher", List.of());
+
+        assertEquals(List.of("Nachher"), chat.messages(cara.token(), 0).stream().map(ChatMessageDTO::text).toList());
+        assertFalse(chat.participantsOf(OWNER, dm.sessionId()).getLast().historyVisible());
+
+        chat.revealHistory(OWNER, dm.sessionId(), cara.participantId());
+
+        assertEquals(List.of("Vorher", "Nachher"), chat.messages(cara.token(), 0).stream().map(ChatMessageDTO::text).toList());
+        assertEquals(List.of(cara.participantId() + ":history"), accessEvents);
+    }
+
+    @Test
+    void gameMaster_countsUnreadMessagesOfOthers_untilRead() {
+        chat.sendText(anna.token(), "Hallo", List.of());
+        chat.sendText(bo.token(), "Nur an Anna", List.of(anna.participantId()));
+        final ChatMessageDTO last = chat.sendText(bo.token(), "An alle", List.of());
+        chat.sendTextAsGameMaster(OWNER, dm.sessionId(), "Eigene Nachricht", List.of());
+
+        assertEquals(2, chat.unreadOf(OWNER).getFirst().unread());
+        chat.markReadAsGameMaster(OWNER, dm.sessionId(), last.id());
+        assertTrue(chat.unreadOf(OWNER).isEmpty());
+        chat.markRead(dm.token(), 1);
+        assertTrue(chat.unreadOf(OWNER).isEmpty());
+    }
+
+    @Test
+    void gameMasterChatsWithLogin_andTheTokenOfTheChatPageStaysValid() {
+        chat.sendTextAsGameMaster(OWNER, dm.sessionId(), "Per App", List.of(anna.participantId()));
+
+        assertEquals(List.of("Per App"), chat.messagesAsGameMaster(OWNER, dm.sessionId(), 0).stream().map(ChatMessageDTO::text).toList());
+        assertEquals(dm.participantId(), chat.gameMasterParticipantId(OWNER, dm.sessionId()));
+        assertEquals("Sitzung 12", chat.roomAsGameMaster(OWNER, dm.sessionId()).sessionName());
+        assertEquals(3, chat.me(dm.token()).participants().size());
+        assertThrows(IllegalArgumentException.class, () -> chat.messagesAsGameMaster(OWNER + 1, dm.sessionId(), 0));
     }
 }

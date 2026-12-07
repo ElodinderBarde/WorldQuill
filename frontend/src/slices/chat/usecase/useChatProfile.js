@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadJson, loadText, removeKey, saveJson, saveText } from '@/core/framework/storage/localStore.js';
-import { joinChat } from '../framework/api/chatGateway.js';
+import { joinChat, leaveChat } from '../framework/api/chatGateway.js';
 import {
     LEGACY_TOKEN_KEY, PROFILE_NAME_KEY, ROOMS_KEY, migratedRooms, roomOf, withRoom, withoutRoom,
 } from './chatProfile.js';
@@ -11,7 +11,8 @@ const loadRooms = () => migratedRooms(loadJson(ROOMS_KEY), loadText(LEGACY_TOKEN
 
 /**
  * Profile of the player on this device: name and the list of rooms. join adds a room with the name of the
- * profile; leave removes it (the backend keeps the participant, so the same name is taken in that room).
+ * profile. leaveRoom tells the server (the name becomes free; a later join with it takes the participant back)
+ * and removes the room; leave only removes it from the device (token no longer valid).
  */
 export function useChatProfile() {
     const [name, setName] = useState(() => loadText(PROFILE_NAME_KEY) ?? '');
@@ -38,5 +39,8 @@ export function useChatProfile() {
 
     const leave = useCallback((token) => setRooms((current) => withoutRoom(current, token)), []);
 
-    return { name, rooms, saveName, join, leave, maxNameLength: MAX_NAME_LENGTH };
+    // An expired token cannot leave on the server any more; the room goes from the device anyway.
+    const leaveRoom = useCallback((token) => leaveChat(token).catch(() => {}).finally(() => leave(token)), [leave]);
+
+    return { name, rooms, saveName, join, leave, leaveRoom, maxNameLength: MAX_NAME_LENGTH };
 }

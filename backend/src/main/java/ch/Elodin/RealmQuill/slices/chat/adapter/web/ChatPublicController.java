@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -67,6 +68,23 @@ public class ChatPublicController {
     }
 
     public record TextRequest(String text, List<Long> recipientIds) {
+    }
+
+    public record ReadRequest(long lastMessageId) {
+    }
+
+    /** Body { lastMessageId }: the client has shown the messages up to this id. */
+    @PutMapping("/read")
+    public ResponseEntity<Void> markRead(@RequestHeader(TOKEN_HEADER) String token, @RequestBody ReadRequest request) {
+        chat.markRead(token, request.lastMessageId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** The player leaves the room; the name is free, a later join with it takes the participant back. */
+    @PostMapping("/leave")
+    public ResponseEntity<Void> leave(@RequestHeader(TOKEN_HEADER) String token) {
+        chat.leave(token);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/messages")

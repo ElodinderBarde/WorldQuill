@@ -143,6 +143,39 @@
     white-space: nowrap;
 }
 
+/* Same look as the unread count of the chat tabs, after the navigation link "Chat". */
+.chat-nav-unread {
+    display: inline-block;
+    margin-left: 0.35em;
+    min-width: 1.4em;
+    padding: 0 0.4em;
+    border-radius: 999px;
+    font-size: 0.8em;
+    line-height: 1.4em;
+    text-align: center;
+    background: var(--rq-danger-color);
+    color: var(--rq-accent-text-color);
+}
+
+/* Participants of the room for the DM: reveal history, remove. */
+.chat-members {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0;
+}
+
+.chat-members li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+}
+
+.chat-members li span {
+    flex: 1;
+}
+
 .chat-tabs__unread {
     min-width: 1.4em;
     padding: 0 0.4em;

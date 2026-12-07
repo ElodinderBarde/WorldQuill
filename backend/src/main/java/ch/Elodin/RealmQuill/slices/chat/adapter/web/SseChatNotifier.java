@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.chat.adapter.web;
 
+import ch.Elodin.RealmQuill.slices.chat.usecase.ChatAccessChange;
 import ch.Elodin.RealmQuill.slices.chat.usecase.ChatNotifier;
 import ch.Elodin.RealmQuill.slices.chat.usecase.model.ChatMessageDTO;
 
@@ -30,6 +31,8 @@ public class SseChatNotifier implements ChatNotifier {
     /** Shorter than the read timeout of the clients: a phone notices a dead connection and connects again. */
     static final long HEARTBEAT_INTERVAL_MS = 25L * 1000L;
     private static final String HEARTBEAT_COMMENT = "ping";
+    /** The event name carries the information; the data only makes it a complete SSE event. */
+    private static final String ACCESS_EVENT_DATA = "ok";
 
     private final Map<Long, List<SseEmitter>> connections = new ConcurrentHashMap<>();
 
@@ -52,8 +55,24 @@ public class SseChatNotifier implements ChatNotifier {
     @Override
     public void publish(Collection<Long> participantIds, ChatMessageDTO message) {
         final List<Long> audience = List.copyOf(participantIds);
-        final Runnable push = () -> audience.forEach(id -> connections.getOrDefault(id, List.of())
-                .forEach(emitter -> send(emitter, MESSAGE_EVENT, message)));
+        afterCommit(() -> audience.forEach(id -> connections.getOrDefault(id, List.of())
+                .forEach(emitter -> send(emitter, MESSAGE_EVENT, message))));
+    }
+
+    /** Event "removed" ends the connections of the participant; event "history" asks the client to load all again. */
+    @Override
+    public void accessChanged(long participantId, ChatAccessChange change) {
+        afterCommit(() -> {
+            final List<SseEmitter> list = connections.getOrDefault(participantId, List.of());
+            list.forEach(emitter -> send(emitter, change.eventName(), ACCESS_EVENT_DATA));
+            if (change == ChatAccessChange.REMOVED) {
+                list.forEach(SseEmitter::complete);
+                connections.remove(participantId);
+            }
+        });
+    }
+
+    private static void afterCommit(Runnable push) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
