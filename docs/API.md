@@ -70,8 +70,29 @@ Jeder Aufruf antwortet mit dem geaenderten NPC (`NpcReadDTO`). `NpcReadDTO` enth
 | `PUT /api/npcs/{id}/place` | Body `{ locationId, shopId, employeeRoleId, customerRoleId }`. locationId: Aufenthaltsort. Shop mit Rolle als Mitarbeiter oder Kunde (beide Rollen: 400); alles null: kein Arbeitsplatz. Eine Shop-Beziehung, die mehrere NPCs teilen (alte Daten), bleibt fuer die anderen bestehen |
 | `PUT /api/npcs/{id}/workplace` | Body `{ shopId, employeeRoleId, customerRoleId }`. Nur der Arbeitsplatz (Shop-Seite); der Aufenthaltsort bleibt. Shop und genau eine Rolle gehören zusammen (sonst 400); alles null: der NPC verlässt den Shop. Antwort: NpcReadDTO |
 | `PUT /api/npcs/{id}/home` | Body `{ locationId, markerId }`. Wohnort, getrennt vom Aufenthaltsort. Der Marker muss auf der Karte des Wohnorts liegen (sonst 400); Marker ohne Wohnort: 400; beides null entfernt den Wohnort. Antwort: NpcReadDTO mit `homeLocationId`, `homeLocationName`, `homeMarkerId`, `homeMarkerLabel` |
-| `GET /api/npcs/{id}/day-routine` | Tagesablauf: vier Einträge `{ timeOfDay, locationId, locationName, shopId, shopName, markerId, markerLabel, position }` in der Reihenfolge MORNING, NOON, EVENING, NIGHT; ohne Eintrag sind die Felder null |
-| `PUT /api/npcs/{id}/day-routine/{timeOfDay}` | Body `{ locationId, shopId, markerId, position }`. Ziel ist ein Shop oder eine Markierung einer Ortskarte (beide: 400); der Ort folgt aus dem Ziel, ein anderer Ort: 400. Position höchstens 100 Zeichen; Ort oder Shop einer anderen Welt: 400; alles leer: Eintrag gelöscht |
+| `GET /api/npcs/{id}/day-routine` | Tagesablauf: vier Einträge `{ timeOfDay, locationId, locationName, shopId, shopName, markerId, markerLabel, position, activity }` in der Reihenfolge MORNING, NOON, EVENING, NIGHT; ohne Eintrag sind die Felder null |
+| `PUT /api/npcs/{id}/day-routine/{timeOfDay}` | Body `{ locationId, shopId, markerId, position, activity }`. `activity`: `WORK`, `GUEST`, `ROAMING`, `HOME` oder null (Spalte `npc_day_location.activity`, V51); der Body ersetzt den ganzen Eintrag, darum muss `activity` immer mit. Ziel ist ein Shop oder eine Markierung einer Ortskarte (beide: 400); der Ort folgt aus dem Ziel, ein anderer Ort: 400. Position höchstens 100 Zeichen; Ort oder Shop einer anderen Welt: 400; alles leer (auch `activity`): Eintrag gelöscht |
+
+## Versionsprüfung mit If-Match (Android-App)
+
+Die Android-App arbeitet auch offline. Damit sie beim Synchronisieren keine Änderung aus einem anderen Gerät
+überschreibt, sendet sie die Version mit, die sie gelesen hat. Die Web-App sendet keinen Header und arbeitet
+wie bisher.
+
+- Lesen: `NpcReadDTO`, `NoteReadDTO` und `NoteListDTO` enthalten das Feld `version`.
+- Ändern: optionaler Header `If-Match` mit dieser Version. Formen: `"3"`, `W/"3"` oder `3`. Ohne Header oder mit `*` prüft der Server nicht.
+- Ist die Version veraltet: 409 mit `error = VERSION_CONFLICT`. Der Client lädt den aktuellen Stand und entscheidet neu.
+- Ändern zwei Anfragen dasselbe Element gleichzeitig, antwortet die zweite ebenfalls mit 409 `VERSION_CONFLICT`, auch ohne Header.
+- Mehrere oder fremde Werte in `If-Match`: 400.
+
+| Endpunkt | Prüft die Version |
+|---|---|
+| `PUT /api/npcs/{id}`, `/attributes/{attribute}`, `/basics`, `/place`, `/workplace`, `/home`, `/clan-position`, `/clan` | NPC (`npc.version`) |
+| `PUT /api/notes/{id}`, `DELETE /api/notes/{id}` | Notiz (`worldnotes_note.version`) |
+
+Nicht geprüft: `PUT /api/npcs/{id}/stats`, `/notes` und `/day-routine/...` (eigene Tabellen; der Text eines NPC
+ist eine Notiz: die App ändert ihn über `PUT /api/notes/{noteId}`), `PATCH /api/notes/{id}` und
+`/api/notes/{id}/folder` (nur Web-App), Kartenmarker (Entscheid: der letzte Stand gilt).
 
 ## World-Ansicht und Notizsuche (neu)
 

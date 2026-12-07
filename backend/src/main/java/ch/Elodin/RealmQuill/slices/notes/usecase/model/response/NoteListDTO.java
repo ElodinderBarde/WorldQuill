@@ -8,5 +8,7 @@ public record NoteListDTO(
         String title,
         Long folderId,
         Instant updatedAt,
-        String content
+        String content,
+        // Optimistic locking: the client sends it back as If-Match with its next change.
+        Long version
 ) {}

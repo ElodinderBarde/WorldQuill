@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.notes.usecase;
 import ch.Elodin.RealmQuill.slices.notes.entity.NoteKind;
 import ch.Elodin.RealmQuill.slices.notes.usecase.model.trash.TrashRequestDTO;
 
+import ch.Elodin.RealmQuill.core.usecase.ExpectedVersion;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
 import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
@@ -25,6 +26,7 @@ public class WorldNotesNoteInteractor {
 
     // Notes without category land in the first category (former behaviour).
     private static final long FALLBACK_CATEGORY_ID = 1L;
+    private static final String NOTE = "Notiz";
 
     private final WorldNotesNoteGateway noteGateway;
     private final WorldNotesFolderGateway folderGateway;
@@ -64,8 +66,9 @@ public class WorldNotesNoteInteractor {
     }
 
     @Transactional
-    public <R> R updateNote(Long id, NoteWriteDTO request, Function<WorldNotesNote, R> presenter) {
-        final WorldNotesNote note = findOwnNote(id);
+    public <R> R updateNote(Long id, ExpectedVersion expected, NoteWriteDTO request,
+                            Function<WorldNotesNote, R> presenter) {
+        final WorldNotesNote note = findOwnNote(id, expected);
         if (request.title() != null) {
             note.setTitle(request.title());
         }
@@ -94,8 +97,8 @@ public class WorldNotesNoteInteractor {
 
     /** A free note goes into the recycle bin; the note of an entity (NPC, shop ...) is deleted directly. */
     @Transactional
-    public void delete(Long id) {
-        final WorldNotesNote note = findOwnNote(id);
+    public void delete(Long id, ExpectedVersion expected) {
+        final WorldNotesNote note = findOwnNote(id, expected);
         if (note.getKind() == NoteKind.FREE) {
             trashInteractor.moveToTrash(new TrashRequestDTO(List.of(), List.of(id)));
         } else {
@@ -135,5 +138,12 @@ public class WorldNotesNoteInteractor {
     private WorldNotesNote findOwnNote(Long id) {
         return noteGateway.findByIdAndUserId(id, currentUserGateway.currentUser().getId())
                 .orElseThrow(() -> new NotFoundException(noteGateway.entityName(), id));
+    }
+
+    /** Loads the note in the running transaction, so the check and the change see the same version. */
+    private WorldNotesNote findOwnNote(Long id, ExpectedVersion expected) {
+        final WorldNotesNote note = findOwnNote(id);
+        expected.verify(NOTE, id, note.getVersion());
+        return note;
     }
 }

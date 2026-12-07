@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.adapter.web;
 
+import ch.Elodin.RealmQuill.core.adapter.web.IfMatchHeader;
 import ch.Elodin.RealmQuill.core.usecase.model.request.NotesUpdateDTO;
 import ch.Elodin.RealmQuill.core.usecase.model.request.PageQuery;
 import ch.Elodin.RealmQuill.core.usecase.model.response.PageResult;
@@ -18,6 +19,7 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcReadDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
@@ -106,9 +108,11 @@ public class NpcController {
         }
     }
 
+    // If-Match (optional) on the changing endpoints: version the client read; an older one gives 409.
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateNpc(@PathVariable int id, @RequestBody NpcWriteDTO dto) {
-        npcWriteInteractor.updateNpc(id, dto);
+    public ResponseEntity<?> updateNpc(@PathVariable int id, @RequestBody NpcWriteDTO dto,
+                                       @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcWriteInteractor.updateNpc(id, IfMatchHeader.parse(ifMatch), dto);
         return ResponseEntity.ok().build();
     }
 
@@ -121,14 +125,16 @@ public class NpcController {
     /** One lookup value of the NPC page (attribute: name of NpcAttribute). Answers with the changed NPC. */
     @PutMapping("/{id}/attributes/{attribute}")
     public NpcReadDTO updateAttribute(@PathVariable int id, @PathVariable NpcAttribute attribute,
-                                      @RequestBody NpcAttributeRequest request) {
-        npcEditInteractor.assignAttribute(id, attribute, request.valueId());
+                                      @RequestBody NpcAttributeRequest request,
+                                      @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcEditInteractor.assignAttribute(id, IfMatchHeader.parse(ifMatch), attribute, request.valueId());
         return getNpcById(id);
     }
 
     @PutMapping("/{id}/basics")
-    public NpcReadDTO updateBasics(@PathVariable int id, @RequestBody NpcBasicsRequest request) {
-        npcEditInteractor.updateBasics(id, request);
+    public NpcReadDTO updateBasics(@PathVariable int id, @RequestBody NpcBasicsRequest request,
+                                   @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcEditInteractor.updateBasics(id, IfMatchHeader.parse(ifMatch), request);
         return getNpcById(id);
     }
 
@@ -140,36 +146,41 @@ public class NpcController {
 
     /** Place (where the NPC lives or stays) and workplace (shop with employee or customer role). */
     @PutMapping("/{id}/place")
-    public NpcReadDTO updatePlace(@PathVariable int id, @RequestBody NpcPlaceRequest request) {
-        npcEditInteractor.updatePlace(id, request);
+    public NpcReadDTO updatePlace(@PathVariable int id, @RequestBody NpcPlaceRequest request,
+                                  @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcEditInteractor.updatePlace(id, IfMatchHeader.parse(ifMatch), request);
         return getNpcById(id);
     }
 
     /** Home: {"locationId", "markerId"}; the marker must be on the map of the home. */
     @PutMapping("/{id}/home")
-    public NpcReadDTO updateHome(@PathVariable int id, @RequestBody NpcHomeRequest request) {
-        npcEditInteractor.updateHome(id, request);
+    public NpcReadDTO updateHome(@PathVariable int id, @RequestBody NpcHomeRequest request,
+                                 @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcEditInteractor.updateHome(id, IfMatchHeader.parse(ifMatch), request);
         return getNpcById(id);
     }
 
     /** Workplace only (from the shop page): shop with employee or customer role; all null removes it. */
     @PutMapping("/{id}/workplace")
-    public NpcReadDTO updateWorkplace(@PathVariable int id, @RequestBody NpcWorkplaceRequest request) {
-        npcEditInteractor.updateWorkplace(id, request);
+    public NpcReadDTO updateWorkplace(@PathVariable int id, @RequestBody NpcWorkplaceRequest request,
+                                      @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcEditInteractor.updateWorkplace(id, IfMatchHeader.parse(ifMatch), request);
         return getNpcById(id);
     }
 
     // Body: NpcReadDTO, only clanPosition is read.
     @PutMapping("/{id}/clan-position")
-    public ResponseEntity<?> updateNpcClanPosition(@PathVariable int id, @RequestBody NpcReadDTO dto) {
-        npcWriteInteractor.updateClanPosition(id, dto.getClanPosition());
+    public ResponseEntity<?> updateNpcClanPosition(@PathVariable int id, @RequestBody NpcReadDTO dto,
+                                                   @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcWriteInteractor.updateClanPosition(id, IfMatchHeader.parse(ifMatch), dto.getClanPosition());
         return ResponseEntity.ok().build();
     }
 
     // Body: NpcReadDTO, only clan (the clan name) is read.
     @PutMapping("/{id}/clan")
-    public ResponseEntity<?> updateNpcClan(@PathVariable int id, @RequestBody NpcReadDTO dto) {
-        npcWriteInteractor.assignClan(id, dto.getClan());
+    public ResponseEntity<?> updateNpcClan(@PathVariable int id, @RequestBody NpcReadDTO dto,
+                                           @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch) {
+        npcWriteInteractor.assignClan(id, IfMatchHeader.parse(ifMatch), dto.getClan());
         return ResponseEntity.ok().build();
     }
 }

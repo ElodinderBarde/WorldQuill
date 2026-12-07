@@ -9,6 +9,14 @@ import { usePlaceMarkers } from '../../usecase/usePlaceMarkers.js';
 
 const toId = (value) => (value === '' ? null : Number(value));
 
+/** What the NPC does at this time (DayActivity of the backend); the empty value means "not set". */
+const ACTIVITY_OPTIONS = [
+    { value: 'WORK', label: 'Arbeit' },
+    { value: 'GUEST', label: 'Gast' },
+    { value: 'ROAMING', label: 'Umherziehend' },
+    { value: 'HOME', label: 'Zuhause' },
+];
+
 /** Shops and markers of the chosen place; the place only filters, the target says where exactly. */
 function TargetSelect({ entry, label, worldId, shops, onChange }) {
     const markers = usePlaceMarkers(entry.locationId);
@@ -37,7 +45,8 @@ function TargetSelect({ entry, label, worldId, shops, onChange }) {
 function DayRow({ entry, isNow, locations, worldId, shops, onSave }) {
     const [position, setPosition] = useState(entry.position ?? '');
     const label = timeOfDayLabel(entry.timeOfDay);
-    const place = { locationId: entry.locationId, shopId: entry.shopId, markerId: entry.markerId };
+    // The activity goes with every save: the server replaces the whole entry.
+    const place = { locationId: entry.locationId, shopId: entry.shopId, markerId: entry.markerId, activity: entry.activity ?? null };
     const save = (changes) => onSave(entry.timeOfDay, { ...place, position, ...changes });
     const savePosition = () => {
         if (position.trim() !== (entry.position ?? '')) save({});
@@ -57,6 +66,13 @@ function DayRow({ entry, isNow, locations, worldId, shops, onSave }) {
             </td>
             <td>
                 <TargetSelect entry={entry} label={label} worldId={worldId} shops={shops} onChange={save} />
+            </td>
+            <td>
+                <select value={entry.activity ?? ''} aria-label={`Art ${label}`}
+                        onChange={(event) => save({ activity: event.target.value === '' ? null : event.target.value })}>
+                    <option value="">—</option>
+                    {ACTIVITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
             </td>
             <td>
                 <input value={position} maxLength={100} placeholder="z. B. an der Theke" aria-label={`Position ${label}`}
@@ -81,11 +97,11 @@ export default function NpcDayRoutine({ npc, locations, shops }) {
             {message && <p className="npc-edit__error" role="alert">{message}</p>}
             <table>
                 <thead>
-                    <tr><th scope="col">Zeit</th><th scope="col">Ort</th><th scope="col">Wo genau</th><th scope="col">Position</th></tr>
+                    <tr><th scope="col">Zeit</th><th scope="col">Ort</th><th scope="col">Wo genau</th><th scope="col">Art</th><th scope="col">Position</th></tr>
                 </thead>
                 <tbody>
                     {routine.map((entry) => (
-                        <DayRow key={`${entry.timeOfDay}-${entry.locationId}-${entry.shopId}-${entry.markerId}-${entry.position}`}
+                        <DayRow key={`${entry.timeOfDay}-${entry.locationId}-${entry.shopId}-${entry.markerId}-${entry.position}-${entry.activity}`}
                                 entry={entry} isNow={entry.timeOfDay === now} locations={sortedLocations}
                                 worldId={worldId} shops={shops} onSave={save} />
                     ))}

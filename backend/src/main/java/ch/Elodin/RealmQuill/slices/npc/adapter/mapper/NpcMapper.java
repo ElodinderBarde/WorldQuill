@@ -56,6 +56,7 @@ public class NpcMapper {
         final Npc npc = profile.npc();
         final NpcReadDTO dto = new NpcReadDTO();
         dto.setNpcId(npc.getNpc_ID());
+        dto.setVersion(npc.getVersion());
         dto.setFirstname(valueOf(npc.getFirstname(), Firstname::getFirstname));
         dto.setLastname(valueOf(npc.getLastname(), Lastname::getLastname));
         dto.setRace(valueOf(npc.getRace(), Race::getRacename));

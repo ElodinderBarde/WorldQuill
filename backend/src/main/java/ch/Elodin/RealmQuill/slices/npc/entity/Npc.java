@@ -58,6 +58,12 @@ public class Npc implements NoteOwner {
     @Column(name = "id")
     private int npc_ID;
 
+    // Optimistic locking (V50). Covers the columns of npc; stats, family and daily routine have own tables.
+    // Spring Data treats an NPC with version null as new: never build an existing NPC with new Npc().
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
     @ManyToOne @JoinColumn(name = "first_name_id")
     private Firstname firstname;
     @ManyToOne @JoinColumn(name = "last_name_id")

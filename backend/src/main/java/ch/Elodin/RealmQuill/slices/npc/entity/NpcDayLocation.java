@@ -50,4 +50,8 @@ public class NpcDayLocation {
 
     @Column(name = "position", length = 100)
     private String position;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "activity", length = 10)
+    private DayActivity activity;
 }

@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.ExpectedVersion;
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
@@ -48,6 +49,8 @@ import java.util.stream.Stream;
 @Service
 public class NpcWriteInteractor {
 
+    private static final String NPC = "NPC";
+
     private final NpcGateway npcGateway;
     private final StatsGateway statsGateway;
     private final ClanGateway clanGateway;
@@ -84,8 +87,8 @@ public class NpcWriteInteractor {
 
     /** Replaces all attributes; optional ids that do not exist clear the attribute. */
     @Transactional
-    public void updateNpc(int id, NpcWriteDTO request) {
-        final Npc npc = npcGateway.getById(id);
+    public void updateNpc(int id, ExpectedVersion expected, NpcWriteDTO request) {
+        final Npc npc = loadNpc(id, expected);
         npc.setFirstname(required(Firstname.class, request.getFirstnameId()));
         npc.setLastname(required(Lastname.class, request.getLastnameId()));
         npc.setNpc_age(request.getNpc_age());
@@ -124,15 +127,26 @@ public class NpcWriteInteractor {
         npcGateway.modify(id, npc -> noteUpdater.write(npc, notes));
     }
 
-    public void updateClanPosition(int id, String clanPosition) {
-        npcGateway.modify(id, npc -> npc.setClan_position(clanPosition));
+    @Transactional
+    public void updateClanPosition(int id, ExpectedVersion expected, String clanPosition) {
+        final Npc npc = loadNpc(id, expected);
+        npc.setClan_position(clanPosition);
+        npcGateway.save(npc);
     }
 
-    public void assignClan(int id, String clanName) {
-        final Npc npc = npcGateway.getById(id);
+    @Transactional
+    public void assignClan(int id, ExpectedVersion expected, String clanName) {
+        final Npc npc = loadNpc(id, expected);
         npc.setClan(clanGateway.findByClan(clanName)
                 .orElseThrow(() -> new NotFoundException(clanGateway.entityName(), clanName)));
         npcGateway.save(npc);
+    }
+
+    /** Loads the NPC in the running transaction, so the check and the change see the same version. */
+    private Npc loadNpc(int id, ExpectedVersion expected) {
+        final Npc npc = npcGateway.getById(id);
+        expected.verify(NPC, id, npc.getVersion());
+        return npc;
     }
 
     private void setRequiredAttributes(Npc npc, NpcWriteDTO request) {

@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
+import ch.Elodin.RealmQuill.slices.npc.entity.DayActivity;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.entity.NpcDayLocation;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcDayLocationRequest;
@@ -157,6 +158,23 @@ class NpcDayRoutineInteractorTest {
         verify(gateway).delete(noon);
         verify(gateway, never()).save(any());
         assertNull(result.position());
+    }
+
+    @Test
+    void activityIsSavedWithTheShop() {
+        final NpcDayLocationDTO saved = interactor.set(NPC_ID, TimeOfDay.MORNING,
+                new NpcDayLocationRequest(null, SHOP_ID, null, null, DayActivity.WORK));
+
+        assertEquals(DayActivity.WORK, saved.activity());
+    }
+
+    @Test
+    void activityAloneKeepsTheEntry() {
+        final NpcDayLocationDTO saved = interactor.set(NPC_ID, TimeOfDay.NIGHT,
+                new NpcDayLocationRequest(null, null, null, null, DayActivity.ROAMING));
+
+        assertEquals(DayActivity.ROAMING, saved.activity());
+        verify(gateway).save(any());
     }
 
     @Test

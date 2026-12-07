@@ -37,7 +37,7 @@ export const updateNpcWorkplace = (npcId, workplace) => apiClient.put(`${NPCS_PA
 /** Daily routine: [{ timeOfDay, locationId, locationName, shopId, shopName, markerId, markerLabel, position }] for MORNING, NOON, EVENING, NIGHT. */
 export const getNpcDayRoutine = (npcId) => apiClient.get(`${NPCS_PATH}/${npcId}/day-routine`);
 
-/** Place at one time of day: { locationId, shopId, markerId, position }; all empty removes the entry. */
+/** Place at one time of day: { locationId, shopId, markerId, position, activity }; all empty removes the entry. */
 export const setNpcDayLocation = (npcId, timeOfDay, place) => apiClient.put(`${NPCS_PATH}/${npcId}/day-routine/${timeOfDay}`, place);
 
 export const getRaceNames = () => apiClient.get(`${NPCS_PATH}/races/names`);

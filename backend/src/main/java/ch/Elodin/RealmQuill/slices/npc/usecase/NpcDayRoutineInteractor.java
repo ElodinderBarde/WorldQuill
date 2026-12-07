@@ -47,7 +47,7 @@ public class NpcDayRoutineInteractor {
                 .toList();
     }
 
-    /** Sets the place of one time of day; no place, no target and no position removes the entry. */
+    /** Sets the place of one time of day; no place, no target, no position and no activity removes the entry. */
     @Transactional
     public NpcDayLocationDTO set(int npcId, TimeOfDay time, NpcDayLocationRequest request) {
         if (time == null) {
@@ -58,7 +58,8 @@ public class NpcDayRoutineInteractor {
         }
         final String position = normalizedPosition(request.position());
         final Optional<NpcDayLocation> existing = entryAt(dayLocationGateway.findByNpc(npcId), time);
-        if (request.locationId() == null && request.shopId() == null && request.markerId() == null && position == null) {
+        if (request.locationId() == null && request.shopId() == null && request.markerId() == null && position == null
+                && request.activity() == null) {
             existing.ifPresent(dayLocationGateway::delete);
             return emptyAt(time);
         }
@@ -74,6 +75,7 @@ public class NpcDayRoutineInteractor {
         entry.setShop(shop);
         entry.setMarker(marker);
         entry.setPosition(position);
+        entry.setActivity(request.activity());
         return toDto(dayLocationGateway.save(entry));
     }
 
@@ -117,7 +119,7 @@ public class NpcDayRoutineInteractor {
     }
 
     private static NpcDayLocationDTO emptyAt(TimeOfDay time) {
-        return new NpcDayLocationDTO(time, null, null, null, null, null, null, null);
+        return new NpcDayLocationDTO(time, null, null, null, null, null, null, null, null);
     }
 
     private static NpcDayLocation newEntry(Npc npc, TimeOfDay time) {
@@ -150,7 +152,7 @@ public class NpcDayRoutineInteractor {
                 location == null ? null : location.getId(), location == null ? null : placeName(location),
                 shop == null ? null : shop.getShopId(), shop == null ? null : shop.getName(),
                 marker == null ? null : marker.getId(), marker == null ? null : markerLabel(marker),
-                entry.getPosition());
+                entry.getPosition(), entry.getActivity());
     }
 
     private static String markerLabel(MapMarker marker) {

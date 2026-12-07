@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.ExpectedVersion;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
@@ -31,6 +32,7 @@ public class NpcEditInteractor {
     // Ability scores of D&D 5e.
     static final int MIN_ABILITY_SCORE = 1;
     static final int MAX_ABILITY_SCORE = 30;
+    private static final String NPC = "NPC";
 
     private final NpcGateway npcGateway;
     private final StatsGateway statsGateway;
@@ -43,8 +45,8 @@ public class NpcEditInteractor {
     }
 
     @Transactional
-    public void assignAttribute(int npcId, NpcAttribute attribute, Integer valueId) {
-        final Npc npc = npcGateway.getById(npcId);
+    public void assignAttribute(int npcId, ExpectedVersion expected, NpcAttribute attribute, Integer valueId) {
+        final Npc npc = loadNpc(npcId, expected);
         if (valueId == null && attribute.isRequired()) {
             throw new IllegalArgumentException("Dieser Wert ist Pflicht und kann nicht geleert werden.");
         }
@@ -56,11 +58,11 @@ public class NpcEditInteractor {
     }
 
     @Transactional
-    public void updateBasics(int npcId, NpcBasicsRequest request) {
+    public void updateBasics(int npcId, ExpectedVersion expected, NpcBasicsRequest request) {
         if (request.age() != null && request.age() < 0) {
             throw new IllegalArgumentException("Das Alter darf nicht negativ sein.");
         }
-        final Npc npc = npcGateway.getById(npcId);
+        final Npc npc = loadNpc(npcId, expected);
         npc.setNpc_age(request.age());
         npc.setSymbol(request.symbol());
         npc.setClan(request.clanId() == null ? null : existing(Clan.class, request.clanId(), "Clan"));
@@ -92,31 +94,31 @@ public class NpcEditInteractor {
      * for the other NPCs and this NPC gets its own.
      */
     @Transactional
-    public void updatePlace(int npcId, NpcPlaceRequest request) {
+    public void updatePlace(int npcId, ExpectedVersion expected, NpcPlaceRequest request) {
         requireAtMostOneRole(request.employeeRoleId(), request.customerRoleId());
-        final Npc npc = npcGateway.getById(npcId);
+        final Npc npc = loadNpc(npcId, expected);
         npc.setLocation(request.locationId() == null ? null : existing(Location.class, request.locationId(), "Ort"));
         applyWorkplace(npc, request.shopId(), request.employeeRoleId(), request.customerRoleId());
     }
 
     /** Shop and role from the shop page; the place of the NPC stays. A role needs a shop and the other way round. */
     @Transactional
-    public void updateWorkplace(int npcId, NpcWorkplaceRequest request) {
+    public void updateWorkplace(int npcId, ExpectedVersion expected, NpcWorkplaceRequest request) {
         requireAtMostOneRole(request.employeeRoleId(), request.customerRoleId());
         final boolean hasRole = request.employeeRoleId() != null || request.customerRoleId() != null;
         if (hasRole != (request.shopId() != null)) {
             throw new IllegalArgumentException("Shop und Rolle gehören zusammen.");
         }
-        applyWorkplace(npcGateway.getById(npcId), request.shopId(), request.employeeRoleId(), request.customerRoleId());
+        applyWorkplace(loadNpc(npcId, expected), request.shopId(), request.employeeRoleId(), request.customerRoleId());
     }
 
     /** Home and optionally a marker on the map of the home; null location removes both. */
     @Transactional
-    public void updateHome(int npcId, NpcHomeRequest request) {
+    public void updateHome(int npcId, ExpectedVersion expected, NpcHomeRequest request) {
         if (request.locationId() == null && request.markerId() != null) {
             throw new IllegalArgumentException("Ein Marker braucht einen Wohnort.");
         }
-        final Npc npc = npcGateway.getById(npcId);
+        final Npc npc = loadNpc(npcId, expected);
         final Location home = request.locationId() == null ? null : existing(Location.class, request.locationId(), "Wohnort");
         final MapMarker marker = request.markerId() == null ? null : existing(MapMarker.class, request.markerId(), "Marker");
         if (marker != null && (marker.getLocation() == null || marker.getLocation().getId() != home.getId())) {
@@ -192,6 +194,13 @@ public class NpcEditInteractor {
             throw new IllegalArgumentException("Attributwerte liegen zwischen " + MIN_ABILITY_SCORE + " und "
                     + MAX_ABILITY_SCORE + ".");
         }
+    }
+
+    /** Loads the NPC in the running transaction, so the check and the change see the same version. */
+    private Npc loadNpc(int npcId, ExpectedVersion expected) {
+        final Npc npc = npcGateway.getById(npcId);
+        expected.verify(NPC, npcId, npc.getVersion());
+        return npc;
     }
 
     private <T> T existing(Class<T> type, int id, String what) {

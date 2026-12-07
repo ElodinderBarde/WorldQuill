@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.core.adapter.web;
 
 import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+import ch.Elodin.RealmQuill.core.usecase.exception.VersionConflictException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.util.unit.DataSize;
 import org.springframework.validation.FieldError;
@@ -30,6 +32,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final String VERSION_CONFLICT = "VERSION_CONFLICT";
 
     // Tomcat does not report the limit in the exception, so the message takes it from the configuration.
     private final DataSize maxFileSize;
@@ -54,6 +57,20 @@ public class GlobalExceptionHandler {
         LOG.info("Database refused the change: {}", ex.getMostSpecificCause().getMessage());
         return error(HttpStatus.CONFLICT, "CONFLICT",
                 "Die Datenbank lehnt die Änderung ab: Der Eintrag wird noch verwendet oder existiert schon.", request);
+    }
+
+    /** The client sent an old version (If-Match); the Android app shows the conflict and reloads. */
+    @ExceptionHandler(VersionConflictException.class)
+    public ResponseEntity<ErrorResponseDTO> handleVersionConflict(VersionConflictException ex, WebRequest request) {
+        return error(HttpStatus.CONFLICT, VERSION_CONFLICT, ex.getMessage(), request);
+    }
+
+    /** Two requests changed the same entity at the same time; Hibernate refuses the second one (@Version). */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponseDTO> handleConcurrentChange(ObjectOptimisticLockingFailureException ex,
+                                                                   WebRequest request) {
+        return error(HttpStatus.CONFLICT, VERSION_CONFLICT,
+                "Der Eintrag wurde gleichzeitig an anderer Stelle geändert. Bitte neu laden.", request);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

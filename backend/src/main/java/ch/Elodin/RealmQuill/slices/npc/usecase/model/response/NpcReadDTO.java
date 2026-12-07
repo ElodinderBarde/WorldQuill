@@ -8,6 +8,8 @@ import java.util.Map;
 @Getter @Setter @NoArgsConstructor
 public class NpcReadDTO {
     private int npcId;
+    // Optimistic locking: the client sends it back as If-Match with its next change.
+    private Long version;
     private String firstname;
     private String lastname;
     private String clan;

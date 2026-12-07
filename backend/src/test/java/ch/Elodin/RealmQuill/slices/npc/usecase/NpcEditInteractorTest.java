@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.ExpectedVersion;
+import ch.Elodin.RealmQuill.core.usecase.exception.VersionConflictException;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
@@ -7,6 +9,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Firstname;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Lastname;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.NpcClass;
 import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcBasicsRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcHomeRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcPlaceRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWorkplaceRequest;
@@ -51,6 +54,9 @@ class NpcEditInteractorTest {
     private static final int LASTNAME_ID = 30;
     private static final int TOO_HIGH_SCORE = 31;
     private static final int SCORE = 10;
+    private static final int AGE = 40;
+    private static final long OLD_VERSION = 3L;
+    private static final long CURRENT_VERSION = 4L;
 
     private NpcGateway npcGateway;
     private EntityGatewayCatalog catalog;
@@ -74,7 +80,7 @@ class NpcEditInteractorTest {
 
     @Test
     void requiredAttributeCannotBeCleared() {
-        assertThrows(IllegalArgumentException.class, () -> interactor.assignAttribute(NPC_ID, NpcAttribute.RACE, null));
+        assertThrows(IllegalArgumentException.class, () -> interactor.assignAttribute(NPC_ID, ExpectedVersion.NONE, NpcAttribute.RACE, null));
         verify(npcGateway, never()).save(any());
     }
 
@@ -87,7 +93,7 @@ class NpcEditInteractorTest {
         subclass.setNpcClass(wizard);
         when(catalog.<Subclass, Integer>findById(Subclass.class, SUBCLASS_ID)).thenReturn(Optional.of(subclass));
 
-        interactor.assignAttribute(NPC_ID, NpcAttribute.SUBCLASS, SUBCLASS_ID);
+        interactor.assignAttribute(NPC_ID, ExpectedVersion.NONE, NpcAttribute.SUBCLASS, SUBCLASS_ID);
 
         assertSame(wizard, npc.getNpcClass());
     }
@@ -99,7 +105,7 @@ class NpcEditInteractorTest {
         npc.setSubclass(subclass);
         when(catalog.<NpcClass, Integer>findById(NpcClass.class, WIZARD_ID)).thenReturn(Optional.of(npcClass(WIZARD_ID)));
 
-        interactor.assignAttribute(NPC_ID, NpcAttribute.CLASS, WIZARD_ID);
+        interactor.assignAttribute(NPC_ID, ExpectedVersion.NONE, NpcAttribute.CLASS, WIZARD_ID);
 
         assertNull(npc.getSubclass());
     }
@@ -113,7 +119,7 @@ class NpcEditInteractorTest {
         when(npcGateway.findUsedNames()).thenReturn(Set.of(new NpcGateway.NameKey(OTHER_FIRSTNAME_ID, LASTNAME_ID)));
 
         assertThrows(IllegalArgumentException.class,
-                () -> interactor.assignAttribute(NPC_ID, NpcAttribute.FIRSTNAME, OTHER_FIRSTNAME_ID));
+                () -> interactor.assignAttribute(NPC_ID, ExpectedVersion.NONE, NpcAttribute.FIRSTNAME, OTHER_FIRSTNAME_ID));
     }
 
     @Test
@@ -123,7 +129,7 @@ class NpcEditInteractorTest {
         when(npcGateway.countByShopRelationId(RELATION_ID)).thenReturn(1L);
         stubPlace();
 
-        interactor.updatePlace(NPC_ID, new NpcPlaceRequest(LOCATION_ID, SHOP_ID, ROLE_ID, null));
+        interactor.updatePlace(NPC_ID, ExpectedVersion.NONE, new NpcPlaceRequest(LOCATION_ID, SHOP_ID, ROLE_ID, null));
 
         assertSame(own, npc.getShop_relations_ID());
         assertEquals(SHOP_ID, own.getShop().getShopId());
@@ -137,7 +143,7 @@ class NpcEditInteractorTest {
         when(npcGateway.countByShopRelationId(RELATION_ID)).thenReturn(2L);
         stubPlace();
 
-        interactor.updatePlace(NPC_ID, new NpcPlaceRequest(null, SHOP_ID, ROLE_ID, null));
+        interactor.updatePlace(NPC_ID, ExpectedVersion.NONE, new NpcPlaceRequest(null, SHOP_ID, ROLE_ID, null));
 
         assertNotSame(shared, npc.getShop_relations_ID());
         assertNull(shared.getShop());
@@ -150,7 +156,7 @@ class NpcEditInteractorTest {
         npc.setShop_relations_ID(own);
         when(npcGateway.countByShopRelationId(RELATION_ID)).thenReturn(1L);
 
-        interactor.updatePlace(NPC_ID, new NpcPlaceRequest(null, null, null, null));
+        interactor.updatePlace(NPC_ID, ExpectedVersion.NONE, new NpcPlaceRequest(null, null, null, null));
 
         assertNull(npc.getShop_relations_ID());
         final ArgumentCaptor<ShopRelations> deleted = ArgumentCaptor.forClass(ShopRelations.class);
@@ -161,7 +167,7 @@ class NpcEditInteractorTest {
     @Test
     void employeeAndCustomerAtOnceIsRejected() {
         assertThrows(IllegalArgumentException.class,
-                () -> interactor.updatePlace(NPC_ID, new NpcPlaceRequest(null, SHOP_ID, ROLE_ID, ROLE_ID)));
+                () -> interactor.updatePlace(NPC_ID, ExpectedVersion.NONE, new NpcPlaceRequest(null, SHOP_ID, ROLE_ID, ROLE_ID)));
     }
 
     @Test
@@ -171,7 +177,7 @@ class NpcEditInteractorTest {
         npc.setLocation(home);
         stubPlace();
 
-        interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(SHOP_ID, ROLE_ID, null));
+        interactor.updateWorkplace(NPC_ID, ExpectedVersion.NONE, new NpcWorkplaceRequest(SHOP_ID, ROLE_ID, null));
 
         assertSame(home, npc.getLocation());
         assertEquals(SHOP_ID, npc.getShop_relations_ID().getShop().getShopId());
@@ -181,11 +187,11 @@ class NpcEditInteractorTest {
     @Test
     void workplaceNeedsShopAndRoleTogether() {
         assertThrows(IllegalArgumentException.class,
-                () -> interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(SHOP_ID, null, null)));
+                () -> interactor.updateWorkplace(NPC_ID, ExpectedVersion.NONE, new NpcWorkplaceRequest(SHOP_ID, null, null)));
         assertThrows(IllegalArgumentException.class,
-                () -> interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(null, ROLE_ID, null)));
+                () -> interactor.updateWorkplace(NPC_ID, ExpectedVersion.NONE, new NpcWorkplaceRequest(null, ROLE_ID, null)));
         assertThrows(IllegalArgumentException.class,
-                () -> interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(SHOP_ID, ROLE_ID, ROLE_ID)));
+                () -> interactor.updateWorkplace(NPC_ID, ExpectedVersion.NONE, new NpcWorkplaceRequest(SHOP_ID, ROLE_ID, ROLE_ID)));
     }
 
     @Test
@@ -194,7 +200,7 @@ class NpcEditInteractorTest {
         npc.setShop_relations_ID(own);
         when(npcGateway.countByShopRelationId(RELATION_ID)).thenReturn(1L);
 
-        interactor.updateWorkplace(NPC_ID, new NpcWorkplaceRequest(null, null, null));
+        interactor.updateWorkplace(NPC_ID, ExpectedVersion.NONE, new NpcWorkplaceRequest(null, null, null));
 
         assertNull(npc.getShop_relations_ID());
         verify(relations).delete(own);
@@ -207,7 +213,7 @@ class NpcEditInteractorTest {
         when(catalog.<Location, Integer>findById(Location.class, LOCATION_ID)).thenReturn(Optional.of(home));
         when(catalog.<MapMarker, Integer>findById(MapMarker.class, MARKER_ID)).thenReturn(Optional.of(marker));
 
-        interactor.updateHome(NPC_ID, new NpcHomeRequest(LOCATION_ID, MARKER_ID));
+        interactor.updateHome(NPC_ID, ExpectedVersion.NONE, new NpcHomeRequest(LOCATION_ID, MARKER_ID));
 
         assertSame(home, npc.getHomeLocation());
         assertSame(marker, npc.getHomeMarker());
@@ -218,8 +224,8 @@ class NpcEditInteractorTest {
         when(catalog.<Location, Integer>findById(Location.class, LOCATION_ID)).thenReturn(Optional.of(location(LOCATION_ID)));
         when(catalog.<MapMarker, Integer>findById(MapMarker.class, MARKER_ID)).thenReturn(Optional.of(marker(location(OTHER_LOCATION_ID))));
 
-        assertThrows(IllegalArgumentException.class, () -> interactor.updateHome(NPC_ID, new NpcHomeRequest(LOCATION_ID, MARKER_ID)));
-        assertThrows(IllegalArgumentException.class, () -> interactor.updateHome(NPC_ID, new NpcHomeRequest(null, MARKER_ID)));
+        assertThrows(IllegalArgumentException.class, () -> interactor.updateHome(NPC_ID, ExpectedVersion.NONE, new NpcHomeRequest(LOCATION_ID, MARKER_ID)));
+        assertThrows(IllegalArgumentException.class, () -> interactor.updateHome(NPC_ID, ExpectedVersion.NONE, new NpcHomeRequest(null, MARKER_ID)));
     }
 
     @Test
@@ -227,7 +233,7 @@ class NpcEditInteractorTest {
         npc.setHomeLocation(location(LOCATION_ID));
         npc.setHomeMarker(marker(npc.getHomeLocation()));
 
-        interactor.updateHome(NPC_ID, new NpcHomeRequest(null, null));
+        interactor.updateHome(NPC_ID, ExpectedVersion.NONE, new NpcHomeRequest(null, null));
 
         assertNull(npc.getHomeLocation());
         assertNull(npc.getHomeMarker());
@@ -260,6 +266,28 @@ class NpcEditInteractorTest {
         when(catalog.<Shop, Integer>findById(Shop.class, SHOP_ID)).thenReturn(Optional.of(shop));
         when(catalog.<ShopEmployee, Integer>findById(ShopEmployee.class, ROLE_ID)).thenReturn(Optional.of(new ShopEmployee()));
         when(catalog.<Location, Integer>findById(Location.class, LOCATION_ID)).thenReturn(Optional.of(location));
+    }
+
+    @Test
+    void oldVersionRefusesTheChangeAndSavesNothing() {
+        npc.setVersion(CURRENT_VERSION);
+
+        final VersionConflictException conflict = assertThrows(VersionConflictException.class,
+                () -> interactor.updateBasics(NPC_ID, ExpectedVersion.of(OLD_VERSION),
+                        new NpcBasicsRequest(AGE, null, null, null)));
+
+        assertEquals(CURRENT_VERSION, conflict.getCurrentVersion());
+        verify(npcGateway, never()).save(any());
+    }
+
+    @Test
+    void currentVersionAllowsTheChange() {
+        npc.setVersion(CURRENT_VERSION);
+
+        interactor.updateBasics(NPC_ID, ExpectedVersion.of(CURRENT_VERSION), new NpcBasicsRequest(AGE, null, null, null));
+
+        assertEquals(AGE, npc.getNpc_age());
+        verify(npcGateway).save(npc);
     }
 
     private static ShopRelations relation() {

@@ -11,5 +11,7 @@ public record NoteReadDTO(
         Long categoryId,
         List<Long> linkIds,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        // Optimistic locking: the client sends it back as If-Match with its next change.
+        Long version
 ) {}
