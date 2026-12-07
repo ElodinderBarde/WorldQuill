@@ -16,7 +16,7 @@ Der Server lässt sich damit jederzeit aus dem Repository neu aufbauen.
 | Zugang aus dem Internet | Container `worldquill-cloudflared` | Cloudflare Tunnel zu `https://realmquill.com`, Token in `deploy/.env` |
 | Frontend | `/srv/worldquill/www` | Build aus `frontend/dist` |
 | Karten und NPC-Bilder | `/srv/worldquill/assets` | nicht im Git, Nginx liefert sie unter `/Maps/` und `/npc-images/` aus |
-| Android-App der Spieler | `/srv/worldquill/assets/downloads/realmquill-chat.apk` | nicht im Git, Nginx liefert sie unter `/downloads/` aus; Link auf der Seite `/chat` |
+| Android-Apps | `/srv/worldquill/assets/downloads/realmquill-chat.apk` (Spieler), `realmquill-world.apk` (Spielleiter) | nicht im Git, Nginx liefert sie unter `/downloads/` aus; Links unter Einstellungen > Android-Apps, die Spieler-App zusätzlich auf der Seite `/chat` |
 | Datenbank-Oberfläche | Container `worldquill-adminer` | nur bei Bedarf (`--profile admin`), nur `127.0.0.1:8082`, Zugriff per SSH-Tunnel |
 | Hochgeladene Bilder | `/srv/worldquill/images` | `IMAGE_DIRECTORY` |
 | Quellbücher des Admins (geteilt) | `/srv/worldquill/source-books` | `SOURCE_BOOKS_DIRECTORY`. Dateiname = Quelle der Monster + `.pdf`. Kopieren vom PC: `scp -r .\source-books\ <benutzer>@<server>:/srv/worldquill/` (Doppelpunkt nach dem Server nicht vergessen). Kein Neustart nötig. |
@@ -146,12 +146,15 @@ die Regel in `convert_for_mysql` ergänzen, dann `import-dump.sh --replace` erne
 - Die Firewall (`ufw`) ist nicht geprüft.
 - Im LAN (`http://<server-ip>`) läuft die Verbindung ohne HTTPS.
 
-## Android-App der Spieler aktualisieren
+## Android-Apps veröffentlichen und aktualisieren
 
-Die App (Projekt `RealmQuillChat`) liegt nicht in diesem Repository. Nach einem neuen Release-Build auf dem PC:
+Die Apps (Projekte `RealmQuillChat` und `RealmQuillWorld`) liegen nicht in diesem Repository. Nach einem neuen Release-Build auf dem PC, im Ordner des Projekts:
 
 ```powershell
+# Spieler-App (RealmQuillChat)
 scp app\build\outputs\apk\release\app-release.apk elodin@192.168.1.11:/srv/worldquill/assets/downloads/realmquill-chat.apk
+# Spielleiter-App (RealmQuillWorld)
+scp app\build\outputs\apk\release\app-release.apk elodin@192.168.1.11:/srv/worldquill/assets/downloads/realmquill-world.apk
 ```
 
-Der Ordner `downloads` muss einmal angelegt sein: `mkdir -p /srv/worldquill/assets/downloads`. Ein Neustart ist nicht nötig. Der Dateiname bleibt bei jeder Version gleich, damit der Link auf `/chat` stimmt.
+Der Ordner `downloads` muss einmal angelegt sein: `mkdir -p /srv/worldquill/assets/downloads`. Ein Neustart ist nicht nötig. Der Dateiname bleibt bei jeder Version gleich, damit die Links stimmen. Einstellungen > Android-Apps prüft beim Öffnen, ob die Datei da ist: ohne Datei steht dort "Noch nicht verfügbar", mit Datei der Link. Eine App veröffentlichen heisst also nur: Datei kopieren.

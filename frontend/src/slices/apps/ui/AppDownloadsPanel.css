@@ -1,0 +1,28 @@
+.app-downloads {
+    max-width: 520px;
+    width: calc(100vw - 32px);
+    padding: 16px 20px;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.app-downloads h2 {
+    margin-top: 0;
+}
+
+.app-downloads__entry {
+    margin-bottom: 16px;
+}
+
+.app-downloads__audience,
+.app-downloads__hint,
+.app-downloads__status {
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.app-downloads__audience {
+    font-weight: normal;
+}
