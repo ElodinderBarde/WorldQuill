@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/armor")
-public class ArmorController extends SharedListController<Armor, Integer> {
+public class ArmorController extends SharedListController<Armor> {
 
     public ArmorController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Armor.class));

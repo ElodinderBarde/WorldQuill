@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/beard-styles")
-public class BeardstyleController extends SharedListController<Beardstyle, Integer> {
+public class BeardstyleController extends SharedListController<Beardstyle> {
 
     public BeardstyleController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Beardstyle.class));

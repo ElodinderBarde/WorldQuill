@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/pictures")
-public class PictureController extends SharedListController<Picture, Integer> {
+public class PictureController extends SharedListController<Picture> {
 
     public PictureController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Picture.class));

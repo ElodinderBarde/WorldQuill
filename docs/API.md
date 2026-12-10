@@ -18,7 +18,7 @@ Die Pfade unter `/api/auth/**` sind unveraendert.
 10. Notizen: Jede Unterressource `/notes` nimmt mit `PUT` den Body `{"notes": "..."}` an (`NotesUpdateDTO` im Kern).
 
 Nachschlagetabellen (Unterklassen von `LookupController`) haben immer vier Endpunkte: `GET /`, `GET /{id}`, `GET /random`, `POST /`.
-Die gemeinsamen Listen der NPC-Merkmale (`slices/npc/adapter/web/attribute`, Unterklassen von `SharedListController`) haben zusaetzlich `DELETE /{id}` (nur ADMIN; 409, wenn ein NPC oder Charakter den Eintrag verwendet). `POST /` antwortet 403, wenn ein Admin den Benutzer fuer die gemeinsamen Listen gesperrt hat.
+Die gemeinsamen Listen der NPC-Merkmale (`slices/npc/adapter/web/attribute`, Unterklassen von `SharedListController`) haben zusaetzlich `DELETE /{id}` (nur ADMIN; 409, wenn ein NPC oder Charakter den Eintrag verwendet), `GET /admin` (nur ADMIN: `[{ entry, createdBy, createdByName, hidden }]`, `createdBy` null = Ersteller unbekannt) und `PUT /{id}/hidden` mit `{ hidden }` (nur ADMIN: ausblenden fuer alle ausser dem Ersteller). `GET /` und `GET /random` liefern ausgeblendete Eintraege nur dem Ersteller; `GET /{id}` liefert jeden Eintrag (NPCs behalten ihre Werte). Der NPC-Generator waehlt keine ausgeblendeten Eintraege. `POST /` antwortet 403, wenn ein Admin den Benutzer fuer die gemeinsamen Listen gesperrt hat.
 
 ## Fraktionen: Repräsentanten und Mitglieder
 
@@ -41,6 +41,7 @@ Die gemeinsamen Listen der NPC-Merkmale (`slices/npc/adapter/web/attribute`, Unt
 | `GET /api/admin/users` | ADMIN | `[{ id, username, role, sharedListsBlocked }]` (ohne E-Mail) |
 | `PUT /api/admin/users/{id}` | ADMIN | Body `{ role, sharedListsBlocked }`; die eigene Rolle ADMIN bleibt (403) |
 | `GET /api/admin/update` | ADMIN | `{ currentVersion, latestVersion, sourceConfigured, updateAvailable }`; Quelle noch nicht eingerichtet |
+| `GET /api/admin/statistics` | ADMIN | `[{ userId, username, role, counts }]`; `counts` je Aktivität (`WORLDS`, `NOTES`, `QUESTS`, `NPCS`, `NPCS_FROM_GENERATOR`, `SHOPS`, `PLAYER_CHARACTERS`, `ENCOUNTERS`, `MAP_MARKERS`, `LOG_ENTRIES`, `DRAWN_MAPS`, `SHARED_LIST_ENTRIES`), 0 ohne Einträge. Nur Anzahlen, keine Inhalte |
 
 Ohne Login (lokaler Betrieb) gilt der einzige Benutzer als ADMIN.
 

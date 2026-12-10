@@ -33,6 +33,7 @@ public class GeneratedNpcSaveInteractor {
             throw new IllegalArgumentException("Kein NPC zum Speichern.");
         }
         final Npc sourceNpc = npcWriteInteractor.createNpc(request.npc());
+        sourceNpc.setFromGenerator(true);
         request.family().forEach(relative -> saveRelative(sourceNpc, relative));
         return sourceNpc;
     }
@@ -40,6 +41,7 @@ public class GeneratedNpcSaveInteractor {
     private void saveRelative(Npc sourceNpc, RelativeDraftDTO draft) {
         final RelationType role = relationType(draft.relationType());
         final Npc relative = npcWriteInteractor.createNpc(draft.npc());
+        relative.setFromGenerator(true);
         familyTreeInteractor.link(sourceNpc, relative, role);
     }
 

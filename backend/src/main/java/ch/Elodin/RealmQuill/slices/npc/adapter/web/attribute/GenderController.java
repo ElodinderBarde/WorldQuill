@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/genders")
-public class GenderController extends SharedListController<Gender, Integer> {
+public class GenderController extends SharedListController<Gender> {
 
     public GenderController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Gender.class));

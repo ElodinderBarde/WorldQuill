@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/accents")
-public class BetonungController extends SharedListController<Betonung, Integer> {
+public class BetonungController extends SharedListController<Betonung> {
 
     public BetonungController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Betonung.class));

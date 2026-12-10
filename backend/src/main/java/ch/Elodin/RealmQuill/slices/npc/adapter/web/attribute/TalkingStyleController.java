@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/talking-styles")
-public class TalkingStyleController extends SharedListController<TalkingStyle, Integer> {
+public class TalkingStyleController extends SharedListController<TalkingStyle> {
 
     public TalkingStyleController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(TalkingStyle.class));

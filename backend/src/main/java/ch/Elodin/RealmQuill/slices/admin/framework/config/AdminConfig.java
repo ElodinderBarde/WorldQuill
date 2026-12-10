@@ -1,5 +1,11 @@
 package ch.Elodin.RealmQuill.slices.admin.framework.config;
 
+import ch.Elodin.RealmQuill.core.usecase.lookup.SharedListVisibility;
+import ch.Elodin.RealmQuill.slices.admin.adapter.persistence.JdbcSharedListVisibility;
+import ch.Elodin.RealmQuill.slices.admin.adapter.persistence.JdbcUserActivityCounts;
+import ch.Elodin.RealmQuill.slices.admin.usecase.UserStatisticsInteractor;
+import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
+import org.springframework.jdbc.core.JdbcTemplate;
 import ch.Elodin.RealmQuill.core.usecase.lookup.LookupWritePolicy;
 import ch.Elodin.RealmQuill.slices.admin.adapter.release.NoReleaseSource;
 import ch.Elodin.RealmQuill.slices.admin.usecase.FeatureFlagGateway;
@@ -36,6 +42,16 @@ public class AdminConfig {
     @Bean
     public LookupWritePolicy sharedListAccess(AdminAccess adminAccess) {
         return new SharedListAccess(adminAccess);
+    }
+
+    @Bean
+    public SharedListVisibility sharedListVisibility(JdbcTemplate jdbc, CurrentUserGateway currentUser) {
+        return new JdbcSharedListVisibility(jdbc, currentUser);
+    }
+
+    @Bean
+    public UserStatisticsInteractor userStatisticsInteractor(AppUserGateway userGateway, AdminAccess adminAccess, JdbcTemplate jdbc) {
+        return new UserStatisticsInteractor(userGateway, adminAccess, new JdbcUserActivityCounts(jdbc));
     }
 
     // Server preparation: replace NoReleaseSource as soon as the server offers a release file.

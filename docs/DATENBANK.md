@@ -68,6 +68,9 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 50 | Versionsnummer der NPCs: `npc.version` (BIGINT NOT NULL, Standard 0) für optimistisches Sperren (`@Version`). Jede Änderung einer Spalte von `npc` erhöht sie; Stats, Familie, Tagesablauf und Fraktionen liegen in eigenen Tabellen und erhöhen sie nicht. `worldnotes_note.version` gibt es schon (BaseEntity) |
 | 51 | Tagesablauf der NPCs: `npc_day_location.activity` (VARCHAR(10) NULL: `WORK`, `GUEST`, `ROAMING`, `HOME`) |
 | 52 | Mitgliedschaft im Spiel-Chat: `chat_participant.left_at` (verlassen oder entfernt: Token ungültig, Name frei), `removed` (vom Spielleiter entfernt: neuer Beitritt startet neu), `history_visible` (sieht öffentliche Nachrichten von vor `joined_at`; bestehende Teilnehmer 1, neue 0), `last_read_message_id` (Ungelesen-Zähler des Spielleiters) |
+| 53 | Konto-Mails: `account_token` (Bestätigung der E-Mail, Passwort zurücksetzen), `app_users.email_verified`; bestehende Konten gelten als bestätigt |
+| 54 bis 62 | Map Maker: `drawn_map`, `map_asset` (mit Revisionen und Reihenfolge), Gebäude-Flag, `job_position` mit `shop_type_job_position`, `settlement_rule`, `map_asset.retired`, Ebenenbilder `drawn_map_render_layer` (V60 legt `render_key` an, V61 löscht ihn wieder), `drawn_map_publication_link` (Markierung und Shop pro Gebäudestempel). Details in `docs/MAP_MAKER.md` |
+| 63 | Moderation der gemeinsamen Listen: `shared_list_entry` (PK `list_key` = Name der Liste und `entry_id` ohne FK, `created_by` FK `app_users` ON DELETE SET NULL, `hidden`). Ausgeblendet = unsichtbar für alle ausser dem Ersteller; ältere Einträge haben keine Zeile (Ersteller unbekannt). `npc.from_generator` (BOOLEAN, Standard FALSE): der Generator hat den NPC erstellt (Statistik) |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 

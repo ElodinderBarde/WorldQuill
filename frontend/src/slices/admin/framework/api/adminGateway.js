@@ -25,3 +25,12 @@ export const getSharedListEntries = (resource) => apiClient.get(`/api/${resource
 
 /** Only ADMIN. 409: an NPC or a character still uses the entry. */
 export const deleteSharedListEntry = (resource, id) => apiClient.delete(`/api/${resource}/${id}`);
+
+/** Only ADMIN: [{ entry, createdBy, createdByName, hidden }]; createdBy null = unknown (entry from before V63). */
+export const getSharedListAdminEntries = (resource) => apiClient.get(`/api/${resource}/admin`);
+
+/** Only ADMIN: hides the entry for all users except its creator (hidden false: visible again). */
+export const setSharedListEntryHidden = (resource, id, hidden) => apiClient.put(`/api/${resource}/${id}/hidden`, { hidden });
+
+/** Only ADMIN: [{ userId, username, role, counts: { NOTES: 3, ... } }]. */
+export const getUserStatistics = () => apiClient.get(`${ADMIN_PATH}/statistics`);

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/flaws")
-public class FlawController extends SharedListController<Flaw, Integer> {
+public class FlawController extends SharedListController<Flaw> {
 
     public FlawController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Flaw.class));

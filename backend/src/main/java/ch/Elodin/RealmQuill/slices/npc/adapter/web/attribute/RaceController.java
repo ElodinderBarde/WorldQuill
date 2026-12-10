@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/races")
-public class RaceController extends SharedListController<Race, Integer> {
+public class RaceController extends SharedListController<Race> {
 
     public RaceController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Race.class));

@@ -1,11 +1,14 @@
 import { useCallback, useState } from 'react';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
 import {
-    deleteSharedListEntry, getAdminUsers, getFeatureFlags, getSharedListEntries, getUpdateStatus,
-    updateAdminUser, updateFeatureFlag,
+    deleteSharedListEntry, getAdminUsers, getFeatureFlags, getSharedListAdminEntries, getUpdateStatus, getUserStatistics,
+    setSharedListEntryHidden, updateAdminUser, updateFeatureFlag,
 } from '../framework/api/adminGateway.js';
 import { ROLES, useAccess } from '../usecase/access.js';
-import { SHARED_LISTS, entryText, filterEntries } from '../usecase/sharedLists.js';
+import {
+    ALL_CREATORS, SHARED_LISTS, creatorOptions, entryText, filterAdminEntries,
+} from '../usecase/sharedLists.js';
+import { ACTIVITY_COLUMNS, ALL_USERS, ONLY_TESTERS, filterStatistics, statisticsTotal } from '../usecase/userStatistics.js';
 import './Admin.css';
 
 const NO_ENTRIES = [];
@@ -113,40 +116,122 @@ function UserPanel() {
 function SharedListPanel() {
     const [resource, setResource] = useState(SHARED_LISTS[0].resource);
     const [query, setQuery] = useState('');
-    const load = useCallback(() => getSharedListEntries(resource), [resource]);
+    const [creator, setCreator] = useState(ALL_CREATORS);
+    const [onlyHidden, setOnlyHidden] = useState(false);
+    const load = useCallback(() => getSharedListAdminEntries(resource), [resource]);
     const { data: entries, setData, loading } = useResource(load, NO_ENTRIES);
     const { error, run } = useChange();
     const list = Array.isArray(entries) ? entries : NO_ENTRIES;
-    const shown = filterEntries(list, query);
+    const creators = creatorOptions(list);
+    const shown = filterAdminEntries(list, { query, creator, onlyHidden });
 
-    const remove = (entry) => {
-        if (!window.confirm(`„${entryText(entry)}“ aus der Liste entfernen?`)) return;
+    const chooseList = (next) => {
+        setResource(next);
+        setQuery('');
+        setCreator(ALL_CREATORS);
+    };
+    const setHidden = (item, hidden) => run(async () => {
+        await setSharedListEntryHidden(resource, item.entry.id, hidden);
+        setData(list.map((other) => (other.entry.id === item.entry.id ? { ...other, hidden } : other)));
+    });
+    const remove = (item) => {
+        if (!window.confirm(`„${entryText(item.entry)}“ endgültig löschen?`)) return;
         run(async () => {
-            await deleteSharedListEntry(resource, entry.id);
-            setData(list.filter((other) => other.id !== entry.id));
+            await deleteSharedListEntry(resource, item.entry.id);
+            setData(list.filter((other) => other.entry.id !== item.entry.id));
         });
     };
 
     return (
         <section className="admin-panel admin-panel--wide">
             <h2>Gemeinsame Listen</h2>
-            <p className="admin-panel__hint">Unpassende Einträge entfernen. Ein Eintrag, den ein NPC oder Charakter noch verwendet, bleibt.</p>
+            <p className="admin-panel__hint">
+                „Ausblenden“ entfernt einen Eintrag für alle Benutzer ausser seinem Ersteller. NPCs, die ihn verwenden, behalten ihn.
+                Den Ersteller kennt RealmQuill erst für Einträge ab dem 10.12.2026. „Löschen“ geht nur bei unbenutzten Einträgen.
+            </p>
             <div className="admin-panel__row">
-                <select value={resource} aria-label="Liste" onChange={(event) => { setResource(event.target.value); setQuery(''); }}>
+                <select value={resource} aria-label="Liste" onChange={(event) => chooseList(event.target.value)}>
                     {SHARED_LISTS.map((sharedList) => <option key={sharedList.resource} value={sharedList.resource}>{sharedList.label}</option>)}
                 </select>
+                <select value={creator} aria-label="Ersteller" onChange={(event) => setCreator(event.target.value)}>
+                    <option value={ALL_CREATORS}>Alle Ersteller</option>
+                    {creators.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
                 <input value={query} placeholder="Suchen" aria-label="Einträge suchen" onChange={(event) => setQuery(event.target.value)} />
+                <label className="admin-panel__check">
+                    <input type="checkbox" checked={onlyHidden} onChange={(event) => setOnlyHidden(event.target.checked)} />
+                    Nur ausgeblendete
+                </label>
                 <small className="admin-panel__hint">{loading ? 'Lädt …' : `${shown.length} von ${list.length}`}</small>
             </div>
             {error && <p className="admin-panel__error">{error}</p>}
             <ul className="admin-entries">
-                {shown.map((entry) => (
-                    <li key={entry.id}>
-                        <span>{entryText(entry)}</span>
-                        <button type="button" onClick={() => remove(entry)} title="Entfernen" aria-label={`${entryText(entry)} entfernen`}>✕</button>
+                {shown.map((item) => (
+                    <li key={item.entry.id} className={item.hidden ? 'admin-entries__hidden' : undefined}>
+                        <span>
+                            {entryText(item.entry)}
+                            <small className="admin-panel__hint"> · {item.createdByName ?? 'unbekannt'}{item.hidden ? ' · ausgeblendet' : ''}</small>
+                        </span>
+                        <span className="admin-entries__actions">
+                            <button type="button" onClick={() => setHidden(item, !item.hidden)}>{item.hidden ? 'Einblenden' : 'Ausblenden'}</button>
+                            <button type="button" onClick={() => remove(item)} title="Löschen" aria-label={`${entryText(item.entry)} löschen`}>✕</button>
+                        </span>
                     </li>
                 ))}
             </ul>
+        </section>
+    );
+}
+
+function StatisticsPanel() {
+    const { data: rows, error } = useResource(getUserStatistics, NO_ENTRIES);
+    const [filter, setFilter] = useState(ONLY_TESTERS);
+    const all = Array.isArray(rows) ? rows : NO_ENTRIES;
+    const shown = filterStatistics(all, filter);
+    const total = statisticsTotal(shown);
+
+    return (
+        <section className="admin-panel admin-panel--wide">
+            <h2>Statistik der Tester</h2>
+            <p className="admin-panel__hint">
+                Anzahl der vorhandenen Einträge pro Benutzer (gelöschte zählen nicht). „davon generiert“ und „Listen-Einträge“ zählen erst ab dem 10.12.2026.
+            </p>
+            <div className="admin-panel__row">
+                <select value={filter} aria-label="Benutzer" onChange={(event) => setFilter(event.target.value)}>
+                    <option value={ONLY_TESTERS}>Nur Tester</option>
+                    <option value={ALL_USERS}>Alle Benutzer</option>
+                    {all.map((row) => <option key={row.userId} value={String(row.userId)}>{row.username}</option>)}
+                </select>
+            </div>
+            {error && <p className="admin-panel__error">{error.message}</p>}
+            <div className="admin-table__scroll">
+                <table className="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Benutzer</th>
+                            <th>Rolle</th>
+                            {ACTIVITY_COLUMNS.map((column) => <th key={column.key}>{column.label}</th>)}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {shown.map((row) => (
+                            <tr key={row.userId}>
+                                <td>{row.username}</td>
+                                <td>{row.role}</td>
+                                {ACTIVITY_COLUMNS.map((column) => <td key={column.key}>{row.counts[column.key] ?? 0}</td>)}
+                            </tr>
+                        ))}
+                    </tbody>
+                    {shown.length > 1 && (
+                        <tfoot>
+                            <tr>
+                                <th colSpan={2}>Summe</th>
+                                {ACTIVITY_COLUMNS.map((column) => <th key={column.key}>{total[column.key]}</th>)}
+                            </tr>
+                        </tfoot>
+                    )}
+                </table>
+            </div>
         </section>
     );
 }
@@ -168,13 +253,14 @@ function UpdatePanel() {
     );
 }
 
-/** Admin tools: feature flags, roles and blocks of the users, shared lists, update check. */
+/** Admin tools: feature flags, roles and blocks of the users, statistics of the testers, shared lists, update check. */
 export default function AdminPage() {
     return (
         <div className="admin-page">
             <FeatureFlagPanel />
             <UserPanel />
             <UpdatePanel />
+            <StatisticsPanel />
             <SharedListPanel />
         </div>
     );

@@ -40,3 +40,29 @@ export const filterEntries = (entries, query) => {
     if (!needle) return entries;
     return entries.filter((entry) => entryText(entry).toLowerCase().includes(needle));
 };
+
+/** Creator filter of the admin page: every creator, or the entries from before V63 without creator. */
+export const ALL_CREATORS = '';
+export const UNKNOWN_CREATOR = 'unknown';
+const byName = (a, b) => a.label.localeCompare(b.label, 'de', { sensitivity: 'base' });
+
+/** Options of the creator filter: the creators of the entries (by name), then "unknown" when such entries exist. */
+export function creatorOptions(adminEntries) {
+    const creators = new Map();
+    adminEntries.filter((item) => item.createdBy != null)
+        .forEach((item) => creators.set(String(item.createdBy), item.createdByName ?? `Benutzer ${item.createdBy}`));
+    const options = [...creators].map(([value, label]) => ({ value, label })).sort(byName);
+    if (adminEntries.some((item) => item.createdBy == null)) options.push({ value: UNKNOWN_CREATOR, label: 'Unbekannt (ältere Einträge)' });
+    return options;
+}
+
+/** Admin entries ({ entry, createdBy, hidden }) by text, creator and "only hidden". */
+export function filterAdminEntries(adminEntries, { query = '', creator = ALL_CREATORS, onlyHidden = false }) {
+    const needle = query.trim().toLowerCase();
+    return adminEntries.filter((item) => {
+        if (onlyHidden && !item.hidden) return false;
+        if (creator === UNKNOWN_CREATOR && item.createdBy != null) return false;
+        if (creator !== ALL_CREATORS && creator !== UNKNOWN_CREATOR && String(item.createdBy) !== creator) return false;
+        return !needle || entryText(item.entry).toLowerCase().includes(needle);
+    });
+}

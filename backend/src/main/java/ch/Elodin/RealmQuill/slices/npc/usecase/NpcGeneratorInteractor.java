@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.lookup.SharedListVisibility;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.random.RandomSelector;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
@@ -59,13 +60,15 @@ public class NpcGeneratorInteractor {
     private final NpcGateway npcGateway;
     private final RandomSelector randomSelector;
     private final AbilityScoreRoller abilityScoreRoller;
+    private final SharedListVisibility sharedListVisibility;
 
     public NpcGeneratorInteractor(EntityGatewayCatalog catalog, NpcGateway npcGateway, RandomSelector randomSelector,
-                                  AbilityScoreRoller abilityScoreRoller) {
+                                  AbilityScoreRoller abilityScoreRoller, SharedListVisibility sharedListVisibility) {
         this.catalog = catalog;
         this.npcGateway = npcGateway;
         this.randomSelector = randomSelector;
         this.abilityScoreRoller = abilityScoreRoller;
+        this.sharedListVisibility = sharedListVisibility;
     }
 
     public NpcProfile generate(NpcWriteDTO fixedValues, ClassGeneration classGeneration) {
@@ -110,7 +113,7 @@ public class NpcGeneratorInteractor {
     private LookupCandidates candidatesWithout(Set<NameKey> reservedNames) {
         final Set<NameKey> takenNames = new HashSet<>(npcGateway.findUsedNames());
         takenNames.addAll(reservedNames);
-        return new LookupCandidates(catalog, takenNames);
+        return new LookupCandidates(catalog, sharedListVisibility, takenNames);
     }
 
     private NpcProfile generate(NpcWriteDTO fixed, LookupCandidates candidates, Lastname preferredLastname,

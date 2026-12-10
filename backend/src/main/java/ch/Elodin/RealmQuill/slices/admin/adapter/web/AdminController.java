@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.admin.adapter.web;
 
+import ch.Elodin.RealmQuill.slices.admin.usecase.UserStatisticsInteractor;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.UserStatisticsDTO;
 import ch.Elodin.RealmQuill.slices.admin.entity.Feature;
 import ch.Elodin.RealmQuill.slices.admin.usecase.FeatureFlagInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UpdateCheckInteractor;
@@ -25,11 +27,19 @@ public class AdminController {
     private final FeatureFlagInteractor featureFlags;
     private final UserAdminInteractor users;
     private final UpdateCheckInteractor updateCheck;
+    private final UserStatisticsInteractor statistics;
 
-    public AdminController(FeatureFlagInteractor featureFlags, UserAdminInteractor users, UpdateCheckInteractor updateCheck) {
+    public AdminController(FeatureFlagInteractor featureFlags, UserAdminInteractor users, UpdateCheckInteractor updateCheck,
+                           UserStatisticsInteractor statistics) {
         this.featureFlags = featureFlags;
         this.users = users;
         this.updateCheck = updateCheck;
+        this.statistics = statistics;
+    }
+
+    @GetMapping("/api/admin/statistics")
+    public List<UserStatisticsDTO> statistics() {
+        return statistics.list();
     }
 
     @GetMapping("/api/access")

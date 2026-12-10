@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/hair-colors")
-public class HaircolorController extends SharedListController<Haircolor, Integer> {
+public class HaircolorController extends SharedListController<Haircolor> {
 
     public HaircolorController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Haircolor.class));

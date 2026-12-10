@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/personalities")
-public class PersonalityController extends SharedListController<Personality, Integer> {
+public class PersonalityController extends SharedListController<Personality> {
 
     public PersonalityController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Personality.class));

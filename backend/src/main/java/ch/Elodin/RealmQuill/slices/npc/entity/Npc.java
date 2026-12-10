@@ -64,6 +64,10 @@ public class Npc implements NoteOwner {
     @Column(name = "version", nullable = false)
     private Long version;
 
+    // Statistics of the testers (V63): the generator created this NPC. Only the generator sets it.
+    @Column(name = "from_generator", nullable = false)
+    private boolean fromGenerator;
+
     @ManyToOne @JoinColumn(name = "first_name_id")
     private Firstname firstname;
     @ManyToOne @JoinColumn(name = "last_name_id")

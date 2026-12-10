@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/npc-classes")
-public class NpcClassController extends SharedListController<NpcClass, Integer> {
+public class NpcClassController extends SharedListController<NpcClass> {
 
     public NpcClassController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(NpcClass.class));

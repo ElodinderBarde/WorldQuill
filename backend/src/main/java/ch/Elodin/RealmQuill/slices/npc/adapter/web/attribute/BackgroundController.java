@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/backgrounds")
-public class BackgroundController extends SharedListController<Background, Integer> {
+public class BackgroundController extends SharedListController<Background> {
 
     public BackgroundController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Background.class));

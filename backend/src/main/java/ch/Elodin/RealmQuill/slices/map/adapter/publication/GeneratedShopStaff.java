@@ -36,7 +36,7 @@ public class GeneratedShopStaff implements ShopStaff {
             npc.setShopId(shopId);
             npc.setCampaignId(worldId == null ? null : Math.toIntExact(worldId));
             npc.setNotes("Stelle: " + positions.get(index) + ". " + note);
-            writer.createNpc(npc);
+            writer.createNpc(npc).setFromGenerator(true);
         }
         return profiles.size();
     }

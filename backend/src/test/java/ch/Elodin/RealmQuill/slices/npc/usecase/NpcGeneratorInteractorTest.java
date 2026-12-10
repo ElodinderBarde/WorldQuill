@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
+import ch.Elodin.RealmQuill.core.usecase.lookup.NoSharedListVisibility;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.random.RandomSelector;
@@ -108,7 +109,8 @@ class NpcGeneratorInteractorTest {
     private final NpcGateway npcGateway = mock(NpcGateway.class);
     private final RandomSelector randomSelector = new RandomSelector(new FirstChoiceGenerator());
     private final NpcGeneratorInteractor generator =
-            new NpcGeneratorInteractor(catalog, npcGateway, randomSelector, new AbilityScoreRoller(randomSelector));
+            new NpcGeneratorInteractor(catalog, npcGateway, randomSelector, new AbilityScoreRoller(randomSelector),
+                    new NoSharedListVisibility());
 
     @BeforeEach
     void setUp() {

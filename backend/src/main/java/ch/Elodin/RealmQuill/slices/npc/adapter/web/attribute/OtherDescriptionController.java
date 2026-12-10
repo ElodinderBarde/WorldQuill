@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/other-descriptions")
-public class OtherDescriptionController extends SharedListController<OtherDescription, Integer> {
+public class OtherDescriptionController extends SharedListController<OtherDescription> {
 
     public OtherDescriptionController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(OtherDescription.class));

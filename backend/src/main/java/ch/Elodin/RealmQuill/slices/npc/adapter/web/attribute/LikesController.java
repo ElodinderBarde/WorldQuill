@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/likes")
-public class LikesController extends SharedListController<Likes, Integer> {
+public class LikesController extends SharedListController<Likes> {
 
     public LikesController(LookupInteractorFactory lookups) {
         super(lookups.forSharedList(Likes.class));

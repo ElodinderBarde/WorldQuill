@@ -1,10 +1,11 @@
 package ch.Elodin.RealmQuill.slices.npc.entity.attribute;
-import jakarta.persistence.*;
+
+import ch.Elodin.RealmQuill.core.entity.SharedListEntry;import jakarta.persistence.*;
 import lombok.*;
 
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "npc_last_name")
-public class Lastname {
+public class Lastname implements SharedListEntry {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int id;
