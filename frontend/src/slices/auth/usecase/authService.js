@@ -21,9 +21,18 @@ export function isAuthenticated() {
     return Boolean(getAuthToken());
 }
 
+/** @returns {Promise<{ username: string, emailConfirmationRequired: boolean }>} */
 export function registerUser(username, email, password, registrationCode) {
     return authGateway.register(username, email, password, registrationCode);
 }
+
+export const confirmEmail = (token) => authGateway.confirmEmail(token);
+
+export const resendConfirmation = (email) => authGateway.resendConfirmation(email);
+
+export const requestPasswordReset = (email) => authGateway.requestPasswordReset(email);
+
+export const resetPassword = (token, newPassword) => authGateway.resetPassword(token, newPassword);
 
 /** @returns {Promise<{ available: boolean }|null>} null when the input is too short or the check fails */
 export async function checkUsernameAvailable(username) {

@@ -16,5 +16,23 @@ export const checkUsername = (username) => apiClient.get(`${AUTH_PATH}/check-use
 
 export const checkEmail = (email) => apiClient.get(`${AUTH_PATH}/check-email/${email}`, options);
 
-/** @returns {Promise<{ enabled: boolean, registrationOpen: boolean }>} login and registration switches */
+/**
+ * @returns {Promise<{ enabled: boolean, registrationOpen: boolean, passwordResetAvailable: boolean }>}
+ *          login, registration and mail switches
+ */
 export const getAuthConfig = () => apiClient.get(`${AUTH_PATH}/config`, { ...options, auth: false });
+
+// Without token: these pages work without login, and an error must not log out a session in another tab.
+const publicOptions = { ...options, auth: false };
+
+export const confirmEmail = (token) =>
+    apiClient.post(`${AUTH_PATH}/email-confirmation`, { token }, publicOptions);
+
+export const resendConfirmation = (email) =>
+    apiClient.post(`${AUTH_PATH}/email-confirmation/resend`, { email }, publicOptions);
+
+export const requestPasswordReset = (email) =>
+    apiClient.post(`${AUTH_PATH}/password-reset/request`, { email }, publicOptions);
+
+export const resetPassword = (token, newPassword) =>
+    apiClient.post(`${AUTH_PATH}/password-reset`, { token, newPassword }, publicOptions);

@@ -3,9 +3,12 @@ package ch.Elodin.RealmQuill.slices.auth.usecase;
 import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.security.TokenIssuer;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
+import ch.Elodin.RealmQuill.slices.auth.entity.RoleEnum;
+import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.LoginRequestDTO;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.RegisterRequestDTO;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,19 +47,86 @@ class AuthInteractorRegisterTest {
 
     private AppUserGateway userGateway;
     private NewUserInitializer newUserInitializer;
+    private EmailConfirmationInteractor emailConfirmation;
+    private PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void setUp() {
         userGateway = mock(AppUserGateway.class);
         newUserInitializer = mock(NewUserInitializer.class);
+        emailConfirmation = mock(EmailConfirmationInteractor.class);
+        passwordEncoder = mock(PasswordEncoder.class);
         when(userGateway.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(passwordEncoder.encode(anyString())).thenReturn("hash");
     }
 
     private AuthInteractor interactorWithCode(String serverCode) {
-        final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
-        when(passwordEncoder.encode(anyString())).thenReturn("hash");
         return new AuthInteractor(userGateway, passwordEncoder, mock(TokenIssuer.class), List.of(newUserInitializer),
-                new FixedCode(serverCode));
+                new FixedCode(serverCode), emailConfirmation);
+    }
+
+    private AppUser storedUser(boolean emailVerified) {
+        final AppUser user = AppUser.builder()
+                .id(1L).username(USERNAME).email(EMAIL).password("hash")
+                .role(RoleEnum.USER).emailVerified(emailVerified)
+                .build();
+        when(userGateway.findByUsername(USERNAME)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches(PASSWORD, "hash")).thenReturn(true);
+        return user;
+    }
+
+    private static LoginRequestDTO loginRequest() {
+        final LoginRequestDTO request = new LoginRequestDTO();
+        request.setUsernameOrEmail(USERNAME);
+        request.setPassword(PASSWORD);
+        return request;
+    }
+
+    @Test
+    void newAccountNeedsConfirmationWhileMailsWork() {
+        when(emailConfirmation.isRequired()).thenReturn(true);
+
+        final AppUser user = interactorWithCode(CODE).register(request(CODE));
+
+        assertFalse(user.isEmailVerified());
+        verify(emailConfirmation).startFor(user);
+    }
+
+    @Test
+    void newAccountIsConfirmedWithoutMailConfiguration() {
+        when(emailConfirmation.isRequired()).thenReturn(false);
+
+        final AppUser user = interactorWithCode(CODE).register(request(CODE));
+
+        assertTrue(user.isEmailVerified());
+        verify(emailConfirmation, never()).startFor(any());
+    }
+
+    @Test
+    void loginWithUnconfirmedAddressIsRefused() {
+        when(emailConfirmation.isRequired()).thenReturn(true);
+        storedUser(false);
+
+        final ForbiddenException exception =
+                assertThrows(ForbiddenException.class, () -> interactorWithCode(CODE).login(loginRequest()));
+
+        assertEquals(AuthInteractor.EMAIL_NOT_CONFIRMED, exception.getMessage());
+    }
+
+    @Test
+    void loginWithUnconfirmedAddressWorksWhenTheServerHasNoMail() {
+        when(emailConfirmation.isRequired()).thenReturn(false);
+        storedUser(false);
+
+        assertTrue(interactorWithCode(CODE).login(loginRequest()).isPresent());
+    }
+
+    @Test
+    void loginWithConfirmedAddressWorks() {
+        when(emailConfirmation.isRequired()).thenReturn(true);
+        storedUser(true);
+
+        assertTrue(interactorWithCode(CODE).login(loginRequest()).isPresent());
     }
 
     private static RegisterRequestDTO request(String registrationCode) {

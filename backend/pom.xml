@@ -42,6 +42,12 @@
 	</properties>
 
 	<dependencies>
+		<!-- Map Maker: reads WebP uploads (asset thumbnails). -->
+		<dependency>
+			<groupId>com.twelvemonkeys.imageio</groupId>
+			<artifactId>imageio-webp</artifactId>
+			<version>3.12.0</version>
+		</dependency>
 		<!-- Web + Datenbank -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -57,6 +63,12 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<!-- Mail for the e-mail confirmation and the password reset (SMTP of Hostinger) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
 		<!-- Versionierte Schemaaenderungen (src/main/resources/db/migration); Version verwaltet Spring Boot -->
 		<dependency>

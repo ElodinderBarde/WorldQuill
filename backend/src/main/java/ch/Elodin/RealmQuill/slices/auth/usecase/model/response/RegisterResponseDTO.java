@@ -16,5 +16,7 @@ public class RegisterResponseDTO {
     private String email;
     private String password;
     private RoleEnum role;
+    // True: the login works only after the link of the confirmation mail.
+    private boolean emailConfirmationRequired;
 
 }

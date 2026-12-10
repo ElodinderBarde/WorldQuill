@@ -15,6 +15,8 @@ import { infoRoutes } from '@/slices/info/comproot/routes.jsx';
 import { adminRoutes } from '@/slices/admin/comproot/routes.jsx';
 import { gameLogRoutes } from '@/slices/gamelog/comproot/routes.jsx';
 import { errorRoutes } from '@/slices/error/comproot/routes.jsx';
+import { mapRoutes } from '@/slices/maps/comproot/routes.jsx';
+import { settlementRoutes } from '@/slices/settlement/comproot/routes.jsx';
 
 // All routes inside the app layout. The login route of the auth slice is outside (see App.jsx).
 export const APP_ROUTES = [
@@ -28,6 +30,8 @@ export const APP_ROUTES = [
     ...questRoutes,
     ...notesRoutes,
     ...worldRoutes,
+    ...settlementRoutes,
+    ...mapRoutes,
     ...playersRoutes,
     ...reputationRoutes,
     ...chatRoutes,

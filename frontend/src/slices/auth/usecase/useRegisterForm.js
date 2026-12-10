@@ -19,6 +19,7 @@ function useAvailability(value, check) {
     return available;
 }
 
+/** @param onSuccess receives the answer of the backend ({ username, emailConfirmationRequired }) */
 export function useRegisterForm(onSuccess) {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
@@ -32,8 +33,7 @@ export function useRegisterForm(onSuccess) {
     const submit = async (event) => {
         event.preventDefault();
         try {
-            await registerUser(username, email, password, registrationCode);
-            onSuccess();
+            onSuccess(await registerUser(username, email, password, registrationCode));
         } catch (err) {
             setErrorMessage(err.message || 'Registrierung fehlgeschlagen.');
         }

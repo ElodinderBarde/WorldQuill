@@ -1,0 +1,235 @@
+import { memo, useMemo } from 'react';
+import { Group, Image as KImage, Label, Line, Rect, Shape, Tag, Text } from 'react-konva';
+
+import { patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
+import { tintedTip } from '../../../framework/canvas/assetImages.js';
+import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE } from '../../../usecase/mapDocument.js';
+import { elementParts, roundCorners } from '../../../usecase/shapes.js';
+import { stampPositions } from '../../../usecase/strokes.js';
+
+const SELECTION_COLOR = '#4da3ff';
+/** Width of the invisible hit line around thin paths, in screen pixels. */
+const HIT_PIXELS = 10;
+const NOTE_FONT_PIXELS = 14;
+/** Glow around selected lines, in screen pixels. Konva scales shadowBlur with the stage, so it is divided by the scale. */
+const SELECTION_GLOW_PIXELS = 10;
+/** Hit width of thin paths when the scale is not passed (not selected: no re-render on zoom). */
+const MIN_HIT_METERS = 0.4;
+const NOTE_PADDING_PIXELS = 5;
+const DEFAULT_TEXTURE_METERS = 2;
+
+/**
+ * One element of the map document as Konva node. Coordinates are meters (the stage scales).
+ * common: Konva props for id, dragging and events, set by the canvas.
+ */
+function ElementNode({ element, asset, image, brushImage, textureImage, selected, scale, layerOpacity, editable, handlers }) {
+    const common = {
+        id: element.id,
+        ref: (node) => handlers.register(element.id, node),
+        listening: editable,
+        draggable: editable,
+        onMouseDown: (event) => handlers.press(element, event),
+        onDragStart: () => handlers.dragStart(element),
+        onDragMove: (event) => handlers.dragMove(element, event),
+        onDragEnd: (event) => handlers.dragEnd(element, event),
+    };
+    switch (element.type) {
+        case ELEMENT_TYPE.STAMP:
+            return <StampNode element={element} layerOpacity={layerOpacity} asset={asset} image={image} common={common} />;
+        case ELEMENT_TYPE.PATH:
+            return <PathNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} common={common} />;
+        case ELEMENT_TYPE.AREA:
+            return <AreaNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} textureImage={textureImage} common={common} />;
+        case ELEMENT_TYPE.STROKE:
+            return <StrokeNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} brushImage={brushImage} common={common} />;
+        case ELEMENT_TYPE.NOTE:
+            return <NoteNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} common={common} />;
+        default:
+            return null;
+    }
+}
+
+export default memo(ElementNode);
+
+function StampNode({ element, asset, image, layerOpacity, common }) {
+    const shared = {
+        ...common,
+        x: element.x,
+        y: element.y,
+        width: element.w,
+        height: element.h,
+        offsetX: element.w / 2,
+        offsetY: element.h / 2,
+        rotation: element.rotation,
+        opacity: (element.opacity ?? 1) * layerOpacity,
+    };
+    // Picture still loading, or the asset was deleted.
+    const placeholder = { fill: asset ? 'rgba(255,255,255,0.15)' : 'rgba(229,72,77,0.35)', stroke: asset ? '#999' : '#e5484d', strokeWidth: 0.05, dash: [0.2, 0.2] };
+    if (!element.flipX) {
+        return image ? <KImage {...shared} image={image} perfectDrawEnabled={false} /> : <Rect {...shared} {...placeholder} />;
+    }
+    // Mirrored: the group carries position, rotation and the transformer scale; the mirror stays on the inner node,
+    // because MapCanvas resets the scale of the selected node to 1 after a transform.
+    const { width, height, ...groupProps } = shared;
+    const inner = { x: width, width, height, scaleX: -1 };
+    return (
+        <Group {...groupProps}>
+            {image ? <KImage {...inner} image={image} perfectDrawEnabled={false} /> : <Rect {...inner} {...placeholder} />}
+        </Group>
+    );
+}
+
+/** Lines of an element with rounded corners; memoised, because rounding multiplies the points. */
+function useRoundedParts(element, closed) {
+    return useMemo(
+        () => elementParts(element).map((points) => roundCorners(points, closed, element.round ?? 0)),
+        [element, closed],
+    );
+}
+
+function PathNode({ element, selected, scale, layerOpacity, common }) {
+    const { style } = element;
+    const [points] = useRoundedParts(element, element.closed);
+    return (
+        <Line
+            {...common}
+            points={points}
+            closed={element.closed}
+            opacity={layerOpacity}
+            stroke={style.color}
+            strokeWidth={style.widthM}
+            dash={style.dash ? [style.widthM * 2, style.widthM * 1.5] : undefined}
+            lineCap="round"
+            lineJoin="round"
+            hitStrokeWidth={Math.max(style.widthM, scale ? HIT_PIXELS / scale : MIN_HIT_METERS)}
+            shadowColor={SELECTION_COLOR}
+            shadowBlur={selected && scale ? SELECTION_GLOW_PIXELS / scale : 0}
+            shadowEnabled={selected}
+            shadowForStrokeEnabled={selected}
+            perfectDrawEnabled={false}
+        />
+    );
+}
+
+function fillProps(fill, textureImage) {
+    if (fill.mode === FILL_MODE.PATTERN && fill.pattern) {
+        const scale = fill.pattern.tileSize / TILE_PIXELS;
+        return { fillPatternImage: patternTile(fill.pattern), fillPatternScale: { x: scale, y: scale }, fillPatternRepeat: 'repeat' };
+    }
+    if (fill.mode === FILL_MODE.TEXTURE && textureImage) {
+        const scale = (fill.tileM ?? DEFAULT_TEXTURE_METERS) / (textureImage.naturalWidth || textureImage.width);
+        return { fillPatternImage: textureImage, fillPatternScale: { x: scale, y: scale }, fillPatternRepeat: 'repeat' };
+    }
+    return { fill: fill.color };
+}
+
+function traceRings(context, rings) {
+    context.beginPath();
+    rings.forEach((ring) => {
+        context.moveTo(ring[0], ring[1]);
+        for (let i = 2; i < ring.length; i += 2) context.lineTo(ring[i], ring[i + 1]);
+        context.closePath();
+    });
+}
+
+/** Area with all rings of merged areas in one path: the nonzero fill covers their union once. */
+function AreaNode({ element, selected, scale, textureImage, layerOpacity, common }) {
+    const { fill, stroke } = element;
+    const rings = useRoundedParts(element, true);
+    return (
+        <Shape
+            {...common}
+            sceneFunc={(context, shape) => {
+                traceRings(context, rings);
+                context.fillStrokeShape(shape);
+            }}
+            {...fillProps(fill, textureImage)}
+            opacity={(fill.opacity ?? 1) * layerOpacity}
+            stroke={selected ? SELECTION_COLOR : stroke?.color}
+            strokeWidth={selected ? 2 / scale : stroke?.widthM ?? 0}
+            strokeEnabled={selected || Boolean(stroke)}
+            dash={selected ? [6 / scale, 4 / scale] : undefined}
+            lineJoin="round"
+            perfectDrawEnabled={false}
+        />
+    );
+}
+
+function tracePolyline(context, points) {
+    context.beginPath();
+    context.moveTo(points[0], points[1]);
+    for (let i = 2; i < points.length; i += 2) context.lineTo(points[i], points[i + 1]);
+    if (points.length === 2) context.lineTo(points[0] + 1e-3, points[1]);
+}
+
+function StrokeNode({ element, selected, scale, brushImage, layerOpacity, common }) {
+    const { brush } = element;
+    const parts = useRoundedParts(element, false);
+    const drawTips = (context) => {
+        const native = context._context;
+        const tip = tintedTip(brushImage, brush.color);
+        const size = brush.sizeM;
+        parts.forEach((points) => stampPositions(points, size * (brush.spacing ?? 0.25)).forEach(({ x, y }) => {
+            native.drawImage(tip, x - size / 2, y - size / 2, size, size);
+        }));
+    };
+    const drawLine = (context) => {
+        const native = context._context;
+        if (brush.mode === BRUSH_MODE.PATTERN && brush.pattern) {
+            const pattern = native.createPattern(patternTile(brush.pattern), 'repeat');
+            const factor = brush.pattern.tileSize / TILE_PIXELS;
+            pattern.setTransform(new DOMMatrix([factor, 0, 0, factor, 0, 0]));
+            native.strokeStyle = pattern;
+        } else {
+            native.strokeStyle = brush.color;
+        }
+        native.lineWidth = brush.sizeM;
+        native.lineCap = 'round';
+        native.lineJoin = 'round';
+        parts.forEach((points) => {
+            tracePolyline(native, points);
+            native.stroke();
+        });
+    };
+    const blend = brush.mode === BRUSH_MODE.BLEND;
+    const useTips = brush.mode !== BRUSH_MODE.PATTERN && brushImage;
+    const strokeShape = (
+        <Shape
+            {...common}
+            sceneFunc={(context) => (useTips ? drawTips(context) : drawLine(context))}
+            hitFunc={(context, shape) => {
+                parts.forEach((points) => {
+                    tracePolyline(context, points);
+                    context.strokeShape(shape);
+                });
+            }}
+            stroke="#000"
+            hitStrokeWidth={brush.sizeM}
+            opacity={brush.opacity * layerOpacity}
+            globalCompositeOperation={blend ? 'destination-out' : 'source-over'}
+            shadowColor={SELECTION_COLOR}
+            shadowBlur={selected && scale && !blend ? SELECTION_GLOW_PIXELS / scale : 0}
+            shadowEnabled={selected && !blend}
+            perfectDrawEnabled={false}
+        />
+    );
+    if (!blend || !selected || !scale) return strokeShape;
+    // A blend stroke itself is invisible (it clears); the selection shows its line.
+    return (
+        <Group>
+            {strokeShape}
+            {parts.map((points, index) => (
+                <Line key={index} points={points} stroke={SELECTION_COLOR} strokeWidth={2 / scale} dash={[6 / scale, 4 / scale]} listening={false} />
+            ))}
+        </Group>
+    );
+}
+
+function NoteNode({ element, selected, scale, layerOpacity, common }) {
+    return (
+        <Label {...common} x={element.x} y={element.y} opacity={layerOpacity}>
+            <Tag fill={element.color} stroke={selected ? SELECTION_COLOR : '#5c4a1a'} strokeWidth={(selected ? 2 : 1) / scale} cornerRadius={3 / scale} shadowColor="#000" shadowBlur={4 / scale} shadowOpacity={0.4} />
+            <Text text={element.text} fontSize={NOTE_FONT_PIXELS / scale} padding={NOTE_PADDING_PIXELS / scale} fill="#2b2118" width={Math.min(260, Math.max(60, element.text.length * 8)) / scale} wrap="word" />
+        </Label>
+    );
+}

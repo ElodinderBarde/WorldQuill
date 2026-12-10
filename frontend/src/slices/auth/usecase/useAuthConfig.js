@@ -7,6 +7,10 @@ import { getAuthConfig } from '../framework/api/authGateway.js';
  */
 export function useAuthConfig() {
     const { data, error } = useResource(getAuthConfig);
-    if (error) return { loginRequired: true, registrationOpen: false };
-    return { loginRequired: data ? data.enabled : undefined, registrationOpen: data?.registrationOpen === true };
+    if (error) return { loginRequired: true, registrationOpen: false, passwordResetAvailable: false };
+    return {
+        loginRequired: data ? data.enabled : undefined,
+        registrationOpen: data?.registrationOpen === true,
+        passwordResetAvailable: data?.passwordResetAvailable === true,
+    };
 }

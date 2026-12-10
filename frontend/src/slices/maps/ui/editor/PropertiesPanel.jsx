@@ -1,0 +1,410 @@
+import {
+    BringToFront, Combine, Copy, FlipHorizontal2, RotateCw, SendToBack, Settings, Trash2,
+} from 'lucide-react';
+
+import { addElements, batch, changeElements, deleteElements, reorderElements } from '../../usecase/history.js';
+import { isEditable } from '../../usecase/levels.js';
+import { formatMeters, PATH_ROLES, pathRole } from '../../usecase/mapLabels.js';
+import { acceptsElement, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps } from '../../usecase/mapDocument.js';
+import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns.js';
+import { canMerge, DRAW_SHAPE, DRAW_SHAPES, mergeElements } from '../../usecase/shapes.js';
+import { clampStampSize, normalizeRotation } from '../../usecase/stamps.js';
+import { TOOL } from '../../usecase/useMapEditor.js';
+import { ColorInput, Field, NumberInput, PercentSlider } from '../common/Controls.jsx';
+import PatternStyleEditor from '../common/PatternStyleEditor.jsx';
+
+const TYPE_LABEL = { STAMP: 'Stempel', PATH: 'Pfad', AREA: 'Fläche', STROKE: 'Pinselstrich', NOTE: 'Notiz' };
+const MIN_BRUSH_METERS = 0.05;
+const MAX_BRUSH_METERS = 200;
+const MAX_LINE_METERS = 100;
+const QUARTER_TURN = 90;
+
+/**
+ * Right panel: properties of the selection; without selection the options of the active tool; with the select
+ * tool and nothing selected an overview of the map with the most important shortcuts.
+ */
+export default function PropertiesPanel({
+    editor, assetsById, library, toolSettings, setToolSettings, armedAsset, onDuplicate, onDelete, onOpenSettings, onMessage,
+}) {
+    const { selectedElements, readOnly, tool } = editor;
+    if (selectedElements.length > 0) {
+        return (
+            <SelectionProperties
+                editor={editor}
+                assetsById={assetsById}
+                library={library}
+                onDuplicate={onDuplicate}
+                onDelete={onDelete}
+                onMessage={onMessage}
+            />
+        );
+    }
+    if (!readOnly && tool !== TOOL.SELECT && tool !== TOOL.HAND) {
+        return <ToolOptions tool={tool} settings={toolSettings} setSettings={setToolSettings} library={library} armedAsset={armedAsset} />;
+    }
+    return <MapOverview editor={editor} onOpenSettings={onOpenSettings} />;
+}
+
+function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelete, onMessage }) {
+    const { selectedElements: elements, document, run, seal, readOnly } = editor;
+    const types = new Set(elements.map((element) => element.type));
+    const single = elements.length === 1 ? elements[0] : null;
+    const onlyType = types.size === 1 ? elements[0].type : null;
+    const ids = elements.map((element) => element.id);
+
+    const update = (change, label, mergeKey = null) => {
+        if (readOnly) return;
+        run(changeElements(elements, elements.map(change), label, mergeKey ? `${mergeKey}:${ids.join(',')}` : null));
+    };
+
+    const targetLayers = document.layers.filter((layer) => isEditable(layer, document.levels)
+        && elements.every((element) => acceptsElement(layer, element.type)));
+    const currentLayer = single ? layerOfElement(document, single.id) : null;
+    const moveToLayer = (layerId) => {
+        run(batch([deleteElements(ids), addElements(layerId, elements)], 'In andere Ebene'));
+        editor.setSelection(ids);
+    };
+    // The first selected element takes the lines of the others; its fill or brush stays.
+    const merge = () => {
+        const merged = mergeElements(elements);
+        run(batch([changeElements([elements[0]], [merged]), deleteElements(ids.slice(1))], 'Verschmelzen'));
+        editor.setSelection([merged.id]);
+    };
+    const roundable = onlyType === ELEMENT_TYPE.PATH || onlyType === ELEMENT_TYPE.AREA || onlyType === ELEMENT_TYPE.STROKE;
+
+    return (
+        <div className="mm-properties">
+            <h3 className="mm-panel-title">
+                {single ? TYPE_LABEL[single.type] : `${elements.length} Elemente`}
+                {single?.type === ELEMENT_TYPE.STAMP && <span className="mm-muted"> · {assetsById.get(single.assetId)?.name ?? 'Asset fehlt'}</span>}
+            </h3>
+
+            {!readOnly && (
+                <div className="mm-row mm-row--wrap">
+                    <button type="button" className="mm-icon-button" onClick={onDuplicate} title="Duplizieren (Ctrl+D)" aria-label="Duplizieren"><Copy size={16} /></button>
+                    <button type="button" className="mm-icon-button" onClick={() => run(reorderElements(ids, Infinity, 'Nach vorne'))} title="Ganz nach vorne" aria-label="Ganz nach vorne"><BringToFront size={16} /></button>
+                    <button type="button" className="mm-icon-button" onClick={() => run(reorderElements(ids, -Infinity, 'Nach hinten'))} title="Ganz nach hinten" aria-label="Ganz nach hinten"><SendToBack size={16} /></button>
+                    {types.has(ELEMENT_TYPE.STAMP) && (
+                        <button type="button" className="mm-icon-button" onClick={() => update((element) => (element.type === ELEMENT_TYPE.STAMP ? { ...element, rotation: normalizeRotation(element.rotation + QUARTER_TURN) } : element), 'Drehen')} title="Um 90° drehen (R)" aria-label="Drehen"><RotateCw size={16} /></button>
+                    )}
+                    {types.has(ELEMENT_TYPE.STAMP) && (
+                        <button type="button" className="mm-icon-button" onClick={() => update((element) => mirrorStamps([element])[0], 'Spiegeln')} title="Spiegeln (M)" aria-label="Spiegeln"><FlipHorizontal2 size={16} /></button>
+                    )}
+                    {canMerge(elements) && (
+                        <button type="button" className="mm-icon-button" onClick={merge} title="Verschmelzen: ein Element aus allen gewählten Flächen oder Pinselstrichen" aria-label="Verschmelzen"><Combine size={16} /></button>
+                    )}
+                    <button type="button" className="mm-icon-button mm-icon-button--danger" onClick={onDelete} title="Löschen (Entf)" aria-label="Löschen"><Trash2 size={16} /></button>
+                </div>
+            )}
+            {!readOnly && canMerge(elements) && (
+                <p className="mm-hint">Verschmelzen fasst die {elements.length} Elemente zu einem zusammen. Füllung oder Pinsel kommen vom zuerst gewählten Element.</p>
+            )}
+
+            {!readOnly && targetLayers.length > 1 && (
+                <Field label="Ebene">
+                    <select value={currentLayer?.id ?? ''} onChange={(event) => event.target.value && moveToLayer(event.target.value)}>
+                        {!currentLayer && <option value="">Verschiedene</option>}
+                        {targetLayers.map((layer) => <option key={layer.id} value={layer.id}>{layer.name}</option>)}
+                    </select>
+                </Field>
+            )}
+
+            <fieldset className="mm-fieldset" disabled={readOnly}>
+                {onlyType === ELEMENT_TYPE.STAMP && (
+                    <StampFields elements={elements} single={single} assetsById={assetsById} update={update} seal={seal} onMessage={onMessage} />
+                )}
+                {onlyType === ELEMENT_TYPE.PATH && single && <PathFields style={single.style} closed={single.closed} update={update} seal={seal} />}
+                {onlyType === ELEMENT_TYPE.AREA && single && <AreaFields element={single} library={library} update={update} seal={seal} />}
+                {onlyType === ELEMENT_TYPE.STROKE && single && <StrokeFields brush={single.brush} update={update} seal={seal} />}
+                {onlyType === ELEMENT_TYPE.NOTE && single && <NoteFields note={single} update={update} seal={seal} />}
+                {roundable && (
+                    <Field label="Ecken abrunden" hint="Macht aus geraden Ecken Bögen.">
+                        <PercentSlider value={elements[0].round ?? 0} min={0} max={1} onChange={(round) => update((element) => ({ ...element, round }), 'Abrunden', 'round')} onRelease={seal} />
+                    </Field>
+                )}
+            </fieldset>
+        </div>
+    );
+}
+
+function StampFields({ elements, single, assetsById, update, seal, onMessage }) {
+    const asset = single ? assetsById.get(single.assetId) : null;
+    const resize = (longer) => update((element) => {
+        const current = Math.max(element.w, element.h);
+        const factor = longer / current;
+        const owner = assetsById.get(element.assetId);
+        const size = owner ? clampStampSize(owner, element.w * factor, element.h * factor) : { w: element.w * factor, h: element.h * factor };
+        if (size.clamped) onMessage(`Die Grösse von «${owner.name}» liegt zwischen ${formatMeters(owner.sizeMinMeters)} und ${formatMeters(owner.sizeMaxMeters)}.`);
+        return { ...element, w: size.w, h: size.h };
+    }, 'Grösse');
+    return (
+        <div className="mm-form-grid">
+            {single && (
+                <>
+                    <Field label="Grösse (längere Seite)" hint={asset ? `Erlaubt: ${formatMeters(asset.sizeMinMeters)} bis ${formatMeters(asset.sizeMaxMeters)}` : undefined}>
+                        <NumberInput value={Math.max(single.w, single.h)} min={0.05} unit="m" onChange={resize} />
+                    </Field>
+                    <p className="mm-muted">{formatMeters(single.w)} × {formatMeters(single.h)}</p>
+                    <Field label="Drehung">
+                        <NumberInput value={single.rotation} unit="°" onChange={(rotation) => update((element) => ({ ...element, rotation: normalizeRotation(rotation) }), 'Drehen')} />
+                    </Field>
+                </>
+            )}
+            <Field label="Deckkraft">
+                <PercentSlider value={elements[0].opacity ?? 1} min={0.05} onChange={(opacity) => update((element) => ({ ...element, opacity }), 'Deckkraft', 'opacity')} onRelease={seal} />
+            </Field>
+        </div>
+    );
+}
+
+function PathFields({ style, closed, update, seal }) {
+    const setStyle = (fields, label, mergeKey) => update((element) => ({ ...element, style: { ...element.style, ...fields } }), label, mergeKey);
+    return (
+        <div className="mm-form-grid">
+            <Field label="Art">
+                <select value={style.role} onChange={(event) => {
+                    const role = pathRole(event.target.value);
+                    setStyle({ role: role.id, color: role.color, widthM: role.widthM }, 'Pfadart');
+                }}>
+                    {PATH_ROLES.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
+                </select>
+            </Field>
+            <Field label="Farbe"><ColorInput value={style.color} onChange={(color) => setStyle({ color }, 'Farbe')} /></Field>
+            <Field label="Breite"><NumberInput value={style.widthM} min={0.01} max={MAX_LINE_METERS} unit="m" onChange={(widthM) => setStyle({ widthM }, 'Breite')} /></Field>
+            <label className="mm-check"><input type="checkbox" checked={style.dash} onChange={(event) => setStyle({ dash: event.target.checked }, 'Gestrichelt')} /> Gestrichelt</label>
+            <label className="mm-check"><input type="checkbox" checked={closed} onChange={(event) => update((element) => ({ ...element, closed: event.target.checked }), 'Geschlossen')} onBlur={seal} /> Geschlossen</label>
+        </div>
+    );
+}
+
+/** Fill of an area: colour, procedural pattern or texture asset. Used for selected areas and the area tool. */
+export function FillEditor({ fill, onChange, onRelease, textures }) {
+    const set = (fields, final = true) => {
+        onChange({ ...fill, ...fields });
+        if (final) onRelease?.();
+    };
+    return (
+        <div className="mm-form-grid">
+            <div className="mm-segmented mm-segmented--small" role="radiogroup" aria-label="Füllung">
+                {[[FILL_MODE.COLOR, 'Farbe'], [FILL_MODE.PATTERN, 'Muster'], [FILL_MODE.TEXTURE, 'Textur']].map(([mode, label]) => (
+                    <button key={mode} type="button" role="radio" aria-checked={fill.mode === mode} className={fill.mode === mode ? 'is-selected' : ''} onClick={() => set({ mode, pattern: fill.pattern ?? { ...DEFAULT_PATTERN_STYLE } })}>
+                        {label}
+                    </button>
+                ))}
+            </div>
+            {fill.mode === FILL_MODE.COLOR && <Field label="Farbe"><ColorInput value={fill.color} onChange={(color) => set({ color })} /></Field>}
+            {fill.mode === FILL_MODE.PATTERN && (
+                <PatternStyleEditor compact value={fill.pattern ?? DEFAULT_PATTERN_STYLE} onChange={(pattern) => set({ pattern }, false)} onRelease={onRelease} />
+            )}
+            {fill.mode === FILL_MODE.TEXTURE && (
+                <>
+                    <Field label="Textur" hint={textures.length === 0 ? 'Lade unter «Texturen» in der Bibliothek ein Bild hoch.' : undefined}>
+                        <select value={fill.textureAssetId ?? ''} onChange={(event) => set({ textureAssetId: event.target.value ? Number(event.target.value) : null })}>
+                            <option value="">Keine</option>
+                            {textures.map((texture) => <option key={texture.id} value={texture.id}>{texture.name}</option>)}
+                        </select>
+                    </Field>
+                    <Field label="Wiederholung"><NumberInput value={fill.tileM ?? 2} min={0.1} max={500} unit="m" onChange={(tileM) => set({ tileM })} /></Field>
+                </>
+            )}
+            <Field label="Deckkraft">
+                <PercentSlider value={fill.opacity ?? 1} min={0.05} onChange={(opacity) => set({ opacity }, false)} onRelease={onRelease} />
+            </Field>
+        </div>
+    );
+}
+
+function AreaFields({ element, library, update, seal }) {
+    return (
+        <>
+            <FillEditor
+                fill={element.fill}
+                textures={library.textures}
+                onChange={(fill) => update((current) => ({ ...current, fill }), 'Füllung', 'fill')}
+                onRelease={seal}
+            />
+            <label className="mm-check">
+                <input
+                    type="checkbox"
+                    checked={Boolean(element.stroke)}
+                    onChange={(event) => update((current) => ({ ...current, stroke: event.target.checked ? { color: '#2b2118', widthM: 0.2 } : null }), 'Umriss')}
+                />
+                Umriss
+            </label>
+            {element.stroke && (
+                <div className="mm-form-grid">
+                    <Field label="Umrissfarbe"><ColorInput value={element.stroke.color} onChange={(color) => update((current) => ({ ...current, stroke: { ...current.stroke, color } }), 'Umriss')} /></Field>
+                    <Field label="Umrissbreite"><NumberInput value={element.stroke.widthM} min={0.01} max={MAX_LINE_METERS} unit="m" onChange={(widthM) => update((current) => ({ ...current, stroke: { ...current.stroke, widthM } }), 'Umriss')} /></Field>
+                </div>
+            )}
+        </>
+    );
+}
+
+function StrokeFields({ brush, update, seal }) {
+    const setBrush = (fields, label, mergeKey) => update((element) => ({ ...element, brush: { ...element.brush, ...fields } }), label, mergeKey);
+    return (
+        <div className="mm-form-grid">
+            {brush.mode === BRUSH_MODE.TIP && <Field label="Farbe"><ColorInput value={brush.color} onChange={(color) => setBrush({ color }, 'Farbe')} /></Field>}
+            {brush.mode === BRUSH_MODE.PATTERN && <PatternStyleEditor compact value={brush.pattern ?? DEFAULT_PATTERN_STYLE} onChange={(pattern) => setBrush({ pattern }, 'Muster', 'pattern')} onRelease={seal} />}
+            {brush.mode === BRUSH_MODE.BLEND && <p className="mm-hint">Verblendet die Ebene: Die Ebene darunter scheint hier durch.</p>}
+            <Field label="Pinselgrösse"><NumberInput value={brush.sizeM} min={MIN_BRUSH_METERS} max={MAX_BRUSH_METERS} unit="m" onChange={(sizeM) => setBrush({ sizeM }, 'Pinselgrösse')} /></Field>
+            <Field label={brush.mode === BRUSH_MODE.BLEND ? 'Stärke' : 'Deckkraft'}><PercentSlider value={brush.opacity} min={0.05} onChange={(opacity) => setBrush({ opacity }, 'Deckkraft', 'opacity')} onRelease={seal} /></Field>
+        </div>
+    );
+}
+
+function NoteFields({ note, update, seal }) {
+    return (
+        <div className="mm-form-grid">
+            <Field label="Text" hint="Notizen sind nur für dich. Sie zählen nicht für die Generierung.">
+                <textarea rows={4} value={note.text} autoFocus onChange={(event) => update((element) => ({ ...element, text: event.target.value }), 'Notiz', 'text')} onBlur={seal} />
+            </Field>
+            <Field label="Farbe"><ColorInput value={note.color} onChange={(color) => update((element) => ({ ...element, color }), 'Farbe')} /></Field>
+        </div>
+    );
+}
+
+function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
+    const set = (fields) => setSettings((current) => ({ ...current, ...fields }));
+    const setBrush = (fields) => setSettings((current) => ({ ...current, brush: { ...current.brush, ...fields } }));
+    const brushAsset = library.byId.get(settings.brush.assetId);
+    const blend = settings.brush.mode === BRUSH_MODE.BLEND;
+    return (
+        <div className="mm-properties">
+            {tool === TOOL.STAMP && (
+                <>
+                    <h3 className="mm-panel-title">Stempel</h3>
+                    {armedAsset
+                        ? <p>«{armedAsset.name}»: Klick auf die Karte setzt den Stempel. Mehrere Klicks setzen mehrere. Esc beendet.</p>
+                        : <p className="mm-muted">Wähle in der Bibliothek ein Asset, oder ziehe es direkt auf die Karte.</p>}
+                </>
+            )}
+            {(tool === TOOL.PATH || tool === TOOL.AREA) && (
+                <>
+                    <h3 className="mm-panel-title">{tool === TOOL.PATH ? 'Pfad' : 'Fläche'}</h3>
+                    {tool === TOOL.PATH && (
+                        <div className="mm-form-grid">
+                            <Field label="Art">
+                                <select value={settings.pathRole} onChange={(event) => {
+                                    const role = pathRole(event.target.value);
+                                    set({ pathRole: role.id, pathColor: role.color, pathWidthM: role.widthM });
+                                }}>
+                                    {PATH_ROLES.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
+                                </select>
+                            </Field>
+                            <Field label="Farbe"><ColorInput value={settings.pathColor} onChange={(pathColor) => set({ pathColor })} /></Field>
+                            <Field label="Breite"><NumberInput value={settings.pathWidthM} min={0.01} max={MAX_LINE_METERS} unit="m" onChange={(pathWidthM) => set({ pathWidthM })} /></Field>
+                            <label className="mm-check"><input type="checkbox" checked={settings.pathDashed} onChange={(event) => set({ pathDashed: event.target.checked })} /> Gestrichelt</label>
+                        </div>
+                    )}
+                    {tool === TOOL.AREA && (
+                        <>
+                            <ShapePicker value={settings.areaShape} onChange={(areaShape) => set({ areaShape })} withLine={false} freeLabel="Punkte" />
+                            <FillEditor fill={settings.areaFill} textures={library.textures} onChange={(areaFill) => set({ areaFill })} />
+                            <label className="mm-check"><input type="checkbox" checked={settings.areaStroke} onChange={(event) => set({ areaStroke: event.target.checked })} /> Mit Umriss</label>
+                        </>
+                    )}
+                    <Field label="Ecken abrunden">
+                        <PercentSlider value={(tool === TOOL.PATH ? settings.pathRound : settings.areaRound) ?? 0} min={0} max={1}
+                            onChange={(round) => set(tool === TOOL.PATH ? { pathRound: round } : { areaRound: round })} />
+                    </Field>
+                    <p className="mm-hint">
+                        {tool === TOOL.AREA && settings.areaShape !== DRAW_SHAPE.FREE
+                            ? 'Ziehen zeichnet die Form. Shift macht sie gleichmässig (Quadrat, Kreis).'
+                            : 'Klicken setzt Punkte. Doppelklick oder Enter beendet. Mit Raster rasten die Punkte an den Ecken ein; Alt schaltet das kurz aus.'}
+                    </p>
+                </>
+            )}
+            {tool === TOOL.BRUSH && (
+                <>
+                    <h3 className="mm-panel-title">Pinsel</h3>
+                    <ShapePicker value={settings.brushShape} onChange={(brushShape) => set({ brushShape })} withLine freeLabel="Frei" />
+                    <p className="mm-hint">Ctrl beim Ziehen malt eine gerade Linie. Shift macht Formen gleichmässig.</p>
+                    <div className="mm-segmented mm-segmented--small" role="radiogroup" aria-label="Pinselart">
+                        <button type="button" role="radio" aria-checked={settings.brush.mode === BRUSH_MODE.TIP} className={settings.brush.mode === BRUSH_MODE.TIP ? 'is-selected' : ''} onClick={() => setBrush({ mode: BRUSH_MODE.TIP })}>Spitze</button>
+                        <button type="button" role="radio" aria-checked={settings.brush.mode === BRUSH_MODE.PATTERN} className={settings.brush.mode === BRUSH_MODE.PATTERN ? 'is-selected' : ''} onClick={() => setBrush({ mode: BRUSH_MODE.PATTERN })}>Muster</button>
+                        <button type="button" role="radio" aria-checked={blend} className={blend ? 'is-selected' : ''} onClick={() => setBrush({ mode: BRUSH_MODE.BLEND })} title="Macht die aktive Ebene durchsichtig, wo du malst">Verblenden</button>
+                    </div>
+                    {blend && (
+                        <p className="mm-hint">
+                            Verblenden macht die aktive Ebene dort durchsichtig, wo du malst. Die Ebene darunter scheint durch.
+                            Eine weiche Spitze («Weich rund») gibt einen weichen Übergang. Der Strich wirkt nur auf Elemente, die vor ihm in der Ebene liegen.
+                        </p>
+                    )}
+                    <div className="mm-form-grid">
+                        {settings.brush.mode !== BRUSH_MODE.PATTERN ? (
+                            <>
+                                <Field label="Spitze" hint="Weitere Spitzen: Bibliothek, Bereich «Pinsel».">
+                                    <select value={settings.brush.assetId ?? ''} onChange={(event) => {
+                                        const asset = library.byId.get(Number(event.target.value));
+                                        setBrush({ assetId: asset ? asset.id : null, spacing: asset?.brushSpacing ?? settings.brush.spacing });
+                                    }}>
+                                        <option value="">Runde Linie</option>
+                                        {library.brushes.map((brush) => <option key={brush.id} value={brush.id}>{brush.name}</option>)}
+                                    </select>
+                                </Field>
+                                {!blend && <Field label="Farbe"><ColorInput value={settings.brush.color} onChange={(color) => setBrush({ color })} /></Field>}
+                                {brushAsset && <Field label="Abstand der Abdrücke" hint="Teil der Pinselgrösse"><PercentSlider value={settings.brush.spacing} min={0.02} max={2} onChange={(spacing) => setBrush({ spacing })} /></Field>}
+                            </>
+                        ) : (
+                            <PatternStyleEditor compact value={settings.brush.pattern} onChange={(pattern) => setBrush({ pattern })} />
+                        )}
+                        <Field label="Pinselgrösse"><NumberInput value={settings.brush.sizeM} min={MIN_BRUSH_METERS} max={MAX_BRUSH_METERS} unit="m" onChange={(sizeM) => setBrush({ sizeM })} /></Field>
+                        <Field label={blend ? 'Stärke' : 'Deckkraft'}><PercentSlider value={settings.brush.opacity} min={0.05} onChange={(opacity) => setBrush({ opacity })} /></Field>
+                    </div>
+                </>
+            )}
+            {tool === TOOL.NOTE && (
+                <>
+                    <h3 className="mm-panel-title">Notiz</h3>
+                    <p>Klick auf die Karte setzt eine Notiz. Den Text änderst du danach hier.</p>
+                    <Field label="Farbe"><ColorInput value={settings.noteColor} onChange={(noteColor) => set({ noteColor })} /></Field>
+                </>
+            )}
+        </div>
+    );
+}
+
+/** Shape of the brush or area tool. */
+function ShapePicker({ value, onChange, withLine, freeLabel }) {
+    const shapes = DRAW_SHAPES.filter((shape) => withLine || shape.id !== DRAW_SHAPE.LINE);
+    return (
+        <Field label="Form">
+            <div className="mm-segmented mm-segmented--small mm-segmented--wrap" role="radiogroup" aria-label="Form">
+                {shapes.map((shape) => (
+                    <button key={shape.id} type="button" role="radio" aria-checked={value === shape.id} className={value === shape.id ? 'is-selected' : ''} onClick={() => onChange(shape.id)}>
+                        {shape.id === DRAW_SHAPE.FREE ? freeLabel : shape.label}
+                    </button>
+                ))}
+            </div>
+        </Field>
+    );
+}
+
+const SHORTCUTS = [
+    ['V', 'Auswählen'], ['H oder Leertaste', 'Verschieben der Ansicht'], ['S', 'Stempel'], ['L', 'Pfad'], ['F', 'Fläche'],
+    ['B', 'Pinsel'], ['N', 'Notiz'], ['Ctrl+Z / Ctrl+Y', 'Rückgängig / Wiederholen'], ['Entf', 'Löschen'], ['Ctrl+D', 'Duplizieren'],
+    ['Pfeiltasten', 'Bewegen (Shift: weiter)'], ['R', 'Stempel drehen'], ['M', 'Stempel spiegeln'], ['Ctrl+A', 'Alles in der Ebene'], ['0', 'Ganze Karte zeigen'],
+    ['Mausrad', 'Zoom'], ['Mittlere Maustaste', 'Ansicht ziehen'], ['Ctrl + Ziehen', 'Pinsel: gerade Linie'],
+];
+
+function MapOverview({ editor, onOpenSettings }) {
+    const { document, map } = editor;
+    const count = document.layers.reduce((sum, layer) => sum + layer.elements.length, 0);
+    return (
+        <div className="mm-properties">
+            <h3 className="mm-panel-title">Karte</h3>
+            <p>{formatMeters(document.size.widthM)} × {formatMeters(document.size.heightM)} · {count} Elemente · {document.layers.length} Ebenen</p>
+            {map && !editor.readOnly && (
+                <button type="button" className="mm-button" onClick={onOpenSettings}><Settings size={16} aria-hidden="true" /> Karteneinstellungen</button>
+            )}
+            <h4 className="mm-subtitle">Tastenkürzel</h4>
+            <dl className="mm-shortcuts">
+                {SHORTCUTS.map(([keys, label]) => (
+                    <div key={keys}><dt><kbd>{keys}</kbd></dt><dd>{label}</dd></div>
+                ))}
+            </dl>
+        </div>
+    );
+}

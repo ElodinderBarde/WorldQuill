@@ -1,0 +1,111 @@
+# Map Maker in RealmQuill
+
+Übernommen am 2026-12-10 aus `C:/dev/RealmQuillMapMaker` (eigenständiges Projekt, dort README, API und Merge-Notizen).
+Navbar: «Karten» in der Gruppe Planung, Seite `/maps`. Siedlungsregeln unter `/maps/regeln`.
+
+## Was übernommen ist
+
+| Teil | Ort |
+| --- | --- |
+| Backend-Slices | `slices/map`, `slices/mapasset`, `slices/settlement` |
+| Migrationen | `V54__drawn_map` bis `V59__map_asset_retired` (Map-Maker-V4 `shop_type` bewusst nicht); `V60__drawn_map_render` |
+| System-Stempel | `src/main/resources/map-assets` (Stile Standard und Simpel); der Seeder importiert sie beim Start |
+| Dateien | `app.maps.files-directory` (Standard `./data/maps`, Umgebung `MAP_FILES_DIRECTORY`) |
+| Frontend-Slices | `src/slices/maps`, `src/slices/settlement`; Routen in `comproot/appRoutes.js` |
+| Abhängigkeiten | Backend `imageio-webp`; Frontend `konva`, `react-konva`, `jszip`, `@dnd-kit/*` |
+
+Ersetzte Stubs: Besitzer über `CurrentUserGateway` (`CurrentUserMapOwnerProvider`); Welten, Ortschaften,
+Fraktionen und Ladennamen über SQL auf `campaign`, `location`, `city`, `village`, `site`, `faction`, `shop`
+(`JdbcMapPlaceDirectory`, `JdbcSettlementPlaceDirectory`, `JdbcShopNameDirectory`). Nur Zeilen des Benutzers.
+Lombok gibt es in RealmQuill nicht: Die Entities haben ausgeschriebene Getter und Setter.
+
+## Live Karte und Ortschaft
+
+Eine live Karte mit Ortschaft erscheint auf der Ortskarte (Home, «Grosse Karte», verschachtelte Karten).
+- Beim Veröffentlichen rendert der Editor ein Bild pro Ebene (WebP, lange Seite 4096 px; Browser ohne WebP-Encoder
+  liefern PNG) und lädt alle zusammen hoch (`PUT /api/maps/{id}/render`, Tabelle `drawn_map_render_layer`, V61).
+  Der Hintergrund ist das unterste Bild. Raster- und Notizebenen bekommen kein Bild.
+- Der Editor rendert erst, wenn die Stempelbibliothek und alle Stempelbilder geladen sind. Vorher zeigte das Bild nur
+  Platzhalter statt Häusern. Live Karten ohne Bild bekommen es beim nächsten Öffnen im Editor.
+- Veröffentlichen einer Änderung löscht die alten Bilder; der Editor lädt die neuen hoch.
+- Die Ortskarte legt die Bilder übereinander. Das Panel «Kartenebenen» blendet jede Ebene einzeln ein und aus, zum
+  Beispiel Kanäle oder Geheimgänge. Ebenen, die im Editor ausgeblendet sind oder nicht auf Ebene 0 liegen, sind zu Beginn
+  aus. Die Wahl gilt pro Benutzer und Browser (localStorage `map.drawnLayers`).
+- Das Raster der Karte ist eine eigene Ebene «Raster» (SVG, zu Beginn aus) mit Form, Feldgrösse und Farbe aus dem Editor.
+- Reihenfolge auf der Ortskarte: live Karte aus dem Map Maker, sonst hochgeladene Karte, sonst alte Datei in `public/Maps`.
+  Hat ein Ort mehrere live Karten, gilt die zuletzt veröffentlichte.
+- Mit live Karte ersetzt «Im Map Maker öffnen» den Knopf «Karte hochladen».
+- Die Marker der Ortskarte hängen an der Ortschaft, nicht am Bild: Marker, die auf einer hochgeladenen Karte gesetzt
+  wurden, liegen auf der Map-Maker-Karte an derselben relativen Stelle und müssen verschoben werden.
+- Die Auswahl der Ortschaft bei einer neuen Karte ist gruppiert: nach Welt (nur bei mehreren Welten), Fraktion
+  («Ohne Fraktion» zuletzt) und Art (Städte, Dörfer, Orte).
+
+## Veröffentlichen: Markierungen, Shops und NPCs
+
+Der Dialog «Veröffentlichen» fragt bei einer Karte mit Ortschaft, was die Gebäudestempel (Stempel mit Gebäude-Flag
+auf Ebene 0) auf der Ortskarte erzeugen. Alles läuft in der Transaktion des Veröffentlichens (`MapPublication`).
+- Markierungen: eine Markierung pro Gebäude, an der Mitte des Stempels, mit dem Flag des Stempels. Name: Name des Shops,
+  sonst Name des Stempels. Standard: an.
+- Shops: für Flags mit Shop-Typ (`taverne` = «Taverne», `kraeuter` = «Kräuterladen»). Der Name kommt aus dem
+  Namensgenerator der Siedlungsregeln und ist in der Welt eindeutig. Flags ohne Shop-Typ (Kirche, Friedhof) bekommen
+  nur eine Markierung. Standard: aus.
+- NPCs: generiertes Personal für Shops ohne Personal, höchstens drei pro Shop, nach den Stellen des Shop-Typs. Die Stelle
+  steht in der Notiz des NPC. Standard: aus.
+- Erneutes Veröffentlichen erzeugt nichts doppelt: `drawn_map_publication_link` (V62) merkt sich pro Stempel Markierung
+  und Shop. Die Markierung wandert mit dem Stempel; Name, Notiz und Farbe der Markierung bleiben.
+- Ein entfernter Stempel entfernt seine Markierung. Der Shop bleibt, weil er Waren und Notizen haben kann; die Meldung
+  nach dem Veröffentlichen nennt ihn.
+- Löscht der Benutzer eine Markierung oder einen Shop in RealmQuill, erzeugt das nächste Veröffentlichen sie neu,
+  wenn die Checkbox an ist.
+
+## Bewusst offen
+
+- Backup: `drawn_map`, `map_asset`, `settlement_rule` stehen in `BackupTables.EXCLUDED`. Dateien liegen ausserhalb
+  der Datenbank, und die Karten-Dokumente enthalten Asset- und Fraktions-IDs im JSON. Ein Import müsste sie umschlüsseln.
+- Personal-NPCs bekommen keine Stelle als Feld (RealmQuill hat dafür kein Feld), nur eine Notiz.
+- Die Siedlungsregeln fliessen noch nicht in den Generator ein.
+- `slices/maps/usecase/buildingFlags.js` ist eine Kopie der Flag-Liste aus `world/adapter/mapMarkerView.js`.
+- Die Integrationstests des Map Makers (H2) sind nicht übernommen; die Unit-Tests laufen (`./mvnw test`, `npm test`).
+
+## Prüfung von Hand
+
+1. Backend starten. Im Log: Flyway V54 bis V62 ohne Fehler; `System-Assets: 331 geprüft, 200 neu oder geändert`.
+   Ein Fehler bei `fk_stjp_shop_type` (V57) bedeutet: `shop_type.shop_type_ID` hat in der Datenbank einen anderen
+   Typ als `INT`. Dann die Spalte in V57 an den echten Typ anpassen.
+2. «Karten» öffnen, Liste ist leer. «Neue Karte»: Dorf, Welt und Ortschaft wählen (die Listen zeigen deine Welten und Orte).
+3. Im Editor zeichnen, Stempel setzen, Zauberstab «Ortschaft generieren». «Gespeichert» erscheint oben rechts.
+4. Veröffentlichen, danach «Bearbeiten» (Entwurf), erneut veröffentlichen.
+5. «Siedlungsregeln»: Regel anlegen, Testlauf für eine echte Ortschaft. Den Namen eines bestehenden Ladens eingeben:
+   Der Hinweis auf den doppelten Namen erscheint.
+6. Home: die Ortschaft der live Karte wählen. Die Ortskarte zeigt die gezeichnete Karte, der Knopf heisst «Im Map Maker öffnen».
+   Im Panel «Kartenebenen» eine Ebene und das Raster ein- und ausblenden.
+7. Karte mit Taverne und Kirche veröffentlichen, Checkboxen Markierungen und Shops an. Die Ortskarte zeigt zwei
+   Markierungen; die Taverne ist ein neuer Shop. Stempel verschieben, erneut veröffentlichen: kein zweiter Shop,
+   die Markierung ist verschoben.
+8. Mit einem zweiten Benutzer: Er sieht weder die Karten noch die Regeln des ersten.
+
+## Standard-Stempel erzeugen
+
+Die System-Stempel entstehen aus Skripten in `tools/map-assets`. Der Seeder importiert beim Start nur geänderte Dateien.
+
+- Befehl im Ordner von RealmQuill: `node tools/map-assets/gen-system-assets.mjs`. Ohne Argument schreibt das Skript
+  nach `backend/src/main/resources/map-assets` (SVG-Dateien und `manifest.json`).
+- `handDrawnStamps.mjs`: die gezeichneten Stempel im Stil Standard (Bäume, Felsen, Zweckgebäude).
+- `townHouseStamps.mjs`: 200 Wohngebäude aus Parametern (Form, Dachart, Dachfarbe, Kamin, Gaube, Anbau).
+  Der Zufall hat einen festen Startwert. Ein neuer Lauf erzeugt dieselben Dateien.
+- `flagStamps.mjs` und die Liste in `gen-system-assets.mjs`: die Stempel im Stil Simpel.
+- Neue Einträge kommen ans Ende der Liste. Die Reihenfolge der älteren Einträge bleibt gleich.
+
+Vertrag der Schlüssel (der Generator verlässt sich darauf):
+
+| Präfix | Inhalt | Grösse | Kartentypen |
+| --- | --- | --- | --- |
+| `hd-house-<n>` | freistehende Wohnhäuser | 6 bis 14 m | Stadt, Dorf, Ruine |
+| `hd-row-<n>` | Reihenhäuser ohne Rand links und rechts, ohne Schatten; sie stehen Wand an Wand | 4 bis 8 m breit, 8 bis 14 m tief | Stadt, Dorf |
+| `hd-long-<n>` | L-, T-, U-Form, Innenhof, Doppelgiebel, Turm | 12 bis 24 m | Stadt, Dorf, Ruine |
+| `hd-farm-<n>` | Scheunen, Langhäuser, Hofgüter, Koppeln | 10 bis 24 m | Dorf, Ruine (Scheunen auch Stadt) |
+
+- Die Strassenseite ist bei allen diesen Stempeln der untere Bildrand. Dort liegen Treppen und Tore.
+- Das Modul erzeugt keine gespiegelten Zwillinge: Anbauten und Flügel stehen immer rechts. Der Generator spiegelt
+  und dreht die Stempel selbst.
+- Höchstens 300 neue Stempel. Das Skript bricht bei mehr ab.

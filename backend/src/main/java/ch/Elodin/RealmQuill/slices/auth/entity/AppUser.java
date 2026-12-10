@@ -47,6 +47,10 @@ public class AppUser implements UserDetails {
     @Column(name = "shared_lists_blocked", nullable = false)
     private boolean sharedListsBlocked;
 
+    // False until the user opens the link of the confirmation mail. Only then the login and the reset work.
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
                 // Spring Security benötigt ROLE_ prefix

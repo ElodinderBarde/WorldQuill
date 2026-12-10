@@ -1,0 +1,406 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+    ArrowLeft, Brush, Hand, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
+    Wand2, ZoomIn, ZoomOut,
+} from 'lucide-react';
+
+import { newId } from '../../framework/newId.js';
+import { arrowStep, DEFAULT_TOOL_SETTINGS, duplicateElements, moveElement } from '../../usecase/editorTools.js';
+import { cellLabel } from '../../usecase/grid.js';
+import { addElements, batch, changeElements, deleteElements } from '../../usecase/history.js';
+import { isEditable } from '../../usecase/levels.js';
+import { formatDateTime, formatMeters } from '../../usecase/mapLabels.js';
+import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps } from '../../usecase/mapDocument.js';
+import { mapTypeInfo } from '../../usecase/mapWizard.js';
+import { normalizeRotation } from '../../usecase/stamps.js';
+import { useAssetLibrary } from '../../usecase/useAssetLibrary.js';
+import { SAVE_STATUS } from '../../usecase/useAutosave.js';
+import { TOOL, useMapEditor } from '../../usecase/useMapEditor.js';
+import { IconButton, Message } from '../common/Controls.jsx';
+import MapCanvas, { clampScale, fitView } from './canvas/MapCanvas.jsx';
+import { settlementReportText } from '../../usecase/generation/settlementReport.js';
+import { publicationReportText } from '../../usecase/publicationReport.js';
+import AssetDialog from './dialogs/AssetDialog.jsx';
+import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
+import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
+import PublishDialog from './dialogs/PublishDialog.jsx';
+import MapSettingsDialog from './dialogs/MapSettingsDialog.jsx';
+import LayerPanel from './LayerPanel.jsx';
+import LibraryPanel from './LibraryPanel.jsx';
+import PropertiesPanel from './PropertiesPanel.jsx';
+import '../MapMaker.css';
+
+const TOOLS = [
+    { id: TOOL.SELECT, label: 'Auswählen', key: 'v', icon: MousePointer2 },
+    { id: TOOL.HAND, label: 'Ansicht verschieben', key: 'h', icon: Hand },
+    { id: TOOL.STAMP, label: 'Stempel', key: 's', icon: Stamp },
+    { id: TOOL.PATH, label: 'Pfad (Mauer, Strasse, Fluss)', key: 'l', icon: PenLine },
+    { id: TOOL.AREA, label: 'Fläche', key: 'f', icon: Pentagon },
+    { id: TOOL.BRUSH, label: 'Pinsel', key: 'b', icon: Brush },
+    { id: TOOL.NOTE, label: 'Notiz', key: 'n', icon: StickyNote },
+];
+const DRAWING_TOOLS = new Set([TOOL.STAMP, TOOL.PATH, TOOL.AREA, TOOL.BRUSH, TOOL.NOTE]);
+const BUTTON_ZOOM = 1.4;
+const MESSAGE_MILLIS = 6000;
+
+const SAVE_LABEL = {
+    [SAVE_STATUS.SAVED]: 'Gespeichert',
+    [SAVE_STATUS.PENDING]: 'Änderungen …',
+    [SAVE_STATUS.SAVING]: 'Speichert …',
+    [SAVE_STATUS.ERROR]: 'Nicht gespeichert',
+    [SAVE_STATUS.CONFLICT]: 'Konflikt',
+};
+
+const isTyping = (target) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable;
+
+/** The map editor ("MapBuilder"). A draft is editable and saves itself; a live map opens read only. */
+export default function MapEditorPage() {
+    const { mapId } = useParams();
+    const navigate = useNavigate();
+    const editor = useMapEditor(Number(mapId));
+    const library = useAssetLibrary(editor.map?.type);
+    const [view, setView] = useState(null);
+    const [stageSize, setStageSize] = useState(null);
+    const [cursor, setCursor] = useState(null);
+    const [toolSettings, setToolSettings] = useState(DEFAULT_TOOL_SETTINGS);
+    const [armedAsset, setArmedAsset] = useState(null);
+    const [leftTab, setLeftTab] = useState('library');
+    const [dialog, setDialog] = useState(null);
+    const [message, setMessage] = useState(null);
+    const [spaceDown, setSpaceDown] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const messageTimer = useRef(null);
+
+    const { document, readOnly, tool, setTool, selection, setSelection, selectedElements, run, map } = editor;
+
+    const showMessage = useCallback((text) => {
+        setMessage(text);
+        clearTimeout(messageTimer.current);
+        messageTimer.current = setTimeout(() => setMessage(null), MESSAGE_MILLIS);
+    }, []);
+
+    // First view: the whole map.
+    useEffect(() => {
+        if (document && stageSize && !view) setView(fitView(document.size, stageSize.width, stageSize.height));
+    }, [document, stageSize, view]);
+
+    // A live map allows only looking.
+    useEffect(() => {
+        if (readOnly && DRAWING_TOOLS.has(tool)) setTool(TOOL.SELECT);
+    }, [readOnly, tool, setTool]);
+
+    const fit = useCallback(() => stageSize && setView(fitView(document.size, stageSize.width, stageSize.height)), [document, stageSize]);
+
+    const zoomBy = (factor) => setView((current) => {
+        const scale = clampScale(current.scale * factor);
+        const centre = { x: stageSize.width / 2, y: stageSize.height / 2 };
+        const world = { x: (centre.x - current.x) / current.scale, y: (centre.y - current.y) / current.scale };
+        return { scale, x: centre.x - world.x * scale, y: centre.y - world.y * scale };
+    });
+
+    const deleteSelection = useCallback(() => {
+        if (readOnly || selection.length === 0) return;
+        run(deleteElements(selection, selection.length === 1 ? 'Löschen' : `${selection.length} Elemente löschen`));
+        setSelection([]);
+    }, [readOnly, selection, run, setSelection]);
+
+    const duplicateSelection = useCallback(() => {
+        if (readOnly || selectedElements.length === 0) return;
+        const offset = editor.snapGrid ? editor.snapGrid.cellM : 1;
+        const copies = duplicateElements(selectedElements, newId, offset);
+        const commands = copies.map((copy, index) => addElements(layerOfElement(document, selectedElements[index].id).id, [copy]));
+        run(batch(commands, 'Duplizieren'));
+        setSelection(copies.map((copy) => copy.id));
+    }, [readOnly, selectedElements, editor.snapGrid, document, run, setSelection]);
+
+    const moveSelection = useCallback((dx, dy) => {
+        if (readOnly || selectedElements.length === 0) return;
+        run(changeElements(selectedElements, selectedElements.map((element) => moveElement(element, dx, dy)), 'Verschieben', `arrow:${selection.join(',')}`));
+    }, [readOnly, selectedElements, selection, run]);
+
+    const rotateSelection = useCallback(() => {
+        const stamps = selectedElements.filter((element) => element.type === ELEMENT_TYPE.STAMP);
+        if (readOnly || stamps.length === 0) return;
+        run(changeElements(stamps, stamps.map((stamp) => ({ ...stamp, rotation: normalizeRotation(stamp.rotation + 90) })), 'Drehen'));
+    }, [readOnly, selectedElements, run]);
+
+    const mirrorSelection = useCallback(() => {
+        const stamps = selectedElements.filter((element) => element.type === ELEMENT_TYPE.STAMP);
+        if (readOnly || stamps.length === 0) return;
+        run(changeElements(stamps, mirrorStamps(stamps), 'Spiegeln'));
+    }, [readOnly, selectedElements, run]);
+
+    // Keyboard shortcuts.
+    useEffect(() => {
+        const onKeyDown = (event) => {
+            if (isTyping(event.target) || dialog) return;
+            const ctrl = event.ctrlKey || event.metaKey;
+            const key = event.key.toLowerCase();
+            if (key === ' ') {
+                setSpaceDown(true);
+                event.preventDefault();
+                return;
+            }
+            if (ctrl && key === 'z' && !event.shiftKey) editor.undo();
+            else if (ctrl && (key === 'y' || (key === 'z' && event.shiftKey))) editor.redo();
+            else if (ctrl && key === 'd') duplicateSelection();
+            else if (ctrl && key === 'a') {
+                const layer = editor.activeLayer;
+                if (layer && isEditable(layer, document.levels)) setSelection(layer.elements.map((element) => element.id));
+            } else if (key === 'delete' || key === 'backspace') deleteSelection();
+            else if (key === 'escape') {
+                if (selection.length) setSelection([]);
+                else setTool(TOOL.SELECT);
+                setArmedAsset(null);
+            } else if (key.startsWith('arrow') && selection.length) {
+                const step = arrowStep(editor.snapGrid, event.shiftKey);
+                const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0;
+                const dy = key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0;
+                moveSelection(dx, dy);
+            } else if (key === 'r' && !ctrl) rotateSelection();
+            else if (key === 'm' && !ctrl) mirrorSelection();
+            else if (key === '0' && !ctrl) fit();
+            else if (!ctrl && !event.altKey) {
+                const match = TOOLS.find((entry) => entry.key === key);
+                if (!match || (readOnly && DRAWING_TOOLS.has(match.id))) return;
+                setTool(match.id);
+            } else return;
+            event.preventDefault();
+        };
+        const onKeyUp = (event) => {
+            if (event.key === ' ') setSpaceDown(false);
+            // Arrow moves of one key press form one undo step.
+            if (event.key.startsWith('Arrow')) editor.seal();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('keyup', onKeyUp);
+        };
+    }, [editor, document, dialog, selection, readOnly, deleteSelection, duplicateSelection, moveSelection, rotateSelection, mirrorSelection, fit, setSelection, setTool]);
+
+    /** Click on an asset of the library: stamp to place, brush tip or texture of the tools. */
+    const arm = (asset) => {
+        if (readOnly) return;
+        if (asset.section === 'BRUSH') {
+            // A tip serves painting and blending; only the pattern mode has no tip.
+            setToolSettings((current) => {
+                const mode = current.brush.mode === BRUSH_MODE.BLEND ? BRUSH_MODE.BLEND : BRUSH_MODE.TIP;
+                return { ...current, brush: { ...current.brush, mode, assetId: asset.id, spacing: asset.brushSpacing ?? current.brush.spacing } };
+            });
+            setTool(TOOL.BRUSH);
+        } else if (asset.section === 'TEXTURE') {
+            setToolSettings((current) => ({ ...current, areaFill: { ...current.areaFill, mode: FILL_MODE.TEXTURE, textureAssetId: asset.id } }));
+            setTool(TOOL.AREA);
+        } else {
+            setArmedAsset(asset);
+            setTool(TOOL.STAMP);
+        }
+    };
+
+    const leave = async () => {
+        if (!readOnly && editor.autosave.isDirty()) await editor.autosave.flush();
+        navigate(map?.status === 'DRAFT' ? '/maps?ansicht=entwuerfe' : '/maps');
+    };
+
+    const publish = async (publicationChoice) => {
+        setBusy(true);
+        try {
+            // The render must not show the selection glow.
+            editor.setSelection([]);
+            const { liveId, publication } = await editor.publish(publicationChoice);
+            setDialog(null);
+            const publicationText = publicationReportText(publication);
+            try {
+                await editor.saveRender(liveId);
+                if (publicationText) showMessage(publicationText);
+            } catch (err) {
+                showMessage(`Veröffentlicht. Das Kartenbild für die Ortschaft fehlt noch: ${err.message} ${publicationText}`);
+            }
+            // A new map keeps its id when it goes live: the route stays, so the editor reloads itself.
+            if (liveId === Number(mapId)) await editor.reload();
+            else navigate(`/maps/${liveId}`, { replace: true });
+        } catch (err) {
+            showMessage(`Veröffentlichen fehlgeschlagen: ${err.message}`);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const startEditing = async () => {
+        setBusy(true);
+        try {
+            navigate(`/maps/${await editor.startEditing()}`);
+        } catch (err) {
+            showMessage(err.message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    if (editor.error && !document) {
+        return (
+            <div className="mm-page">
+                <Message>{`Die Karte ist nicht ladbar: ${editor.error}`}</Message>
+                <button type="button" className="mm-button" onClick={() => navigate('/maps')}><ArrowLeft size={16} /> Zur Übersicht</button>
+            </div>
+        );
+    }
+    if (!document || !map) return <p className="mm-page mm-muted">Karte wird geladen …</p>;
+
+    const { status } = editor.autosave;
+    const grid = editor.snapGrid;
+
+    return (
+        <div className="mm-editor">
+            <header className="mm-editor__top">
+                <IconButton icon={ArrowLeft} label="Zur Übersicht" onClick={leave} />
+                <div className="mm-editor__title">
+                    <strong title={map.name}>{map.name}</strong>
+                    <span className={`mm-status mm-status--${readOnly ? 'live' : 'draft'}`}>{readOnly ? 'Live' : map.draftOfId ? 'Änderung' : 'Entwurf'}</span>
+                </div>
+                <div className="mm-toolbar" role="toolbar" aria-label="Werkzeuge">
+                    {TOOLS.filter((entry) => !readOnly || !DRAWING_TOOLS.has(entry.id)).map((entry) => (
+                        <IconButton key={entry.id} icon={entry.icon} label={entry.label} shortcut={entry.key.toUpperCase()} active={tool === entry.id} onClick={() => setTool(entry.id)} />
+                    ))}
+                </div>
+                <div className="mm-toolbar">
+                    <IconButton icon={Undo2} label={editor.undoLabel ? `Rückgängig: ${editor.undoLabel}` : 'Rückgängig'} shortcut="Ctrl+Z" onClick={editor.undo} disabled={!editor.canUndo} />
+                    <IconButton icon={Redo2} label={editor.redoLabel ? `Wiederholen: ${editor.redoLabel}` : 'Wiederholen'} shortcut="Ctrl+Y" onClick={editor.redo} disabled={!editor.canRedo} />
+                </div>
+                <div className="mm-toolbar">
+                    <IconButton icon={ZoomOut} label="Verkleinern" onClick={() => zoomBy(1 / BUTTON_ZOOM)} />
+                    <span className="mm-zoom">{view ? `${Math.round(view.scale * document.metersPerPixel * 100)} %` : ''}</span>
+                    <IconButton icon={ZoomIn} label="Vergrössern" onClick={() => zoomBy(BUTTON_ZOOM)} />
+                    <IconButton icon={Maximize} label="Ganze Karte" shortcut="0" onClick={fit} />
+                </div>
+                <span className="mm-spacer" />
+                {!readOnly && (
+                    <span className={`mm-save mm-save--${status.toLowerCase()}`} title={editor.autosave.message ?? (editor.autosave.lastSavedAt ? `Zuletzt ${formatDateTime(editor.autosave.lastSavedAt)}` : '')}>
+                        {SAVE_LABEL[status]}
+                    </span>
+                )}
+                {!readOnly && <IconButton icon={Wand2} label="Ortschaft generieren" onClick={() => setDialog({ type: 'generate' })} />}
+                {!readOnly && <IconButton icon={Settings} label="Karteneinstellungen" onClick={() => setDialog({ type: 'settings' })} />}
+                {readOnly
+                    ? <button type="button" className="mm-button mm-button--primary" onClick={startEditing} disabled={busy}>{map.openDraftId ? 'Entwurf öffnen' : 'Bearbeiten'}</button>
+                    : <button type="button" className="mm-button mm-button--primary" onClick={() => setDialog({ type: 'publish' })} disabled={busy}><Send size={16} aria-hidden="true" /> Veröffentlichen</button>}
+            </header>
+
+            {status === SAVE_STATUS.CONFLICT && (
+                <div className="mm-banner mm-banner--warning" role="alert">
+                    Diese Karte wurde an einem anderen Ort gespeichert (anderer Tab oder anderes Gerät). Das Speichern ist angehalten.
+                    <button type="button" className="mm-button" onClick={() => editor.reload()}>Andere Version laden</button>
+                    <button type="button" className="mm-button" onClick={() => editor.autosave.overwrite()}>Meine Version behalten</button>
+                </div>
+            )}
+            {readOnly && (
+                <div className="mm-banner">Diese Karte ist live und nur zum Ansehen. «{map.openDraftId ? 'Entwurf öffnen' : 'Bearbeiten'}» öffnet einen Entwurf; die live Karte bleibt bis zum Veröffentlichen unverändert.</div>
+            )}
+
+            <div className="mm-editor__body">
+                <aside className="mm-editor__left">
+                    <div className="mm-tabs mm-tabs--panel" role="tablist">
+                        <button type="button" role="tab" aria-selected={leftTab === 'library'} className={leftTab === 'library' ? 'is-active' : ''} onClick={() => setLeftTab('library')}>Bibliothek</button>
+                        <button type="button" role="tab" aria-selected={leftTab === 'layers'} className={leftTab === 'layers' ? 'is-active' : ''} onClick={() => setLeftTab('layers')}>Ebenen</button>
+                    </div>
+                    {leftTab === 'library'
+                        ? (
+                            <LibraryPanel
+                                library={library}
+                                mapTypeLabel={mapTypeInfo(map.type).label}
+                                armedId={tool === TOOL.STAMP ? armedAsset?.id : tool === TOOL.BRUSH ? toolSettings.brush.assetId : null}
+                                readOnly={readOnly}
+                                onArm={arm}
+                                onUpload={() => setDialog({ type: 'asset', asset: null })}
+                                onImportBrush={() => setDialog({ type: 'brushes' })}
+                                onEdit={(asset) => setDialog({ type: 'asset', asset })}
+                            />
+                        )
+                        : <LayerPanel editor={editor} />}
+                    <Message onClose={() => library.setError(null)}>{library.error}</Message>
+                </aside>
+
+                <section className="mm-editor__canvas">
+                    {view && (
+                        <MapCanvas
+                            editor={editor}
+                            assetsById={library.byId}
+                            libraryLoaded={library.loaded}
+                            toolSettings={toolSettings}
+                            armedAsset={armedAsset}
+                            view={view}
+                            setView={setView}
+                            onCursor={setCursor}
+                            onMessage={showMessage}
+                            spaceDown={spaceDown}
+                            onStageSize={setStageSize}
+                        />
+                    )}
+                    {!view && <InitialSize onSize={setStageSize} />}
+                    {message && <div className="mm-toast" role="status">{message}</div>}
+                </section>
+
+                <aside className="mm-editor__right">
+                    <PropertiesPanel
+                        editor={editor}
+                        assetsById={library.byId}
+                        library={library}
+                        toolSettings={toolSettings}
+                        setToolSettings={setToolSettings}
+                        armedAsset={armedAsset}
+                        onDuplicate={duplicateSelection}
+                        onDelete={deleteSelection}
+                        onOpenSettings={() => setDialog({ type: 'settings' })}
+                        onMessage={showMessage}
+                    />
+                </aside>
+            </div>
+
+            <footer className="mm-editor__status">
+                <span>{cursor ? `x ${formatMeters(cursor.x)} · y ${formatMeters(cursor.y)}` : ' '}</span>
+                {grid && cursor && <span>Feld {cellLabel(grid, cursor.x, cursor.y)}</span>}
+                <span>Ebene: {editor.activeLayer?.name ?? '-'}</span>
+                {selection.length > 0 && <span>{selection.length} ausgewählt</span>}
+                <span className="mm-spacer" />
+                <span>{formatMeters(document.size.widthM)} × {formatMeters(document.size.heightM)}</span>
+            </footer>
+
+            {dialog?.type === 'publish' && (
+                <PublishDialog map={map} busy={busy} onCancel={() => setDialog(null)} onConfirm={publish} />
+            )}
+            {dialog?.type === 'settings' && <MapSettingsDialog editor={editor} onClose={() => setDialog(null)} />}
+            {dialog?.type === 'generate' && (
+                <GenerateSettlementDialog
+                    editor={editor}
+                    library={library}
+                    onClose={() => setDialog(null)}
+                    onGenerated={(report) => showMessage(settlementReportText(report))}
+                />
+            )}
+            {dialog?.type === 'asset' && <AssetDialog asset={dialog.asset} section={library.section} library={library} onClose={() => setDialog(null)} />}
+            {dialog?.type === 'brushes' && (
+                <BrushImportDialog
+                    library={library}
+                    onClose={() => setDialog(null)}
+                    onImported={(created) => {
+                        showMessage(`${created.length} Pinsel importiert. Umbenennen: Stift-Symbol am Pinsel.`);
+                        if (created[0]) arm(created[0]);
+                    }}
+                />
+            )}
+        </div>
+    );
+}
+
+/** Measures the canvas area once before the first view exists. */
+function InitialSize({ onSize }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const rect = ref.current.getBoundingClientRect();
+        onSize({ width: Math.floor(rect.width), height: Math.floor(rect.height) });
+    }, [onSize]);
+    return <div ref={ref} className="mm-canvas" />;
+}

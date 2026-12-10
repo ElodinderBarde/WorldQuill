@@ -134,10 +134,48 @@ function ZoneLayer({ zones, selectedZoneId, zoneDraft, zoom }) {
  * sets a new marker; the movable marker can be dragged to a new place. Hovering a marker shows a preview.
  * A double click on a marker calls onOpen (for example: open the map of the linked place).
  */
+const NO_OVERLAYS = [];
+const SQRT3 = Math.sqrt(3);
+const GRID_LINE_SHARE = 0.04;
+
+/** Corners of a pointy-top hex around (x, y) whose flat sides lie cellM apart (as in the Map Maker). */
+function hexPoints(x, y, cellM) {
+    const radius = cellM / SQRT3;
+    return Array.from({ length: 6 }, (_, index) => {
+        const angle = (Math.PI / 180) * (60 * index - 90);
+        return `${x + radius * Math.cos(angle)},${y + radius * Math.sin(angle)}`;
+    }).join(' ');
+}
+
+/**
+ * Grid of a Map Maker map over the place map, in meters (viewBox = map size). A repeated pattern stays sharp at every
+ * zoom and costs no picture. Square: one cell per tile; hex: a tile holds the hexes of two rows.
+ */
+function GridOverlay({ grid }) {
+    const { cellM, widthM, heightM } = grid;
+    const hex = grid.shape === 'HEX';
+    const tileHeight = hex ? SQRT3 * cellM : cellM;
+    const stroke = { fill: 'none', stroke: grid.color, strokeWidth: cellM * GRID_LINE_SHARE };
+    const hexCenters = [[0, 0], [cellM, 0], [cellM / 2, tileHeight / 2], [0, tileHeight], [cellM, tileHeight]];
+    return (
+        <svg className="map-view__grid" viewBox={`0 0 ${widthM} ${heightM}`} preserveAspectRatio="none" aria-hidden="true"
+             style={{ opacity: grid.opacity }}>
+            <defs>
+                <pattern id="map-view-grid" width={cellM} height={tileHeight} patternUnits="userSpaceOnUse">
+                    {hex
+                        ? hexCenters.map(([x, y]) => <polygon key={`${x}-${y}`} points={hexPoints(x, y, cellM)} {...stroke} />)
+                        : <path d={`M ${cellM} 0 L 0 0 L 0 ${cellM}`} {...stroke} />}
+                </pattern>
+            </defs>
+            <rect width={widthM} height={heightM} fill="url(#map-view-grid)" />
+        </svg>
+    );
+}
+
 export default function MapView({
     src, alt, markers, selectedId = null, placing = false, movableId = null, compact = false, showLabels = true,
     iconScale = DEFAULT_ICON_SCALE, zones = NO_ZONES, showZones = true, selectedZoneId = null, zoneDraft = null,
-    onPlace, onSelect, onMove, onOpen, onSelectZone,
+    overlays = NO_OVERLAYS, grid = null, onPlace, onSelect, onMove, onOpen, onSelectZone,
 }) {
     const map = useMapView(src);
     const stageRef = useRef(null);
@@ -205,6 +243,10 @@ export default function MapView({
             >
                 <div ref={stageRef} className="map-view__stage" style={map.stageStyle}>
                     <img src={src} alt={alt} className="map-view__image" draggable={false} onLoad={map.onImageLoad} />
+                    {overlays.map((overlay) => (
+                        <img key={overlay.key} src={overlay.src} alt="" className="map-view__image map-view__overlay" draggable={false} />
+                    ))}
+                    {grid && <GridOverlay grid={grid} />}
                     {map.ready && (
                         <ZoneLayer zones={showZones ? zones : NO_ZONES} selectedZoneId={selectedZoneId} zoneDraft={zoneDraft}
                                    zoom={map.view.zoom} />

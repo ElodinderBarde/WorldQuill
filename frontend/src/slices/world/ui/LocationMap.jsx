@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
@@ -15,6 +16,7 @@ import { useMapZones } from '../usecase/useMapZones.js';
 import { useMapFilterGroups } from '../usecase/useMapFilterGroups.js';
 import { useMapLayers } from '../usecase/useMapLayers.js';
 import { countByLayer, knownHiddenKeys, toggleLayer, visibleOnLayers } from '../adapter/mapLayerView.js';
+import { GRID_LAYER, drawnLayerShown, toggleDrawnLayer } from '../adapter/drawnMapLayerView.js';
 import { useMapSource } from '../usecase/useMapSource.js';
 import { useMapTrail } from '../usecase/useMapTrail.js';
 import { useWorlds } from '../usecase/worldsContext.js';
@@ -27,6 +29,7 @@ import MapMarkerFilter from './MapMarkerFilter.jsx';
 import MapMarkerList from './MapMarkerList.jsx';
 import { MapZoneList, ZoneDetails, ZoneDrawing, ZoneForm } from './MapZonePanel.jsx';
 import { MapLayerPanel } from './MapLayerPanel.jsx';
+import DrawnLayerPanel from './DrawnLayerPanel.jsx';
 import './MapView.css';
 
 const MODE = { VIEW: 'view', EDIT: 'edit', NEW: 'new', DRAW_ZONE: 'drawZone', ZONE_FORM: 'zoneForm' };
@@ -38,6 +41,8 @@ const ICON_SCALE_KEY = 'map.iconScale';
 const ZONES_KEY = 'map.showZones';
 // Hidden layers (keys, see mapLayerView.js): the same on every map, like the layers themselves.
 const HIDDEN_LAYERS_KEY = 'map.hiddenLayers';
+// Shown layers of Map Maker maps (overrides of the default per map, see drawnMapLayerView.js).
+const DRAWN_LAYERS_KEY = 'map.drawnLayers';
 const NEW_ZONE = { name: '', color: DEFAULT_ZONE_COLOR, opacity: DEFAULT_ZONE_OPACITY, points: [] };
 const NO_LOCATIONS = [];
 const NO_SHOPS = [];
@@ -137,6 +142,7 @@ function MapFrame({
     shops, allShops, onSelectShop, onSelectNpc, filterGroups, layerApi,
 }) {
     const source = useMapSource(frame);
+    const navigate = useNavigate();
     const markerApi = useMapMarkers(source.scope);
     const zoneApi = useMapZones(source.scope);
     const [selectedId, setSelectedId] = useState(null);
@@ -154,6 +160,12 @@ function MapFrame({
     const [storedHiddenLayers, setHiddenLayers] = usePersistedState(HIDDEN_LAYERS_KEY);
     const hiddenLayers = knownHiddenKeys(storedHiddenLayers, layerApi.layers);
     const changeLayer = (key) => setHiddenLayers(toggleLayer(hiddenLayers, key));
+    const [drawnOverrides, setDrawnOverrides] = usePersistedState(DRAWN_LAYERS_KEY);
+    const drawnPanelLayers = source.drawnGrid ? [...source.drawnLayers, GRID_LAYER] : source.drawnLayers;
+    const drawnShown = (layer) => drawnLayerShown(drawnOverrides, source.drawnMapId, layer);
+    const changeDrawnLayer = (layer) => setDrawnOverrides(toggleDrawnLayer(drawnOverrides, source.drawnMapId, layer));
+    const overlays = source.drawnLayers.filter(drawnShown).map((layer) => ({ key: layer.key, src: layer.url }));
+    const shownGrid = source.drawnGrid && drawnShown(GRID_LAYER) ? source.drawnGrid : null;
     const filter = withFilterGroup({ ...MARKER_FILTER_ALL, ...storedFilter }, filterGroups.groups);
     // Only the choice is stored; the name and the symbols of the group come from the database.
     const changeFilter = (next) => setFilter({ kind: next.kind, flag: next.flag, groupId: next.groupId ?? null });
@@ -166,10 +178,18 @@ function MapFrame({
     const uploadLabels = UPLOAD_LABELS[frame?.kind ?? FRAME_KIND.PLACE];
     // A place with only the old file from public/Maps has no own map yet, so the button says "hochladen".
     const uploadLabel = source.hasUploadedImage ? uploadLabels.next : uploadLabels.first;
-    const mapUpload = (label) => (
-        <ImageUploadButton label={label} disabled={source.gallery.status.busy || frame == null}
-                           onFiles={(files) => source.gallery.upload(files)} />
-    );
+    // A place with a live Map Maker map changes its map there; an upload would stay hidden behind that map.
+    const mapUpload = (label) => (source.drawnMapId != null
+        ? (
+            <button type="button" onClick={() => navigate(`/maps/${source.drawnMapId}`)}
+                    title="Die Karte dieser Ortschaft stammt aus dem Map Maker">Im Map Maker öffnen</button>
+        )
+        : (
+            <ImageUploadButton label={label} disabled={source.gallery.status.busy || frame == null}
+                               onFiles={(files) => source.gallery.upload(files)} />
+        ));
+    // A live map without picture gets it when the Map Maker opens it once.
+    const missingText = source.drawnMapId != null ? 'Kartenbild fehlt, Karte einmal im Map Maker öffnen' : null;
     const uploadState = (
         <>
             <UploadProgress progress={source.gallery.progress} />
@@ -180,7 +200,7 @@ function MapFrame({
     if (!source.imagePath) {
         const empty = (
             <div className="map-panel__hint map-panel__empty">
-                <span>{nested ? `${title}: keine Karte` : 'Keine Karte verfügbar'}</span>
+                <span>{nested ? `${title}: ${missingText ?? 'keine Karte'}` : missingText ?? 'Keine Karte verfügbar'}</span>
                 <div className="map-toolbar">
                     {navigationBar}
                     {frame != null && mapUpload(uploadLabels.first)}
@@ -403,13 +423,14 @@ function MapFrame({
                  selectedId={selectedId} placing={placing} compact={compact} showLabels={showLabels} iconScale={iconScale}
                  movableId={mode === MODE.NEW ? DRAFT_ID : mode === MODE.EDIT ? selectedId : null}
                  zones={shownZones} showZones={showZones || mode === MODE.ZONE_FORM} selectedZoneId={selectedZoneId}
-                 zoneDraft={drawing ? zoneDraft.points : null}
+                 zoneDraft={drawing ? zoneDraft.points : null} overlays={overlays} grid={shownGrid}
                  onPlace={place} onSelect={select} onMove={move} onOpen={openBehind} onSelectZone={selectZone} />
     );
 
     const workspace = expanded && (
         <Modal onClose={() => onExpand(false)} contentClassName="map-workspace" lockBodyScroll>
             <aside className="map-workspace__list">
+                <DrawnLayerPanel layers={drawnPanelLayers} isShown={drawnShown} onToggle={changeDrawnLayer} />
                 <MapLayerPanel layerApi={layerPanelApi} hiddenKeys={hiddenLayers} counts={layerCounts} onToggle={changeLayer} />
                 <h3>Markierungen ({visibleMarkers.length}{visibleMarkers.length !== markerApi.markers.length ? ` von ${markerApi.markers.length}` : ''})</h3>
                 <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={changeFilter}

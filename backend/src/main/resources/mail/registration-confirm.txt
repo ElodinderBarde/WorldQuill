@@ -1,0 +1,15 @@
+Hallo {{username}}
+
+Willkommen bei RealmQuill. Bitte bestätige deine E-Mail-Adresse. Erst danach kannst du dich anmelden und dein Passwort bei Bedarf zurücksetzen.
+
+Öffne diesen Link im Browser:
+{{actionUrl}}
+
+Der Link gilt {{validHours}} Stunden.
+
+Du hast kein Konto erstellt? Dann ignoriere diese E-Mail. Ohne Bestätigung bleibt das Konto gesperrt.
+
+-- 
+RealmQuill
+Diese E-Mail wurde automatisch gesendet.
+Fragen: {{supportEmail}}

@@ -66,3 +66,27 @@
     color: var(--rq-accent-text-color);
     border-color: var(--rq-accent-color);
 }
+
+/* Messages of login, registration and the pages behind the mail links; fixed colors like the scope above. */
+.auth-scope .error {
+    color: #ff9b9b;
+}
+
+.auth-scope .success {
+    color: #9be3a5;
+}
+
+/* "Passwort vergessen?" and "Zurück zum Login": a text action, not a second main button. */
+.auth-scope .link-button {
+    margin-top: 0.75rem;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--rq-accent-color);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.auth-card form {
+    text-align: left;
+}

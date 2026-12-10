@@ -1,0 +1,190 @@
+import { useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Copy, FilePlus2, Map as MapIcon, PencilRuler, ScrollText, Search, Trash2 } from 'lucide-react';
+
+import { matchesSearch } from '../../adapter/mapConverter.js';
+import { useMapList } from '../../usecase/useMapList.js';
+import { useMapPreviewUrl } from '../../usecase/useMapPreviewUrl.js';
+import { ConfirmDialog, Message } from '../common/Controls.jsx';
+import '../MapMaker.css';
+
+const VIEW = { LIVE: 'live', DRAFTS: 'drafts' };
+
+/**
+ * Start page of the Map Maker ("Karten"): the existing maps, with the two entries "Neue Karte" and
+ * "Entwürfe anpassen". The view lives in the URL (?ansicht=entwuerfe), so the back button returns to it.
+ */
+export default function MapsPage() {
+    const navigate = useNavigate();
+    const [params, setParams] = useSearchParams();
+    const view = params.get('ansicht') === 'entwuerfe' ? VIEW.DRAFTS : VIEW.LIVE;
+    const { live, drafts, loading, error, editMap, duplicate, remove } = useMapList();
+    const [search, setSearch] = useState('');
+    const [toDelete, setToDelete] = useState(null);
+    const [actionError, setActionError] = useState(null);
+    const [busy, setBusy] = useState(false);
+
+    const cards = useMemo(
+        () => (view === VIEW.DRAFTS ? drafts : live).filter((card) => matchesSearch(card, search)),
+        [view, drafts, live, search],
+    );
+
+    const showView = (next) => setParams(next === VIEW.DRAFTS ? { ansicht: 'entwuerfe' } : {});
+
+    const act = async (action) => {
+        setBusy(true);
+        setActionError(null);
+        try {
+            await action();
+        } catch (err) {
+            setActionError(err.message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const open = (card) => navigate(`/maps/${card.id}`);
+    const edit = (card) => act(async () => navigate(`/maps/${await editMap(card.id)}`));
+    const copy = (card) => act(async () => navigate(`/maps/${await duplicate(card.id)}`));
+
+    return (
+        <div className="mm-page">
+            <header className="mm-page__header">
+                <div>
+                    <h1 className="mm-page__title">Karten</h1>
+                    <p className="mm-page__lead">Eigene Karten zeichnen: Dörfer, Städte, Battlemaps, Interieurs und Höhlen.</p>
+                </div>
+            </header>
+
+            <div className="mm-entry-actions">
+                <button type="button" className="mm-entry" onClick={() => navigate('/maps/new')}>
+                    <FilePlus2 size={28} aria-hidden="true" />
+                    <span className="mm-entry__title">Neue Karte</span>
+                    <span className="mm-entry__text">Ein Assistent fragt Kartentyp, Ort, Grösse, Raster und Untergrund. Danach öffnet sich der Editor.</span>
+                </button>
+                <button
+                    type="button"
+                    className={`mm-entry ${view === VIEW.DRAFTS ? 'is-active' : ''}`}
+                    onClick={() => showView(view === VIEW.DRAFTS ? VIEW.LIVE : VIEW.DRAFTS)}
+                >
+                    <PencilRuler size={28} aria-hidden="true" />
+                    <span className="mm-entry__title">Entwürfe anpassen {drafts.length > 0 && <span className="mm-badge">{drafts.length}</span>}</span>
+                    <span className="mm-entry__text">Angefangene Karten und Änderungen an live Karten. Ein Entwurf speichert automatisch.</span>
+                </button>
+                <button type="button" className="mm-entry" onClick={() => navigate('/maps/regeln')}>
+                    <ScrollText size={28} aria-hidden="true" />
+                    <span className="mm-entry__title">Siedlungsregeln</span>
+                    <span className="mm-entry__text">Feste Läden und Vorgaben für generierte Ortschaften, Positionen je Ladentyp.</span>
+                </button>
+            </div>
+
+            <div className="mm-list-toolbar">
+                <div className="mm-tabs" role="tablist">
+                    <button type="button" role="tab" aria-selected={view === VIEW.LIVE} className={view === VIEW.LIVE ? 'is-active' : ''} onClick={() => showView(VIEW.LIVE)}>
+                        Vorhandene Karten ({live.length})
+                    </button>
+                    <button type="button" role="tab" aria-selected={view === VIEW.DRAFTS} className={view === VIEW.DRAFTS ? 'is-active' : ''} onClick={() => showView(VIEW.DRAFTS)}>
+                        Entwürfe ({drafts.length})
+                    </button>
+                </div>
+                <label className="mm-search">
+                    <Search size={16} aria-hidden="true" />
+                    <input type="search" placeholder="Name, Typ oder Ort" value={search} onChange={(event) => setSearch(event.target.value)} />
+                </label>
+            </div>
+
+            <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
+
+            {loading && <p className="mm-muted">Karten werden geladen …</p>}
+            {!loading && cards.length === 0 && (
+                <EmptyList view={view} hasSearch={search.trim() !== ''} onNew={() => navigate('/maps/new')} onShowDrafts={() => showView(VIEW.DRAFTS)} draftCount={drafts.length} />
+            )}
+
+            <ul className="mm-card-grid">
+                {cards.map((card) => (
+                    <MapCard
+                        key={card.id}
+                        card={card}
+                        busy={busy}
+                        onOpen={() => open(card)}
+                        onEdit={() => edit(card)}
+                        onCopy={() => copy(card)}
+                        onDelete={() => setToDelete(card)}
+                    />
+                ))}
+            </ul>
+
+            {toDelete && (
+                <ConfirmDialog
+                    title="Karte löschen"
+                    text={deleteText(toDelete)}
+                    confirmLabel="Löschen"
+                    danger
+                    busy={busy}
+                    onCancel={() => setToDelete(null)}
+                    onConfirm={() => act(async () => {
+                        await remove(toDelete.id);
+                        setToDelete(null);
+                    })}
+                />
+            )}
+        </div>
+    );
+}
+
+function deleteText(card) {
+    if (card.isChangeOfLive) return `Den Entwurf von «${card.name}» verwerfen? Die live Karte bleibt unverändert.`;
+    if (card.isDraft) return `Den Entwurf «${card.name}» endgültig löschen?`;
+    return `Die live Karte «${card.name}» endgültig löschen? Ein offener Entwurf dieser Karte wird ebenfalls gelöscht.`;
+}
+
+function EmptyList({ view, hasSearch, onNew, onShowDrafts, draftCount }) {
+    if (hasSearch) return <p className="mm-empty">Keine Karte passt zur Suche.</p>;
+    if (view === VIEW.DRAFTS) {
+        return (
+            <div className="mm-empty">
+                <p>Es gibt keine offenen Entwürfe.</p>
+                <button type="button" className="mm-button mm-button--primary" onClick={onNew}>Neue Karte anlegen</button>
+            </div>
+        );
+    }
+    return (
+        <div className="mm-empty">
+            <MapIcon size={40} aria-hidden="true" />
+            <p>Noch keine Karte ist live. Eine Karte wird live, wenn du ihren Entwurf veröffentlichst.</p>
+            <div className="mm-row">
+                <button type="button" className="mm-button mm-button--primary" onClick={onNew}>Neue Karte anlegen</button>
+                {draftCount > 0 && <button type="button" className="mm-button" onClick={onShowDrafts}>Zu den Entwürfen ({draftCount})</button>}
+            </div>
+        </div>
+    );
+}
+
+function MapCard({ card, busy, onOpen, onEdit, onCopy, onDelete }) {
+    const previewUrl = useMapPreviewUrl(card.id, card.hasPreview, card.updatedAt);
+    return (
+        <li className="mm-card">
+            <button type="button" className="mm-card__preview" onClick={onOpen} title="Öffnen">
+                {previewUrl ? <img src={previewUrl} alt="" /> : <MapIcon size={42} aria-hidden="true" />}
+                <span className={`mm-status mm-status--${card.isDraft ? 'draft' : 'live'}`}>
+                    {card.isChangeOfLive ? 'Änderung' : card.statusLabel}
+                </span>
+            </button>
+            <div className="mm-card__body">
+                <h3 className="mm-card__title" title={card.name}>{card.name}</h3>
+                <p className="mm-card__meta">{card.typeLabel}{card.placeLabel && ` · ${card.placeLabel}`}</p>
+                <p className="mm-card__meta mm-muted">
+                    {card.isDraft ? `Gespeichert ${card.updatedLabel}` : `Veröffentlicht ${card.publishedLabel}`}
+                    {!card.isDraft && card.openDraftId && ' · Entwurf offen'}
+                </p>
+            </div>
+            <div className="mm-card__actions">
+                {card.isDraft
+                    ? <button type="button" className="mm-button mm-button--primary" onClick={onOpen} disabled={busy}>Weiterzeichnen</button>
+                    : <button type="button" className="mm-button mm-button--primary" onClick={onEdit} disabled={busy}>{card.openDraftId ? 'Entwurf öffnen' : 'Bearbeiten'}</button>}
+                <button type="button" className="mm-icon-button" onClick={onCopy} disabled={busy} title="Als neuen Entwurf kopieren" aria-label="Kopieren"><Copy size={18} /></button>
+                <button type="button" className="mm-icon-button mm-icon-button--danger" onClick={onDelete} disabled={busy} title="Löschen" aria-label="Löschen"><Trash2 size={18} /></button>
+            </div>
+        </li>
+    );
+}

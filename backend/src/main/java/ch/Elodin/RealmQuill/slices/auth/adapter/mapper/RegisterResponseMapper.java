@@ -15,6 +15,7 @@ public class RegisterResponseMapper {
                 .username(savedUser.getUsername())
                 .role(savedUser.getRole())
                 .email("Registrierung erfolgreich! Willkommen " + savedUser.getUsername() + "!")
+                .emailConfirmationRequired(!savedUser.isEmailVerified())
                 .build();
     }
 }

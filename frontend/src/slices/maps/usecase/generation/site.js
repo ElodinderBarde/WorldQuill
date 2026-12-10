@@ -1,0 +1,123 @@
+// Shared state of one generation (the "site") and the element factories. Meters, angles in radians inside, degrees in
+// the elements. Every free place test goes through isFree, so roads, rivers, walls, plazas and water block stamps.
+
+import { ELEMENT_TYPE, FILL_MODE } from '../mapDocument.js';
+import { PATTERN_PRESETS } from '../patterns/backgroundPatterns.js';
+import { boxInsideRect, boxCorners, pointInPolygon } from './geometry.js';
+import { createSpatialIndex } from './spatialIndex.js';
+
+const INDEX_CELL_M = 16;
+const EDGE_MARGIN_M = 1;
+
+export const SEGMENT_KIND = Object.freeze({ ROAD: 'ROAD', RIVER: 'RIVER', WALL: 'WALL' });
+
+/** Drawing order of the terrain elements (first = bottom). */
+const TERRAIN_ORDER = ['ground', 'fields', 'forest', 'water', 'river', 'wall', 'lanes', 'streets', 'roads', 'plazas'];
+
+export const preset = (id) => ({ ...PATTERN_PRESETS.find((entry) => entry.id === id).style });
+export const toDegrees = (radians) => ((radians * 180) / Math.PI + 360) % 360;
+
+export function createSite({ widthM, heightM, choices, catalog, aspectOf, random, newId }) {
+    return {
+        widthM, heightM, choices, catalog, aspectOf, random, newId,
+        index: createSpatialIndex(INDEX_CELL_M),
+        terrainParts: Object.fromEntries(TERRAIN_ORDER.map((part) => [part, []])),
+        objects: [],
+        buildings: [],
+        streets: [],
+        rivers: [],
+        water: [],
+        forests: [],
+        plazas: [],
+        ground: null,
+        center: null,
+        radius: 0,
+    };
+}
+
+export const terrainOf = (site) => TERRAIN_ORDER.flatMap((part) => site.terrainParts[part]);
+
+export function addTerrain(site, part, element) {
+    site.terrainParts[part].push(element);
+    return element;
+}
+
+export const insideMap = (site, x, y, margin = 0) => x >= margin && y >= margin && x <= site.widthM - margin && y <= site.heightM - margin;
+
+export const clampToMap = (site, x, y) => [Math.min(site.widthM, Math.max(0, x)), Math.min(site.heightM, Math.max(0, y))];
+
+export const inWater = (site, x, y) => site.water.some((ring) => pointInPolygon(x, y, ring));
+
+/**
+ * True when a stamp fits there. gap: free space to other stamps (negative: they may touch). roadGap: free space to
+ * roads, rivers and walls beyond their half width.
+ */
+export function isFree(site, box, { gap = 0.5, roadGap = 0.5 } = {}) {
+    if (!boxInsideRect(box, site.widthM, site.heightM, EDGE_MARGIN_M)) return false;
+    if (site.index.boxBlocked(box, gap)) return false;
+    if (site.index.boxNearSegment(box, roadGap)) return false;
+    const reach = Math.max(box.w, box.h) / 2;
+    if (site.plazas.some((plaza) => Math.hypot(box.x - plaza.x, box.y - plaza.y) < plaza.radius + reach)) return false;
+    return !boxCorners(box).some(([x, y]) => inWater(site, x, y)) && !inWater(site, box.x, box.y);
+}
+
+/** Size of a stamp: the longer side within the size range of the asset (share of the range), aspect from its picture. */
+export function stampSize(site, asset, share) {
+    const longer = asset.sizeMinMeters + site.random.next() * share * (asset.sizeMaxMeters - asset.sizeMinMeters);
+    return sizeWithAspect(site, asset, longer);
+}
+
+export function sizeWithAspect(site, asset, longer) {
+    const ratio = site.aspectOf(asset) ?? asset.footprintCellsWide / asset.footprintCellsHigh;
+    return ratio >= 1 ? { w: longer, h: longer / ratio } : { w: longer * ratio, h: longer };
+}
+
+/**
+ * Adds the stamp and blocks its place. shrink: share of the stamp that blocks later stamps (tree crowns overlap).
+ * flipX: mirrored picture (more variety from the same stamp).
+ */
+export function addStamp(site, asset, box, { shrink = 1, flipX = false } = {}) {
+    site.index.addBox({ ...box, w: box.w * shrink, h: box.h * shrink });
+    const stamp = {
+        id: site.newId(), type: ELEMENT_TYPE.STAMP, assetId: asset.id, x: box.x, y: box.y, w: box.w, h: box.h,
+        rotation: toDegrees(box.angle), opacity: 1,
+    };
+    if (flipX) stamp.flipX = true;
+    site.objects.push(stamp);
+    return stamp;
+}
+
+/** Places the stamp when the place is free; true when placed. */
+export function tryStamp(site, asset, box, { gap, roadGap, shrink, flipX } = {}) {
+    if (!isFree(site, box, { gap, roadGap })) return false;
+    addStamp(site, asset, box, { shrink, flipX });
+    return true;
+}
+
+/** Stamp with its longer side clamped into the asset range, placed even on a blocked place (well, bridge, harbour). */
+export function forceStamp(site, asset, x, y, longer, angle) {
+    const clamped = Math.min(asset.sizeMaxMeters, Math.max(asset.sizeMinMeters, longer));
+    return addStamp(site, asset, { x, y, ...sizeWithAspect(site, asset, clamped), angle });
+}
+
+export function pathElement(site, points, style, round, closed = false) {
+    return { id: site.newId(), type: ELEMENT_TYPE.PATH, points, closed, style, round };
+}
+
+export function areaElement(site, points, pattern, round, stroke = null) {
+    return {
+        id: site.newId(), type: ELEMENT_TYPE.AREA, points, round, stroke,
+        fill: { mode: FILL_MODE.PATTERN, color: pattern.base, pattern, textureAssetId: null, tileM: 2, opacity: 1 },
+    };
+}
+
+/** Closed, wobbly ring around a center: count corners, radius r, noise share of r. */
+export function blobRing(site, cx, cy, r, count, noise) {
+    const radii = Array.from({ length: count }, () => r * site.random.range(1 - noise, 1 + noise));
+    // Neighbours pull each other: a soft blob, no spikes.
+    const smooth = radii.map((value, i) => (radii[(i + count - 1) % count] + 2 * value + radii[(i + 1) % count]) / 4);
+    return smooth.flatMap((radius, i) => {
+        const angle = (2 * Math.PI * i) / count;
+        return clampToMap(site, cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+    });
+}

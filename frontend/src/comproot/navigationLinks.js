@@ -21,6 +21,7 @@ export const NAVIGATION_LINKS = [
     { to: '/log', label: 'Log', group: 'play' },
     { to: '/chat-manager', label: 'Chat', group: 'play' },
     { to: '/World', label: 'Welt', group: 'planning' },
+    { to: '/maps', label: 'Karten', group: 'planning' },
     { to: '/NpcBoard', label: "NPC's", group: 'planning', activeFor: ['/npc'] },
     { to: '/generator', label: 'Generator', group: 'planning' },
     { to: '/clan', label: 'Clan', group: 'planning' },

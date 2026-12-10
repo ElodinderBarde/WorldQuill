@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 54" width="80" height="54"><rect x="2" y="2" width="76" height="50" fill="#c9a55a" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="2,2 78,2 53,27 27,27" fill="#a3833e" opacity="0.7"/>
+    <polygon points="78,2 78,52 53,27" fill="#000" opacity="0.12"/>
+    <polyline points="2,2 27,27 2,52" fill="none" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/><polyline points="78,2 53,27 78,52" fill="none" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="27" y1="27" x2="53" y2="27" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/><rect x="2" y="2" width="76" height="50" fill="none" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="40" cy="27" r="12" fill="#f2e3b3" stroke="#2b2118" stroke-width="1.8"/>
+  <g transform="translate(31.36 18.36) scale(0.8640000000000001)" fill="#2b2118" stroke="#2b2118"><rect x="4" y="5" width="9" height="11" rx="1"/><path d="M13 7.5h2.2a1.8 1.8 0 0 1 1.8 1.8v1.9a1.8 1.8 0 0 1-1.8 1.8H13" fill="none" stroke-width="1.6"/><rect x="5.5" y="3.5" width="6" height="2.5" rx="1.2" fill="#fff"/></g></svg>

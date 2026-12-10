@@ -164,6 +164,44 @@ bash ~/WorldQuill/deploy/scripts/restart-backend.sh
 - Änderungen am Template wirken nur für neue Konten. Bestehende Konten ändern sich nicht.
 - Das Template-Konto selbst ist ein normales Konto. Sein Passwort gehört nur dem Betreiber.
 
+## E-Mail-Versand
+
+Das Backend sendet Mails über das Postfach `elodinadmin@realmquill.com` bei Hostinger (SMTP).
+Vorlagen: `backend/src/main/resources/mail/` (siehe README dort).
+
+- Mit Mailversand müssen neue Konten ihre Adresse bestätigen, und die Login-Seite zeigt "Passwort vergessen?".
+- Ohne `MAIL_HOST` sendet das Backend keine Mails. Neue Konten sind dann sofort aktiv, und der Login prüft die Bestätigung nicht.
+- Bestehende Konten gelten nach der Migration V53 als bestätigt.
+- `PUBLIC_BASE_URL` muss die öffentliche Adresse sein (`https://realmquill.com`). Sonst führen die Links in den Mails ins Leere.
+
+1. Die Zeilen `MAIL_*`, `PUBLIC_BASE_URL`, `MAIL_CONFIRMATION_VALIDITY` und `PASSWORD_RESET_VALIDITY` aus `deploy/backend.env.example`
+   in `/etc/worldquill/backend.env` übernehmen. `setup-server.sh` ändert eine bestehende Datei nicht.
+2. `MAIL_PASSWORD` von Hand eintragen (Passwort des Postfachs, nicht des Hostinger-Kontos).
+3. Backend neu starten: `bash ~/WorldQuill/deploy/scripts/restart-backend.sh`.
+
+| Einstellung | Wert |
+|---|---|
+| SMTP-Server | `smtp.hostinger.com` |
+| Port und Verschlüsselung | 465 mit SSL/TLS (`smtps`), alternativ 587 mit STARTTLS |
+| Benutzer | volle Adresse `elodinadmin@realmquill.com` |
+| Absender (`MAIL_FROM`) | gleich wie Benutzer, sonst schlägt die DMARC-Prüfung fehl |
+
+DNS (die Nameserver liegen bei Cloudflare, also dort eintragen, nicht bei Hostinger).
+Die genauen Werte zeigt Hostinger unter E-Mail > Domain > DNS-Einträge. Alle Einträge als "Nur DNS" (graue Wolke):
+
+| Typ | Name | Zweck |
+|---|---|---|
+| MX | `@` | Empfang (`mx1.hostinger.com`, `mx2.hostinger.com`) |
+| TXT | `@` | SPF, zum Beispiel `v=spf1 include:_spf.mail.hostinger.com ~all`. Nur ein SPF-Eintrag pro Domain. |
+| CNAME | `hostingermail-a._domainkey` usw. | DKIM-Signatur (Werte aus Hostinger übernehmen) |
+| TXT | `_dmarc` | DMARC, zum Start `v=DMARC1; p=none; rua=mailto:elodinadmin@realmquill.com` |
+
+Prüfen:
+
+- Ausgehende Verbindung vom Server: `nc -vz smtp.hostinger.com 465` (manche Provider sperren ausgehende SMTP-Ports).
+- Zustellung und Spam-Wert: Testmail an die Adresse von mail-tester.com senden. Ziel: SPF, DKIM und DMARC "pass".
+- Log beim Versand: `journalctl -u 'worldquill-backend@*' -f | grep -i mail`.
+
 ## Sichern und Wiederherstellen
 
 ```bash

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 54" width="80" height="54"><rect x="2" y="2" width="76" height="50" fill="#9a3b2b" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="2,2 78,2 53,27 27,27" fill="#73291e" opacity="0.7"/>
+    <polygon points="78,2 78,52 53,27" fill="#000" opacity="0.12"/>
+    <polyline points="2,2 27,27 2,52" fill="none" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/><polyline points="78,2 53,27 78,52" fill="none" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="27" y1="27" x2="53" y2="27" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/><rect x="2" y="2" width="76" height="50" fill="none" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="40" cy="27" r="12" fill="#f2e3b3" stroke="#2b2118" stroke-width="1.8"/>
+  <g transform="translate(31.36 18.36) scale(0.8640000000000001)" fill="#2b2118" stroke="#2b2118"><line x1="6.5" y1="3" x2="6.5" y2="17" stroke-width="1.6"/><path d="M4.5 3V7.5Q6.5 9.5 8.5 7.5V3" fill="none" stroke-width="1.1"/><path d="M13.5 17V3Q16.5 5 16 10H13.5" stroke-width="1.2"/></g></svg>

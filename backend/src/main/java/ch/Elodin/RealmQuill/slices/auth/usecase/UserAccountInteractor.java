@@ -71,6 +71,8 @@ public class UserAccountInteractor {
         user.setEmail(DefaultUser.EMAIL);
         user.setPassword(passwordEncoder.encode(initialPassword.orElseGet(() -> UUID.randomUUID().toString())));
         user.setRole(RoleEnum.ADMIN);
+        // The address of the seed user is a placeholder; no mail can confirm it.
+        user.setEmailVerified(true);
         final AppUser saved = userGateway.save(user);
         if (initialPassword.isEmpty()) {
             LOG.warn("Default-User '{}' ohne Login-Passwort erstellt (DEFAULT_USER_PASSWORD nicht gesetzt).",

@@ -22,7 +22,12 @@ final class BackupTables {
     /** Tables with user data that the backup leaves out on purpose. */
     static final Set<String> EXCLUDED = Set.of(
             "chat_session",      // live sessions with join codes of other people
-            "notes_trash_item"); // trash, deleted after 24 hours
+            "notes_trash_item",  // trash, deleted after 24 hours
+            // Map Maker: not yet in the backup. The files (assets, previews) lie outside the database, and the map
+            // documents and rules hold asset and faction ids inside JSON that an import would have to map.
+            "drawn_map",
+            "map_asset",
+            "settlement_rule");
 
     private BackupTables() {
     }

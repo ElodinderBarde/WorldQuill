@@ -12,6 +12,7 @@ const EXPLANATION_BY_PATH = {
     '/quests': 'Alle Quests der aktiven Welt. Bis zu zwei aktive Quests erscheinen auf der Startseite.',
     '/NpcBoard': 'Alle NPCs als Liste mit Filter, Steckbrief und Notiz.',
     '/Itemboard': 'Item-Katalog: filtern, sortieren, neue Items anlegen. Quelle für den Warenbestand der Shops.',
+    '/maps': 'Eigene Karten zeichnen: Ortschaften, Battlemaps, Höhlen. Mit Stempeln, Pinseln und Ebenen; der Zauberstab generiert eine Ortschaft.',
     '/World': 'Die ganze Welt als Baum mit Notizen. Hier wählst du die aktive Welt und legst eine neue Welt an.',
     '/chat-manager': 'Chaträume für die Spieler. Die Spieler treten mit Code und Namen bei, ohne Konto.',
     '/info': 'Was zurzeit in Arbeit ist. Hier meldest du Vorschläge und Fehler; alle Benutzer sehen die Einträge.',

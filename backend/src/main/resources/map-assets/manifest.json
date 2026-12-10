@@ -1,0 +1,6775 @@
+[
+  {
+    "key": "house-small",
+    "file": "house-small.svg",
+    "data": {
+      "name": "Kleines Wohnhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 5,
+      "sizeMaxMeters": 9,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "house-large",
+    "file": "house-large.svg",
+    "data": {
+      "name": "Grosses Wohnhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "house-slate",
+    "file": "house-slate.svg",
+    "data": {
+      "name": "Haus mit Schieferdach",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 5,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "tavern",
+    "file": "tavern.svg",
+    "data": {
+      "name": "Taverne",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 25,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "smithy",
+    "file": "smithy.svg",
+    "data": {
+      "name": "Schmiede",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "barn",
+    "file": "barn.svg",
+    "data": {
+      "name": "Scheune",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "townhall",
+    "file": "townhall.svg",
+    "data": {
+      "name": "Rathaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "temple",
+    "file": "temple.svg",
+    "data": {
+      "name": "Tempel",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "tower",
+    "file": "tower.svg",
+    "data": {
+      "name": "Turm",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 5,
+      "sizeMaxMeters": 15,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "market-stall",
+    "file": "market-stall.svg",
+    "data": {
+      "name": "Marktstand",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 2,
+      "sizeMaxMeters": 5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "tent",
+    "file": "tent.svg",
+    "data": {
+      "name": "Zelt",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "VILLAGE",
+        "BATTLEMAP",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 2,
+      "sizeMaxMeters": 6,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "well",
+    "file": "well.svg",
+    "data": {
+      "name": "Brunnen",
+      "section": "STRUCTURE",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1.5,
+      "sizeMaxMeters": 4,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "fountain",
+    "file": "fountain.svg",
+    "data": {
+      "name": "Springbrunnen",
+      "section": "STRUCTURE",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 3,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "statue",
+    "file": "statue.svg",
+    "data": {
+      "name": "Statue",
+      "section": "STRUCTURE",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1.5,
+      "sizeMaxMeters": 6,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "bridge",
+    "file": "bridge.svg",
+    "data": {
+      "name": "Holzbrücke",
+      "section": "STRUCTURE",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 4,
+      "sizeMaxMeters": 30,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "gate",
+    "file": "gate.svg",
+    "data": {
+      "name": "Stadttor",
+      "section": "STRUCTURE",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "door",
+    "file": "door.svg",
+    "data": {
+      "name": "Tür",
+      "section": "STRUCTURE",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR",
+        "BATTLEMAP",
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.8,
+      "sizeMaxMeters": 2.5,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "tree-deciduous",
+    "file": "tree-deciduous.svg",
+    "data": {
+      "name": "Laubbaum",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 3,
+      "sizeMaxMeters": 15,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "tree-conifer",
+    "file": "tree-conifer.svg",
+    "data": {
+      "name": "Nadelbaum",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 3,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "bush",
+    "file": "bush.svg",
+    "data": {
+      "name": "Busch",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.8,
+      "sizeMaxMeters": 4,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "rock",
+    "file": "rock.svg",
+    "data": {
+      "name": "Felsen",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 6,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "flowers",
+    "file": "flowers.svg",
+    "data": {
+      "name": "Blumen",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "BATTLEMAP",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 3,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "barrel",
+    "file": "barrel.svg",
+    "data": {
+      "name": "Fass",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "INTERIOR",
+        "BATTLEMAP",
+        "RUIN",
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 1.2,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "crate",
+    "file": "crate.svg",
+    "data": {
+      "name": "Kiste",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "INTERIOR",
+        "BATTLEMAP",
+        "RUIN",
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 1.5,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "cart",
+    "file": "cart.svg",
+    "data": {
+      "name": "Karren",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 2,
+      "sizeMaxMeters": 4,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "boat",
+    "file": "boat.svg",
+    "data": {
+      "name": "Ruderboot",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 3,
+      "sizeMaxMeters": 8,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "table",
+    "file": "table.svg",
+    "data": {
+      "name": "Tisch",
+      "section": "INTERIOR",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.8,
+      "sizeMaxMeters": 3,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "chair",
+    "file": "chair.svg",
+    "data": {
+      "name": "Stuhl",
+      "section": "INTERIOR",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.4,
+      "sizeMaxMeters": 0.8,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "bed",
+    "file": "bed.svg",
+    "data": {
+      "name": "Bett",
+      "section": "INTERIOR",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1,
+      "sizeMaxMeters": 2.5,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "chest",
+    "file": "chest.svg",
+    "data": {
+      "name": "Truhe",
+      "section": "INTERIOR",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR",
+        "BATTLEMAP",
+        "CAVE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 1.5,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "bookshelf",
+    "file": "bookshelf.svg",
+    "data": {
+      "name": "Bücherregal",
+      "section": "INTERIOR",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1,
+      "sizeMaxMeters": 3,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hearth",
+    "file": "hearth.svg",
+    "data": {
+      "name": "Feuerstelle",
+      "section": "INTERIOR",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR",
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1,
+      "sizeMaxMeters": 3,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "rug",
+    "file": "rug.svg",
+    "data": {
+      "name": "Teppich",
+      "section": "INTERIOR",
+      "style": "Simpel",
+      "mapTypes": [
+        "INTERIOR"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1,
+      "sizeMaxMeters": 5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "campfire",
+    "file": "campfire.svg",
+    "data": {
+      "name": "Lagerfeuer",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "VILLAGE",
+        "BATTLEMAP",
+        "CAVE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1,
+      "sizeMaxMeters": 3,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "mountain",
+    "file": "mountain.svg",
+    "data": {
+      "name": "Berg",
+      "section": "TERRAIN",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 50,
+      "sizeMaxMeters": 3000,
+      "footprintCellsWide": 20,
+      "footprintCellsHigh": 16,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hill",
+    "file": "hill.svg",
+    "data": {
+      "name": "Hügel",
+      "section": "TERRAIN",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 500,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "reeds",
+    "file": "reeds.svg",
+    "data": {
+      "name": "Schilf",
+      "section": "TERRAIN",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 6,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "cave-entrance",
+    "file": "cave-entrance.svg",
+    "data": {
+      "name": "Höhleneingang",
+      "section": "TERRAIN",
+      "style": "Simpel",
+      "mapTypes": [
+        "VILLAGE",
+        "BATTLEMAP",
+        "CAVE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 2,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "rubble",
+    "file": "rubble.svg",
+    "data": {
+      "name": "Trümmer",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "RUIN",
+        "BATTLEMAP",
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1,
+      "sizeMaxMeters": 8,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "stalagmite",
+    "file": "stalagmite.svg",
+    "data": {
+      "name": "Stalagmit",
+      "section": "DECO",
+      "style": "Simpel",
+      "mapTypes": [
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 4,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "brush-soft",
+    "file": "brush-soft.svg",
+    "data": {
+      "name": "Weich rund",
+      "section": "BRUSH",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.1,
+      "sizeMaxMeters": 50,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": 0.15,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "brush-hard",
+    "file": "brush-hard.svg",
+    "data": {
+      "name": "Hart rund",
+      "section": "BRUSH",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.1,
+      "sizeMaxMeters": 50,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": 0.1,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "brush-splatter",
+    "file": "brush-splatter.svg",
+    "data": {
+      "name": "Spritzer",
+      "section": "BRUSH",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.1,
+      "sizeMaxMeters": 50,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": 0.6,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "brush-grass",
+    "file": "brush-grass.svg",
+    "data": {
+      "name": "Grasbüschel",
+      "section": "BRUSH",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.1,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": 0.5,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "brush-stones",
+    "file": "brush-stones.svg",
+    "data": {
+      "name": "Steinchen",
+      "section": "BRUSH",
+      "style": "Simpel",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.1,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": 0.7,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "flag-taverne-1",
+    "file": "flag-taverne-1.svg",
+    "data": {
+      "name": "Taverne",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 25,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "taverne"
+    }
+  },
+  {
+    "key": "flag-taverne-2",
+    "file": "flag-taverne-2.svg",
+    "data": {
+      "name": "Taverne (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 25,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "taverne"
+    }
+  },
+  {
+    "key": "flag-bank-1",
+    "file": "flag-bank-1.svg",
+    "data": {
+      "name": "Bank",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 30,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "bank"
+    }
+  },
+  {
+    "key": "flag-bank-2",
+    "file": "flag-bank-2.svg",
+    "data": {
+      "name": "Bank (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 30,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "bank"
+    }
+  },
+  {
+    "key": "flag-bogner-1",
+    "file": "flag-bogner-1.svg",
+    "data": {
+      "name": "Bogner",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "bogner"
+    }
+  },
+  {
+    "key": "flag-bogner-2",
+    "file": "flag-bogner-2.svg",
+    "data": {
+      "name": "Bogner (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "bogner"
+    }
+  },
+  {
+    "key": "flag-buecherei-1",
+    "file": "flag-buecherei-1.svg",
+    "data": {
+      "name": "Bücherei",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "buecherei"
+    }
+  },
+  {
+    "key": "flag-buecherei-2",
+    "file": "flag-buecherei-2.svg",
+    "data": {
+      "name": "Bücherei (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "buecherei"
+    }
+  },
+  {
+    "key": "flag-einkauf_diverses-1",
+    "file": "flag-einkauf_diverses-1.svg",
+    "data": {
+      "name": "Einkauf (Diverses)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "einkauf_diverses"
+    }
+  },
+  {
+    "key": "flag-einkauf_diverses-2",
+    "file": "flag-einkauf_diverses-2.svg",
+    "data": {
+      "name": "Einkauf (Diverses) (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "einkauf_diverses"
+    }
+  },
+  {
+    "key": "flag-freudenhaus-1",
+    "file": "flag-freudenhaus-1.svg",
+    "data": {
+      "name": "Freudenhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 25,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "freudenhaus"
+    }
+  },
+  {
+    "key": "flag-freudenhaus-2",
+    "file": "flag-freudenhaus-2.svg",
+    "data": {
+      "name": "Freudenhaus (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 25,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "freudenhaus"
+    }
+  },
+  {
+    "key": "flag-kraeuter-1",
+    "file": "flag-kraeuter-1.svg",
+    "data": {
+      "name": "Kräuter",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "kraeuter"
+    }
+  },
+  {
+    "key": "flag-kraeuter-2",
+    "file": "flag-kraeuter-2.svg",
+    "data": {
+      "name": "Kräuter (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "kraeuter"
+    }
+  },
+  {
+    "key": "flag-magische_gegenstaende-1",
+    "file": "flag-magische_gegenstaende-1.svg",
+    "data": {
+      "name": "Magische Gegenstände",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "magische_gegenstaende"
+    }
+  },
+  {
+    "key": "flag-magische_gegenstaende-2",
+    "file": "flag-magische_gegenstaende-2.svg",
+    "data": {
+      "name": "Magische Gegenstände (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "magische_gegenstaende"
+    }
+  },
+  {
+    "key": "flag-musikgeschaeft-1",
+    "file": "flag-musikgeschaeft-1.svg",
+    "data": {
+      "name": "Musikgeschäft",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "musikgeschaeft"
+    }
+  },
+  {
+    "key": "flag-musikgeschaeft-2",
+    "file": "flag-musikgeschaeft-2.svg",
+    "data": {
+      "name": "Musikgeschäft (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "musikgeschaeft"
+    }
+  },
+  {
+    "key": "flag-rathaus-1",
+    "file": "flag-rathaus-1.svg",
+    "data": {
+      "name": "Rathaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": "rathaus"
+    }
+  },
+  {
+    "key": "flag-rathaus-2",
+    "file": "flag-rathaus-2.svg",
+    "data": {
+      "name": "Rathaus (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": "rathaus"
+    }
+  },
+  {
+    "key": "flag-ruestungen-1",
+    "file": "flag-ruestungen-1.svg",
+    "data": {
+      "name": "Rüstungen",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "ruestungen"
+    }
+  },
+  {
+    "key": "flag-ruestungen-2",
+    "file": "flag-ruestungen-2.svg",
+    "data": {
+      "name": "Rüstungen (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "ruestungen"
+    }
+  },
+  {
+    "key": "flag-schmiede-1",
+    "file": "flag-schmiede-1.svg",
+    "data": {
+      "name": "Schmiede",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 16,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "schmiede"
+    }
+  },
+  {
+    "key": "flag-schmiede-2",
+    "file": "flag-schmiede-2.svg",
+    "data": {
+      "name": "Schmiede (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 16,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "schmiede"
+    }
+  },
+  {
+    "key": "flag-schneider-1",
+    "file": "flag-schneider-1.svg",
+    "data": {
+      "name": "Schneider",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "schneider"
+    }
+  },
+  {
+    "key": "flag-schneider-2",
+    "file": "flag-schneider-2.svg",
+    "data": {
+      "name": "Schneider (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "schneider"
+    }
+  },
+  {
+    "key": "flag-spielhaus-1",
+    "file": "flag-spielhaus-1.svg",
+    "data": {
+      "name": "Spielhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "spielhaus"
+    }
+  },
+  {
+    "key": "flag-spielhaus-2",
+    "file": "flag-spielhaus-2.svg",
+    "data": {
+      "name": "Spielhaus (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "spielhaus"
+    }
+  },
+  {
+    "key": "flag-restaurant-1",
+    "file": "flag-restaurant-1.svg",
+    "data": {
+      "name": "Restaurant",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "restaurant"
+    }
+  },
+  {
+    "key": "flag-restaurant-2",
+    "file": "flag-restaurant-2.svg",
+    "data": {
+      "name": "Restaurant (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "restaurant"
+    }
+  },
+  {
+    "key": "flag-clanhaus-1",
+    "file": "flag-clanhaus-1.svg",
+    "data": {
+      "name": "Clanhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 35,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "clanhaus"
+    }
+  },
+  {
+    "key": "flag-clanhaus-2",
+    "file": "flag-clanhaus-2.svg",
+    "data": {
+      "name": "Clanhaus (Walmdach)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 35,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "clanhaus"
+    }
+  },
+  {
+    "key": "flag-lagerhaus-1",
+    "file": "flag-lagerhaus-1.svg",
+    "data": {
+      "name": "Lagerhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "lagerhaus"
+    }
+  },
+  {
+    "key": "flag-lagerhaus-2",
+    "file": "flag-lagerhaus-2.svg",
+    "data": {
+      "name": "Lagerhaus mit Hof",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16,
+      "sizeMaxMeters": 45,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "lagerhaus"
+    }
+  },
+  {
+    "key": "flag-stallung-1",
+    "file": "flag-stallung-1.svg",
+    "data": {
+      "name": "Stallung",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 30,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "stallung"
+    }
+  },
+  {
+    "key": "flag-stallung-2",
+    "file": "flag-stallung-2.svg",
+    "data": {
+      "name": "Stallung (Winkel)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 30,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "stallung"
+    }
+  },
+  {
+    "key": "flag-kaserne-1",
+    "file": "flag-kaserne-1.svg",
+    "data": {
+      "name": "Kaserne",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": "kaserne"
+    }
+  },
+  {
+    "key": "flag-kaserne-2",
+    "file": "flag-kaserne-2.svg",
+    "data": {
+      "name": "Wachhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "kaserne"
+    }
+  },
+  {
+    "key": "flag-krankenhaus-1",
+    "file": "flag-krankenhaus-1.svg",
+    "data": {
+      "name": "Krankenhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 50,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": "krankenhaus"
+    }
+  },
+  {
+    "key": "flag-krankenhaus-2",
+    "file": "flag-krankenhaus-2.svg",
+    "data": {
+      "name": "Heilerhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "krankenhaus"
+    }
+  },
+  {
+    "key": "flag-badehaus-1",
+    "file": "flag-badehaus-1.svg",
+    "data": {
+      "name": "Badehaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "badehaus"
+    }
+  },
+  {
+    "key": "flag-badehaus-2",
+    "file": "flag-badehaus-2.svg",
+    "data": {
+      "name": "Badehaus (klein)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "badehaus"
+    }
+  },
+  {
+    "key": "flag-kirche-1",
+    "file": "flag-kirche-1.svg",
+    "data": {
+      "name": "Kirche",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 50,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": "kirche"
+    }
+  },
+  {
+    "key": "flag-kirche-2",
+    "file": "flag-kirche-2.svg",
+    "data": {
+      "name": "Kapelle",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "kirche"
+    }
+  },
+  {
+    "key": "flag-friedhof-1",
+    "file": "flag-friedhof-1.svg",
+    "data": {
+      "name": "Friedhof",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "friedhof"
+    }
+  },
+  {
+    "key": "flag-friedhof-2",
+    "file": "flag-friedhof-2.svg",
+    "data": {
+      "name": "Friedhof mit Kapelle",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 70,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": "friedhof"
+    }
+  },
+  {
+    "key": "flag-theater-1",
+    "file": "flag-theater-1.svg",
+    "data": {
+      "name": "Theater (offen)",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "theater"
+    }
+  },
+  {
+    "key": "flag-theater-2",
+    "file": "flag-theater-2.svg",
+    "data": {
+      "name": "Theaterhaus",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "theater"
+    }
+  },
+  {
+    "key": "flag-arena-1",
+    "file": "flag-arena-1.svg",
+    "data": {
+      "name": "Arena",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 40,
+      "sizeMaxMeters": 200,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": "arena"
+    }
+  },
+  {
+    "key": "flag-arena-2",
+    "file": "flag-arena-2.svg",
+    "data": {
+      "name": "Kampfplatz",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "arena"
+    }
+  },
+  {
+    "key": "flag-hafen-1",
+    "file": "flag-hafen-1.svg",
+    "data": {
+      "name": "Hafensteg",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": "hafen"
+    }
+  },
+  {
+    "key": "flag-hafen-2",
+    "file": "flag-hafen-2.svg",
+    "data": {
+      "name": "Hafenkontor mit Mole",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 80,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": "hafen"
+    }
+  },
+  {
+    "key": "flag-burg-1",
+    "file": "flag-burg-1.svg",
+    "data": {
+      "name": "Burg",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 30,
+      "sizeMaxMeters": 150,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": "burg"
+    }
+  },
+  {
+    "key": "flag-burg-2",
+    "file": "flag-burg-2.svg",
+    "data": {
+      "name": "Bergfried",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 25,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "burg"
+    }
+  },
+  {
+    "key": "flag-ruine-1",
+    "file": "flag-ruine-1.svg",
+    "data": {
+      "name": "Hausruine",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "RUIN",
+        "VILLAGE",
+        "BATTLEMAP",
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "ruine"
+    }
+  },
+  {
+    "key": "flag-ruine-2",
+    "file": "flag-ruine-2.svg",
+    "data": {
+      "name": "Turmruine",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "RUIN",
+        "VILLAGE",
+        "BATTLEMAP",
+        "CAVE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 5,
+      "sizeMaxMeters": 15,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": "ruine"
+    }
+  },
+  {
+    "key": "flag-einkauf_diverses-markt",
+    "file": "flag-einkauf_diverses-markt.svg",
+    "data": {
+      "name": "Marktplatz mit Ständen",
+      "section": "BUILDING",
+      "style": "Simpel",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": "einkauf_diverses"
+    }
+  },
+  {
+    "key": "hd-house-a",
+    "file": "hd-house-a.svg",
+    "data": {
+      "name": "Haus Typ A",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 16,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-a2",
+    "file": "hd-house-a2.svg",
+    "data": {
+      "name": "Haus Typ A (Schiefer)",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-townhall",
+    "file": "hd-townhall.svg",
+    "data": {
+      "name": "Rathaus",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 14,
+      "footprintCellsHigh": 12,
+      "brushSpacing": null,
+      "buildingFlag": "rathaus"
+    }
+  },
+  {
+    "key": "hd-brewery",
+    "file": "hd-brewery.svg",
+    "data": {
+      "name": "Brauerei",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": "taverne"
+    }
+  },
+  {
+    "key": "hd-smithy",
+    "file": "hd-smithy.svg",
+    "data": {
+      "name": "Schmiede",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 18,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": "schmiede"
+    }
+  },
+  {
+    "key": "hd-hamlet",
+    "file": "hd-hamlet.svg",
+    "data": {
+      "name": "Kleine Siedlung",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 25,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 16,
+      "footprintCellsHigh": 16,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-compound",
+    "file": "hd-compound.svg",
+    "data": {
+      "name": "Grosse geschlossene Anlage",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 30,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 20,
+      "footprintCellsHigh": 20,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-windmill",
+    "file": "hd-windmill.svg",
+    "data": {
+      "name": "Windmühle",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-herb-house",
+    "file": "hd-herb-house.svg",
+    "data": {
+      "name": "Kräuterhaus",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": "kraeuter"
+    }
+  },
+  {
+    "key": "hd-training-ground",
+    "file": "hd-training-ground.svg",
+    "data": {
+      "name": "Übungsplatz",
+      "section": "STRUCTURE",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-wall",
+    "file": "hd-wall.svg",
+    "data": {
+      "name": "Mauerabschnitt",
+      "section": "STRUCTURE",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 30,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-wall-towers",
+    "file": "hd-wall-towers.svg",
+    "data": {
+      "name": "Mauer mit Türmen",
+      "section": "STRUCTURE",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 16,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-cave-entrance",
+    "file": "hd-cave-entrance.svg",
+    "data": {
+      "name": "Höhleneingang",
+      "section": "STRUCTURE",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "BATTLEMAP",
+        "CAVE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 4,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-bridge",
+    "file": "hd-bridge.svg",
+    "data": {
+      "name": "Brücke",
+      "section": "STRUCTURE",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 40,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-field",
+    "file": "hd-field.svg",
+    "data": {
+      "name": "Acker",
+      "section": "STRUCTURE",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 80,
+      "footprintCellsWide": 14,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-harbour",
+    "file": "hd-harbour.svg",
+    "data": {
+      "name": "Hafen mit Schiffen",
+      "section": "STRUCTURE",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 40,
+      "sizeMaxMeters": 120,
+      "footprintCellsWide": 24,
+      "footprintCellsHigh": 14,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-cliff-arc",
+    "file": "hd-cliff-arc.svg",
+    "data": {
+      "name": "Klippe (Halbkreis)",
+      "section": "TERRAIN",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-plateau",
+    "file": "hd-plateau.svg",
+    "data": {
+      "name": "Erhöhung (rund)",
+      "section": "TERRAIN",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 80,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-tree",
+    "file": "hd-tree.svg",
+    "data": {
+      "name": "Laubbaum",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 4,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-tree-small",
+    "file": "hd-tree-small.svg",
+    "data": {
+      "name": "Laubbaum (klein)",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 2,
+      "sizeMaxMeters": 6,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-tree-group",
+    "file": "hd-tree-group.svg",
+    "data": {
+      "name": "Baumgruppe",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 25,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-forest",
+    "file": "hd-forest.svg",
+    "data": {
+      "name": "Waldstück",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 60,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-hedge",
+    "file": "hd-hedge.svg",
+    "data": {
+      "name": "Hecke",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 3,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-hedge-corner",
+    "file": "hd-hedge-corner.svg",
+    "data": {
+      "name": "Hecke (Ecke)",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 3,
+      "sizeMaxMeters": 15,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-rock",
+    "file": "hd-rock.svg",
+    "data": {
+      "name": "Felsen",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.8,
+      "sizeMaxMeters": 4,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-rocks",
+    "file": "hd-rocks.svg",
+    "data": {
+      "name": "Felsgruppe",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 2,
+      "sizeMaxMeters": 8,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-pebbles",
+    "file": "hd-pebbles.svg",
+    "data": {
+      "name": "Kiesel",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [],
+      "biomes": [],
+      "sizeMinMeters": 0.5,
+      "sizeMaxMeters": 3,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-bench",
+    "file": "hd-bench.svg",
+    "data": {
+      "name": "Bank",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "BATTLEMAP",
+        "INTERIOR"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 1,
+      "sizeMaxMeters": 2.5,
+      "footprintCellsWide": 1,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-wall-piece",
+    "file": "hd-wall-piece.svg",
+    "data": {
+      "name": "Mauerstück",
+      "section": "DECO",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN",
+        "BATTLEMAP"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 2,
+      "sizeMaxMeters": 8,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 1,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-1",
+    "file": "hd-house-1.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-2",
+    "file": "hd-house-2.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-3",
+    "file": "hd-house-3.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-4",
+    "file": "hd-house-4.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-5",
+    "file": "hd-house-5.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-6",
+    "file": "hd-house-6.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-7",
+    "file": "hd-house-7.svg",
+    "data": {
+      "name": "Wohnhaus, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-8",
+    "file": "hd-house-8.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Satteldach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-9",
+    "file": "hd-house-9.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-10",
+    "file": "hd-house-10.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-11",
+    "file": "hd-house-11.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-12",
+    "file": "hd-house-12.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-13",
+    "file": "hd-house-13.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach rosa 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-14",
+    "file": "hd-house-14.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6.5,
+      "sizeMaxMeters": 8.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-15",
+    "file": "hd-house-15.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8.5,
+      "sizeMaxMeters": 11.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-16",
+    "file": "hd-house-16.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-17",
+    "file": "hd-house-17.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-18",
+    "file": "hd-house-18.svg",
+    "data": {
+      "name": "Wohnhaus, Krüppelwalmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-19",
+    "file": "hd-house-19.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-20",
+    "file": "hd-house-20.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-21",
+    "file": "hd-house-21.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8.5,
+      "sizeMaxMeters": 11.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-22",
+    "file": "hd-house-22.svg",
+    "data": {
+      "name": "Wohnhaus, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-23",
+    "file": "hd-house-23.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Satteldach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-24",
+    "file": "hd-house-24.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-25",
+    "file": "hd-house-25.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Satteldach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-26",
+    "file": "hd-house-26.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach Schiefer 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-27",
+    "file": "hd-house-27.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach rosa 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-28",
+    "file": "hd-house-28.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-29",
+    "file": "hd-house-29.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6.5,
+      "sizeMaxMeters": 9,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-30",
+    "file": "hd-house-30.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-31",
+    "file": "hd-house-31.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach Schiefer 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-32",
+    "file": "hd-house-32.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 8.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-33",
+    "file": "hd-house-33.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-34",
+    "file": "hd-house-34.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-35",
+    "file": "hd-house-35.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach rot 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-36",
+    "file": "hd-house-36.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach braun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8.5,
+      "sizeMaxMeters": 11.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-37",
+    "file": "hd-house-37.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-38",
+    "file": "hd-house-38.svg",
+    "data": {
+      "name": "Wohnhaus, Krüppelwalmdach dunkelbraun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 8.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-39",
+    "file": "hd-house-39.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-40",
+    "file": "hd-house-40.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Satteldach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6.5,
+      "sizeMaxMeters": 9,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-41",
+    "file": "hd-house-41.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach rosa 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-42",
+    "file": "hd-house-42.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7.5,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-43",
+    "file": "hd-house-43.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-44",
+    "file": "hd-house-44.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach rot 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-45",
+    "file": "hd-house-45.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-46",
+    "file": "hd-house-46.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 11,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-47",
+    "file": "hd-house-47.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach Stroh 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-48",
+    "file": "hd-house-48.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Satteldach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 8.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-49",
+    "file": "hd-house-49.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-50",
+    "file": "hd-house-50.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-51",
+    "file": "hd-house-51.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-52",
+    "file": "hd-house-52.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach dunkelbraun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-53",
+    "file": "hd-house-53.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-54",
+    "file": "hd-house-54.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-55",
+    "file": "hd-house-55.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach rosa 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-56",
+    "file": "hd-house-56.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 8.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-57",
+    "file": "hd-house-57.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Walmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-58",
+    "file": "hd-house-58.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 8.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-59",
+    "file": "hd-house-59.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Satteldach Schiefer 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-60",
+    "file": "hd-house-60.svg",
+    "data": {
+      "name": "Wohnhaus, Krüppelwalmdach dunkelbraun 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-61",
+    "file": "hd-house-61.svg",
+    "data": {
+      "name": "Wohnhaus, Krüppelwalmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6,
+      "sizeMaxMeters": 8.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-62",
+    "file": "hd-house-62.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8.5,
+      "sizeMaxMeters": 11.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-63",
+    "file": "hd-house-63.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-64",
+    "file": "hd-house-64.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach braun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-65",
+    "file": "hd-house-65.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Satteldach grau 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-66",
+    "file": "hd-house-66.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach dunkelbraun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-67",
+    "file": "hd-house-67.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7.5,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-68",
+    "file": "hd-house-68.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach Schiefer 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7,
+      "sizeMaxMeters": 9.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 2,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-69",
+    "file": "hd-house-69.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach rosa 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-70",
+    "file": "hd-house-70.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Krüppelwalmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-71",
+    "file": "hd-house-71.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach braun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-72",
+    "file": "hd-house-72.svg",
+    "data": {
+      "name": "Wohnhaus, Satteldach rot 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-73",
+    "file": "hd-house-73.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Satteldach Schiefer 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 10,
+      "sizeMaxMeters": 13.5,
+      "footprintCellsWide": 6,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-74",
+    "file": "hd-house-74.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach dunkelbraun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 6.5,
+      "sizeMaxMeters": 9,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-75",
+    "file": "hd-house-75.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach Stroh 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 7.5,
+      "sizeMaxMeters": 10,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-76",
+    "file": "hd-house-76.svg",
+    "data": {
+      "name": "Wohnhaus, Krüppelwalmdach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-77",
+    "file": "hd-house-77.svg",
+    "data": {
+      "name": "Wohnhaus mit Flügel, Walmdach rot 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-78",
+    "file": "hd-house-78.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8.5,
+      "sizeMaxMeters": 11.5,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-79",
+    "file": "hd-house-79.svg",
+    "data": {
+      "name": "Wohnhaus mit Anbau, Krüppelwalmdach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12.5,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-house-80",
+    "file": "hd-house-80.svg",
+    "data": {
+      "name": "Wohnhaus, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9,
+      "sizeMaxMeters": 12,
+      "footprintCellsWide": 5,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-1",
+    "file": "hd-row-1.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-2",
+    "file": "hd-row-2.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-3",
+    "file": "hd-row-3.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-4",
+    "file": "hd-row-4.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-5",
+    "file": "hd-row-5.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-6",
+    "file": "hd-row-6.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-7",
+    "file": "hd-row-7.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rot 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-8",
+    "file": "hd-row-8.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-9",
+    "file": "hd-row-9.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-10",
+    "file": "hd-row-10.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelbraun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-11",
+    "file": "hd-row-11.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-12",
+    "file": "hd-row-12.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach Schiefer 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-13",
+    "file": "hd-row-13.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rosa 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-14",
+    "file": "hd-row-14.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-15",
+    "file": "hd-row-15.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach braun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-16",
+    "file": "hd-row-16.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rot 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-17",
+    "file": "hd-row-17.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-18",
+    "file": "hd-row-18.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelbraun 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-19",
+    "file": "hd-row-19.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach Stroh 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-20",
+    "file": "hd-row-20.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelgrau 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-21",
+    "file": "hd-row-21.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rot 4",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-22",
+    "file": "hd-row-22.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach braun 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-23",
+    "file": "hd-row-23.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach grau 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-24",
+    "file": "hd-row-24.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelbraun 4",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-25",
+    "file": "hd-row-25.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach oliv 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-26",
+    "file": "hd-row-26.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach Schiefer 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-27",
+    "file": "hd-row-27.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rosa 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-28",
+    "file": "hd-row-28.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-29",
+    "file": "hd-row-29.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach braun 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-30",
+    "file": "hd-row-30.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-31",
+    "file": "hd-row-31.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach Schiefer 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-32",
+    "file": "hd-row-32.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelbraun 5",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-33",
+    "file": "hd-row-33.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach Stroh 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-34",
+    "file": "hd-row-34.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelgrau 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-35",
+    "file": "hd-row-35.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rot 5",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-36",
+    "file": "hd-row-36.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach braun 4",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-37",
+    "file": "hd-row-37.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach grau 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-38",
+    "file": "hd-row-38.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach dunkelbraun 6",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-39",
+    "file": "hd-row-39.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach oliv 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 8,
+      "sizeMaxMeters": 10.5,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-40",
+    "file": "hd-row-40.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach Schiefer 4",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-41",
+    "file": "hd-row-41.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach rosa 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-42",
+    "file": "hd-row-42.svg",
+    "data": {
+      "name": "Reihenhaus, Satteldach salbei 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-43",
+    "file": "hd-row-43.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach braun 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 2,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-44",
+    "file": "hd-row-44.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach rot 2",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 9.5,
+      "sizeMaxMeters": 12.5,
+      "footprintCellsWide": 4,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-row-45",
+    "file": "hd-row-45.svg",
+    "data": {
+      "name": "Reihenhaus, Krüppelwalmdach Schiefer 3",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11,
+      "sizeMaxMeters": 14,
+      "footprintCellsWide": 3,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-1",
+    "file": "hd-long-1.svg",
+    "data": {
+      "name": "Stadthaus mit Turm, Satteldach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13,
+      "sizeMaxMeters": 17.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-2",
+    "file": "hd-long-2.svg",
+    "data": {
+      "name": "Stadthaus mit Turm, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14.5,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-3",
+    "file": "hd-long-3.svg",
+    "data": {
+      "name": "Stadthaus U-Form, Krüppelwalmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-4",
+    "file": "hd-long-4.svg",
+    "data": {
+      "name": "Stadthaus mit Zwerchgiebel, Krüppelwalmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12.5,
+      "sizeMaxMeters": 17,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-5",
+    "file": "hd-long-5.svg",
+    "data": {
+      "name": "Stadthaus L-Form, Krüppelwalmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-6",
+    "file": "hd-long-6.svg",
+    "data": {
+      "name": "Stadthaus mit Seitengiebel, Walmdach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-7",
+    "file": "hd-long-7.svg",
+    "data": {
+      "name": "Stadthaus U-Form, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14.5,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-8",
+    "file": "hd-long-8.svg",
+    "data": {
+      "name": "Stadthaus mit Zwerchgiebel, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-9",
+    "file": "hd-long-9.svg",
+    "data": {
+      "name": "Stadthaus mit Seitengiebel, Satteldach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-10",
+    "file": "hd-long-10.svg",
+    "data": {
+      "name": "Hofhaus mit Innenhof, Krüppelwalmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-11",
+    "file": "hd-long-11.svg",
+    "data": {
+      "name": "Stadthaus L-Form, Krüppelwalmdach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14.5,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-12",
+    "file": "hd-long-12.svg",
+    "data": {
+      "name": "Stadthaus T-Form, Satteldach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-13",
+    "file": "hd-long-13.svg",
+    "data": {
+      "name": "Stadthaus mit Seitengiebel, Krüppelwalmdach rosa 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-14",
+    "file": "hd-long-14.svg",
+    "data": {
+      "name": "Stadthaus mit Turm, Walmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-15",
+    "file": "hd-long-15.svg",
+    "data": {
+      "name": "Doppelgiebelhaus, Walmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-16",
+    "file": "hd-long-16.svg",
+    "data": {
+      "name": "Hofhaus mit Innenhof, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-17",
+    "file": "hd-long-17.svg",
+    "data": {
+      "name": "Hofhaus mit Innenhof, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-18",
+    "file": "hd-long-18.svg",
+    "data": {
+      "name": "Stadthaus mit Seitengiebel, Satteldach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-19",
+    "file": "hd-long-19.svg",
+    "data": {
+      "name": "Stadthaus mit Turm, Walmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-20",
+    "file": "hd-long-20.svg",
+    "data": {
+      "name": "Doppelgiebelhaus, Satteldach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-21",
+    "file": "hd-long-21.svg",
+    "data": {
+      "name": "Stadthaus mit Seitengiebel, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13,
+      "sizeMaxMeters": 17.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-22",
+    "file": "hd-long-22.svg",
+    "data": {
+      "name": "Stadthaus L-Form, Walmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13,
+      "sizeMaxMeters": 17.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-23",
+    "file": "hd-long-23.svg",
+    "data": {
+      "name": "Doppelgiebelhaus, Satteldach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-24",
+    "file": "hd-long-24.svg",
+    "data": {
+      "name": "Stadthaus L-Form, Satteldach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-25",
+    "file": "hd-long-25.svg",
+    "data": {
+      "name": "Stadthaus T-Form, Walmdach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-26",
+    "file": "hd-long-26.svg",
+    "data": {
+      "name": "Stadthaus mit Zwerchgiebel, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-27",
+    "file": "hd-long-27.svg",
+    "data": {
+      "name": "Stadthaus T-Form, Krüppelwalmdach rosa 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-28",
+    "file": "hd-long-28.svg",
+    "data": {
+      "name": "Stadthaus U-Form, Krüppelwalmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 18.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-29",
+    "file": "hd-long-29.svg",
+    "data": {
+      "name": "Stadthaus mit Seitengiebel, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14.5,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-30",
+    "file": "hd-long-30.svg",
+    "data": {
+      "name": "Stadthaus mit Zwerchgiebel, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 12.5,
+      "sizeMaxMeters": 17,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-31",
+    "file": "hd-long-31.svg",
+    "data": {
+      "name": "Stadthaus mit Turm, Satteldach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-32",
+    "file": "hd-long-32.svg",
+    "data": {
+      "name": "Doppelgiebelhaus, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13,
+      "sizeMaxMeters": 17.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-33",
+    "file": "hd-long-33.svg",
+    "data": {
+      "name": "Stadthaus mit Zwerchgiebel, Krüppelwalmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-34",
+    "file": "hd-long-34.svg",
+    "data": {
+      "name": "Stadthaus U-Form, Satteldach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13,
+      "sizeMaxMeters": 17.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-35",
+    "file": "hd-long-35.svg",
+    "data": {
+      "name": "Stadthaus T-Form, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-36",
+    "file": "hd-long-36.svg",
+    "data": {
+      "name": "Stadthaus T-Form, Walmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13.5,
+      "sizeMaxMeters": 18.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-37",
+    "file": "hd-long-37.svg",
+    "data": {
+      "name": "Stadthaus L-Form, Satteldach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14.5,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-38",
+    "file": "hd-long-38.svg",
+    "data": {
+      "name": "Stadthaus T-Form, Satteldach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 17.5,
+      "sizeMaxMeters": 23.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-39",
+    "file": "hd-long-39.svg",
+    "data": {
+      "name": "Stadthaus mit Seitengiebel, Krüppelwalmdach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16,
+      "sizeMaxMeters": 21.5,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-40",
+    "file": "hd-long-40.svg",
+    "data": {
+      "name": "Doppelgiebelhaus, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13,
+      "sizeMaxMeters": 17.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-41",
+    "file": "hd-long-41.svg",
+    "data": {
+      "name": "Stadthaus U-Form, Satteldach rosa 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13.5,
+      "sizeMaxMeters": 18.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-42",
+    "file": "hd-long-42.svg",
+    "data": {
+      "name": "Stadthaus T-Form, Krüppelwalmdach salbei 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16,
+      "sizeMaxMeters": 21.5,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-43",
+    "file": "hd-long-43.svg",
+    "data": {
+      "name": "Stadthaus U-Form, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 15,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 9,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-44",
+    "file": "hd-long-44.svg",
+    "data": {
+      "name": "Doppelgiebelhaus, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14.5,
+      "sizeMaxMeters": 20,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-long-45",
+    "file": "hd-long-45.svg",
+    "data": {
+      "name": "Stadthaus L-Form, Satteldach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 18.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-1",
+    "file": "hd-farm-1.svg",
+    "data": {
+      "name": "Scheune, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16.5,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-2",
+    "file": "hd-farm-2.svg",
+    "data": {
+      "name": "Hofgut L-Form, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16.5,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-3",
+    "file": "hd-farm-3.svg",
+    "data": {
+      "name": "Hofgut L-Form, Krüppelwalmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-4",
+    "file": "hd-farm-4.svg",
+    "data": {
+      "name": "Scheune mit Koppel, Satteldach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 19,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-5",
+    "file": "hd-farm-5.svg",
+    "data": {
+      "name": "Langhaus, Krüppelwalmdach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-6",
+    "file": "hd-farm-6.svg",
+    "data": {
+      "name": "Hofgut L-Form, Walmdach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16.5,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 8,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-7",
+    "file": "hd-farm-7.svg",
+    "data": {
+      "name": "Hofgut U-Form, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 12,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-8",
+    "file": "hd-farm-8.svg",
+    "data": {
+      "name": "Hofgut U-Form, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 12,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-9",
+    "file": "hd-farm-9.svg",
+    "data": {
+      "name": "Scheune mit Koppel, Walmdach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11.5,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-10",
+    "file": "hd-farm-10.svg",
+    "data": {
+      "name": "Hofgut U-Form, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16.5,
+      "sizeMaxMeters": 22.5,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-11",
+    "file": "hd-farm-11.svg",
+    "data": {
+      "name": "Scheune mit Koppel, Walmdach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-12",
+    "file": "hd-farm-12.svg",
+    "data": {
+      "name": "Scheune mit Koppel, Krüppelwalmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11.5,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-13",
+    "file": "hd-farm-13.svg",
+    "data": {
+      "name": "Langhaus, Satteldach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 18.5,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 11,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-14",
+    "file": "hd-farm-14.svg",
+    "data": {
+      "name": "Langhaus, Krüppelwalmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-15",
+    "file": "hd-farm-15.svg",
+    "data": {
+      "name": "Scheune, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 18.5,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 11,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-16",
+    "file": "hd-farm-16.svg",
+    "data": {
+      "name": "Scheune, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 13.5,
+      "sizeMaxMeters": 18.5,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-17",
+    "file": "hd-farm-17.svg",
+    "data": {
+      "name": "Scheune, Satteldach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-18",
+    "file": "hd-farm-18.svg",
+    "data": {
+      "name": "Scheune, Satteldach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 11.5,
+      "sizeMaxMeters": 15.5,
+      "footprintCellsWide": 7,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-19",
+    "file": "hd-farm-19.svg",
+    "data": {
+      "name": "Scheune, Satteldach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "CITY",
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16.5,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-20",
+    "file": "hd-farm-20.svg",
+    "data": {
+      "name": "Scheune mit Koppel, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 19,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-21",
+    "file": "hd-farm-21.svg",
+    "data": {
+      "name": "Langhaus, Walmdach grau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 19,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-22",
+    "file": "hd-farm-22.svg",
+    "data": {
+      "name": "Hofgut L-Form, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-23",
+    "file": "hd-farm-23.svg",
+    "data": {
+      "name": "Hofgut L-Form, Walmdach oliv 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 19,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 7,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-24",
+    "file": "hd-farm-24.svg",
+    "data": {
+      "name": "Langhaus, Krüppelwalmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16,
+      "sizeMaxMeters": 21.5,
+      "footprintCellsWide": 9,
+      "footprintCellsHigh": 3,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-25",
+    "file": "hd-farm-25.svg",
+    "data": {
+      "name": "Hofgut L-Form, Krüppelwalmdach braun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 10,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-26",
+    "file": "hd-farm-26.svg",
+    "data": {
+      "name": "Scheune mit Koppel, Walmdach rot 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16.5,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 5,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-27",
+    "file": "hd-farm-27.svg",
+    "data": {
+      "name": "Hofgut U-Form, Walmdach Schiefer 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 12,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-28",
+    "file": "hd-farm-28.svg",
+    "data": {
+      "name": "Langhaus, Walmdach dunkelbraun 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 16.5,
+      "sizeMaxMeters": 22,
+      "footprintCellsWide": 10,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-29",
+    "file": "hd-farm-29.svg",
+    "data": {
+      "name": "Scheune mit Koppel, Satteldach Stroh 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 14,
+      "sizeMaxMeters": 19,
+      "footprintCellsWide": 8,
+      "footprintCellsHigh": 4,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  },
+  {
+    "key": "hd-farm-30",
+    "file": "hd-farm-30.svg",
+    "data": {
+      "name": "Langhaus, Walmdach dunkelgrau 1",
+      "section": "BUILDING",
+      "style": "Standard",
+      "mapTypes": [
+        "VILLAGE",
+        "RUIN"
+      ],
+      "biomes": [],
+      "sizeMinMeters": 20,
+      "sizeMaxMeters": 24,
+      "footprintCellsWide": 12,
+      "footprintCellsHigh": 6,
+      "brushSpacing": null,
+      "buildingFlag": null
+    }
+  }
+]

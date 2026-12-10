@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.auth.adapter.web;
 import ch.Elodin.RealmQuill.core.usecase.security.AuthenticationMode;
 import ch.Elodin.RealmQuill.slices.auth.adapter.mapper.RegisterResponseMapper;
 import ch.Elodin.RealmQuill.slices.auth.usecase.AuthInteractor;
+import ch.Elodin.RealmQuill.slices.auth.usecase.PasswordResetInteractor;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.LoginRequestDTO;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.RegisterRequestDTO;
 
@@ -28,12 +29,14 @@ public class AuthController {
     private final AuthInteractor authInteractor;
     private final RegisterResponseMapper registerResponseMapper;
     private final AuthenticationMode authenticationMode;
+    private final PasswordResetInteractor passwordReset;
 
     public AuthController(AuthInteractor authInteractor, RegisterResponseMapper registerResponseMapper,
-                          AuthenticationMode authenticationMode) {
+                          AuthenticationMode authenticationMode, PasswordResetInteractor passwordReset) {
         this.authInteractor = authInteractor;
         this.registerResponseMapper = registerResponseMapper;
         this.authenticationMode = authenticationMode;
+        this.passwordReset = passwordReset;
     }
 
     /** The frontend asks this before it shows the login, so the switches exist only in the backend. */
@@ -41,20 +44,20 @@ public class AuthController {
     public Map<String, Boolean> config() {
         return Map.of(
                 "enabled", authenticationMode.isEnforced(),
-                "registrationOpen", authInteractor.isRegistrationOpen());
+                "registrationOpen", authInteractor.isRegistrationOpen(),
+                "passwordResetAvailable", passwordReset.isAvailable());
     }
 
+    /**
+     * Other errors go to GlobalExceptionHandler: 403 for an address that is not confirmed yet,
+     * 500 without details for unexpected errors (the former catch here sent the exception text to the client).
+     */
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request) {
-        try {
-            return authInteractor.login(request)
-                    .<ResponseEntity<?>>map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                            .body(Map.of(ERROR_KEY, "Ungültige Anmeldedaten")));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of(ERROR_KEY, "Ein Fehler ist aufgetreten: " + e.getMessage()));
-        }
+        return authInteractor.login(request)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of(ERROR_KEY, "Ungültige Anmeldedaten")));
     }
 
     /**
