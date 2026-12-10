@@ -24,7 +24,8 @@ public class JdbcUserActivityCounts implements UserActivityCounts {
 
     private static Map<UserActivity, String> queries() {
         final Map<UserActivity, String> queries = new EnumMap<>(UserActivity.class);
-        queries.put(UserActivity.WORLDS, countBy("campaign", "owner_id"));
+        // The worlds have their owner in app_user_id (older column name than owner_id of the other tables).
+        queries.put(UserActivity.WORLDS, countBy("campaign", "app_user_id"));
         queries.put(UserActivity.NOTES, countBy("worldnotes_note", "user_id"));
         queries.put(UserActivity.QUESTS, countBy("quest", "owner_id"));
         queries.put(UserActivity.NPCS, countBy("npc", "owner_id"));
