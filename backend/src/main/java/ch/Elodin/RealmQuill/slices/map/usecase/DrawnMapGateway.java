@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.usecase;
 
 import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
+import ch.Elodin.RealmQuill.slices.map.entity.DrawnMapHeader;
 import ch.Elodin.RealmQuill.slices.map.entity.MapType;
 
 import java.time.Instant;
@@ -11,8 +12,8 @@ import java.util.Optional;
 /** Persistence of the drawn maps. */
 public interface DrawnMapGateway {
 
-    /** All maps of the owner (drafts and live maps), last changed first. */
-    List<DrawnMap> findByOwner(long ownerId);
+    /** All maps of the owner (drafts and live maps) without document, last changed first. */
+    List<DrawnMapHeader> findHeadersByOwner(long ownerId);
 
     Optional<DrawnMap> findById(long id);
 

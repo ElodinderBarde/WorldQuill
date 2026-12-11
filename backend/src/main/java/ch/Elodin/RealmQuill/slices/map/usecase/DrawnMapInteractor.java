@@ -4,6 +4,7 @@ import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.core.usecase.exception.VersionConflictException;
 import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
+import ch.Elodin.RealmQuill.slices.map.entity.DrawnMapHeader;
 import ch.Elodin.RealmQuill.slices.map.entity.MapDocumentRules;
 import ch.Elodin.RealmQuill.slices.map.entity.MapStatus;
 import ch.Elodin.RealmQuill.slices.map.entity.MapType;
@@ -64,13 +65,13 @@ public class DrawnMapInteractor {
 
     @Transactional(readOnly = true)
     public List<DrawnMapSummaryDTO> list() {
-        final List<DrawnMap> maps = gateway.findByOwner(ownerProvider.currentUserId());
-        final Map<Long, Long> draftByLiveId = maps.stream().filter(map -> map.getDraftOfId() != null)
-                .collect(Collectors.toMap(DrawnMap::getDraftOfId, DrawnMap::getId, (first, second) -> first));
+        final List<DrawnMapHeader> maps = gateway.findHeadersByOwner(ownerProvider.currentUserId());
+        final Map<Long, Long> draftByLiveId = maps.stream().filter(map -> map.draftOfId() != null)
+                .collect(Collectors.toMap(DrawnMapHeader::draftOfId, DrawnMapHeader::id, (first, second) -> first));
         final PlaceNames names = placeNames();
-        final Set<Long> rendered = renders.mapsWithLayers(maps.stream().map(DrawnMap::getId).toList());
+        final Set<Long> rendered = renders.mapsWithLayers(maps.stream().map(DrawnMapHeader::id).toList());
         return maps.stream()
-                .map(map -> toSummary(map, draftByLiveId.get(map.getId()), names, rendered.contains(map.getId())))
+                .map(map -> toSummary(map, draftByLiveId.get(map.id()), names, rendered.contains(map.id())))
                 .toList();
     }
 
@@ -341,9 +342,13 @@ public class DrawnMapInteractor {
     }
 
     private DrawnMapSummaryDTO toSummary(DrawnMap map, Long openDraftId, PlaceNames names, boolean rendered) {
-        return new DrawnMapSummaryDTO(map.getId(), map.getName(), map.getType(), map.getStatus(), map.getDraftOfId(),
-                openDraftId, map.getPlaceId(), names.place(map.getPlaceId()), map.getWorldId(),
-                names.world(map.getWorldId()), map.getPreviewKey() != null, map.getUpdatedAt(), map.getPublishedAt(),
+        return toSummary(DrawnMapHeader.of(map), openDraftId, names, rendered);
+    }
+
+    private DrawnMapSummaryDTO toSummary(DrawnMapHeader map, Long openDraftId, PlaceNames names, boolean rendered) {
+        return new DrawnMapSummaryDTO(map.id(), map.name(), map.type(), map.status(), map.draftOfId(),
+                openDraftId, map.placeId(), names.place(map.placeId()), map.worldId(),
+                names.world(map.worldId()), map.previewKey() != null, map.updatedAt(), map.publishedAt(),
                 rendered);
     }
 

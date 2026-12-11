@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.framework.persistence;
 
 import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
+import ch.Elodin.RealmQuill.slices.map.entity.DrawnMapHeader;
 import ch.Elodin.RealmQuill.slices.map.entity.MapStatus;
 import ch.Elodin.RealmQuill.slices.map.entity.MapType;
 import org.springframework.data.jpa.repository.Modifying;
@@ -14,11 +15,18 @@ import java.util.Optional;
 
 public interface DrawnMapRepository extends JpaRepository<DrawnMap, Long> {
 
-    List<DrawnMap> findByOwnerIdOrderByUpdatedAtDesc(Long ownerId);
+    // Sorted queries never select the document: MySQL sorts whole rows, and a large document does not fit into the
+    // sort buffer ("Out of sort memory", error 1038).
+    @Query("select new ch.Elodin.RealmQuill.slices.map.entity.DrawnMapHeader(m.id, m.name, m.type, m.status, m.draftOfId, "
+            + "m.placeId, m.worldId, m.previewKey, m.updatedAt, m.publishedAt) "
+            + "from DrawnMap m where m.ownerId = :ownerId order by m.updatedAt desc")
+    List<DrawnMapHeader> findHeadersByOwner(@Param("ownerId") Long ownerId);
 
     Optional<DrawnMap> findByDraftOfId(Long draftOfId);
 
-    Optional<DrawnMap> findFirstByOwnerIdAndPlaceIdAndStatusOrderByPublishedAtDesc(Long ownerId, Long placeId, MapStatus status);
+    @Query("select m.id from DrawnMap m where m.ownerId = :ownerId and m.placeId = :placeId and m.status = :status "
+            + "order by m.publishedAt desc")
+    List<Long> findIdsByPlace(@Param("ownerId") Long ownerId, @Param("placeId") Long placeId, @Param("status") MapStatus status);
 
     // Bulk updates skip @Version on purpose: the version guards only the document (see DrawnMapGateway).
     @Modifying(flushAutomatically = true, clearAutomatically = true)

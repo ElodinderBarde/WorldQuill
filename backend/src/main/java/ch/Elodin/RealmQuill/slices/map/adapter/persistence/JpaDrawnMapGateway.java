@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.adapter.persistence;
 
 import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
+import ch.Elodin.RealmQuill.slices.map.entity.DrawnMapHeader;
 import ch.Elodin.RealmQuill.slices.map.entity.MapStatus;
 import ch.Elodin.RealmQuill.slices.map.entity.MapType;
 import ch.Elodin.RealmQuill.slices.map.framework.persistence.DrawnMapRepository;
@@ -21,8 +22,8 @@ public class JpaDrawnMapGateway implements DrawnMapGateway {
     }
 
     @Override
-    public List<DrawnMap> findByOwner(long ownerId) {
-        return maps.findByOwnerIdOrderByUpdatedAtDesc(ownerId);
+    public List<DrawnMapHeader> findHeadersByOwner(long ownerId) {
+        return maps.findHeadersByOwner(ownerId);
     }
 
     @Override
@@ -53,7 +54,8 @@ public class JpaDrawnMapGateway implements DrawnMapGateway {
 
     @Override
     public Optional<DrawnMap> findLiveForPlace(long ownerId, long placeId) {
-        return maps.findFirstByOwnerIdAndPlaceIdAndStatusOrderByPublishedAtDesc(ownerId, placeId, MapStatus.LIVE);
+        // Id first, then the map: the sort must not carry the document.
+        return maps.findIdsByPlace(ownerId, placeId, MapStatus.LIVE).stream().findFirst().flatMap(maps::findById);
     }
 
     @Override

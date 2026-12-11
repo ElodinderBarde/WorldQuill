@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.usecase;
 
 import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
+import ch.Elodin.RealmQuill.slices.map.entity.DrawnMapHeader;
 import ch.Elodin.RealmQuill.slices.map.entity.MapType;
 
 import java.time.Instant;
@@ -19,7 +20,11 @@ public class InMemoryDrawnMapGateway implements DrawnMapGateway {
     private long nextId = 1;
 
     @Override
-    public List<DrawnMap> findByOwner(long ownerId) {
+    public List<DrawnMapHeader> findHeadersByOwner(long ownerId) {
+        return ownMaps(ownerId).stream().map(DrawnMapHeader::of).toList();
+    }
+
+    private List<DrawnMap> ownMaps(long ownerId) {
         return maps.values().stream().filter(map -> map.getOwnerId() == ownerId)
                 .sorted(Comparator.comparing(DrawnMap::getUpdatedAt).reversed()).toList();
     }
@@ -72,7 +77,7 @@ public class InMemoryDrawnMapGateway implements DrawnMapGateway {
 
     @Override
     public Optional<DrawnMap> findLiveForPlace(long ownerId, long placeId) {
-        return findByOwner(ownerId).stream()
+        return ownMaps(ownerId).stream()
                 .filter(map -> !map.isDraft() && java.util.Objects.equals(map.getPlaceId(), placeId))
                 .max(java.util.Comparator.comparing(DrawnMap::getPublishedAt));
     }
