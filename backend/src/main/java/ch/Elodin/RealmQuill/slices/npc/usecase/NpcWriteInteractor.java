@@ -43,7 +43,10 @@ import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 @Service
@@ -70,8 +73,23 @@ public class NpcWriteInteractor {
     /** Returns the saved NPC, so that callers can link it (for example to generated relatives). */
     @Transactional
     public Npc createNpc(NpcWriteDTO request) {
+        return create(request, new HashSet<>(npcGateway.findUsedNames()));
+    }
+
+    /**
+     * Several NPCs in one step (staff of a published map). The used names are read once: one query per NPC
+     * made a large publication slow, because every query first checks all entities of the long transaction.
+     */
+    @Transactional
+    public List<Npc> createNpcs(List<NpcWriteDTO> requests) {
+        final Set<NpcGateway.NameKey> usedNames = new HashSet<>(npcGateway.findUsedNames());
+        return requests.stream().map(request -> create(request, usedNames)).toList();
+    }
+
+    /** usedNames: names of the saved NPCs; the new name is added, so that a batch cannot use it twice. */
+    private Npc create(NpcWriteDTO request, Set<NpcGateway.NameKey> usedNames) {
         final Npc npc = new Npc();
-        setRequiredAttributes(npc, request);
+        setRequiredAttributes(npc, request, usedNames);
         setOptionalAttributes(npc, request);
         final Npc savedNpc = npcGateway.save(npc);
         if (hasStats(request)) {
@@ -149,13 +167,13 @@ public class NpcWriteInteractor {
         return npc;
     }
 
-    private void setRequiredAttributes(Npc npc, NpcWriteDTO request) {
+    private void setRequiredAttributes(Npc npc, NpcWriteDTO request, Set<NpcGateway.NameKey> usedNames) {
         final Race race = mandatory(Race.class, request.getRaceId(), "Rasse nicht gefunden: ");
         final Gender gender = mandatory(Gender.class, request.getGenderId(), "Geschlecht nicht gefunden: ");
         final Firstname firstname = firstnameFor(request.getFirstnameId(), race, gender);
         final Lastname lastname = lastnameFor(request.getLastnameId(), race);
         final Level level = mandatory(Level.class, request.getLevelId(), "Level nicht gefunden: ");
-        requireFreeName(firstname, lastname);
+        requireFreeName(firstname, lastname, usedNames);
         npc.setFirstname(firstname);
         npc.setLastname(lastname);
         npc.setRace(race);
@@ -168,8 +186,8 @@ public class NpcWriteInteractor {
     }
 
     /** The database allows each name pair once per user; a clear message instead of a constraint error. */
-    private void requireFreeName(Firstname firstname, Lastname lastname) {
-        if (npcGateway.findUsedNames().contains(new NpcGateway.NameKey(firstname.getId(), lastname.getId()))) {
+    private void requireFreeName(Firstname firstname, Lastname lastname, Set<NpcGateway.NameKey> usedNames) {
+        if (!usedNames.add(new NpcGateway.NameKey(firstname.getId(), lastname.getId()))) {
             throw new IllegalArgumentException("Ein NPC mit dem Namen " + firstname.getFirstname() + " "
                     + lastname.getLastname() + " existiert bereits.");
         }

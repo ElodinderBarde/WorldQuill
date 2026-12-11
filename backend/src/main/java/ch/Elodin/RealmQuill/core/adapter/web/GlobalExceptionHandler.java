@@ -21,6 +21,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -125,6 +127,16 @@ public class GlobalExceptionHandler {
     }
 
     // Without this handler the general handler answers 500, and the user does not learn that the file is too large.
+    /**
+     * A push connection (chat, Server-Sent Events) ends by timeout or at a restart of the backend: no error, the
+     * client connects again. No body, because the response is already an event stream (no JSON converter for it).
+     */
+    @ExceptionHandler(AsyncRequestTimeoutException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public void handleAsyncTimeout() {
+        // Intentionally empty: the status is enough, and the log stays free of stack traces.
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponseDTO> handleTooLargeUpload(MaxUploadSizeExceededException ex, WebRequest request) {
         return error(HttpStatus.PAYLOAD_TOO_LARGE, "PAYLOAD_TOO_LARGE",

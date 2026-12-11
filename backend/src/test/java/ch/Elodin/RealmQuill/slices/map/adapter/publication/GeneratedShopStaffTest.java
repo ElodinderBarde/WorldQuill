@@ -1,0 +1,56 @@
+package ch.Elodin.RealmQuill.slices.map.adapter.publication;
+
+import ch.Elodin.RealmQuill.slices.map.usecase.ShopStaff.StaffOrder;
+import ch.Elodin.RealmQuill.slices.npc.adapter.mapper.NpcDraftMapper;
+import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGeneratorInteractor;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcWriteInteractor;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import java.util.List;
+import java.util.stream.IntStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class GeneratedShopStaffTest {
+
+    private static final long WORLD_ID = 4L;
+
+    private final NpcGeneratorInteractor generator = mock(NpcGeneratorInteractor.class);
+    private final NpcDraftMapper draftMapper = mock(NpcDraftMapper.class);
+    private final NpcWriteInteractor writer = mock(NpcWriteInteractor.class);
+    private final GeneratedShopStaff staff = new GeneratedShopStaff(generator, draftMapper, writer);
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void hiresTheStaffOfAllShopsWithOneGeneratorCallAndOneWrite() {
+        when(generator.generateAll(anyList(), anySet())).thenAnswer(call ->
+                IntStream.range(0, ((List<NpcWriteDTO>) call.getArgument(0)).size()).mapToObj(index -> mock(NpcProfile.class)).toList());
+        when(draftMapper.toDraft(any())).thenAnswer(call -> new NpcWriteDTO());
+        when(writer.createNpcs(anyList())).thenAnswer(call ->
+                ((List<NpcWriteDTO>) call.getArgument(0)).stream().map(draft -> new Npc()).toList());
+
+        final int count = staff.hire(List.of(new StaffOrder(1, List.of("Wirt", "Koch")), new StaffOrder(2, List.of("Besitzer"))),
+                WORLD_ID, "Karte X.");
+
+        assertThat(count).isEqualTo(3);
+        verify(generator, times(1)).generateAll(anyList(), anySet());
+        final ArgumentCaptor<List<NpcWriteDTO>> written = ArgumentCaptor.forClass(List.class);
+        verify(writer, times(1)).createNpcs(written.capture());
+        assertThat(written.getValue()).extracting(NpcWriteDTO::getShopId).containsExactly(1, 1, 2);
+        assertThat(written.getValue()).extracting(NpcWriteDTO::getNotes)
+                .containsExactly("Stelle: Wirt. Karte X.", "Stelle: Koch. Karte X.", "Stelle: Besitzer. Karte X.");
+        assertThat(written.getValue()).allSatisfy(npc -> assertThat(npc.getCampaignId()).isEqualTo(4));
+    }
+}

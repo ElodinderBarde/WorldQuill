@@ -1,12 +1,14 @@
 package ch.Elodin.RealmQuill.slices.map.adapter.publication;
 
 import ch.Elodin.RealmQuill.slices.map.usecase.ShopStaff;
+import ch.Elodin.RealmQuill.slices.map.usecase.ShopStaff.StaffOrder;
 import ch.Elodin.RealmQuill.slices.npc.adapter.mapper.NpcDraftMapper;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGeneratorInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcWriteInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcProfile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -27,17 +29,22 @@ public class GeneratedShopStaff implements ShopStaff {
     }
 
     @Override
-    public int hire(int shopId, Long worldId, List<String> positions, String note) {
-        final List<NpcWriteDTO> fixedValues = positions.stream().map(position -> new NpcWriteDTO()).toList();
-        // One batch: the generated names differ from each other and from the saved NPCs.
-        final List<NpcProfile> profiles = generator.generateAll(fixedValues, Set.of());
-        for (int index = 0; index < profiles.size(); ++index) {
-            final NpcWriteDTO npc = draftMapper.toDraft(profiles.get(index));
-            npc.setShopId(shopId);
-            npc.setCampaignId(worldId == null ? null : Math.toIntExact(worldId));
-            npc.setNotes("Stelle: " + positions.get(index) + ". " + note);
-            writer.createNpc(npc).setFromGenerator(true);
+    public int hire(List<StaffOrder> orders, Long worldId, String note) {
+        final List<NpcWriteDTO> drafts = new ArrayList<>();
+        final List<NpcProfile> profiles = generator.generateAll(
+                orders.stream().flatMap(order -> order.positions().stream()).map(position -> new NpcWriteDTO()).toList(),
+                Set.of());
+        int index = 0;
+        for (final StaffOrder order : orders) {
+            for (final String position : order.positions()) {
+                final NpcWriteDTO npc = draftMapper.toDraft(profiles.get(index++));
+                npc.setShopId(order.shopId());
+                npc.setCampaignId(worldId == null ? null : Math.toIntExact(worldId));
+                npc.setNotes("Stelle: " + position + ". " + note);
+                drafts.add(npc);
+            }
         }
-        return profiles.size();
+        writer.createNpcs(drafts).forEach(npc -> npc.setFromGenerator(true));
+        return drafts.size();
     }
 }

@@ -9,6 +9,9 @@ import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationReportDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishedBuilding;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,6 +29,9 @@ import java.util.stream.Collectors;
  * marker and shop. A removed stamp removes its marker; its shop stays, because it may hold goods and notes.
  */
 public class MapPublication implements MapPublishListener {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MapPublication.class);
+    private static final long NANOS_PER_MILLI = 1_000_000L;
 
     static final int MAX_STAFF_PER_SHOP = 3;
     static final int MAX_LABEL_LENGTH = 60;
@@ -55,18 +61,23 @@ public class MapPublication implements MapPublishListener {
         if (liveMap.getPlaceId() == null) {
             return PublicationReportDTO.note("Die Karte hat keine Ortschaft: Markierungen, Shops und NPCs entstehen erst mit einer Ortschaft.");
         }
+        final long started = System.nanoTime();
         final Run run = new Run(liveMap, options);
         final List<PublishedBuilding> buildings = PublishedBuildings.of(liveMap.getDocument(),
                 buildingAssets.buildingsAmong(PublishedBuildings.stampAssetIds(liveMap.getDocument())));
         final Map<String, PublicationLink> linkByElement = links.findByMap(liveMap.getId()).stream()
                 .collect(Collectors.toMap(PublicationLink::getElementId, Function.identity(), (first, second) -> first, HashMap::new));
         buildings.forEach(building -> run.publish(building, linkByElement.remove(building.elementId())));
+        run.hireStaff();
         if (options.markers()) {
             linkByElement.values().forEach(run::removeStale);
         }
         if (buildings.isEmpty()) {
             run.notes.add("Die Karte hat keine Gebäude mit Zweck (Stempel mit Gebäude-Flag).");
         }
+        // Duration in the log: large towns were slow; this line shows whether a publication needs a background job.
+        LOG.info("Karte {} veroeffentlicht in {} ms: {} Gebaeude, {} Shops, {} NPCs neu", liveMap.getId(),
+                (System.nanoTime() - started) / NANOS_PER_MILLI, buildings.size(), run.shopsCreated, run.npcsCreated);
         return run.report();
     }
 
@@ -79,6 +90,7 @@ public class MapPublication implements MapPublishListener {
         private final List<ShopTypeOption> shopTypes;
         private final Set<String> reservedNames = new HashSet<>();
         private final List<String> notes = new ArrayList<>();
+        private final List<ShopStaff.StaffOrder> staffOrders = new ArrayList<>();
         private int markersCreated;
         private int markersUpdated;
         private int markersRemoved;
@@ -129,8 +141,16 @@ public class MapPublication implements MapPublishListener {
             final List<String> positions = shopTypes.stream().filter(type -> type.id() == orZero(link.getShopTypeId()))
                     .findFirst().map(ShopTypeOption::positions).orElse(List.of());
             final List<String> hired = positions.isEmpty() ? List.of("Besitzer") : positions.stream().limit(MAX_STAFF_PER_SHOP).toList();
-            npcsCreated += staff.hire(link.getShopId(), worldId, hired, "Erzeugt beim Veröffentlichen der Karte «" + map.getName() + "».");
+            staffOrders.add(new ShopStaff.StaffOrder(link.getShopId(), hired));
+            // Same transaction as hireStaff(): when hiring fails, the link is not saved as staffed either.
             link.setStaffed(true);
+        }
+
+        /** All shops in one batch: per shop, the generator would read its lists and all used names again. */
+        private void hireStaff() {
+            if (!staffOrders.isEmpty()) {
+                npcsCreated += staff.hire(staffOrders, worldId, "Erzeugt beim Veröffentlichen der Karte «" + map.getName() + "».");
+            }
         }
 
         private void placeMarker(PublishedBuilding building, PublicationLink link) {

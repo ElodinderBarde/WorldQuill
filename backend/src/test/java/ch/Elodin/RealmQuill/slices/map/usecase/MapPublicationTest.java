@@ -35,6 +35,7 @@ class MapPublicationTest {
     private final Map<String, PublicationLink> links = new HashMap<>();
     private MapPublication publication;
     private int nextId = 1;
+    private int hireCalls;
 
     @BeforeEach
     void setUp() {
@@ -80,9 +81,10 @@ class MapPublicationTest {
                 return nextId++;
             }
         };
-        final ShopStaff staff = (shopId, worldId, positions, note) -> {
-            hired.addAll(positions);
-            return positions.size();
+        final ShopStaff staff = (orders, worldId, note) -> {
+            ++hireCalls;
+            orders.forEach(order -> hired.addAll(order.positions()));
+            return orders.stream().mapToInt(order -> order.positions().size()).sum();
         };
         final PublicationLinkGateway linkGateway = new PublicationLinkGateway() {
             @Override
@@ -119,6 +121,18 @@ class MapPublicationTest {
         assertThat(tavern.label()).isEqualTo("Zum Krug 1");
         assertThat(tavern.shopId()).isEqualTo(links.get("t1").getShopId());
         assertThat(markers.get(links.get("k1").getMarkerId()).label()).isEqualTo("Kirche");
+    }
+
+    @Test
+    void staffOfAllNewShopsIsHiredInOneBatch() {
+        final PublicationReportDTO report = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20),
+                stamp("t2", TAVERN_ASSET, 70, 20)), ALL);
+
+        assertThat(report.shopsCreated()).isEqualTo(2);
+        assertThat(report.npcsCreated()).isEqualTo(2 * MapPublication.MAX_STAFF_PER_SHOP);
+        assertThat(hireCalls).isEqualTo(1);
+        assertThat(links.get("t1").isStaffed()).isTrue();
+        assertThat(links.get("t2").isStaffed()).isTrue();
     }
 
     @Test
