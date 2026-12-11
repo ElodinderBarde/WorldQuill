@@ -116,3 +116,13 @@ test('the command puts terrain and stamps into their layers and creates missing 
     const created = execute(createHistory(), bare, settlementCommand(bare, result, newId)).document;
     assert.deepEqual(kinds(created), ['TERRAIN:t', 'OBJECTS:o', 'NOTES:']);
 });
+
+test('generated streets get a surface that fits the map type', () => {
+    const textures = (mapType) => new Set(generate(11, { mapType, terrain: [] }).terrain
+        .filter((element) => element.style?.role === 'ROAD')
+        .map((element) => element.style.texture));
+    const city = textures('CITY');
+    assert.ok(city.has('FLAGSTONES'), 'city main roads are paved');
+    assert.ok(!city.has(undefined), 'every street has a surface');
+    assert.ok(textures('VILLAGE').has('GRAVEL'));
+});

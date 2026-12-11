@@ -56,7 +56,8 @@ export function placeBuildings(site) {
     let placedHouses = 0;
     purposeFlags.forEach((flag) => {
         const asset = catalog.purpose(flag, random);
-        if (asset && placeOnLanes(site, lanes, () => asset, { purpose: true })) placedFlags.push(flag);
+        // The flag of the stamp, not of the wish: through an alias an older flag may serve the purpose.
+        if (asset && placeOnLanes(site, lanes, () => asset, { purpose: true })) placedFlags.push(asset.buildingFlag ?? flag);
     });
     const pick = (zone) => (ruin && catalog.hasPurpose('ruine') && random.chance(0.5) ? catalog.purpose('ruine', random) : houseAsset(site, zone));
     const innerLimit = site.radius * (choices.mapType === 'VILLAGE' ? VILLAGE_MIDDLE_LIMIT : MIDDLE_LIMIT);

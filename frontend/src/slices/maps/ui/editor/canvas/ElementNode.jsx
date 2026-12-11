@@ -1,9 +1,10 @@
 import { memo, useMemo } from 'react';
 import { Group, Image as KImage, Label, Line, Rect, Shape, Tag, Text } from 'react-konva';
 
-import { patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
+import { contextPattern, patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
 import { tintedTip } from '../../../framework/canvas/assetImages.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE } from '../../../usecase/mapDocument.js';
+import { roadEdgeWidth, roadTexture } from '../../../usecase/patterns/roadTextures.js';
 import { elementParts, roundCorners } from '../../../usecase/shapes.js';
 import { stampPositions } from '../../../usecase/strokes.js';
 
@@ -17,6 +18,7 @@ const SELECTION_GLOW_PIXELS = 10;
 const MIN_HIT_METERS = 0.4;
 const NOTE_PADDING_PIXELS = 5;
 const DEFAULT_TEXTURE_METERS = 2;
+const QUARTER_TURN_DEGREES = 90;
 
 /**
  * One element of the map document as Konva node. Coordinates are meters (the stage scales).
@@ -87,9 +89,85 @@ function useRoundedParts(element, closed) {
     );
 }
 
+/** Pattern of a road surface with its scale (tileSize meters per tile) and, for planks, turned across the segment. */
+function surfacePattern(native, texture, angle) {
+    const pattern = contextPattern(native, texture.style);
+    const factor = texture.style.tileSize / TILE_PIXELS;
+    const matrix = new DOMMatrix();
+    if (angle != null) matrix.rotateSelf(((angle * 180) / Math.PI) + QUARTER_TURN_DEGREES);
+    pattern.setTransform(matrix.scaleSelf(factor, factor));
+    return pattern;
+}
+
+function segmentsOf(points, closed) {
+    const flat = closed ? [...points, points[0], points[1]] : points;
+    const segments = [];
+    for (let i = 2; i < flat.length; i += 2) segments.push([flat[i - 2], flat[i - 1], flat[i], flat[i + 1]]);
+    return segments;
+}
+
+/**
+ * Road with a surface (style.texture). Konva has no stroke patterns: the shape strokes the line itself, first in the
+ * edge colour over the full width, then with the pattern inside. Planks turn with every segment.
+ */
+function TexturedPathNode({ element, texture, points, selected, scale, layerOpacity, common }) {
+    const { style } = element;
+    const trace = (native) => {
+        tracePolyline(native, points);
+        if (element.closed) native.closePath();
+    };
+    const draw = (context) => {
+        const native = context._context;
+        native.lineCap = 'round';
+        native.lineJoin = 'round';
+        if (style.dash) native.setLineDash([style.widthM * 2, style.widthM * 1.5]);
+        native.strokeStyle = texture.edge;
+        native.lineWidth = style.widthM;
+        trace(native);
+        native.stroke();
+        native.lineWidth = Math.max(style.widthM - 2 * roadEdgeWidth(style.widthM), style.widthM / 2);
+        if (texture.alongPath) {
+            segmentsOf(points, element.closed).forEach(([x0, y0, x1, y1]) => {
+                native.strokeStyle = surfacePattern(native, texture, Math.atan2(y1 - y0, x1 - x0));
+                native.beginPath();
+                native.moveTo(x0, y0);
+                native.lineTo(x1, y1);
+                native.stroke();
+            });
+        } else {
+            native.strokeStyle = surfacePattern(native, texture, null);
+            trace(native);
+            native.stroke();
+        }
+        native.setLineDash([]);
+    };
+    return (
+        <Shape
+            {...common}
+            sceneFunc={draw}
+            hitFunc={(context, shape) => {
+                trace(context);
+                context.strokeShape(shape);
+            }}
+            stroke="#000"
+            strokeWidth={style.widthM}
+            hitStrokeWidth={Math.max(style.widthM, scale ? HIT_PIXELS / scale : MIN_HIT_METERS)}
+            opacity={layerOpacity}
+            shadowColor={SELECTION_COLOR}
+            shadowBlur={selected && scale ? SELECTION_GLOW_PIXELS / scale : 0}
+            shadowEnabled={selected}
+            perfectDrawEnabled={false}
+        />
+    );
+}
+
 function PathNode({ element, selected, scale, layerOpacity, common }) {
     const { style } = element;
     const [points] = useRoundedParts(element, element.closed);
+    const texture = roadTexture(style.texture);
+    if (texture) {
+        return <TexturedPathNode element={element} texture={texture} points={points} selected={selected} scale={scale} layerOpacity={layerOpacity} common={common} />;
+    }
     return (
         <Line
             {...common}

@@ -100,3 +100,89 @@
 .admin-table__scroll {
     overflow-x: auto;
 }
+
+/* Shop types and positions: searchable list of the types on the left, the selected type on the right. */
+.shop-catalog {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.75rem;
+}
+
+.shop-catalog__types,
+.shop-catalog__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.shop-catalog__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 50vh;
+    overflow-y: auto;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.shop-catalog__type {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    background: none;
+    color: inherit;
+    border: none;
+    border-bottom: 1px solid var(--rq-border-color);
+    cursor: pointer;
+}
+
+.shop-catalog__type:hover {
+    background: var(--rq-row-hover-bg-color);
+}
+
+.shop-catalog__type--selected {
+    background: var(--rq-row-selected-bg-color);
+}
+
+.shop-catalog__detail h3,
+.admin-panel h3 {
+    margin: 0.25rem 0 0;
+    font-size: var(--rq-hint-size);
+}
+
+.shop-catalog__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.shop-catalog__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.2rem 0.1rem 0.5rem;
+    border: 1px solid var(--rq-accent-color);
+    border-radius: 999px;
+}
+
+.shop-catalog__chip button {
+    padding: 0 0.3rem;
+    background: none;
+    color: inherit;
+    border: none;
+    cursor: pointer;
+}
+
+.admin-panel__warning {
+    margin: 0;
+    font-size: var(--rq-hint-size);
+    color: var(--rq-danger-color);
+}

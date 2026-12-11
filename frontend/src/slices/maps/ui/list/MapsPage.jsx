@@ -48,71 +48,75 @@ export default function MapsPage() {
     const copy = (card) => act(async () => navigate(`/maps/${await duplicate(card.id)}`));
 
     return (
-        <div className="mm-page">
-            <header className="mm-page__header">
-                <div>
-                    <h1 className="mm-page__title">Karten</h1>
-                    <p className="mm-page__lead">Eigene Karten zeichnen: Dörfer, Städte, Battlemaps, Interieurs und Höhlen.</p>
+        <div className="mm-page mm-layout">
+            <header className="mm-panel mm-page__header">
+                <div className="mm-page__heading">
+                    <div>
+                        <h1 className="mm-page__title">Karten</h1>
+                        <p className="mm-page__lead">Eigene Karten zeichnen: Dörfer, Städte, Battlemaps, Interieurs und Höhlen.</p>
+                    </div>
+                </div>
+
+                <div className="mm-entry-actions">
+                    <button type="button" className="mm-entry" onClick={() => navigate('/maps/new')}>
+                        <FilePlus2 size={28} aria-hidden="true" />
+                        <span className="mm-entry__title">Neue Karte</span>
+                        <span className="mm-entry__text">Ein Assistent fragt Kartentyp, Ort, Grösse, Raster und Untergrund. Danach öffnet sich der Editor.</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={`mm-entry ${view === VIEW.DRAFTS ? 'is-active' : ''}`}
+                        onClick={() => showView(view === VIEW.DRAFTS ? VIEW.LIVE : VIEW.DRAFTS)}
+                    >
+                        <PencilRuler size={28} aria-hidden="true" />
+                        <span className="mm-entry__title">Entwürfe anpassen {drafts.length > 0 && <span className="mm-badge">{drafts.length}</span>}</span>
+                        <span className="mm-entry__text">Angefangene Karten und Änderungen an live Karten. Ein Entwurf speichert automatisch.</span>
+                    </button>
+                    <button type="button" className="mm-entry" onClick={() => navigate('/maps/regeln')}>
+                        <ScrollText size={28} aria-hidden="true" />
+                        <span className="mm-entry__title">Siedlungsregeln</span>
+                        <span className="mm-entry__text">Feste Läden und Vorgaben für generierte Ortschaften, Positionen je Ladentyp.</span>
+                    </button>
                 </div>
             </header>
 
-            <div className="mm-entry-actions">
-                <button type="button" className="mm-entry" onClick={() => navigate('/maps/new')}>
-                    <FilePlus2 size={28} aria-hidden="true" />
-                    <span className="mm-entry__title">Neue Karte</span>
-                    <span className="mm-entry__text">Ein Assistent fragt Kartentyp, Ort, Grösse, Raster und Untergrund. Danach öffnet sich der Editor.</span>
-                </button>
-                <button
-                    type="button"
-                    className={`mm-entry ${view === VIEW.DRAFTS ? 'is-active' : ''}`}
-                    onClick={() => showView(view === VIEW.DRAFTS ? VIEW.LIVE : VIEW.DRAFTS)}
-                >
-                    <PencilRuler size={28} aria-hidden="true" />
-                    <span className="mm-entry__title">Entwürfe anpassen {drafts.length > 0 && <span className="mm-badge">{drafts.length}</span>}</span>
-                    <span className="mm-entry__text">Angefangene Karten und Änderungen an live Karten. Ein Entwurf speichert automatisch.</span>
-                </button>
-                <button type="button" className="mm-entry" onClick={() => navigate('/maps/regeln')}>
-                    <ScrollText size={28} aria-hidden="true" />
-                    <span className="mm-entry__title">Siedlungsregeln</span>
-                    <span className="mm-entry__text">Feste Läden und Vorgaben für generierte Ortschaften, Positionen je Ladentyp.</span>
-                </button>
-            </div>
-
-            <div className="mm-list-toolbar">
-                <div className="mm-tabs" role="tablist">
-                    <button type="button" role="tab" aria-selected={view === VIEW.LIVE} className={view === VIEW.LIVE ? 'is-active' : ''} onClick={() => showView(VIEW.LIVE)}>
-                        Vorhandene Karten ({live.length})
-                    </button>
-                    <button type="button" role="tab" aria-selected={view === VIEW.DRAFTS} className={view === VIEW.DRAFTS ? 'is-active' : ''} onClick={() => showView(VIEW.DRAFTS)}>
-                        Entwürfe ({drafts.length})
-                    </button>
+            <section className="mm-panel" aria-label="Kartenliste">
+                <div className="mm-list-toolbar">
+                    <div className="mm-tabs" role="tablist">
+                        <button type="button" role="tab" aria-selected={view === VIEW.LIVE} className={view === VIEW.LIVE ? 'is-active' : ''} onClick={() => showView(VIEW.LIVE)}>
+                            Vorhandene Karten ({live.length})
+                        </button>
+                        <button type="button" role="tab" aria-selected={view === VIEW.DRAFTS} className={view === VIEW.DRAFTS ? 'is-active' : ''} onClick={() => showView(VIEW.DRAFTS)}>
+                            Entwürfe ({drafts.length})
+                        </button>
+                    </div>
+                    <label className="mm-search">
+                        <Search size={16} aria-hidden="true" />
+                        <input type="search" placeholder="Name, Typ oder Ort" value={search} onChange={(event) => setSearch(event.target.value)} />
+                    </label>
                 </div>
-                <label className="mm-search">
-                    <Search size={16} aria-hidden="true" />
-                    <input type="search" placeholder="Name, Typ oder Ort" value={search} onChange={(event) => setSearch(event.target.value)} />
-                </label>
-            </div>
 
-            <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
+                <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
 
-            {loading && <p className="mm-muted">Karten werden geladen …</p>}
-            {!loading && cards.length === 0 && (
-                <EmptyList view={view} hasSearch={search.trim() !== ''} onNew={() => navigate('/maps/new')} onShowDrafts={() => showView(VIEW.DRAFTS)} draftCount={drafts.length} />
-            )}
+                {loading && <p className="mm-muted">Karten werden geladen …</p>}
+                {!loading && cards.length === 0 && (
+                    <EmptyList view={view} hasSearch={search.trim() !== ''} onNew={() => navigate('/maps/new')} onShowDrafts={() => showView(VIEW.DRAFTS)} draftCount={drafts.length} />
+                )}
 
-            <ul className="mm-card-grid">
-                {cards.map((card) => (
-                    <MapCard
-                        key={card.id}
-                        card={card}
-                        busy={busy}
-                        onOpen={() => open(card)}
-                        onEdit={() => edit(card)}
-                        onCopy={() => copy(card)}
-                        onDelete={() => setToDelete(card)}
-                    />
-                ))}
-            </ul>
+                <ul className="mm-card-grid">
+                    {cards.map((card) => (
+                        <MapCard
+                            key={card.id}
+                            card={card}
+                            busy={busy}
+                            onOpen={() => open(card)}
+                            onEdit={() => edit(card)}
+                            onCopy={() => copy(card)}
+                            onDelete={() => setToDelete(card)}
+                        />
+                    ))}
+                </ul>
+            </section>
 
             {toDelete && (
                 <ConfirmDialog

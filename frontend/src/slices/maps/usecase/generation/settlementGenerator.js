@@ -11,6 +11,7 @@ import {
 } from './site.js';
 import { STREET_LEVEL, buildStreets } from './streetNetwork.js';
 import { TERRAIN_FEATURE } from './settlementOptions.js';
+import { settlementRoadTexture } from '../patterns/roadTextures.js';
 
 const SEGMENT_M = 25;
 const CENTER_JITTER = 0.06;
@@ -35,6 +36,7 @@ export function generateSettlement({ widthM, heightM, choices, catalog, aspectOf
     if (choices.rules.plazaRadiusM) addPlaza(site, site.center, random.range(...choices.rules.plazaRadiusM), true);
     if (has(TERRAIN_FEATURE.RIVER)) addRiver(site);
     buildStreets(site);
+    addRoadTextures(site);
     addBridges(site);
     addSmallPlazas(site);
     if (choices.walled) addWall(site);
@@ -51,6 +53,20 @@ export function generateSettlement({ widthM, heightM, choices, catalog, aspectOf
         objects: site.objects,
         report: { mapType: choices.mapType, population: choices.population, terrain: choices.terrain, ...buildings },
     };
+}
+
+/** Terrain part of each street level (see streetNetwork.js). */
+const STREET_PARTS = { [STREET_LEVEL.MAIN]: 'roads', [STREET_LEVEL.STREET]: 'streets', [STREET_LEVEL.LANE]: 'lanes' };
+
+/** Surface of every generated street, by map type and street level (main road, street, lane). */
+function addRoadTextures(site) {
+    Object.entries(STREET_PARTS).forEach(([level, part]) => {
+        const texture = settlementRoadTexture(site.choices.mapType, level);
+        if (!texture) return;
+        site.terrainParts[part].forEach((path) => {
+            path.style = { ...path.style, texture };
+        });
+    });
 }
 
 /** Radius of the built-up area from the number of houses and their plot size, limited by the map. */

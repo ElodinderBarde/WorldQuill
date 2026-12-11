@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Group, Image as KImage, Layer, Line, Rect, Stage, Transformer } from 'react-konva';
+import { Circle, Group, Image as KImage, Layer, Line, Rect, Stage, Transformer } from 'react-konva';
 
 import { newId } from '../../../framework/newId.js';
 import { patchTile, patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
@@ -12,7 +12,11 @@ import { isEditable, layerOpacity } from '../../../usecase/levels.js';
 import { BRUSH_MODE, drawingGroups, ELEMENT_TYPE, LAYER_KIND, usedAssetIds } from '../../../usecase/mapDocument.js';
 import { PATCH_REPEAT } from '../../../usecase/patterns/backgroundPatterns.js';
 import { DRAW_SHAPE, shapeOutline } from '../../../usecase/shapes.js';
-import { clampStampSize, createStamp, normalizeRotation } from '../../../usecase/stamps.js';
+import { createRandom, randomSeed } from '../../../usecase/generation/random.js';
+import { elementParts } from '../../../usecase/shapes.js';
+import { nearbyFootprints, presetAssets, scatterDab, stampBrushPreset } from '../../../usecase/stampBrush.js';
+import { createStamp, isStretchable, normalizeRotation, scaledStamp } from '../../../usecase/stamps.js';
+import { bounds } from '../../../usecase/strokes.js';
 import { BACKGROUND_KEY, MAP_PICTURE, pictureLayersOf, pictureRatio } from '../../../usecase/mapPicture.js';
 import { TOOL } from '../../../usecase/useMapEditor.js';
 import ElementNode from './ElementNode.jsx';
@@ -42,6 +46,13 @@ const DRAW_COLOR = '#4da3ff';
 const VIEW_REST_MILLIS = 200;
 /** A dragged shape smaller than this (screen pixels) counts as a click and is dropped. */
 const MIN_SHAPE_PIXELS = 4;
+/** The stamp brush scatters again after the pointer moved this share of the brush radius. */
+const DAB_STEP = 0.5;
+const CORNER_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+const STRETCH_ANCHORS = [...CORNER_ANCHORS, 'top-center', 'bottom-center', 'middle-left', 'middle-right'];
+const HALF_TURN = 180;
+
+const aspectOfImage = (image) => (image ? (image.naturalWidth || image.width) / (image.naturalHeight || image.height) : null);
 
 /** View that shows the whole map in the given area. */
 export function fitView(size, width, height) {
@@ -97,14 +108,23 @@ export default function MapCanvas({
         return () => observer.disconnect();
     }, [onStageSize]);
 
-    // Pictures: stamps, textures and brush tips of the map, plus the armed asset and the brush of the tool.
+    // Stamps of the stamp brush preset (only while the tool is active).
+    const brushPreset = stampBrushPreset(toolSettings.stampBrush.presetId);
+    const brushCandidates = useMemo(
+        () => (tool === TOOL.STAMP_BRUSH ? presetAssets(brushPreset, [...assetsById.values()]) : []),
+        [tool, brushPreset, assetsById],
+    );
+
+    // Pictures: stamps, textures and brush tips of the map, plus the armed asset, the brush of the tool and the stamps
+    // of the stamp brush.
     const neededAssets = useMemo(() => {
         const ids = new Set(usedAssetIds(document));
         if (armedAsset) ids.add(armedAsset.id);
         if (toolSettings.brush.assetId != null) ids.add(toolSettings.brush.assetId);
         if (toolSettings.areaFill.textureAssetId != null) ids.add(toolSettings.areaFill.textureAssetId);
+        brushCandidates.forEach((asset) => ids.add(asset.id));
         return [...ids].map((id) => assetsById.get(id)).filter(Boolean);
-    }, [document, armedAsset, toolSettings, assetsById]);
+    }, [document, armedAsset, toolSettings, assetsById, brushCandidates]);
     const { imageOf, settled } = useAssetImages(neededAssets);
     // Before the library answered, neededAssets is empty: that must not count as "all pictures loaded".
     const picturesLoaded = libraryLoaded && neededAssets.every(settled);
@@ -196,6 +216,62 @@ export default function MapCanvas({
         addToLayer(createStamp({ id: newId(), asset, ...position, cellMeters: grid?.cellM, aspect }), `${asset.name} setzen`);
     }, [imageOf, grid, addToLayer]);
 
+    // Stamp brush: one drag scatters stamps into a draft (drawn in the overlay); releasing adds them as one undo step.
+    const [scattered, setScattered] = useState(null);
+    const scatterRef = useRef(null);
+
+    const scatterAt = (x, y) => {
+        const stroke = scatterRef.current;
+        const settings = toolSettings.stampBrush;
+        const reach = settings.radiusM;
+        const occupied = [
+            ...nearbyFootprints(stroke.existing, stroke.assetIds, x, y, reach),
+            ...nearbyFootprints(stroke.stamps, stroke.assetIds, x, y, reach),
+        ];
+        const added = scatterDab({
+            center: { x, y }, settings, preset: brushPreset, candidates: brushCandidates, occupied,
+            aspectOf: (asset) => aspectOfImage(imageOf(asset)), random: stroke.random, newId,
+            inside: (px, py) => px >= 0 && py >= 0 && px <= document.size.widthM && py <= document.size.heightM,
+        });
+        stroke.last = { x, y };
+        if (added.length === 0) return;
+        stroke.stamps = [...stroke.stamps, ...added];
+        setScattered(stroke.stamps);
+    };
+
+    const startScatter = (x, y) => {
+        if (brushCandidates.length === 0) {
+            onMessage(`Keine passenden Stempel für «${brushPreset.label}» in der Bibliothek.`);
+            return;
+        }
+        if (!targetLayerFor(document, ELEMENT_TYPE.STAMP)) {
+            onMessage(noLayerMessage(ELEMENT_TYPE.STAMP));
+            return;
+        }
+        scatterRef.current = {
+            random: createRandom(randomSeed()),
+            assetIds: new Set(brushCandidates.map((asset) => asset.id)),
+            existing: document.layers.flatMap((layer) => layer.elements),
+            stamps: [],
+            last: null,
+        };
+        scatterAt(x, y);
+    };
+
+    const moveScatter = (x, y) => {
+        const { last } = scatterRef.current;
+        if (!last || Math.hypot(x - last.x, y - last.y) >= toolSettings.stampBrush.radiusM * DAB_STEP) scatterAt(x, y);
+    };
+
+    const finishScatter = () => {
+        const stroke = scatterRef.current;
+        scatterRef.current = null;
+        setScattered(null);
+        if (!stroke || stroke.stamps.length === 0) return;
+        const layer = targetLayerFor(document, ELEMENT_TYPE.STAMP);
+        if (layer) run(addElements(layer.id, stroke.stamps, `${brushPreset.label}: ${stroke.stamps.length} Stempel`));
+    };
+
     // Finishing paths and areas.
     const finishDraft = useCallback((closed = false) => {
         if (!draft) return;
@@ -259,6 +335,7 @@ export default function MapCanvas({
         if (tool === TOOL.STAMP && armedAsset) placeStamp(armedAsset, x, y, event);
         else if (tool === TOOL.NOTE) addToLayer(createNote(newId(), x, y, toolSettings.noteColor), 'Notiz setzen');
         else if (tool === TOOL.BRUSH) startBrush(x, y, event);
+        else if (tool === TOOL.STAMP_BRUSH) startScatter(x, y);
         else if (tool === TOOL.AREA && toolSettings.areaShape !== DRAW_SHAPE.FREE && !draft) startShape(ELEMENT_TYPE.AREA, toolSettings.areaShape, x, y, event);
         else if (tool === TOOL.PATH || tool === TOOL.AREA) addDraftPoint(x, y, event);
     };
@@ -318,6 +395,7 @@ export default function MapCanvas({
             const screen = stageRef.current.getPointerPosition();
             setBand({ ...band, x1: screen.x, y1: screen.y });
         }
+        if (scatterRef.current) moveScatter(position.x, position.y);
         if (draft?.shape) {
             const end = snapping(event) ? snapPoint(grid, position.x, position.y) : position;
             setDraft({ ...draft, end, square: event.evt.shiftKey });
@@ -333,6 +411,7 @@ export default function MapCanvas({
 
     const onMouseUp = () => {
         panRef.current = null;
+        finishScatter();
         if (band) {
             selectInBand(band);
             setBand(null);
@@ -348,6 +427,12 @@ export default function MapCanvas({
         }
     };
 
+    // Custom shapes (areas, strokes, textured roads) report no size to Konva: their box comes from their points.
+    const screenBounds = (element) => {
+        const box = bounds(elementParts(element).flat());
+        return { x: box.x * view.scale + view.x, y: box.y * view.scale + view.y, width: box.width * view.scale, height: box.height * view.scale };
+    };
+
     const selectInBand = (current) => {
         const box = {
             x: Math.min(current.x0, current.x1), y: Math.min(current.y0, current.y1),
@@ -360,7 +445,7 @@ export default function MapCanvas({
             .filter((element) => {
                 const node = nodeOf(element.id);
                 if (!node) return false;
-                const rect = node.getClientRect();
+                const rect = element.points ? screenBounds(element) : node.getClientRect();
                 return rect.x < box.x + box.width && rect.x + rect.width > box.x && rect.y < box.y + box.height && rect.y + rect.height > box.y;
             })
             .map((element) => element.id);
@@ -446,6 +531,15 @@ export default function MapCanvas({
         transformer.getLayer()?.batchDraw();
     }, [selectedStampIds, readOnly, tool, document]);
 
+    // Stretching (side anchors, Shift frees the corners): only when every selected stamp may be stretched and all
+    // point the same way; stamps turned against each other would be sheared.
+    const stretchable = useMemo(() => {
+        const stamps = editor.selectedElements.filter((element) => element.type === ELEMENT_TYPE.STAMP);
+        if (stamps.length === 0 || !stamps.every((stamp) => isStretchable(assetsById.get(stamp.assetId)))) return false;
+        const turn = (stamp) => normalizeRotation(stamp.rotation) % HALF_TURN;
+        return stamps.every((stamp) => Math.abs(turn(stamp) - turn(stamps[0])) < 1e-6);
+    }, [editor.selectedElements, assetsById]);
+
     const transformEnd = () => {
         const nodes = transformerRef.current.nodes();
         const before = [];
@@ -454,13 +548,12 @@ export default function MapCanvas({
         nodes.forEach((node) => {
             const element = editor.selectedElements.find((entry) => entry.id === node.id());
             if (!element) return;
-            const asset = assetsById.get(element.assetId);
-            const wish = { w: element.w * Math.abs(node.scaleX()), h: element.h * Math.abs(node.scaleY()) };
-            const size = asset ? clampStampSize(asset, wish.w, wish.h) : { ...wish, clamped: false };
-            clamped ||= size.clamped;
+            const result = scaledStamp(element, assetsById.get(element.assetId), node.scaleX(), node.scaleY());
+            clamped ||= result.clamped;
             node.scale({ x: 1, y: 1 });
+            node.skew({ x: 0, y: 0 });
             before.push(element);
-            after.push({ ...element, x: node.x(), y: node.y(), w: size.w, h: size.h, rotation: normalizeRotation(node.rotation()) });
+            after.push({ ...result.stamp, x: node.x(), y: node.y(), rotation: normalizeRotation(node.rotation()) });
         });
         if (clamped) onMessage('Die Grösse ist auf die Grenzen des Assets begrenzt (Bibliothek: Grösse min/max).');
         if (after.length) run(changeElements(before, after, 'Grösse und Drehung'));
@@ -572,6 +665,7 @@ export default function MapCanvas({
                 onMouseMove={onMouseMove}
                 onMouseUp={onMouseUp}
                 onMouseLeave={() => {
+                    finishScatter();
                     setCursor(null);
                     onCursor(null);
                 }}
@@ -585,13 +679,18 @@ export default function MapCanvas({
                 ))}
                 <Layer ref={overlayLayerRef} listening={tool === TOOL.SELECT && !readOnly}>
                     {ghost}
+                    {scattered && <ScatterDraft stamps={scattered} assetsById={assetsById} imageOf={imageOf} />}
+                    {tool === TOOL.STAMP_BRUSH && cursor && !readOnly && (
+                        <Circle x={cursor.x} y={cursor.y} radius={toolSettings.stampBrush.radiusM} stroke={DRAW_COLOR} strokeWidth={2 / view.scale} dash={[6 / view.scale, 4 / view.scale]} listening={false} />
+                    )}
                     {draft && <DraftLine draft={draft} cursor={cursor} scale={view.scale} brush={toolSettings.brush} />}
                     <Transformer
                         ref={transformerRef}
                         keepRatio
+                        shiftBehavior={stretchable ? 'inverted' : 'default'}
                         rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
                         rotationSnapTolerance={4}
-                        enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']}
+                        enabledAnchors={stretchable ? STRETCH_ANCHORS : CORNER_ANCHORS}
                         anchorSize={9}
                         borderStroke={DRAW_COLOR}
                         anchorStroke={DRAW_COLOR}
@@ -642,6 +741,20 @@ const LayerElements = memo(function LayerElements({ layer, opacity, editable, se
         );
     });
 });
+
+/** Stamps of the running stamp brush drag, half transparent until the mouse is released. */
+function ScatterDraft({ stamps, assetsById, imageOf }) {
+    return stamps.map((stamp) => {
+        const image = imageOf(assetsById.get(stamp.assetId));
+        const shared = { x: stamp.x, y: stamp.y, rotation: stamp.rotation, offsetX: stamp.w / 2, offsetY: stamp.h / 2, opacity: 0.7, listening: false };
+        if (!image) return <Rect key={stamp.id} {...shared} width={stamp.w} height={stamp.h} stroke={DRAW_COLOR} strokeWidth={0.05} />;
+        return (
+            <Group key={stamp.id} {...shared}>
+                <KImage image={image} width={stamp.w} height={stamp.h} {...(stamp.flipX ? { x: stamp.w, scaleX: -1 } : {})} />
+            </Group>
+        );
+    });
+}
 
 function stampGhost(asset, image, cursor, grid) {
     const aspect = image ? (image.naturalWidth || image.width) / (image.naturalHeight || image.height) : null;

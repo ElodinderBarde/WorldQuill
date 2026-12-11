@@ -6,6 +6,7 @@ import { ArrowDownUp, Brush, Pencil, Search, Upload } from 'lucide-react';
 
 import { assetThumbnailUrl } from '../../framework/canvas/assetImages.js';
 import { buildingFlagLabel } from '../../usecase/buildingFlags.js';
+import { ALL_SHOP_TYPES, INTERIOR_SHOP_TYPES, orderByShopType, shopTypeLabel } from '../../usecase/interiorSets.js';
 import { ALL_STYLES } from '../../usecase/useAssetLibrary.js';
 import { formatMeters, SECTIONS } from '../../usecase/mapLabels.js';
 import { ASSET_DRAG_TYPE } from './canvas/MapCanvas.jsx';
@@ -16,13 +17,29 @@ import { ASSET_DRAG_TYPE } from './canvas/MapCanvas.jsx';
  */
 export default function LibraryPanel({ library, mapTypeLabel, armedId, onArm, onUpload, onImportBrush, onEdit, readOnly }) {
     const [sorting, setSorting] = useState(false);
+    const [shopType, setShopType] = useState(ALL_SHOP_TYPES);
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+    const withShopType = library.section !== 'BRUSH' && library.section !== 'TEXTURE';
+    // While sorting, the grid shows the plain library order: drag and drop works on that order.
+    const shopOrder = withShopType && !sorting && shopType !== ALL_SHOP_TYPES ? orderByShopType(library.visible, shopType) : null;
 
     const onDragEnd = ({ active, over }) => {
         if (!over || active.id === over.id) return;
         const ids = library.visible.map((asset) => asset.id);
         library.reorder(arrayMove(ids, ids.indexOf(active.id), ids.indexOf(over.id)));
     };
+
+    const tile = (asset) => (
+        <AssetTile
+            key={asset.id}
+            asset={asset}
+            armed={armedId === asset.id}
+            sorting={sorting}
+            readOnly={readOnly}
+            onArm={() => onArm(asset)}
+            onEdit={() => onEdit(asset)}
+        />
+    );
 
     return (
         <div className="mm-library">
@@ -53,6 +70,15 @@ export default function LibraryPanel({ library, mapTypeLabel, armedId, onArm, on
                     </select>
                 </label>
             )}
+            {withShopType && (
+                <label className="mm-library__style">
+                    Ladentyp
+                    <select value={shopType} onChange={(event) => setShopType(event.target.value)} disabled={sorting}>
+                        <option value={ALL_SHOP_TYPES}>Alle</option>
+                        {INTERIOR_SHOP_TYPES.map((type) => <option key={type.key} value={type.key}>{type.label}</option>)}
+                    </select>
+                </label>
+            )}
             <div className="mm-library__filters">
                 <label className="mm-check">
                     <input type="checkbox" checked={library.onlyFitting} onChange={(event) => library.setOnlyFitting(event.target.checked)} />
@@ -64,25 +90,25 @@ export default function LibraryPanel({ library, mapTypeLabel, armedId, onArm, on
             </div>
             {sorting && <p className="mm-hint">Ziehe die Assets in die gewünschte Reihenfolge. Die Reihenfolge gilt nur für dich.</p>}
 
-            {library.visible.length === 0 && <p className="mm-muted mm-library__empty">Keine Assets in diesem Bereich.</p>}
+            {/* Only the assets scroll; sections, search and actions stay in view. */}
+            <div className="mm-library__scroll">
+                {library.visible.length === 0 && <p className="mm-muted mm-library__empty">Keine Assets in diesem Bereich.</p>}
 
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-                <SortableContext items={library.visible.map((asset) => asset.id)} strategy={rectSortingStrategy}>
-                    <ul className="mm-asset-grid">
-                        {library.visible.map((asset) => (
-                            <AssetTile
-                                key={asset.id}
-                                asset={asset}
-                                armed={armedId === asset.id}
-                                sorting={sorting}
-                                readOnly={readOnly}
-                                onArm={() => onArm(asset)}
-                                onEdit={() => onEdit(asset)}
-                            />
-                        ))}
-                    </ul>
-                </SortableContext>
-            </DndContext>
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+                    <SortableContext items={library.visible.map((asset) => asset.id)} strategy={rectSortingStrategy}>
+                        <ul className="mm-asset-grid">
+                            {shopOrder ? (
+                                <>
+                                    <li className="mm-asset-grid__divider">Passend für {shopTypeLabel(shopType)} ({shopOrder.matching.length})</li>
+                                    {shopOrder.matching.map(tile)}
+                                    {shopOrder.rest.length > 0 && <li className="mm-asset-grid__divider">Weitere Assets</li>}
+                                    {shopOrder.rest.map(tile)}
+                                </>
+                            ) : library.visible.map(tile)}
+                        </ul>
+                    </SortableContext>
+                </DndContext>
+            </div>
 
             {!readOnly && (
                 <div className="mm-library__actions">

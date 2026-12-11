@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.core.adapter.web;
 
+import ch.Elodin.RealmQuill.core.usecase.exception.ConflictException;
 import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.core.usecase.exception.VersionConflictException;
@@ -49,6 +50,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<ErrorResponseDTO> handleForbidden(ForbiddenException ex, WebRequest request) {
         return error(HttpStatus.FORBIDDEN, "FORBIDDEN", ex.getMessage(), request);
+    }
+
+    /** A use case refuses the change with a message for the user, e.g. a shop type that shops still use. */
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUseCaseConflict(ConflictException ex, WebRequest request) {
+        return error(HttpStatus.CONFLICT, "CONFLICT", ex.getMessage(), request);
     }
 
     /** A foreign key or a unique key refuses the change, e.g. a list entry that an NPC still uses. */

@@ -3,9 +3,10 @@
 import { snapStamp, snapToVertex } from './grid.js';
 import { isEditable } from './levels.js';
 import { pathRole } from './mapLabels.js';
-import { acceptsElement, activeLayer, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, LAYER_KIND } from './mapDocument.js';
+import { acceptsElement, activeLayer, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, LAYER_KIND, PATH_ROLE } from './mapDocument.js';
 import { PATTERN_PRESETS } from './patterns/backgroundPatterns.js';
 import { closeRing, DRAW_SHAPE, translateParts } from './shapes.js';
+import { DEFAULT_STAMP_BRUSH } from './stampBrush.js';
 import { simplify } from './strokes.js';
 
 /** Distance in meters below which a click counts as "on the first point" (closes a path); scaled by the zoom. */
@@ -23,6 +24,8 @@ export const DEFAULT_TOOL_SETTINGS = Object.freeze({
     pathWidthM: pathRole('WALL').widthM,
     pathDashed: false,
     pathRound: 0,
+    /** Surface of new roads (patterns/roadTextures.js); null: plain colour. */
+    pathTexture: null,
     areaShape: DRAW_SHAPE.FREE,
     areaRound: 0,
     brushShape: DRAW_SHAPE.FREE,
@@ -30,6 +33,7 @@ export const DEFAULT_TOOL_SETTINGS = Object.freeze({
     areaStroke: false,
     brush: { mode: BRUSH_MODE.TIP, assetId: null, pattern: PATTERN_PRESETS.find((p) => p.id === 'meadow').style, color: '#3f6b2a', sizeM: 2, opacity: 0.8, spacing: 0.25 },
     noteColor: '#ffe58a',
+    stampBrush: DEFAULT_STAMP_BRUSH,
 });
 
 /**
@@ -49,12 +53,18 @@ export function noLayerMessage(elementType) {
     return `Keine passende Ebene: Lege auf der aktiven Höhenstufe eine Ebene «${kind}» an oder entsperre sie.`;
 }
 
+/** Style of a new path. Only roads carry a surface (style.texture); without one the field is missing. */
+export function pathStyle(settings) {
+    const style = { color: settings.pathColor, widthM: settings.pathWidthM, dash: settings.pathDashed, role: settings.pathRole };
+    return settings.pathRole === PATH_ROLE.ROAD && settings.pathTexture ? { ...style, texture: settings.pathTexture } : style;
+}
+
 export const createPath = (id, points, settings, closed = false) => ({
     id,
     type: ELEMENT_TYPE.PATH,
     points,
     closed,
-    style: { color: settings.pathColor, widthM: settings.pathWidthM, dash: settings.pathDashed, role: settings.pathRole },
+    style: pathStyle(settings),
     round: settings.pathRound ?? 0,
 });
 

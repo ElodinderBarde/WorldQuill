@@ -48,48 +48,50 @@ export default function MapWizardPage() {
     };
 
     return (
-        <div className="mm-page mm-wizard">
-            <header className="mm-page__header">
-                <div>
-                    <h1 className="mm-page__title">Neue Karte</h1>
-                    <p className="mm-page__lead">Sechs kurze Schritte. Alles lässt sich später im Editor ändern.</p>
+        <div className="mm-page mm-layout mm-wizard">
+            <header className="mm-panel mm-page__header">
+                <div className="mm-page__heading">
+                    <div>
+                        <h1 className="mm-page__title">Neue Karte</h1>
+                        <p className="mm-page__lead">Sechs kurze Schritte. Alles lässt sich später im Editor ändern.</p>
+                    </div>
+                    <button type="button" className="mm-button" onClick={() => navigate('/maps')}>
+                        <X size={16} aria-hidden="true" /> Abbrechen
+                    </button>
                 </div>
-                <button type="button" className="mm-button" onClick={() => navigate('/maps')}>
-                    <X size={16} aria-hidden="true" /> Abbrechen
-                </button>
+
+                <ol className="mm-steps">
+                    {WIZARD_STEPS.map((entry, index) => (
+                        <li key={entry.id}>
+                            <button
+                                type="button"
+                                className={`mm-step ${index === stepIndex ? 'is-current' : ''} ${index < stepIndex ? 'is-done' : ''}`}
+                                onClick={() => wizard.canOpen(index) && wizard.goTo(index)}
+                                disabled={!wizard.canOpen(index)}
+                                aria-current={index === stepIndex ? 'step' : undefined}
+                            >
+                                <span className="mm-step__number">{index < stepIndex ? <Check size={14} /> : index + 1}</span>
+                                <span className="mm-step__label">{entry.label}</span>
+                            </button>
+                        </li>
+                    ))}
+                </ol>
             </header>
 
-            <ol className="mm-steps">
-                {WIZARD_STEPS.map((entry, index) => (
-                    <li key={entry.id}>
-                        <button
-                            type="button"
-                            className={`mm-step ${index === stepIndex ? 'is-current' : ''} ${index < stepIndex ? 'is-done' : ''}`}
-                            onClick={() => wizard.canOpen(index) && wizard.goTo(index)}
-                            disabled={!wizard.canOpen(index)}
-                            aria-current={index === stepIndex ? 'step' : undefined}
-                        >
-                            <span className="mm-step__number">{index < stepIndex ? <Check size={14} /> : index + 1}</span>
-                            <span className="mm-step__label">{entry.label}</span>
-                        </button>
-                    </li>
-                ))}
-            </ol>
-
-            <section className="mm-wizard__body">
+            <div className="mm-wizard__body">
                 {step.id === WIZARD_STEP.TYPE && <TypeStep wizard={wizard} />}
                 {step.id === WIZARD_STEP.BINDING && <BindingStep wizard={wizard} />}
                 {step.id === WIZARD_STEP.SIZE && <SizeStep wizard={wizard} />}
                 {step.id === WIZARD_STEP.GRID && <GridStep wizard={wizard} />}
                 {step.id === WIZARD_STEP.BACKGROUND && <BackgroundStep wizard={wizard} />}
                 {step.id === WIZARD_STEP.SUMMARY && <SummaryStep wizard={wizard} />}
-            </section>
+            </div>
 
             {errors.map((error) => <Message key={error}>{error}</Message>)}
             {warnings.map((warning) => <Message key={warning} kind="warning">{warning}</Message>)}
             <Message>{wizard.error}</Message>
 
-            <footer className="mm-wizard__footer">
+            <footer className="mm-panel mm-wizard__footer">
                 <button type="button" className="mm-button" onClick={wizard.back} disabled={stepIndex === 0}>
                     <ArrowLeft size={16} aria-hidden="true" /> Zurück
                 </button>
@@ -109,7 +111,7 @@ export default function MapWizardPage() {
 
 function TypeStep({ wizard }) {
     return (
-        <>
+        <section className="mm-panel">
             <h2 className="mm-section-title">Was für eine Karte zeichnest du?</h2>
             <p className="mm-muted">Der Typ setzt sinnvolle Startwerte für Grösse, Massstab, Raster und Untergrund.</p>
             <div className="mm-type-grid" role="radiogroup">
@@ -137,14 +139,14 @@ function TypeStep({ wizard }) {
                     );
                 })}
             </div>
-        </>
+        </section>
     );
 }
 
 function BindingStep({ wizard }) {
     const { choices } = wizard;
     return (
-        <>
+        <section className="mm-panel">
             <h2 className="mm-section-title">Name und Ort</h2>
             <div className="mm-form-grid mm-form-grid--wide">
                 <Field label="Name der Karte" hint={`${choices.name.length} / ${MAX_NAME_LENGTH} Zeichen`}>
@@ -175,7 +177,17 @@ function BindingStep({ wizard }) {
                     </select>
                 </Field>
             </div>
-        </>
+        </section>
+    );
+}
+
+/** Right column of a step: the live preview of the choice in its own panel. */
+function PreviewPanel({ children }) {
+    return (
+        <aside className="mm-panel mm-wizard__preview">
+            <h2 className="mm-section-title">Vorschau</h2>
+            {children}
+        </aside>
     );
 }
 
@@ -185,7 +197,7 @@ function SizeStep({ wizard }) {
     const knownScale = SCALES.some((scale) => scale.metersPerPixel === choices.metersPerPixel);
     return (
         <div className="mm-wizard__split">
-            <div>
+            <section className="mm-panel">
                 <h2 className="mm-section-title">Grösse und Massstab</h2>
                 <div className="mm-form-grid">
                     <Field label="Breite">
@@ -205,8 +217,10 @@ function SizeStep({ wizard }) {
                     </Field>
                 </div>
                 <p className="mm-muted">Bei Zoom 100 %: {pixels.width} × {pixels.height} Pixel.</p>
-            </div>
-            <SizeSketch widthM={choices.widthM} heightM={choices.heightM} />
+            </section>
+            <PreviewPanel>
+                <SizeSketch widthM={choices.widthM} heightM={choices.heightM} />
+            </PreviewPanel>
         </div>
     );
 }
@@ -237,7 +251,7 @@ function GridStep({ wizard }) {
     const cells = cellCount(choices);
     return (
         <div className="mm-wizard__split">
-            <div>
+            <section className="mm-panel">
                 <h2 className="mm-section-title">Raster</h2>
                 <p className="mm-muted">Das Raster ist eine eigene Ebene. Stempel und Pfade rasten daran ein. Du kannst es später ein- und ausblenden.</p>
                 <div className="mm-segmented" role="radiogroup" aria-label="Rasterform">
@@ -272,8 +286,10 @@ function GridStep({ wizard }) {
                     </div>
                 )}
                 {cells && <p className="mm-muted">{cells.columns} × {cells.rows} Felder.</p>}
-            </div>
-            <GridPreview grid={grid} background={choices.background} />
+            </section>
+            <PreviewPanel>
+                <GridPreview grid={grid} background={choices.background} />
+            </PreviewPanel>
         </div>
     );
 }
@@ -282,12 +298,14 @@ function BackgroundStep({ wizard }) {
     const { choices } = wizard;
     return (
         <div className="mm-wizard__split mm-wizard__split--wide-left">
-            <div>
+            <section className="mm-panel">
                 <h2 className="mm-section-title">Untergrund</h2>
                 <p className="mm-muted">Der Untergrund füllt die ganze Karte. Flächen mit anderem Boden zeichnest du später mit dem Flächenwerkzeug.</p>
                 <PatternStyleEditor value={choices.background} onChange={(background) => wizard.update({ background, backgroundPresetId: null })} />
-            </div>
-            <GridPreview grid={choices.grid} background={choices.background} viewMeters={Math.min(choices.widthM, 24)} />
+            </section>
+            <PreviewPanel>
+                <GridPreview grid={choices.grid} background={choices.background} viewMeters={Math.min(choices.widthM, 24)} />
+            </PreviewPanel>
         </div>
     );
 }
@@ -309,7 +327,7 @@ function SummaryStep({ wizard }) {
     ];
     return (
         <div className="mm-wizard__split">
-            <div>
+            <section className="mm-panel">
                 <h2 className="mm-section-title">Übersicht</h2>
                 <p className="mm-muted">Die Karte startet als Entwurf und speichert automatisch. Live wird sie erst, wenn du sie veröffentlichst.</p>
                 <dl className="mm-summary">
@@ -321,11 +339,13 @@ function SummaryStep({ wizard }) {
                         </div>
                     ))}
                 </dl>
-            </div>
-            <div className="mm-summary__preview">
-                <PatternSwatch style={choices.background} size={64} />
-                <GridPreview grid={choices.grid} background={choices.background} />
-            </div>
+            </section>
+            <PreviewPanel>
+                <div className="mm-summary__preview">
+                    <PatternSwatch style={choices.background} size={64} />
+                    <GridPreview grid={choices.grid} background={choices.background} />
+                </div>
+            </PreviewPanel>
         </div>
     );
 }

@@ -5,10 +5,16 @@ import {
 import { addElements, batch, changeElements, deleteElements, reorderElements } from '../../usecase/history.js';
 import { isEditable } from '../../usecase/levels.js';
 import { formatMeters, PATH_ROLES, pathRole } from '../../usecase/mapLabels.js';
-import { acceptsElement, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps } from '../../usecase/mapDocument.js';
+import { assetImage } from '../../framework/canvas/assetImages.js';
+import { patternPreviewUrl } from '../../framework/canvas/patternCanvas.js';
+import { acceptsElement, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps, PATH_ROLE } from '../../usecase/mapDocument.js';
 import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns.js';
+import { ROAD_TEXTURES, withRoadTexture } from '../../usecase/patterns/roadTextures.js';
+import { MAX_DENSITY, MIN_DENSITY, presetAssets, STAMP_BRUSH_PRESETS, stampBrushPreset } from '../../usecase/stampBrush.js';
 import { canMerge, DRAW_SHAPE, DRAW_SHAPES, mergeElements } from '../../usecase/shapes.js';
-import { clampStampSize, normalizeRotation } from '../../usecase/stamps.js';
+import {
+    clampStampSize, isStretchable, isStretched, normalizeRotation, proportionalStamp, STRETCH_LIMIT, stretchStamp,
+} from '../../usecase/stamps.js';
 import { TOOL } from '../../usecase/useMapEditor.js';
 import { ColorInput, Field, NumberInput, PercentSlider } from '../common/Controls.jsx';
 import PatternStyleEditor from '../common/PatternStyleEditor.jsx';
@@ -137,14 +143,43 @@ function StampFields({ elements, single, assetsById, update, seal, onMessage }) 
         if (size.clamped) onMessage(`Die Grösse von «${owner.name}» liegt zwischen ${formatMeters(owner.sizeMinMeters)} und ${formatMeters(owner.sizeMaxMeters)}.`);
         return { ...element, w: size.w, h: size.h };
     }, 'Grösse');
+    const stretched = Boolean(single) && isStretched(single);
+    const stretch = (fields) => update((element) => {
+        const owner = assetsById.get(element.assetId);
+        const result = stretchStamp(element, owner, fields);
+        if (result.clamped) onMessage(`Gestreckt: längere Seite höchstens ${formatMeters(owner.sizeMaxMeters * STRETCH_LIMIT)}, kürzere höchstens ${formatMeters(owner.sizeMaxMeters)}.`);
+        return result.stamp;
+    }, 'Strecken');
+    // The picture decides the aspect ratio. The canvas has loaded it already; the promise is cached.
+    const resetAspect = async () => {
+        const image = asset ? await assetImage(asset).catch(() => null) : null;
+        const aspect = image ? (image.naturalWidth || image.width) / (image.naturalHeight || image.height) : null;
+        update((element) => proportionalStamp(element, assetsById.get(element.assetId), aspect), 'Seitenverhältnis zurücksetzen');
+    };
     return (
         <div className="mm-form-grid">
-            {single && (
+            {single && stretched && (
+                <>
+                    <Field label="Breite" hint="Seite quer im Bild (vor der Drehung)">
+                        <NumberInput value={single.w} min={0.05} unit="m" onChange={(w) => stretch({ w })} />
+                    </Field>
+                    <Field label="Länge" hint="Seite längs im Bild (vor der Drehung)">
+                        <NumberInput value={single.h} min={0.05} unit="m" onChange={(h) => stretch({ h })} />
+                    </Field>
+                    <button type="button" className="mm-button" onClick={resetAspect}>Seitenverhältnis zurücksetzen</button>
+                </>
+            )}
+            {single && !stretched && (
                 <>
                     <Field label="Grösse (längere Seite)" hint={asset ? `Erlaubt: ${formatMeters(asset.sizeMinMeters)} bis ${formatMeters(asset.sizeMaxMeters)}` : undefined}>
                         <NumberInput value={Math.max(single.w, single.h)} min={0.05} unit="m" onChange={resize} />
                     </Field>
                     <p className="mm-muted">{formatMeters(single.w)} × {formatMeters(single.h)}</p>
+                    {isStretchable(asset) && <p className="mm-hint">Die Griffe an den Seiten strecken den Stempel. Shift an einer Ecke streckt frei.</p>}
+                </>
+            )}
+            {single && (
+                <>
                     <Field label="Drehung">
                         <NumberInput value={single.rotation} unit="°" onChange={(rotation) => update((element) => ({ ...element, rotation: normalizeRotation(rotation) }), 'Drehen')} />
                     </Field>
@@ -164,11 +199,15 @@ function PathFields({ style, closed, update, seal }) {
             <Field label="Art">
                 <select value={style.role} onChange={(event) => {
                     const role = pathRole(event.target.value);
-                    setStyle({ role: role.id, color: role.color, widthM: role.widthM }, 'Pfadart');
+                    // Only roads carry a surface.
+                    update((element) => ({ ...element, style: withRoadTexture({ ...element.style, role: role.id, color: role.color, widthM: role.widthM }, role.id === PATH_ROLE.ROAD ? element.style.texture : null) }), 'Pfadart');
                 }}>
                     {PATH_ROLES.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
                 </select>
             </Field>
+            {style.role === PATH_ROLE.ROAD && (
+                <RoadTexturePicker value={style.texture ?? null} onChange={(texture) => update((element) => ({ ...element, style: withRoadTexture(element.style, texture) }), 'Belag')} />
+            )}
             <Field label="Farbe"><ColorInput value={style.color} onChange={(color) => setStyle({ color }, 'Farbe')} /></Field>
             <Field label="Breite"><NumberInput value={style.widthM} min={0.01} max={MAX_LINE_METERS} unit="m" onChange={(widthM) => setStyle({ widthM }, 'Breite')} /></Field>
             <label className="mm-check"><input type="checkbox" checked={style.dash} onChange={(event) => setStyle({ dash: event.target.checked }, 'Gestrichelt')} /> Gestrichelt</label>
@@ -280,6 +319,7 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
                         : <p className="mm-muted">Wähle in der Bibliothek ein Asset, oder ziehe es direkt auf die Karte.</p>}
                 </>
             )}
+            {tool === TOOL.STAMP_BRUSH && <StampBrushOptions settings={settings.stampBrush} setSettings={setSettings} library={library} />}
             {(tool === TOOL.PATH || tool === TOOL.AREA) && (
                 <>
                     <h3 className="mm-panel-title">{tool === TOOL.PATH ? 'Pfad' : 'Fläche'}</h3>
@@ -293,6 +333,9 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
                                     {PATH_ROLES.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
                                 </select>
                             </Field>
+                            {settings.pathRole === PATH_ROLE.ROAD && (
+                                <RoadTexturePicker value={settings.pathTexture} onChange={(pathTexture) => set({ pathTexture })} />
+                            )}
                             <Field label="Farbe"><ColorInput value={settings.pathColor} onChange={(pathColor) => set({ pathColor })} /></Field>
                             <Field label="Breite"><NumberInput value={settings.pathWidthM} min={0.01} max={MAX_LINE_METERS} unit="m" onChange={(pathWidthM) => set({ pathWidthM })} /></Field>
                             <label className="mm-check"><input type="checkbox" checked={settings.pathDashed} onChange={(event) => set({ pathDashed: event.target.checked })} /> Gestrichelt</label>
@@ -366,6 +409,67 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
     );
 }
 
+/** Surface of a road: plain colour or one of the road textures, with a small preview each. */
+function RoadTexturePicker({ value, onChange }) {
+    const choices = [{ id: null, label: 'Farbe', preview: null }, ...ROAD_TEXTURES.map((texture) => ({ ...texture, preview: patternPreviewUrl(texture.style) }))];
+    return (
+        <Field label="Belag">
+            <div className="mm-preset-grid mm-road-textures" role="radiogroup" aria-label="Belag">
+                {choices.map((choice) => (
+                    <button key={choice.id ?? 'plain'} type="button" role="radio" aria-checked={value === choice.id} className={`mm-preset ${value === choice.id ? 'is-selected' : ''}`} onClick={() => onChange(choice.id)}>
+                        {choice.preview
+                            ? <img className="mm-swatch" src={choice.preview} alt="" width={40} height={40} />
+                            : <span className="mm-swatch mm-road-textures__plain" />}
+                        {choice.label}
+                    </button>
+                ))}
+            </div>
+        </Field>
+    );
+}
+
+const MAX_BRUSH_RADIUS_METERS = 100;
+const MIN_BRUSH_RADIUS_METERS = 0.5;
+const LISTED_BRUSH_STAMPS = 4;
+
+/** Options of the stamp brush: preset, radius, density, size range, rotation and mirror. */
+function StampBrushOptions({ settings, setSettings, library }) {
+    const set = (fields) => setSettings((current) => ({ ...current, stampBrush: { ...current.stampBrush, ...fields } }));
+    const preset = stampBrushPreset(settings.presetId);
+    const stamps = presetAssets(preset, library.assets);
+    const names = [...new Set(stamps.map((asset) => asset.name))];
+    return (
+        <>
+            <h3 className="mm-panel-title">Stempelpinsel</h3>
+            <p className="mm-hint">Ziehen streut Stempel. Ein Zug ist ein Schritt für Rückgängig. Nochmals darüber ziehen füllt nur Lücken.</p>
+            <div className="mm-form-grid">
+                <Field label="Vorlage">
+                    <select value={preset.id} onChange={(event) => set({ presetId: event.target.value })}>
+                        {STAMP_BRUSH_PRESETS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+                    </select>
+                </Field>
+                {stamps.length === 0
+                    ? <p className="mm-hint">Die Bibliothek hat keine passenden Stempel für diese Vorlage.</p>
+                    : <p className="mm-hint">{stamps.length} Stempel: {names.slice(0, LISTED_BRUSH_STAMPS).join(', ')}{names.length > LISTED_BRUSH_STAMPS ? ' …' : ''}</p>}
+                <Field label="Pinselradius">
+                    <NumberInput value={settings.radiusM} min={MIN_BRUSH_RADIUS_METERS} max={MAX_BRUSH_RADIUS_METERS} unit="m" onChange={(radiusM) => set({ radiusM })} />
+                </Field>
+                <Field label="Dichte" hint="100 % = Abstand der Vorlage">
+                    <PercentSlider value={settings.density} min={MIN_DENSITY} max={MAX_DENSITY} onChange={(density) => set({ density })} />
+                </Field>
+                <Field label="Kleinste Grösse" hint="Anteil am erlaubten Grössenbereich des Stempels">
+                    <PercentSlider value={settings.sizeMin} min={0} max={1} onChange={(sizeMin) => set({ sizeMin, sizeMax: Math.max(sizeMin, settings.sizeMax) })} />
+                </Field>
+                <Field label="Grösste Grösse">
+                    <PercentSlider value={settings.sizeMax} min={0} max={1} onChange={(sizeMax) => set({ sizeMax, sizeMin: Math.min(sizeMax, settings.sizeMin) })} />
+                </Field>
+                <label className="mm-check"><input type="checkbox" checked={settings.randomRotation} onChange={(event) => set({ randomRotation: event.target.checked })} /> Zufällig drehen</label>
+                <label className="mm-check"><input type="checkbox" checked={settings.randomMirror} onChange={(event) => set({ randomMirror: event.target.checked })} /> Zufällig spiegeln</label>
+            </div>
+        </>
+    );
+}
+
 /** Shape of the brush or area tool. */
 function ShapePicker({ value, onChange, withLine, freeLabel }) {
     const shapes = DRAW_SHAPES.filter((shape) => withLine || shape.id !== DRAW_SHAPE.LINE);
@@ -384,7 +488,7 @@ function ShapePicker({ value, onChange, withLine, freeLabel }) {
 
 const SHORTCUTS = [
     ['V', 'Auswählen'], ['H oder Leertaste', 'Verschieben der Ansicht'], ['S', 'Stempel'], ['L', 'Pfad'], ['F', 'Fläche'],
-    ['B', 'Pinsel'], ['N', 'Notiz'], ['Ctrl+Z / Ctrl+Y', 'Rückgängig / Wiederholen'], ['Entf', 'Löschen'], ['Ctrl+D', 'Duplizieren'],
+    ['B', 'Pinsel'], ['K', 'Stempelpinsel'], ['N', 'Notiz'], ['Ctrl+Z / Ctrl+Y', 'Rückgängig / Wiederholen'], ['Entf', 'Löschen'], ['Ctrl+D', 'Duplizieren'],
     ['Pfeiltasten', 'Bewegen (Shift: weiter)'], ['R', 'Stempel drehen'], ['M', 'Stempel spiegeln'], ['Ctrl+A', 'Alles in der Ebene'], ['0', 'Ganze Karte zeigen'],
     ['Mausrad', 'Zoom'], ['Mittlere Maustaste', 'Ansicht ziehen'], ['Ctrl + Ziehen', 'Pinsel: gerade Linie'],
 ];

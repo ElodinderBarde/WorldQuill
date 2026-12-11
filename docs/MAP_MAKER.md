@@ -69,7 +69,7 @@ auf Ebene 0) auf der Ortskarte erzeugen. Alles läuft in der Transaktion des Ver
 
 ## Prüfung von Hand
 
-1. Backend starten. Im Log: Flyway V54 bis V62 ohne Fehler; `System-Assets: 331 geprüft, 200 neu oder geändert`.
+1. Backend starten. Im Log: Flyway V54 bis V62 ohne Fehler; `System-Assets: 822 geprüft, …` (beim ersten Start nach 2026-12-11: 491 neu).
    Ein Fehler bei `fk_stjp_shop_type` (V57) bedeutet: `shop_type.shop_type_ID` hat in der Datenbank einen anderen
    Typ als `INT`. Dann die Spalte in V57 an den echten Typ anpassen.
 2. «Karten» öffnen, Liste ist leer. «Neue Karte»: Dorf, Welt und Ortschaft wählen (die Listen zeigen deine Welten und Orte).
@@ -104,8 +104,47 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
 | `hd-row-<n>` | Reihenhäuser ohne Rand links und rechts, ohne Schatten; sie stehen Wand an Wand | 4 bis 8 m breit, 8 bis 14 m tief | Stadt, Dorf |
 | `hd-long-<n>` | L-, T-, U-Form, Innenhof, Doppelgiebel, Turm | 12 bis 24 m | Stadt, Dorf, Ruine |
 | `hd-farm-<n>` | Scheunen, Langhäuser, Hofgüter, Koppeln | 10 bis 24 m | Dorf, Ruine (Scheunen auch Stadt) |
+| `hd-shop-<flag>-<n>` | 3 Gebäude pro Ladentyp (`shopTypeStamps.mjs`, Teile in `shopParts.mjs`); `flag` = Schlüssel des Ladentyp-Namens wie `ShopTypeMatch.key` | 5 bis 50 m | Stadt, Dorf (einige auch Ruine) |
+| `ls-cliff-<n>` | Klippen: Geraden, Bögen 25° bis 90°, S-Kurven, Rampe, Auslauf (`landscapeStamps.mjs`) | Feldzahl im Namen | alle Aussenkarten |
+| `ls-rock-<n>`, `ls-deco-<n>` | Felsen und Felsgruppen; Baumstumpf, Holzstapel, Steinkreis, Heuhaufen, Wegweiser, Karrenwrack | | alle |
+| `ls-hedge-<typ>-<stück>`, `ls-wall-<typ>-<stück>` | Hecken `box`, `wild`, `thorn`; Mauern `drystone`, `town`, `palisade`; Stücke `straight2`, `straight4`, `straight8`, `corner`, `tee`, `end`, `gate` | Feldzahl | Aussenkarten |
+| `ls-corner-<n>` | 5 Ecktürme zur Stadtmauer (ersetzen `ls-wall-town-corner`) | 5 × 5 Felder | Stadt, Ruine, Kampfkarte |
+| `ls-tree-<typ>-<n>`, `ls-forest-<n>` | 5 Baumtypen (`oak`, `birch`, `fir`, `willow`, `fruit`) mit je 3 Varianten; 9 Waldstücke | | alle |
+| `in-<ding>-<n>` | 183 Möbel und Ausstattung im gemalten Stil (`interiorStamps.mjs`, Malhilfen in `interiorPaint.mjs`); Sitz- und Kundenseite unten, Wand oben; Thekenteile schliessen aneinander an | 0,1 bis 6 m | Interieur, Kampfkarte |
 
 - Die Strassenseite ist bei allen diesen Stempeln der untere Bildrand. Dort liegen Treppen und Tore.
 - Das Modul erzeugt keine gespiegelten Zwillinge: Anbauten und Flügel stehen immer rechts. Der Generator spiegelt
   und dreht die Stempel selbst.
 - Höchstens 300 neue Stempel. Das Skript bricht bei mehr ab.
+
+### Verketten von Klippen, Hecken und Mauern
+
+- 1 Feld = 32 px im Bild; `cells` entspricht genau dem Bild. Bei Nenngrösse haben alle Stücke denselben Massstab.
+- Hecken und Mauern: das Band ist 2 Felder dick, die Mittellinie liegt 1 Feld vom Rand. Die Aussenseite (Feld, Zinnen)
+  ist immer der obere Bildrand. `corner` und `tee` sind 4 × 4 Felder, `end` 2 × 2 Felder (links offen), `gate` 4 × 2 Felder.
+  Ein senkrechtes Stück links: um 270° drehen.
+- Klippen: die hohe Seite liegt oben, der Fuss mit Geröll unten. Jedes Stück beginnt links mit waagrechter Kante.
+  Das nächste Stück nach einem Bogen wird um den Bogenwinkel gedreht. Gegenrichtung mit «Spiegeln» (M); senkrecht
+  spiegeln vertauscht die hohe Seite.
+- Bekannt: an Stossstellen auf Bruchteilen eines Pixels zeigt der Browser eine feine Haarlinie; der eingebaute Schatten
+  zeigt auch bei gedrehten Stücken nach rechts unten.
+
+## Editor-Werkzeuge (Stand 2026-12-11)
+
+- Layout: der Editor füllt den Bildschirm; Bibliothek, Ebenen, Elemente und Eigenschaften scrollen im eigenen Panel.
+- Reiter «Elemente»: Liste der Elemente der aktiven Ebene mit Suche und Filter nach Art; Klick wählt und zeigt das
+  Element, Strg/Shift wählt mehrere.
+- Strecken: Stempel der Bereiche TERRAIN und STRUCTURE sowie Schlüssel mit hedge, wall oder cliff haben Seitengriffe.
+  Das Dokument speichert `stretched: true` am Stempel (fehlt = proportional). Eigenschaften: Breite, Länge,
+  «Seitenverhältnis zurücksetzen».
+- Strassenbeläge: `style.texture` einer Strasse ist `DIRT`, `GRAVEL`, `COBBLESTONE`, `FLAGSTONES` oder `PLANKS`
+  (fehlt = einfarbig wie bisher). Der Generator wählt den Belag nach Kartentyp und Strassenstufe.
+- Stempelpinsel (K): Vorlagen Wald licht/mittel/dicht (`ls-tree-*`, `hd-tree*`), Steine verteilen (`ls-rock-*`,
+  `hd-rock*`, `hd-pebbles`), Büsche. Radius, Dichte, Grösse, Drehung, Spiegeln; Mindestabstand; ein Strich = ein Schritt
+  zum Rückgängigmachen.
+- Siedlungsgenerator: Zweckgebäude kommen aus `hd-shop-*`. `PURPOSE_ALIASES` in `assetRoles.js` verbindet alte Flags
+  (`kraeuter`, `buecherei` …) mit den Ladentyp-Schlüsseln. Werft und Schiffahrt setzt der Generator nicht (er kennt das
+  Ufer nicht).
+- Admin-Seite: Ladentypen, Positionen und ihre Zuordnung (siehe `frontend/src/slices/admin/README.md`, ADM-8, ADM-9).
+- Bibliothek: Auswahl «Ladentyp» sortiert passende Interieur-Stempel nach vorne (`usecase/interiorSets.js`), der Rest
+  bleibt sichtbar.

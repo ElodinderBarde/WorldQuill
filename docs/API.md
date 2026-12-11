@@ -42,6 +42,17 @@ Die gemeinsamen Listen der NPC-Merkmale (`slices/npc/adapter/web/attribute`, Unt
 | `PUT /api/admin/users/{id}` | ADMIN | Body `{ role, sharedListsBlocked }`; die eigene Rolle ADMIN bleibt (403) |
 | `GET /api/admin/update` | ADMIN | `{ currentVersion, latestVersion, sourceConfigured, updateAvailable }`; Quelle noch nicht eingerichtet |
 | `GET /api/admin/statistics` | ADMIN | `[{ userId, username, role, counts }]`; `counts` je Aktivität (`WORLDS`, `NOTES`, `QUESTS`, `NPCS`, `NPCS_FROM_GENERATOR`, `SHOPS`, `PLAYER_CHARACTERS`, `ENCOUNTERS`, `MAP_MARKERS`, `LOG_ENTRIES`, `DRAWN_MAPS`, `SHARED_LIST_ENTRIES`), 0 ohne Einträge. Nur Anzahlen, keine Inhalte |
+| `GET /api/admin/shop-catalog` | ADMIN | Ladentypen und Positionen `{ shopTypes: [{ id, name, positionIds, shopCount, ruleCount }], positions: [{ id, name }] }`, beide nach Name sortiert. `shopCount`/`ruleCount`: Läden und Siedlungsregeln aller Benutzer mit diesem Typ |
+| `POST /api/admin/shop-types` | ADMIN | Body `{ name }` (1 bis 45 Zeichen, wird getrimmt); 409, wenn der Name schon existiert (Gross-/Kleinschreibung und Akzente zählen nicht) |
+| `PUT /api/admin/shop-types/{id}` | ADMIN | Body `{ name }`; Regeln wie `POST`. Die Läden behalten den Typ; Karten-Stempel finden den Typ über den Schlüssel des Namens (`ShopTypeMatch.key`) |
+| `DELETE /api/admin/shop-types/{id}` | ADMIN | löscht einen unbenutzten Typ mit seinen Positions-Zuordnungen; 409 mit Anzahl, wenn Läden oder Siedlungsregeln (aller Benutzer) ihn verwenden |
+| `PUT /api/admin/shop-types/{id}/positions/{positionId}` | ADMIN | ordnet die Position dem Typ zu (eine bestehende Zuordnung bleibt) |
+| `DELETE /api/admin/shop-types/{id}/positions/{positionId}` | ADMIN | entfernt die Zuordnung |
+| `POST /api/admin/job-positions` | ADMIN | Body `{ name }` (1 bis 50 Zeichen); 409 bei doppeltem Namen |
+| `PUT /api/admin/job-positions/{id}` | ADMIN | Body `{ name }`; 409 bei doppeltem Namen |
+| `DELETE /api/admin/job-positions/{id}` | ADMIN | löscht die Position und ihre Zuordnungen zu den Ladentypen |
+
+Die Endpunkte für Ladentypen und Positionen (`slices/settlement/adapter/web/ShopTypeAdminController`) antworten bei jeder Änderung mit dem ganzen Katalog wie `GET /api/admin/shop-catalog`. Unbekannte IDs: 404; andere Benutzer: 403.
 
 Ohne Login (lokaler Betrieb) gilt der einzige Benutzer als ADMIN.
 

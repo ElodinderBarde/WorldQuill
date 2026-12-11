@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Copy, Pencil, Plus, ScrollText, Trash2 } from 'lucide-react';
 
+import { useAccess } from '@/slices/admin/usecase/access.js';
 import { ConfirmDialog, Message } from '@/slices/maps/ui/common/Controls.jsx';
 import '@/slices/maps/ui/MapMaker.css';
 import { worldLabel } from '../adapter/optionsConverter.js';
@@ -23,6 +24,7 @@ export default function RulesPage() {
     const [params, setParams] = useSearchParams();
     const tab = Object.values(TAB).includes(params.get('ansicht')) ? params.get('ansicht') : TAB.RULES;
     const settlement = useSettlementRules();
+    const { admin } = useAccess();
     const { rules, options, loading, error } = settlement;
     const [worldFilter, setWorldFilter] = useState(ALL_WORLDS);
     const [editing, setEditing] = useState(null);
@@ -49,71 +51,75 @@ export default function RulesPage() {
     const newDraft = () => emptyDraft(worldFilter === ALL_WORLDS ? null : Number(worldFilter));
 
     return (
-        <div className="mm-page">
-            <header className="mm-page__header">
-                <div>
-                    <button type="button" className="mm-link" onClick={() => navigate('/maps')}><ArrowLeft size={14} aria-hidden="true" /> Karten</button>
-                    <h1 className="mm-page__title">Siedlungsregeln</h1>
-                    <p className="mm-page__lead">
-                        Feste Läden und Vorgaben für generierte Ortschaften, z. B. «jede konföderierte Stadt hat eine Pontisbank».
-                    </p>
+        <div className="mm-page mm-layout">
+            <header className="mm-panel mm-page__header">
+                <div className="mm-page__heading">
+                    <div>
+                        <button type="button" className="mm-link" onClick={() => navigate('/maps')}><ArrowLeft size={14} aria-hidden="true" /> Karten</button>
+                        <h1 className="mm-page__title">Siedlungsregeln</h1>
+                        <p className="mm-page__lead">
+                            Feste Läden und Vorgaben für generierte Ortschaften, z. B. «jede konföderierte Stadt hat eine Pontisbank».
+                        </p>
+                    </div>
+                    {tab === TAB.RULES && (
+                        <button type="button" className="mm-button mm-button--primary" onClick={() => setEditing(newDraft())} disabled={loading}>
+                            <Plus size={16} aria-hidden="true" /> Neue Regel
+                        </button>
+                    )}
                 </div>
-                {tab === TAB.RULES && (
-                    <button type="button" className="mm-button mm-button--primary" onClick={() => setEditing(newDraft())} disabled={loading}>
-                        <Plus size={16} aria-hidden="true" /> Neue Regel
-                    </button>
-                )}
+
+                <div className="mm-list-toolbar">
+                    <div className="mm-tabs" role="tablist">
+                        <TabButton tab={TAB.RULES} current={tab} setParams={setParams}>Regeln ({rules.length})</TabButton>
+                        <TabButton tab={TAB.TEST} current={tab} setParams={setParams}>Testlauf</TabButton>
+                        <TabButton tab={TAB.POSITIONS} current={tab} setParams={setParams}>Ladentypen und Positionen</TabButton>
+                    </div>
+                    {tab === TAB.RULES && (
+                        <select value={worldFilter} onChange={(event) => setWorldFilter(event.target.value)} aria-label="Welt filtern">
+                            <option value={ALL_WORLDS}>Alle Welten</option>
+                            {options.worlds.map((world) => <option key={world.value} value={world.value}>{world.label}</option>)}
+                        </select>
+                    )}
+                </div>
             </header>
 
-            <div className="mm-list-toolbar">
-                <div className="mm-tabs" role="tablist">
-                    <TabButton tab={TAB.RULES} current={tab} setParams={setParams}>Regeln ({rules.length})</TabButton>
-                    <TabButton tab={TAB.TEST} current={tab} setParams={setParams}>Testlauf</TabButton>
-                    <TabButton tab={TAB.POSITIONS} current={tab} setParams={setParams}>Ladentypen und Positionen</TabButton>
-                </div>
-                {tab === TAB.RULES && (
-                    <select value={worldFilter} onChange={(event) => setWorldFilter(event.target.value)} aria-label="Welt filtern">
-                        <option value={ALL_WORLDS}>Alle Welten</option>
-                        {options.worlds.map((world) => <option key={world.value} value={world.value}>{world.label}</option>)}
-                    </select>
-                )}
-            </div>
-
             <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
-            {loading && <p className="mm-muted">Regeln werden geladen …</p>}
+            {loading && <p className="mm-panel mm-muted">Regeln werden geladen …</p>}
 
             {!loading && tab === TAB.RULES && (
-                visibleRules.length === 0
-                    ? (
-                        <div className="mm-empty">
-                            <ScrollText size={40} aria-hidden="true" />
-                            <p>Noch keine Regel. Ohne Regel erzeugt der Generator nur zufällige Läden.</p>
-                            <button type="button" className="mm-button mm-button--primary" onClick={() => setEditing(newDraft())}>Erste Regel anlegen</button>
-                        </div>
-                    )
-                    : (
-                        <ul className="sr-rule-list">
-                            {visibleRules.map((rule) => (
-                                <RuleRow
-                                    key={rule.id}
-                                    rule={rule}
-                                    options={options}
-                                    busy={busy}
-                                    onToggle={(active) => act(() => settlement.setActive(rule, active))}
-                                    onEdit={() => setEditing(draftFromRule(rule))}
-                                    onCopy={() => setEditing(copyDraft(rule))}
-                                    onDelete={() => setToDelete(rule)}
-                                />
-                            ))}
-                        </ul>
-                    )
+                <section className="mm-panel" aria-label="Regeln">
+                    {visibleRules.length === 0
+                        ? (
+                            <div className="mm-empty">
+                                <ScrollText size={40} aria-hidden="true" />
+                                <p>Noch keine Regel. Ohne Regel erzeugt der Generator nur zufällige Läden.</p>
+                                <button type="button" className="mm-button mm-button--primary" onClick={() => setEditing(newDraft())}>Erste Regel anlegen</button>
+                            </div>
+                        )
+                        : (
+                            <ul className="sr-rule-list">
+                                {visibleRules.map((rule) => (
+                                    <RuleRow
+                                        key={rule.id}
+                                        rule={rule}
+                                        options={options}
+                                        busy={busy}
+                                        onToggle={(active) => act(() => settlement.setActive(rule, active))}
+                                        onEdit={() => setEditing(draftFromRule(rule))}
+                                        onCopy={() => setEditing(copyDraft(rule))}
+                                        onDelete={() => setToDelete(rule)}
+                                    />
+                                ))}
+                            </ul>
+                        )}
+                </section>
             )}
 
             {!loading && tab === TAB.TEST && (
                 <PlanPreview options={options} plan={settlement.plan} rerollName={settlement.rerollName} checkName={settlement.checkName} />
             )}
 
-            {!loading && tab === TAB.POSITIONS && <ShopTypePositions shopTypes={options.shopTypes} />}
+            {!loading && tab === TAB.POSITIONS && <ShopTypePositions shopTypes={options.shopTypes} canEdit={admin} />}
 
             {editing && (
                 <RuleEditorDialog initialDraft={editing} options={options} onSave={settlement.save} onClose={() => setEditing(null)} />
@@ -174,29 +180,42 @@ function RuleRow({ rule, options, busy, onToggle, onEdit, onCopy, onDelete }) {
     );
 }
 
-/** Read-only for now: the admin page of RealmQuill edits the links later (table shop_type_job_position). */
-function ShopTypePositions({ shopTypes }) {
+/**
+ * Read-only overview. The admin page edits the links (table shop_type_job_position); only an admin sees the link,
+ * because the route /admin is admin-only.
+ */
+function ShopTypePositions({ shopTypes, canEdit }) {
     return (
-        <>
-            <p className="mm-muted">
-                Der Generator stellt in einem Laden nur Positionen ein, die zu seinem Ladentyp passen. Eine Taverne stellt
-                z. B. keinen Arzt ein. Die Zuordnung pflegt später die Admin-Seite.
+        <section className="mm-panel" aria-labelledby="sr-positions-title">
+            <div className="mm-panel__head">
+                <h2 id="sr-positions-title" className="mm-section-title">Ladentypen und Positionen</h2>
+                {canEdit && (
+                    <Link to="/admin" className="mm-button"><Pencil size={16} aria-hidden="true" /> Auf der Admin-Seite bearbeiten</Link>
+                )}
+            </div>
+            <p className="mm-hint">
+                Der Generator stellt in einem Laden nur Positionen ein, die zu seinem Ladentyp passen, z. B. keinen Arzt in
+                einer Taverne. Diese Übersicht ist nur zum Lesen. Die Zuordnung pflegt ein Admin auf der Admin-Seite.
             </p>
-            <table className="sr-table">
-                <thead><tr><th>Ladentyp</th><th>Positionen</th></tr></thead>
-                <tbody>
-                    {shopTypes.map((type) => (
-                        <tr key={type.id}>
-                            <td>{type.name}</td>
-                            <td>
-                                {type.positions.length === 0
-                                    ? <span className="mm-muted">Keine Position zugeordnet</span>
-                                    : type.positions.map((position) => <span key={position} className="mm-chip is-static">{position}</span>)}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </>
+            {shopTypes.length === 0
+                ? <p className="mm-empty">Es gibt noch keinen Ladentyp.</p>
+                : (
+                    <table className="rq-table sr-table">
+                        <thead><tr><th>Ladentyp</th><th>Positionen</th></tr></thead>
+                        <tbody>
+                            {shopTypes.map((type) => (
+                                <tr key={type.id}>
+                                    <td>{type.name}</td>
+                                    <td>
+                                        {type.positions.length === 0
+                                            ? <span className="mm-muted">Keine Position zugeordnet</span>
+                                            : type.positions.map((position) => <span key={position} className="mm-chip is-static">{position}</span>)}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+        </section>
     );
 }

@@ -26,29 +26,67 @@ const FALLBACK = { [ROLE.ROW_HOUSE]: ROLE.HOUSE, [ROLE.TOWN_HOUSE]: ROLE.HOUSE }
 const ROLE_KEYS = {
     [ROLE.HOUSE]: ['hd-house-a', 'hd-house-a2', 'house-small', 'house-large', 'house-slate'],
     [ROLE.FARM]: ['hd-windmill', 'barn'],
-    [ROLE.TREE]: ['hd-tree', 'hd-tree-small', 'tree-deciduous', 'tree-conifer'],
-    [ROLE.TREE_GROUP]: ['hd-tree-group', 'hd-forest'],
-    [ROLE.ROCK]: ['hd-rock', 'hd-rocks', 'hd-pebbles', 'rock'],
-    [ROLE.HILL]: ['hd-cliff-arc', 'hd-plateau', 'hill', 'mountain'],
+    [ROLE.TREE]: ['hd-tree', 'hd-tree-small', 'tree-deciduous', 'tree-conifer',
+        ...['oak', 'birch', 'fir', 'willow', 'fruit'].flatMap((type) => [1, 2, 3].map((n) => `ls-tree-${type}-${n}`))],
+    // Without the orchard (8) and the willows with reeds (9): they belong to farms and shores, not to a forest edge.
+    [ROLE.TREE_GROUP]: ['hd-tree-group', 'hd-forest', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `ls-forest-${n}`)],
+    [ROLE.ROCK]: ['hd-rock', 'hd-rocks', 'hd-pebbles', 'rock', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `ls-rock-${n}`)],
+    // Only the curved cliffs: a straight piece alone looks like a cut-out strip.
+    [ROLE.HILL]: ['hd-cliff-arc', 'hd-plateau', 'hill', 'mountain', 'ls-cliff-9', 'ls-cliff-10', 'ls-cliff-11', 'ls-cliff-12', 'ls-cliff-16'],
     [ROLE.FIELD]: ['hd-field'],
     [ROLE.BRIDGE]: ['hd-bridge', 'bridge'],
     [ROLE.HARBOUR]: ['hd-harbour'],
     [ROLE.WELL]: ['well', 'fountain'],
     [ROLE.BENCH]: ['hd-bench'],
     [ROLE.RUBBLE]: ['rubble', 'hd-wall-piece'],
-    [ROLE.HEDGE]: ['hd-hedge'],
+    [ROLE.HEDGE]: ['hd-hedge', 'ls-hedge-wild-straight4'],
     [ROLE.ROW_HOUSE]: [],
     [ROLE.TOWN_HOUSE]: [],
 };
 
-/** Flags of buildings with a purpose, in the order the generator builds them (most important first). */
+/**
+ * Flags of buildings with a purpose, in the order the generator builds them (most important first). The flags are the
+ * keys of the shop type names (ShopTypeMatch.key in the backend). Shipping and shipyard need water; the generator
+ * does not know the shore, so they are not in the lists.
+ */
 export const PURPOSE_ORDER = {
-    VILLAGE: ['taverne', 'schmiede', 'kraeuter', 'stallung', 'einkauf_diverses', 'kirche', 'badehaus', 'schneider', 'bogner', 'restaurant', 'friedhof'],
-    CITY: ['rathaus', 'taverne', 'kirche', 'schmiede', 'einkauf_diverses', 'bank', 'stallung', 'restaurant', 'schneider', 'ruestungen', 'bogner',
-        'buecherei', 'badehaus', 'kraeuter', 'theater', 'magische_gegenstaende', 'krankenhaus', 'kaserne', 'musikgeschaeft', 'spielhaus', 'freudenhaus',
-        'clanhaus', 'arena', 'friedhof'],
+    VILLAGE: ['taverne', 'schmied', 'kirche', 'gemischwarenladen', 'stallung', 'baeckerei', 'kraeuterhaus', 'friedhof', 'brauerei', 'metzgerei',
+        'schulhaus', 'tischler', 'schneider', 'bogner', 'badehaus', 'restaurant', 'lebensmittel', 'schuster', 'toepferei', 'zimmermann', 'barbier',
+        'lederer', 'weinladen', 'wilderei', 'tierhandel', 'filzerei', 'apotheke', 'botenhaus', 'kutscher', 'marktstand'],
+    CITY: ['rathaus', 'taverne', 'kirche', 'schmied', 'gemischwarenladen', 'bank', 'baeckerei', 'stallung', 'restaurant', 'metzgerei', 'lebensmittel',
+        'schneider', 'apotheke', 'ruestungsschmied', 'waffenschmied', 'bogner', 'bibliothek', 'badehaus', 'kraeuterhaus', 'brauerei', 'theater',
+        'magische_gegenstaende', 'lazarett', 'kaserne', 'schule', 'juwelier', 'instrumente', 'spielhalle', 'freudenhaus', 'ruestungshaendler',
+        'pfandleihe', 'barbier', 'schuster', 'tischler', 'zimmermann', 'toepferei', 'weinladen', 'botenhaus', 'kutscher', 'chauffeure', 'parfuemerie',
+        'lederer', 'clanhaus', 'arena', 'friedhof', 'mensa', 'universitaetstrakt', 'lehrtrakt', 'schulhaus', 'trankbrauer', 'schatzladen',
+        'tierhandel', 'haustierbedarf', 'taetowierer', 'massagehaus', 'seifensieder', 'tinteei', 'knoepferei', 'stofferei', 'filzerei',
+        'buerstenbinder', 'truhe', 'wilderei', 'schwarzmarkt', 'infrastruktur', 'marktstand'],
     RUIN: ['ruine'],
 };
+
+/**
+ * Older building flags and the shop type flags with the same purpose. A stamp with an older flag (own uploads, the
+ * first Standard stamps) serves the newer purpose, and the newer stamps serve older wishes.
+ */
+export const PURPOSE_ALIASES = Object.freeze({
+    kraeuter: ['kraeuterhaus'],
+    buecherei: ['bibliothek'],
+    musikgeschaeft: ['instrumente'],
+    einkauf_diverses: ['gemischwarenladen'],
+    ruestungen: ['ruestungsschmied', 'ruestungshaendler'],
+    spielhaus: ['spielhalle'],
+    krankenhaus: ['lazarett'],
+    hafen: ['schiffahrt', 'werft'],
+    schmiede: ['schmied', 'waffenschmied'],
+});
+
+/** Flags that count as the purpose: the flag, its newer flags and the older flags that lead to it. */
+export function purposeGroup(flag) {
+    const group = new Set([flag, ...(PURPOSE_ALIASES[flag] ?? [])]);
+    Object.entries(PURPOSE_ALIASES)
+        .filter(([, newer]) => newer.includes(flag))
+        .forEach(([older]) => group.add(older));
+    return group;
+}
 
 /** Stamp of a numbered series ("system-hd-house-12"); the older "system-hd-house-a" is no series stamp. */
 const isSeries = (asset, prefix) => {
@@ -85,9 +123,10 @@ export function createAssetCatalog(assets, style, mapType) {
         if (roles.get(role).length === 0) roles.set(role, roles.get(fallback));
     });
     const facesStreet = (asset) => Object.values(ROLE_PREFIXES).some((prefix) => isSeries(asset, prefix));
-    const purpose = (flag) => preferStyle(
-        assets.filter((asset) => asset.section === 'BUILDING' && asset.buildingFlag === flag && fitsType(asset, mapType)), style,
-    );
+    const purpose = (flag) => {
+        const group = purposeGroup(flag);
+        return preferStyle(assets.filter((asset) => asset.section === 'BUILDING' && group.has(asset.buildingFlag) && fitsType(asset, mapType)), style);
+    };
     const flagged = assets.filter((asset) => asset.section === 'BUILDING' && asset.buildingFlag && fitsType(asset, mapType));
     return {
         /** Every stamp the generation may use (the UI loads their pictures for the aspect ratio). */

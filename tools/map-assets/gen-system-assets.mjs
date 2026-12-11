@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { flagStamps } from './flagStamps.mjs';
 import { handDrawnStamps } from './handDrawnStamps.mjs';
 import { townHouseStamps } from './townHouseStamps.mjs';
+import { shopTypeStamps } from './shopTypeStamps.mjs';
+import { landscapeStamps } from './landscapeStamps.mjs';
+import { interiorStamps } from './interiorStamps.mjs';
 
 // The first generation of stamps (flat shapes). The new default look "Standard" comes from handDrawnStamps.mjs.
 const SIMPLE_STYLE = 'Simpel';
@@ -117,5 +120,8 @@ addStamps(flagStamps, SIMPLE_STYLE);
 addStamps(handDrawnStamps, DEFAULT_STYLE);
 // Appended last: the order of the older entries stays the same.
 addStamps(townHouseStamps, DEFAULT_STYLE);
+addStamps(shopTypeStamps, DEFAULT_STYLE);
+addStamps(landscapeStamps, DEFAULT_STYLE);
+addStamps(interiorStamps, DEFAULT_STYLE);
 writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`${manifest.length} assets`);

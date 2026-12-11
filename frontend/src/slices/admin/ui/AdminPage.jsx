@@ -9,6 +9,8 @@ import {
     ALL_CREATORS, SHARED_LISTS, creatorOptions, entryText, filterAdminEntries,
 } from '../usecase/sharedLists.js';
 import { ACTIVITY_COLUMNS, ALL_USERS, ONLY_TESTERS, filterStatistics, statisticsTotal } from '../usecase/userStatistics.js';
+import ShopCatalogPanel from './ShopCatalogPanel.jsx';
+import { useChange } from './useChange.js';
 import './Admin.css';
 
 const NO_ENTRIES = [];
@@ -19,22 +21,6 @@ const FEATURE_LABELS = {
     MONSTER_BOARD: 'Monster',
     PAGE_LAYOUT_DRAFT: 'Seite anordnen (Entwurf)',
 };
-
-/** Runs a change and shows its error; returns true on success. */
-function useChange() {
-    const [error, setError] = useState(null);
-    const run = async (change) => {
-        try {
-            await change();
-            setError(null);
-            return true;
-        } catch (err) {
-            setError(err.message);
-            return false;
-        }
-    };
-    return { error, run };
-}
 
 function FeatureFlagPanel() {
     const access = useAccess();
@@ -253,7 +239,10 @@ function UpdatePanel() {
     );
 }
 
-/** Admin tools: feature flags, roles and blocks of the users, statistics of the testers, shared lists, update check. */
+/**
+ * Admin tools: feature flags, roles and blocks of the users, statistics of the testers, shared lists, shop types with
+ * their job positions, update check.
+ */
 export default function AdminPage() {
     return (
         <div className="admin-page">
@@ -262,6 +251,7 @@ export default function AdminPage() {
             <UpdatePanel />
             <StatisticsPanel />
             <SharedListPanel />
+            <ShopCatalogPanel />
         </div>
     );
 }

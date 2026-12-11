@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft, Brush, Hand, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
-    Wand2, ZoomIn, ZoomOut,
+    Trees, Wand2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
 import { newId } from '../../framework/newId.js';
@@ -13,6 +13,7 @@ import { isEditable } from '../../usecase/levels.js';
 import { formatDateTime, formatMeters } from '../../usecase/mapLabels.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps } from '../../usecase/mapDocument.js';
 import { mapTypeInfo } from '../../usecase/mapWizard.js';
+import { elementCenter } from '../../usecase/elementList.js';
 import { normalizeRotation } from '../../usecase/stamps.js';
 import { useAssetLibrary } from '../../usecase/useAssetLibrary.js';
 import { SAVE_STATUS } from '../../usecase/useAutosave.js';
@@ -26,6 +27,7 @@ import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
 import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
 import PublishDialog from './dialogs/PublishDialog.jsx';
 import MapSettingsDialog from './dialogs/MapSettingsDialog.jsx';
+import ElementListPanel from './ElementListPanel.jsx';
 import LayerPanel from './LayerPanel.jsx';
 import LibraryPanel from './LibraryPanel.jsx';
 import PropertiesPanel from './PropertiesPanel.jsx';
@@ -38,9 +40,15 @@ const TOOLS = [
     { id: TOOL.PATH, label: 'Pfad (Mauer, Strasse, Fluss)', key: 'l', icon: PenLine },
     { id: TOOL.AREA, label: 'Fläche', key: 'f', icon: Pentagon },
     { id: TOOL.BRUSH, label: 'Pinsel', key: 'b', icon: Brush },
+    { id: TOOL.STAMP_BRUSH, label: 'Stempelpinsel (Wald, Steine, Büsche streuen)', key: 'k', icon: Trees },
     { id: TOOL.NOTE, label: 'Notiz', key: 'n', icon: StickyNote },
 ];
-const DRAWING_TOOLS = new Set([TOOL.STAMP, TOOL.PATH, TOOL.AREA, TOOL.BRUSH, TOOL.NOTE]);
+const DRAWING_TOOLS = new Set([TOOL.STAMP, TOOL.PATH, TOOL.AREA, TOOL.BRUSH, TOOL.NOTE, TOOL.STAMP_BRUSH]);
+const LEFT_TABS = [
+    { id: 'library', label: 'Bibliothek' },
+    { id: 'layers', label: 'Ebenen' },
+    { id: 'elements', label: 'Elemente' },
+];
 const BUTTON_ZOOM = 1.4;
 const MESSAGE_MILLIS = 6000;
 
@@ -91,6 +99,13 @@ export default function MapEditorPage() {
     }, [readOnly, tool, setTool]);
 
     const fit = useCallback(() => stageSize && setView(fitView(document.size, stageSize.width, stageSize.height)), [document, stageSize]);
+
+    /** Moves the view so that the element lies in the middle of the canvas (element list). */
+    const focusElement = useCallback((element) => {
+        if (!stageSize) return;
+        const centre = elementCenter(element);
+        setView((current) => ({ ...current, x: stageSize.width / 2 - centre.x * current.scale, y: stageSize.height / 2 - centre.y * current.scale }));
+    }, [stageSize]);
 
     const zoomBy = (factor) => setView((current) => {
         const scale = clampScale(current.scale * factor);
@@ -303,23 +318,24 @@ export default function MapEditorPage() {
             <div className="mm-editor__body">
                 <aside className="mm-editor__left">
                     <div className="mm-tabs mm-tabs--panel" role="tablist">
-                        <button type="button" role="tab" aria-selected={leftTab === 'library'} className={leftTab === 'library' ? 'is-active' : ''} onClick={() => setLeftTab('library')}>Bibliothek</button>
-                        <button type="button" role="tab" aria-selected={leftTab === 'layers'} className={leftTab === 'layers' ? 'is-active' : ''} onClick={() => setLeftTab('layers')}>Ebenen</button>
+                        {LEFT_TABS.map((tab) => (
+                            <button key={tab.id} type="button" role="tab" aria-selected={leftTab === tab.id} className={leftTab === tab.id ? 'is-active' : ''} onClick={() => setLeftTab(tab.id)}>{tab.label}</button>
+                        ))}
                     </div>
-                    {leftTab === 'library'
-                        ? (
-                            <LibraryPanel
-                                library={library}
-                                mapTypeLabel={mapTypeInfo(map.type).label}
-                                armedId={tool === TOOL.STAMP ? armedAsset?.id : tool === TOOL.BRUSH ? toolSettings.brush.assetId : null}
-                                readOnly={readOnly}
-                                onArm={arm}
-                                onUpload={() => setDialog({ type: 'asset', asset: null })}
-                                onImportBrush={() => setDialog({ type: 'brushes' })}
-                                onEdit={(asset) => setDialog({ type: 'asset', asset })}
-                            />
-                        )
-                        : <LayerPanel editor={editor} />}
+                    {leftTab === 'elements' && <ElementListPanel editor={editor} assetsById={library.byId} onFocus={focusElement} />}
+                    {leftTab === 'library' && (
+                        <LibraryPanel
+                            library={library}
+                            mapTypeLabel={mapTypeInfo(map.type).label}
+                            armedId={tool === TOOL.STAMP ? armedAsset?.id : tool === TOOL.BRUSH ? toolSettings.brush.assetId : null}
+                            readOnly={readOnly}
+                            onArm={arm}
+                            onUpload={() => setDialog({ type: 'asset', asset: null })}
+                            onImportBrush={() => setDialog({ type: 'brushes' })}
+                            onEdit={(asset) => setDialog({ type: 'asset', asset })}
+                        />
+                    )}
+                    {leftTab === 'layers' && <div className="mm-editor__scroll"><LayerPanel editor={editor} /></div>}
                     <Message onClose={() => library.setError(null)}>{library.error}</Message>
                 </aside>
 

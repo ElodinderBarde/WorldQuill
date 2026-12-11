@@ -34,3 +34,30 @@ export const setSharedListEntryHidden = (resource, id, hidden) => apiClient.put(
 
 /** Only ADMIN: [{ userId, username, role, counts: { NOTES: 3, ... } }]. */
 export const getUserStatistics = () => apiClient.get(`${ADMIN_PATH}/statistics`);
+
+// Shop types and job positions (admin page, section "Ladentypen und Positionen"). Only ADMIN.
+// Every call answers with the whole catalog: { shopTypes: [{ id, name, positionIds, shopCount, ruleCount }],
+// positions: [{ id, name }] }, both sorted by name.
+export const getShopCatalog = () => apiClient.get(`${ADMIN_PATH}/shop-catalog`);
+
+/** 409: the name exists already (case and accents do not count). */
+export const createShopType = (name) => apiClient.post(`${ADMIN_PATH}/shop-types`, { name });
+
+export const renameShopType = (id, name) => apiClient.put(`${ADMIN_PATH}/shop-types/${id}`, { name });
+
+/** 409: shops or settlement rules (of any user) still use the type. */
+export const deleteShopType = (id) => apiClient.delete(`${ADMIN_PATH}/shop-types/${id}`);
+
+export const linkJobPosition = (shopTypeId, positionId) =>
+    apiClient.put(`${ADMIN_PATH}/shop-types/${shopTypeId}/positions/${positionId}`);
+
+export const unlinkJobPosition = (shopTypeId, positionId) =>
+    apiClient.delete(`${ADMIN_PATH}/shop-types/${shopTypeId}/positions/${positionId}`);
+
+/** 409: the name exists already. */
+export const createJobPosition = (name) => apiClient.post(`${ADMIN_PATH}/job-positions`, { name });
+
+export const renameJobPosition = (id, name) => apiClient.put(`${ADMIN_PATH}/job-positions/${id}`, { name });
+
+/** Also removes the position from every shop type. */
+export const deleteJobPosition = (id) => apiClient.delete(`${ADMIN_PATH}/job-positions/${id}`);

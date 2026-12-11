@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.settlement.framework.config;
 
+import ch.Elodin.RealmQuill.slices.auth.usecase.AdminAccess;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapOwnerProvider;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapPlaceDirectory;
 import ch.Elodin.RealmQuill.slices.settlement.adapter.persistence.JdbcSettlementPlaceDirectory;
@@ -10,6 +11,8 @@ import ch.Elodin.RealmQuill.slices.settlement.usecase.SettlementRuleGateway;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.SettlementRuleInteractor;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.ShopNameDirectory;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.ShopNameGenerator;
+import ch.Elodin.RealmQuill.slices.settlement.usecase.ShopTypeAdminGateway;
+import ch.Elodin.RealmQuill.slices.settlement.usecase.ShopTypeAdminInteractor;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.ShopTypeCatalog;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -44,5 +47,10 @@ public class SettlementConfig {
                                                              ShopNameGenerator nameGenerator, Clock clock) {
         return new SettlementRuleInteractor(gateway, ownerProvider, worldDirectory, placeDirectory, catalog,
                 nameDirectory, nameGenerator, clock);
+    }
+
+    @Bean
+    public ShopTypeAdminInteractor shopTypeAdminInteractor(ShopTypeAdminGateway gateway, AdminAccess adminAccess) {
+        return new ShopTypeAdminInteractor(gateway, adminAccess);
     }
 }

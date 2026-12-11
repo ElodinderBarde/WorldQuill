@@ -550,3 +550,6 @@ function buildStamps() {
 }
 
 export const townHouseStamps = buildStamps();
+
+// Building blocks for other stamp modules (shopTypeStamps.mjs). Exporting them changes no output file.
+export { PX, ROOF_COLORS, blend, sheet, roofWing, shedRoof, chimneyAt, frontStairs, haystack, groundPatch, sizeRange, cells };
