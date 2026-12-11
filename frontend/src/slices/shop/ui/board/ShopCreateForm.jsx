@@ -1,9 +1,10 @@
 import { useShopCreate } from '../../usecase/useShopCreate.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import { groupPlaces } from '@/slices/maps/adapter/placeGroups.js';
 
 /** Compact form: fits a panel of two grid rows; the notes take the remaining height. */
-export default function ShopCreateForm({ cities, shopTypes }) {
-    const { form, setField, submit } = useShopCreate();
+export default function ShopCreateForm({ places, worldNames, shopTypes, onCreated }) {
+    const { form, setField, submit } = useShopCreate(onCreated);
 
     return (
         <div className="shop-create">
@@ -16,10 +17,14 @@ export default function ShopCreateForm({ cities, shopTypes }) {
                 </label>
 
                 <label className="shop-create__field">
-                    Stadt
-                    <select className="form-select" value={form.cityId} onChange={(event) => setField('cityId', event.target.value)}>
-                        <option value="">Stadt wählen</option>
-                        {sortedByLabel(cities, (city) => city.cityName).map((city) => <option key={city.id} value={city.id}>{city.cityName}</option>)}
+                    Ortschaft
+                    <select className="form-select" value={form.placeId} onChange={(event) => setField('placeId', event.target.value)}>
+                        <option value="">Ortschaft wählen</option>
+                        {groupPlaces(places, worldNames).map((group) => (
+                            <optgroup key={group.label} label={group.label}>
+                                {group.places.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
+                            </optgroup>
+                        ))}
                     </select>
                 </label>
 

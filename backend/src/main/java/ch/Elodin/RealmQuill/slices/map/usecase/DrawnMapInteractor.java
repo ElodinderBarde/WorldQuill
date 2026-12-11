@@ -13,7 +13,7 @@ import ch.Elodin.RealmQuill.slices.map.usecase.model.DrawnMapSummaryDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.MapPlaceDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PlaceMapDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationOptions;
-import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationReportDTO;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishOutcome;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishResultDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.RenderLayerRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.SavedVersionDTO;
@@ -152,8 +152,8 @@ public class DrawnMapInteractor {
     }
 
     /**
-     * Makes a draft live and creates from its building stamps what the user chose (markers, shops, NPCs), all in one
-     * transaction: when the publication fails, the map stays a draft.
+     * Makes a draft live and starts what the user chose for its building stamps (markers, shops, NPCs). The work
+     * itself runs as background job; when the job cannot start (one runs for this map), the map stays a draft.
      */
     @Transactional
     public PublishResultDTO publish(long id, long version, PublicationOptions options) {
@@ -166,8 +166,8 @@ public class DrawnMapInteractor {
         live.setUpdatedAt(now);
         live.setPublishedAt(now);
         final DrawnMap saved = gateway.save(live);
-        final PublicationReportDTO publication = publishListener.published(saved, options);
-        return new PublishResultDTO(toDto(saved), publication);
+        final PublishOutcome publication = publishListener.published(saved, options);
+        return new PublishResultDTO(toDto(saved), publication.report(), publication.jobId());
     }
 
     /** Deletes a map; deleting a live map also deletes its open draft. */

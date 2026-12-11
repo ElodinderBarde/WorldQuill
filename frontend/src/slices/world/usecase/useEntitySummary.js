@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getEntitySummary, updateEntitySummary } from '../framework/api/worldGateway.js';
 
-const SUMMARY_TYPES = ['NPC', 'SHOP', 'CLAN', 'QUEST', 'FACTION', 'CITY', 'VILLAGE', 'SITE'];
+const SUMMARY_TYPES = ['NPC', 'SHOP', 'CLAN', 'QUEST', 'FACTION', 'CITY', 'VILLAGE', 'SITE', 'BATTLEMAP'];
 
 /** Summary of the open entry; every change is saved at once. onChanged: the tree loads again (NPC moved ...). */
 export function useEntitySummary(campaignId, entity, onChanged) {

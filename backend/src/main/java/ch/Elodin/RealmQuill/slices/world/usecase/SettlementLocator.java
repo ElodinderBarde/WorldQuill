@@ -8,7 +8,10 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 import java.util.function.Function;
 
-/** Finds the location of a settlement (city, village or other place) of a campaign; a key "CITY:4" names it in a choice. */
+/**
+ * Finds the location of a settlement (city, village, other place or battlemap) of a campaign;
+ * a key "CITY:4" names it in a choice.
+ */
 @Component
 public class SettlementLocator {
 
@@ -29,7 +32,9 @@ public class SettlementLocator {
             case CITY -> location -> location.getCity() == null ? null : location.getCity().getId();
             case VILLAGE -> location -> location.getVillage() == null ? null : location.getVillage().getId();
             case SITE -> location -> location.getSite() == null ? null : location.getSite().getId();
-            default -> throw new IllegalArgumentException("Ein Eintrag gehoert in eine Stadt, ein Dorf oder einen anderen Ort.");
+            case BATTLEMAP -> location -> location.getBattlemap() == null ? null : location.getBattlemap().getId();
+            default -> throw new IllegalArgumentException(
+                    "Ein Eintrag gehoert in eine Stadt, ein Dorf, einen anderen Ort oder eine Battlemap.");
         };
         return locationGateway.findByCampaignId(campaignId).stream()
                 .filter(location -> Objects.equals(idOf.apply(location), settlementId))
@@ -59,7 +64,10 @@ public class SettlementLocator {
         if (location.getVillage() != null) {
             return keyOf(WorldNodeType.VILLAGE, location.getVillage().getId());
         }
-        return keyOf(WorldNodeType.SITE, location.getSite().getId());
+        if (location.getSite() != null) {
+            return keyOf(WorldNodeType.SITE, location.getSite().getId());
+        }
+        return keyOf(WorldNodeType.BATTLEMAP, location.getBattlemap().getId());
     }
 
     public static String keyOf(WorldNodeType type, Integer id) {

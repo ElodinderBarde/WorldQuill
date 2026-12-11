@@ -38,10 +38,30 @@ public interface WorldTreeGateway {
     record PlayerRow(long id, String name, Long partyId, Long noteId, Long backstoryNoteId) {
     }
 
-    /** A location is a city, a village or another place (site); the other parts are null. */
+    /**
+     * A location is a city, a village, another place (site) or a battlemap; the other parts are null.
+     * parentLocationId: place that a battlemap belongs to (null = none).
+     */
     record LocationRow(int locationId, Integer cityId, String cityName, Long cityNoteId,
                        Integer villageId, String villageName, Long villageNoteId,
-                       Integer siteId, String siteName, Long siteNoteId, String siteKind, Integer factionId) {
+                       Integer siteId, String siteName, Long siteNoteId, String siteKind, Integer factionId,
+                       Integer battlemapId, String battlemapName, Long battlemapNoteId, Integer parentLocationId) {
+
+        /** A city, village or site. */
+        public LocationRow(int locationId, Integer cityId, String cityName, Long cityNoteId,
+                           Integer villageId, String villageName, Long villageNoteId,
+                           Integer siteId, String siteName, Long siteNoteId, String siteKind, Integer factionId) {
+            this(locationId, cityId, cityName, cityNoteId, villageId, villageName, villageNoteId,
+                    siteId, siteName, siteNoteId, siteKind, factionId, null, null, null, null);
+        }
+
+        /** Name of the city, village, site or battlemap. */
+        public String name() {
+            if (cityId != null) return cityName;
+            if (villageId != null) return villageName;
+            if (siteId != null) return siteName;
+            return battlemapName;
+        }
     }
 
     record ShopRow(int id, String name, Long noteId, Integer locationId, String shopType) {

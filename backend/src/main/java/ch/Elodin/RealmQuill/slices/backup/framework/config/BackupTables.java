@@ -48,11 +48,12 @@ final class BackupTables {
                 BackupTable.owned("city", "city_ID", OWNER).refs(NOTE_ID, NOTE),
                 BackupTable.owned("village", "village_ID", OWNER).refs(NOTE_ID, NOTE),
                 BackupTable.owned("site", "id", OWNER).refs(NOTE_ID, NOTE),
+                BackupTable.owned("battlemap", "id", OWNER).refs(NOTE_ID, NOTE),
                 BackupTable.owned("faction", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "core_clan_id", "npc_clan", NOTE_ID, NOTE),
                 BackupTable.owned("location", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "city_id", "city", "village_id", "village", "site_id", "site",
-                                "faction_id", "faction"),
+                                "battlemap_id", "battlemap", "faction_id", "faction", "parent_location_id", "location"),
                 // rufkonflikt*: legacy columns with a unique key over all users; a copy would collide.
                 BackupTable.owned("npc_clan", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "faction_id", "faction", "location_id", "location", NOTE_ID, NOTE)

@@ -598,7 +598,7 @@ const STAMPS = [
         },
     },
     {
-        key: 'hd-harbour', name: 'Hafen mit Schiffen', section: 'STRUCTURE', mapTypes: ['CITY', 'VILLAGE'], size: [40, 120], cells: [24, 14], flag: null,
+        key: 'hd-harbour', name: 'Hafen mit Schiffen', section: 'STRUCTURE', mapTypes: ['CITY', 'VILLAGE'], size: [40, 120], cells: [24, 14], flag: 'hafen',
         draw: (pen) => {
             const pier = (x, y, w, h) => {
                 const horizontal = w > h;

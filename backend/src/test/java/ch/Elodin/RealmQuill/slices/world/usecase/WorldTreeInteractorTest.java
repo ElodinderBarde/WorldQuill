@@ -191,6 +191,40 @@ class WorldTreeInteractorTest {
     }
 
     @Test
+    void build_battlemapStandsUnderItsPlace_orAloneInItsFaction() {
+        final WorldRows base = rows();
+        final List<LocationRow> locations = new java.util.ArrayList<>(base.locations());
+        locations.add(battlemap(4, 70, "Taverne", FACTION_ID, CITY_LOCATION));
+        locations.add(battlemap(5, 71, "Wegkreuzung", FACTION_ID, null));
+        locations.add(battlemap(6, 72, "Lichtung", null, null));
+        final WorldRows rows = new WorldRows(base.factions(), locations, base.shops(), base.clans(), base.quests(),
+                List.of(new NpcRow(8, "Eda", null, null, null, null, null, false, 4)), base.parties(), base.players());
+
+        final WorldNodeDTO settlements = interactor.build(campaign(), rows).children().get(0);
+
+        final WorldNodeDTO faction = settlements.children().get(0);
+        assertEquals(List.of(WorldTreeInteractor.CITIES, WorldTreeInteractor.SITES, WorldTreeInteractor.BATTLEMAPS),
+                names(faction.children()));
+        final WorldNodeDTO alone = faction.children().get(2);
+        assertEquals(WorldNodeType.BATTLEMAP, alone.childType());
+        assertEquals(List.of("Wegkreuzung"), names(alone.children()));
+
+        final WorldNodeDTO city = faction.children().get(0).children().get(0);
+        assertEquals(List.of(WorldTreeInteractor.SHOPS, WorldTreeInteractor.QUESTS, WorldTreeInteractor.BATTLEMAPS),
+                names(city.children()));
+        final WorldNodeDTO tavern = city.children().get(2).children().get(0);
+        assertEquals(WorldNodeType.BATTLEMAP, tavern.type());
+        assertEquals(70, tavern.id());
+        assertEquals(List.of(WorldTreeInteractor.RESIDENTS), names(tavern.children()));
+        assertEquals(List.of("Eda"), names(tavern.children().get(0).children()));
+
+        final WorldNodeDTO withoutFaction = settlements.children().get(2);
+        assertEquals(List.of(WorldTreeInteractor.VILLAGES, WorldTreeInteractor.BATTLEMAPS), names(withoutFaction.children()));
+        assertEquals(WorldTreeInteractor.WITHOUT_PLACE, withoutFaction.children().get(1).subtype());
+        assertEquals(List.of("Lichtung"), names(withoutFaction.children().get(1).children()));
+    }
+
+    @Test
     void build_withoutEntries_hasNoGroups() {
         final WorldNodeDTO tree = interactor.build(campaign(),
                 new WorldRows(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
@@ -224,6 +258,11 @@ class WorldTreeInteractorTest {
                         new NpcRow(5, "Dora", null, null, null, null, null, false, VILLAGE_LOCATION)),
                 List.of(new PartyRow(9L, "Die Wanderer", 500L)),
                 List.of(new PlayerRow(1L, "Aria", 9L, 600L, 601L), new PlayerRow(2L, "Borin", null, null, null)));
+    }
+
+    private static LocationRow battlemap(int locationId, int battlemapId, String name, Integer factionId, Integer parentId) {
+        return new LocationRow(locationId, null, null, null, null, null, null, null, null, null, null, factionId,
+                battlemapId, name, null, parentId);
     }
 
     private static Campaign campaign() {

@@ -7,6 +7,7 @@ export const NODE_TYPE = {
     CITY: 'CITY',
     VILLAGE: 'VILLAGE',
     SITE: 'SITE',
+    BATTLEMAP: 'BATTLEMAP',
     SHOP: 'SHOP',
     CLAN: 'CLAN',
     QUEST: 'QUEST',
@@ -27,6 +28,7 @@ const TYPE_LABELS = {
     [NODE_TYPE.CITY]: 'Stadt',
     [NODE_TYPE.VILLAGE]: 'Dorf',
     [NODE_TYPE.SITE]: 'Anderer Ort',
+    [NODE_TYPE.BATTLEMAP]: 'Battlemap',
     [NODE_TYPE.SHOP]: 'Shop',
     [NODE_TYPE.CLAN]: 'Clan',
     [NODE_TYPE.QUEST]: 'Quest',
@@ -54,8 +56,11 @@ export const isEditableEntry = (node) => node?.type === NODE_TYPE.FACTION || SET
 /** Marker of a group that means "without settlement" or "without faction" (WorldTreeInteractor.WITHOUT_PLACE). */
 export const WITHOUT_PLACE = 'WITHOUT_PLACE';
 
-/** City, village and other place: they belong to a faction. */
-export const SETTLEMENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE];
+/** City, village, other place and battlemap: they belong to a faction and have shops, residents and quests. */
+export const SETTLEMENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE, NODE_TYPE.BATTLEMAP];
+
+/** Places that a battlemap can belong to (WorldMoveRule in the backend). */
+export const BATTLEMAP_PARENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE];
 const SETTLEMENT_TYPES_FOR_EDIT = SETTLEMENT_TYPES;
 
 const OWN_NOTES_TITLE = 'Eigene Notizen';
@@ -224,6 +229,7 @@ const ENTRY_TARGETS = {
     [NODE_TYPE.CITY]: FACTION_OR_NONE,
     [NODE_TYPE.VILLAGE]: FACTION_OR_NONE,
     [NODE_TYPE.SITE]: FACTION_OR_NONE,
+    [NODE_TYPE.BATTLEMAP]: [...BATTLEMAP_PARENT_TYPES, ...FACTION_OR_NONE],
 };
 
 /** Entries that can be dragged to another place (same rules as WorldMoveRule in the backend). */

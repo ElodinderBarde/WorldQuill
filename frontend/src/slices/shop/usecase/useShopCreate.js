@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { createShop } from '../framework/api/shopGateway.js';
 
-const EMPTY_SHOP_FORM = { name: '', cityId: '', shopTypeId: '', notes: '' };
+const EMPTY_SHOP_FORM = { name: '', placeId: '', shopTypeId: '', notes: '' };
 
-export function useShopCreate() {
+/** onCreated: called after a shop was saved (the list reloads). */
+export function useShopCreate(onCreated) {
     const [form, setForm] = useState(EMPTY_SHOP_FORM);
 
     const setField = (name, value) => setForm((current) => ({ ...current, [name]: value }));
 
     const submit = async () => {
-        if (!form.name || !form.cityId || !form.shopTypeId) {
-            alert('Bitte Name, Stadt und Typ auswählen!');
+        if (!form.name || !form.placeId || !form.shopTypeId) {
+            alert('Bitte Name, Ortschaft und Typ auswählen!');
             return;
         }
 
@@ -19,10 +20,11 @@ export function useShopCreate() {
                 name: form.name,
                 notes: form.notes,
                 shopTypeId: parseInt(form.shopTypeId, 10),
-                locationId: parseInt(form.cityId, 10),
+                locationId: parseInt(form.placeId, 10),
             });
             alert('Shop erstellt!');
             setForm(EMPTY_SHOP_FORM);
+            onCreated?.();
         } catch (err) {
             alert('Fehler beim Erstellen');
             console.error(err);

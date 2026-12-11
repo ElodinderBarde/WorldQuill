@@ -25,3 +25,14 @@ export function createRandom(seed) {
 }
 
 export const randomSeed = () => Math.floor(Math.random() * UINT32);
+
+/**
+ * The items in a random order; an item with a larger weight tends to come first (keys of Efraimidis and Spirakis:
+ * one random number per item, so the order is fair and needs no rejection loop).
+ */
+export function weightedOrder(items, weightOf, random) {
+    return items
+        .map((item) => ({ item, key: random.next() ** (1 / weightOf(item)) }))
+        .sort((a, b) => b.key - a.key)
+        .map((entry) => entry.item);
+}

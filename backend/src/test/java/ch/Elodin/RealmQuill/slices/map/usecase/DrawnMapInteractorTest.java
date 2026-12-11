@@ -12,6 +12,7 @@ import ch.Elodin.RealmQuill.slices.map.usecase.model.DrawnMapDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.DrawnMapSummaryDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.SavedVersionDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationReportDTO;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishOutcome;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.RenderLayerDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.RenderLayerRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.UpdateMapRequest;
@@ -48,7 +49,7 @@ class DrawnMapInteractorTest {
     void setUp() {
         interactor = new DrawnMapInteractor(gateway, () -> currentUser, new SampleMapPlaceDirectory(), (map, options) -> {
             published.add(map);
-            return PublicationReportDTO.EMPTY;
+            return PublishOutcome.done(PublicationReportDTO.EMPTY);
         },
                 new MapPreviewStore(storage), new MapRenders(new InMemoryMapRenderGateway(), new MapRenderStore(storage)), Clock.fixed(Instant.parse("2026-12-10T10:00:00Z"), ZoneOffset.UTC),
                 MAX_CHARS);

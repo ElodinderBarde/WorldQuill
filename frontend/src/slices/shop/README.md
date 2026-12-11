@@ -7,39 +7,45 @@ Die alte Bedienungsanleitung [Bedienungsanleitung ShopSeite.md](../../../../Doku
 
 ### Zweck
 
-Der Spielleiter sieht alle Shops seiner Welt in einer Liste. Er filtert die Liste nach Stadt und Shoptyp, legt neue Shops an und bearbeitet die Notiz eines Shops. Ein Doppelklick öffnet die Detailseite des Shops.
+Der Spielleiter sieht alle Shops seiner Welt in einer Liste. Er filtert die Liste nach Welt, Fraktion, Art und Ortschaft sowie nach Shoptyp, legt neue Shops an und bearbeitet die Notiz eines Shops. Ein Doppelklick öffnet die Detailseite des Shops.
 
 ### User Stories
 
 | ID | User Story | Status |
 |---|---|---|
-| SHOP-1 | Als Spielleiter möchte ich alle meine Shops mit Typ und Stadt sehen, damit ich schnell einen passenden Laden finde. | umgesetzt |
-| SHOP-2 | Als Spielleiter möchte ich die Shops nach Stadt und Shoptyp filtern, damit die Liste übersichtlich bleibt. | umgesetzt |
-| SHOP-3 | Als Spielleiter möchte ich einen neuen Shop mit Name, Stadt, Typ und Notiz anlegen, damit ich spontan neue Läden in die Welt setzen kann. | teilweise |
+| SHOP-1 | Als Spielleiter möchte ich alle meine Shops mit Typ und Ortschaft sehen, damit ich schnell einen passenden Laden finde. | umgesetzt |
+| SHOP-2 | Als Spielleiter möchte ich die Shops nach Welt, Fraktion, Art, Ortschaft und Shoptyp filtern, damit die Liste übersichtlich bleibt. | umgesetzt |
+| SHOP-3 | Als Spielleiter möchte ich einen neuen Shop mit Name, Ortschaft, Typ und Notiz anlegen, damit ich spontan neue Läden in die Welt setzen kann. | teilweise |
 | SHOP-4 | Als Spielleiter möchte ich die Notiz eines ausgewählten Shops direkt in der Übersicht bearbeiten, damit ich keine Seite wechseln muss. | umgesetzt |
 | SHOP-5 | Als Spielleiter möchte ich mit einem Doppelklick die Detailseite eines Shops öffnen, damit ich Bestand und Personal sehe. | umgesetzt |
-| SHOP-6 | Als Spielleiter möchte ich einen Shop in einem Dorf anlegen, damit auch kleine Ortschaften Läden haben. | offen |
+| SHOP-6 | Als Spielleiter möchte ich einen Shop in einem Dorf anlegen, damit auch kleine Ortschaften Läden haben. | umgesetzt |
 | SHOP-7 | Als Spielleiter möchte ich einen Shop löschen, damit ich alte Läden entfernen kann. | offen |
 
 Hinweise zu den Stories:
 - SHOP-3 "teilweise": Der neue Shop erscheint erst nach einem Neuladen der Seite in der Liste (`useShops().reload` wird nach dem Anlegen nicht aufgerufen).
-- SHOP-6: Filter und Formular bieten nur Städte an (`GET /api/locations/cities`). Dörfer fehlen. Im World-Bereich ist das Anlegen eines Shops an einer anderen Ortschaft möglich (siehe `docs/API.md`, World-Ansicht).
+- SHOP-6: Filter und Formular bieten alle Ortschaften an (Städte, Dörfer, andere Orte und neue Arten), Quelle `GET /api/maps/places`.
 - SHOP-7: Das Backend hat `DELETE /api/shops/{id}`. Die Seite verwendet diesen Endpunkt nicht.
 
 ### Bedienung
 
 Filter (oben links):
-- "Stadt" wählt eine Stadt. "Alle Städte" zeigt alle Shops.
+- Vier Auswahlfelder grenzen den Ort ein, in dieser Reihenfolge: "Welt", "Fraktion", "Art", "Ortschaft". Die leere Wahl ("Alle Welten", "Alle Fraktionen", "Alle Arten", "Alle Ortschaften") schränkt nicht ein.
+- Jedes Feld zeigt nur Werte, die nach den Feldern davor noch vorkommen. Beispiel: Nach der Wahl einer Welt zeigt "Fraktion" nur Fraktionen mit Ortschaften in dieser Welt.
+- Ändert sich ein Feld, setzt die Seite jedes spätere Feld zurück, dessen Wert nicht mehr passt. Passende Werte bleiben.
+- "Ohne Welt" und "Ohne Fraktion" wählen Ortschaften ohne Welt oder ohne Fraktion. Sie stehen am Ende der Liste.
+- "Art": Stadt, Dorf, Anderer Ort, Battlemap. Eine unbekannte Art erscheint mit ihrem Rohwert aus dem Backend.
+- Ein Shop ohne Ortschaft erscheint nur, wenn kein Ortsfeld gewählt ist.
 - "Shoptyp" wählt einen Typ. "Alle Typen" zeigt alle Shops.
-- Der Filter arbeitet im Browser auf der geladenen Liste.
+- Der Filter arbeitet im Browser auf der geladenen Liste. Die reine Logik liegt in `usecase/placeFilter.js` und `adapter/placeFilterOptions.js`.
 
 Shopliste (rechts):
-- Jede Zeile zeigt Name, Typ in Klammern und Stadt.
+- Jede Zeile zeigt Name, Typ in Klammern und Ortschaft (jede Art). Der Name kommt aus der Ortsliste, sonst aus `cityName`. `ShopDTO.locationName` ist ungeeignet: Das Backend liefert dort die URL der Ortskarte, wenn eine Karte hinterlegt ist.
 - Klick wählt einen Shop. Die Notiz des Shops erscheint unten links.
 - Doppelklick öffnet die Detailseite `/shops/{id}`.
 
 Formular "Shop erstellen" (Mitte links):
-- Pflichtfelder: Shopname, Stadt, Typ. Fehlt ein Feld, erscheint eine Meldung.
+- Pflichtfelder: Shopname, Ortschaft, Typ. Fehlt ein Feld, erscheint eine Meldung.
+- "Ortschaft" zeigt alle Ortschaften, gruppiert nach Fraktion und Art (bei mehreren Welten auch nach Welt), wie im Karten-Assistenten (`maps/adapter/placeGroups.js`).
 - Das Feld "Notizen" ist optional. Das Backend speichert den Text als Notiz des Shops.
 - "Erstellen" speichert den Shop und leert das Formular.
 
@@ -113,10 +119,12 @@ Interieur: Das Panel "Interieur" der Detailseite zeigt die Stockwerke des Shops 
 |---|---|---|
 | `comproot/routes.jsx` | Comproot | Routen `/shops` und `/shops/:shopId` |
 | `framework/api/shopGateway.js` | Framework | HTTP-Aufrufe für Shops, Shoptypen, Shop-Items, Personal |
-| `adapter/shopConverter.js` | Adapter | ShopDTO zu ViewModel, Optionen für Stadt und Typ, Menge |
+| `adapter/shopConverter.js` | Adapter | ShopDTO zu ViewModel, Ortsname eines Shops, Optionen für Typ, Menge |
+| `adapter/placeFilterOptions.js` | Adapter | Optionen der Felder Welt, Fraktion, Art, Ortschaft; Bezeichnung der Art (rein) |
 | `usecase/useShops.js` | UseCase | Lädt alle Shops |
-| `usecase/useShopLookups.js` | UseCase | Lädt Städte und Shoptypen |
-| `usecase/shopFilter.js` | UseCase | Reiner Filter nach Stadt und Typ |
+| `usecase/useShopLookups.js` | UseCase | Lädt Welten, Ortschaften und Shoptypen |
+| `usecase/placeFilter.js` | UseCase | Eingrenzung Welt, Fraktion, Art, Ortschaft; Zurücksetzen nicht passender Werte (rein) |
+| `usecase/shopFilter.js` | UseCase | Reiner Filter nach erlaubten Ortschaften und Typ |
 | `usecase/useShopCreate.js` | UseCase | Formularzustand und Anlegen |
 | `usecase/useShopNotes.js` | UseCase | Notiz für Übersicht und Detailseite |
 | `usecase/shopNpcAssignment.js` | UseCase | Arbeitsplatz-Body je Liste, Rolle für die NPC-Anlage (rein) |
@@ -137,7 +145,7 @@ Interieur: Das Panel "Interieur" der Detailseite zeigt die Stockwerke des Shops 
 | `ui/detail/ShopNpcList.jsx` | UI | Liste Mitarbeitende oder Kund:innen |
 | `ui/ShopInventorySelect.jsx` | UI | Bestand als Auswahlliste für die Startseite (nicht Teil dieser Seiten) |
 
-Fremde Slices: `item` (Katalog, Filter), `world` (`getLocationCities`), `npc` (`useNpcNavigation`).
+Fremde Slices: `item` (Katalog, Filter), `maps` (`getMapWorlds`, `getMapPlaces`, `groupPlaces`), `npc` (`useNpcNavigation`).
 
 ## Backend und API
 
@@ -152,7 +160,8 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Intera
 | GET | `/api/shops/{id}/employees` | Mitarbeitende |
 | GET | `/api/shops/{id}/customers` | Kund:innen |
 | GET | `/api/shop-types` | Shoptypen (Nachschlagetabelle) |
-| GET | `/api/locations/cities` | Städte für Filter und Formular (Slice `world`) |
+| GET | `/api/maps/worlds` | Welten für den Filter (Slice `maps`) |
+| GET | `/api/maps/places` | Ortschaften aller Arten für Filter, Formular und Shopliste (Slice `maps`) |
 | GET | `/api/shop-items/by-shop/{shopId}` | Bestand eines Shops |
 | POST | `/api/shop-items` | Liste `{ shopId, itemId, quantity }` hinzufügen |
 | PUT | `/api/shop-items/{id}/quantity` | Menge setzen |
@@ -178,12 +187,11 @@ Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 - `backend/src/test/java/ch/Elodin/RealmQuill/slices/shop/usecase/ShopItemInteractorTest.java`: ein Shop-Item je Request; unbekannter Shop wirft NotFound und speichert nichts.
 - `backend/database/migration-test/run-tenant-test.sh`: Mandantentrennung für `/api/shops`, Shop-Notiz, `/api/shop-items/by-shop`, `/api/shop-relations`.
 - `backend/database/migration-test/run-migration-test.sh`: ruft alle GET-Endpunkte ohne Pfadvariable auf.
-- Frontend: keine Tests (auch nicht für `presetItemPicker.js`, obwohl die Funktion für Tests vorbereitet ist).
+- Frontend (`npm test`): `usecase/placeFilter.test.js` (Eingrenzung, Zurücksetzen, Shopfilter, Shops ohne Ortschaft), `adapter/placeFilterOptions.test.js` (Optionen, Reihenfolge, Bezeichnung der Art, Ortsname des Shops). Keine Tests für `presetItemPicker.js`, obwohl die Funktion für Tests vorbereitet ist.
 
 ## Offene Punkte
 
 - Nach "Erstellen" lädt die Shopliste nicht neu.
-- Filter und Formular kennen nur Städte, keine Dörfer.
 - Gleiches Item zweimal hinzufügen erzeugt zwei Zeilen in `shop_items`. `ShopItemInteractor.addItemToShop` fasst Mengen nicht zusammen.
 - Mengenänderung ist optimistisch. Ein Fehler beim Speichern erscheint nur in der Konsole; die Anzeige bleibt geändert.
 - Die Presets liegen fest im Frontend (`itemPresets.js`) und sind nicht mit `shop_type` verknüpft. Sie hängen von den Texten der Item-Typen und Seltenheiten im Katalog ab.

@@ -38,12 +38,22 @@ Eine live Karte mit Ortschaft erscheint auf der Ortskarte (Home, «Grosse Karte�
 - Die Marker der Ortskarte hängen an der Ortschaft, nicht am Bild: Marker, die auf einer hochgeladenen Karte gesetzt
   wurden, liegen auf der Map-Maker-Karte an derselben relativen Stelle und müssen verschoben werden.
 - Die Auswahl der Ortschaft bei einer neuen Karte ist gruppiert: nach Welt (nur bei mehreren Welten), Fraktion
-  («Ohne Fraktion» zuletzt) und Art (Städte, Dörfer, Orte).
+  («Ohne Fraktion» zuletzt) und Art (Städte, Dörfer, Orte, Battlemaps). Eine Battlemap zeigt ihre Ortschaft in
+  Klammern. Beim Kartentyp «Battlemap» stehen die Battlemaps zuoberst. Die Battlemap legt man vorher in der
+  Welt-Ansicht an (Rechtsklick auf die Ortschaft, «Neue Battlemap»).
 
 ## Veröffentlichen: Markierungen, Shops und NPCs
 
 Der Dialog «Veröffentlichen» fragt bei einer Karte mit Ortschaft, was die Gebäudestempel (Stempel mit Gebäude-Flag
-auf Ebene 0) auf der Ortskarte erzeugen. Alles läuft in der Transaktion des Veröffentlichens (`MapPublication`).
+auf Ebene 0) auf der Ortskarte erzeugen. Die Karte wird sofort live. Markierungen, Shops und NPCs erzeugt danach ein
+Hintergrundauftrag (`MapPublicationJob`, Art `MAP_PUBLICATION`, siehe `docs/API.md`, Abschnitt «Hintergrundaufträge»):
+- Der Auftrag arbeitet je 20 Gebäude in einer eigenen Transaktion ab (`MapPublication.PublicationRun`). Kurze
+  Transaktionen halten keine langen Sperren auf `drawn_map`; das Personal dieser 20 Gebäude erzeugt der NPC-Generator
+  in einem Durchgang.
+- Der Editor zeigt über der Karte den Stand («Wartet, Platz 2», «20 von 45 Gebäude erledigt») und danach den Bericht.
+  Nach einem Fehler: «Erneut versuchen». Ein Neuladen der Seite findet den laufenden Auftrag wieder.
+- Stoppt das Backend (Deploy), geht der Auftrag zurück in die Warteschlange; das nächste Backend macht weiter. Die
+  Verknüpfungen pro Stempel (siehe unten) verhindern doppelte Markierungen, Shops und NPCs.
 - Markierungen: eine Markierung pro Gebäude, an der Mitte des Stempels, mit dem Flag des Stempels. Name: Name des Shops,
   sonst Name des Stempels. Standard: an.
 - Shops: für Flags mit Shop-Typ (`taverne` = «Taverne», `kraeuter` = «Kräuterladen»). Der Name kommt aus dem
@@ -57,6 +67,10 @@ auf Ebene 0) auf der Ortskarte erzeugen. Alles läuft in der Transaktion des Ver
   nach dem Veröffentlichen nennt ihn.
 - Löscht der Benutzer eine Markierung oder einen Shop in RealmQuill, erzeugt das nächste Veröffentlichen sie neu,
   wenn die Checkbox an ist.
+- Personal: Jeder NPC bekommt die Rolle seiner Stelle (`shop_employee`); nur NPCs mit Rolle erscheinen als Mitarbeiter
+  des Shops. Fehlt eine Rolle mit dem Namen der Stelle (`job_position`), legt das Veröffentlichen sie an.
+- Symbole: Jedes Gebäude-Flag hat ein Bild in `world/adapter/mapMarkerView.js`. Shop-Typen ohne eigenes Bild nutzen ein
+  ähnliches Bild (`like`) oder das Ladenschild `public/Flags/Map/laden.svg`. Ein eigenes Bild ersetzt später die Zeile.
 
 ## Bewusst offen
 
@@ -134,6 +148,11 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
 - Layout: der Editor füllt den Bildschirm; Bibliothek, Ebenen, Elemente und Eigenschaften scrollen im eigenen Panel.
 - Reiter «Elemente»: Liste der Elemente der aktiven Ebene mit Suche und Filter nach Art; Klick wählt und zeigt das
   Element, Strg/Shift wählt mehrere.
+- Reihenfolge in «Elemente»: der Griff einer Zeile zieht das Element (oder alle gewählten sichtbaren Zeilen) vor oder
+  hinter eine andere Zeile; Alt + Pfeil auf/ab verschiebt um eine sichtbare Stelle. Oben in der Liste = zuoberst
+  gezeichnet. Die Liste zeigt nur eine Ebene, darum wechselt ein Element dabei nie die Ebene. Mit Filter landen die
+  Elemente direkt neben der sichtbaren Zielzeile; ausgeblendete Elemente behalten ihren Platz. Ein Schritt für
+  Strg+Z («Reihenfolge ändern»); live und bei gesperrter Ebene gibt es keinen Griff.
 - Strecken: Stempel der Bereiche TERRAIN und STRUCTURE sowie Schlüssel mit hedge, wall oder cliff haben Seitengriffe.
   Das Dokument speichert `stretched: true` am Stempel (fehlt = proportional). Eigenschaften: Breite, Länge,
   «Seitenverhältnis zurücksetzen».
@@ -145,6 +164,16 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
 - Siedlungsgenerator: Zweckgebäude kommen aus `hd-shop-*`. `PURPOSE_ALIASES` in `assetRoles.js` verbindet alte Flags
   (`kraeuter`, `buecherei` …) mit den Ladentyp-Schlüsseln. Werft und Schiffahrt setzt der Generator nicht (er kennt das
   Ufer nicht).
+- Stadtkern (`purposePlan.js`): die ersten 3 Flags von `PURPOSE_ORDER` sind immer gewünscht, die übrigen wählt der
+  Startwert gewichtet nach Wichtigkeit. Rathaus und Kirche (Stadt) bzw. Kirche und Taverne (Dorf) bauen zuerst und
+  stehen damit am Hauptplatz; die Reihenfolge der übrigen Zweckgebäude ist gewichtet zufällig. Zweckgebäude variieren
+  in der Grösse und werden auch gespiegelt. Der Hauptplatz liegt leicht neben der Mitte und ist rund, oval oder ein
+  abgerundetes Quadrat; Brunnen und Bänke stehen jedes Mal anders. Hauptstrassen beginnen an verschiedenen Punkten im
+  Platz, sind gedreht und leicht gebogen. Gleicher Startwert und gleiche Angaben geben weiter dieselbe Ortschaft.
+- Flusslauf (Dialog, nur mit Gelände «Fluss»): «Durch den Ort» führt den Fluss knapp am Hauptplatz vorbei durch den
+  Kern, «Am Ortsrand» wie bisher, «Zufällig» je zur Hälfte. Der Fluss lässt den Hauptplatz mit einem Kai frei und
+  mäandert neben dem Platz nicht. Hauptstrassen und Strassen queren den Fluss auf Brücken (Strassen etwa im rechten
+  Winkel), Gassen enden am Ufer. Die Stadtmauer hat dort ein Wassertor; sie besteht dann aus offenen Stücken.
 - Admin-Seite: Ladentypen, Positionen und ihre Zuordnung (siehe `frontend/src/slices/admin/README.md`, ADM-8, ADM-9).
 - Bibliothek: Auswahl «Ladentyp» sortiert passende Interieur-Stempel nach vorne (`usecase/interiorSets.js`), der Rest
   bleibt sichtbar.

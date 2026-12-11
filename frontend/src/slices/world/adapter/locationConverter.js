@@ -8,7 +8,15 @@ export function splitLocations(locations) {
     };
 }
 
+/** Prefix of a battlemap in place lists, so that it is not taken for a city or village. */
+export const BATTLEMAP_PREFIX = 'Battlemap · ';
+
+/** Name of the place; a battlemap carries the prefix and the place it belongs to. */
 export function toLocationDisplayName(location) {
+    if (location.battlemapName) {
+        const parent = location.parentName ? ` (${location.parentName})` : '';
+        return `${BATTLEMAP_PREFIX}${location.battlemapName}${parent}`;
+    }
     return location.cityName ?? location.villageName ?? location.siteName;
 }
 
@@ -18,8 +26,8 @@ export function toLocationMapPath(location) {
     return `/${location.locationMap.replaceAll('\\', '/')}`;
 }
 
-// Id field of /api/locations per settlement type of the World tree (CITY, VILLAGE, SITE).
-const ID_FIELD_BY_TYPE = { CITY: 'cityId', VILLAGE: 'villageId', SITE: 'siteId' };
+// Id field of /api/locations per settlement type of the World tree (CITY, VILLAGE, SITE, BATTLEMAP).
+const ID_FIELD_BY_TYPE = { CITY: 'cityId', VILLAGE: 'villageId', SITE: 'siteId', BATTLEMAP: 'battlemapId' };
 
 /** Location of a settlement node of the World tree ({ type, id }), else null. */
 export function locationOfSettlement(locations, node) {

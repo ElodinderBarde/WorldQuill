@@ -8,6 +8,7 @@ import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.clan.entity.Clan;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
+import ch.Elodin.RealmQuill.slices.world.entity.Battlemap;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
 import ch.Elodin.RealmQuill.slices.world.entity.Faction;
@@ -42,6 +43,9 @@ class WorldEntryInteractorTest {
     private static final int FACTION_ID = 9;
     private static final int FOREIGN_FACTION_ID = 10;
     private static final int OTHER_CAMPAIGN_ID = 2;
+    private static final int CITY_LOCATION_ID = 40;
+    private static final int BATTLEMAP_ID = 6;
+    private static final int BATTLEMAP_LOCATION_ID = 41;
 
     private final CampaignGateway campaignGateway = mock(CampaignGateway.class);
     private final LocationGateway locationGateway = mock(LocationGateway.class);
@@ -54,11 +58,14 @@ class WorldEntryInteractorTest {
     private final EntityGateway<City, Integer> cityGateway = mock(EntityGateway.class);
     @SuppressWarnings("unchecked")
     private final EntityGateway<Faction, Integer> factionGateway = mock(EntityGateway.class);
+    @SuppressWarnings("unchecked")
+    private final EntityGateway<Battlemap, Integer> battlemapGateway = mock(EntityGateway.class);
     private final Faction faction = new Faction();
     private final MapMarkerGateway markerGateway = mock(MapMarkerGateway.class);
     private final EntityNoteUpdater noteUpdater = mock(EntityNoteUpdater.class);
     private final WorldEntryInteractor interactor = new WorldEntryInteractor(campaignGateway, locationGateway, catalog,
-            new SettlementLocator(locationGateway), new NpcWorkplace(catalog), markerGateway, noteUpdater);
+            new SettlementLocator(locationGateway), new NpcWorkplace(catalog), markerGateway, noteUpdater,
+            new BattlemapPlacement(locationGateway));
     private final Location cityLocation = new Location();
 
     @BeforeEach
@@ -69,6 +76,7 @@ class WorldEntryInteractorTest {
         final City city = new City();
         city.setId(CITY_ID);
         city.setCityName("Hafenstadt");
+        cityLocation.setId(CITY_LOCATION_ID);
         cityLocation.setCity(city);
         when(locationGateway.findByCampaignId(CAMPAIGN_ID)).thenReturn(List.of(cityLocation));
         when(catalog.<Shop, Integer>gatewayFor(Shop.class)).thenReturn(shopGateway);
@@ -86,6 +94,108 @@ class WorldEntryInteractorTest {
         foreign.setId(FOREIGN_FACTION_ID);
         foreign.setCampaign(otherCampaign);
         when(factionGateway.getById(FOREIGN_FACTION_ID)).thenReturn(foreign);
+        when(catalog.<Battlemap, Integer>gatewayFor(Battlemap.class)).thenReturn(battlemapGateway);
+        when(battlemapGateway.save(any())).thenAnswer(call -> call.getArgument(0));
+    }
+
+    /** Battlemap "Taverne" as part of the city; the campaign has both locations. */
+    private Location battlemapInCity() {
+        final Battlemap battlemap = new Battlemap();
+        battlemap.setId(BATTLEMAP_ID);
+        battlemap.setName("Taverne");
+        final Location location = new Location();
+        location.setId(BATTLEMAP_LOCATION_ID);
+        location.setBattlemap(battlemap);
+        location.setParentLocation(cityLocation);
+        when(locationGateway.findByCampaignId(CAMPAIGN_ID)).thenReturn(List.of(cityLocation, location));
+        return location;
+    }
+
+    @Test
+    void battlemapInSettlementBelongsToItAndTakesItsFaction() {
+        cityLocation.setFaction(faction);
+
+        final WorldNodeDTO node = interactor.create(CAMPAIGN_ID,
+                new WorldEntryRequest(WorldNodeType.BATTLEMAP, " Taverne ", WorldNodeType.CITY, CITY_ID));
+
+        final ArgumentCaptor<Location> saved = ArgumentCaptor.forClass(Location.class);
+        verify(locationGateway).save(saved.capture());
+        assertEquals("Taverne", saved.getValue().getBattlemap().getName());
+        assertSame(cityLocation, saved.getValue().getParentLocation());
+        assertSame(faction, saved.getValue().getFaction());
+        assertEquals(CAMPAIGN_ID, saved.getValue().getCampaign().getId());
+        assertEquals(WorldNodeType.BATTLEMAP, node.type());
+    }
+
+    @Test
+    void battlemapInFactionHasNoParent() {
+        interactor.create(CAMPAIGN_ID, new WorldEntryRequest(WorldNodeType.BATTLEMAP, "Wegkreuzung", WorldNodeType.FACTION, FACTION_ID));
+
+        final ArgumentCaptor<Location> saved = ArgumentCaptor.forClass(Location.class);
+        verify(locationGateway).save(saved.capture());
+        assertNull(saved.getValue().getParentLocation());
+        assertSame(faction, saved.getValue().getFaction());
+    }
+
+    @Test
+    void battlemapIsNotPartOfAnotherBattlemap() {
+        battlemapInCity();
+
+        assertThrows(IllegalArgumentException.class, () -> interactor.create(CAMPAIGN_ID,
+                new WorldEntryRequest(WorldNodeType.BATTLEMAP, "Keller", WorldNodeType.BATTLEMAP, BATTLEMAP_ID)));
+        verify(battlemapGateway, never()).save(any());
+        verify(locationGateway, never()).save(any());
+    }
+
+    @Test
+    void battlemapMovesIntoFactionAndBackIntoSettlement() {
+        final Location battlemap = battlemapInCity();
+        cityLocation.setFaction(faction);
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.BATTLEMAP, BATTLEMAP_ID, new WorldMoveRequest(WorldNodeType.CAMPAIGN, null));
+        assertNull(battlemap.getParentLocation());
+        assertNull(battlemap.getFaction());
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.BATTLEMAP, BATTLEMAP_ID, new WorldMoveRequest(WorldNodeType.CITY, CITY_ID));
+        assertSame(cityLocation, battlemap.getParentLocation());
+        assertSame(faction, battlemap.getFaction());
+    }
+
+    @Test
+    void battlemapFollowsTheFactionOfItsSettlement() {
+        final Location battlemap = battlemapInCity();
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID, new WorldMoveRequest(WorldNodeType.FACTION, FACTION_ID));
+
+        assertSame(faction, cityLocation.getFaction());
+        assertSame(faction, battlemap.getFaction());
+        verify(locationGateway).save(battlemap);
+    }
+
+    @Test
+    void deleteSettlementKeepsItsBattlemapsWithoutParent() {
+        final Location battlemap = battlemapInCity();
+        battlemap.setFaction(faction);
+
+        interactor.delete(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID);
+
+        assertNull(battlemap.getParentLocation());
+        assertSame(faction, battlemap.getFaction());
+        verify(locationGateway).save(battlemap);
+        verify(locationGateway).delete(cityLocation);
+        verify(locationGateway, never()).delete(battlemap);
+    }
+
+    @Test
+    void deleteBattlemapRemovesItsNoteAndRow() {
+        final Location battlemap = battlemapInCity();
+
+        interactor.delete(CAMPAIGN_ID, WorldNodeType.BATTLEMAP, BATTLEMAP_ID);
+
+        verify(noteUpdater).remove(battlemap.getBattlemap());
+        verify(locationGateway).delete(battlemap);
+        verify(battlemapGateway).delete(battlemap.getBattlemap());
+        verify(locationGateway, never()).delete(cityLocation);
     }
 
     @Test
@@ -238,6 +348,15 @@ class WorldEntryInteractorTest {
         assertTrue(WorldMoveRule.allows(WorldNodeType.SHOP, WorldNodeType.SITE));
         assertFalse(WorldMoveRule.allows(WorldNodeType.SHOP, WorldNodeType.FACTION));
         assertFalse(WorldMoveRule.allows(WorldNodeType.FACTION, WorldNodeType.CAMPAIGN));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.BATTLEMAP, WorldNodeType.CITY));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.BATTLEMAP, WorldNodeType.SITE));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.BATTLEMAP, WorldNodeType.FACTION));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.BATTLEMAP, WorldNodeType.CAMPAIGN));
+        assertFalse(WorldMoveRule.allows(WorldNodeType.BATTLEMAP, WorldNodeType.BATTLEMAP));
+        assertFalse(WorldMoveRule.allows(WorldNodeType.CITY, WorldNodeType.BATTLEMAP));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.SHOP, WorldNodeType.BATTLEMAP));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.QUEST, WorldNodeType.BATTLEMAP));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.CLAN, WorldNodeType.BATTLEMAP));
         assertThrows(IllegalArgumentException.class, () -> interactor.move(CAMPAIGN_ID, WorldNodeType.SHOP, 3,
                 new WorldMoveRequest(WorldNodeType.CLAN, 1)));
     }

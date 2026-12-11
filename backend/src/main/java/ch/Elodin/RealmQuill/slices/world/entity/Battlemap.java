@@ -1,0 +1,47 @@
+package ch.Elodin.RealmQuill.slices.world.entity;
+
+import ch.Elodin.RealmQuill.core.entity.NoteOwner;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.Formula;
+import org.hibernate.annotations.TenantId;
+
+/**
+ * Battlemap: a place for an encounter, mostly part of another place (Location.parentLocation).
+ * Like a site, its facts (faction, campaign, map) are on the location.
+ */
+@Getter @Setter @NoArgsConstructor
+@Entity @Table(name = "battlemap")
+public class Battlemap implements NoteOwner {
+
+    // Owner (app_users.id). Hibernate fills it on insert and restricts every query to the current user.
+    @TenantId
+    @JsonIgnore
+    @Column(name = "owner_id", nullable = false, updatable = false)
+    private Long ownerId;
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private int id;
+    @Column(name = "name", nullable = false)
+    private String name;
+    @Column(name = "note_id")
+    private Long noteId;
+    // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
+    @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")
+    @Setter(AccessLevel.NONE)
+    private String notes;
+
+    @Override
+    public void setNoteText(String noteText) {
+        this.notes = noteText;
+    }
+
+    @Override
+    public String noteTitle() {
+        return name != null ? name : "Battlemap " + id;
+    }
+}

@@ -55,7 +55,8 @@ public class SettlementRuleInteractor {
     private static final String PLACE_NAME = "Ortschaft";
     private static final String SHOP_TYPE_NAME = "Ladentyp";
     private static final Map<PlaceKind, String> PLACE_KIND_LABELS =
-            Map.of(PlaceKind.CITY, "Stadt", PlaceKind.VILLAGE, "Dorf", PlaceKind.SITE, "Ort");
+            Map.of(PlaceKind.CITY, "Stadt", PlaceKind.VILLAGE, "Dorf", PlaceKind.SITE, "Ort",
+                    PlaceKind.BATTLEMAP, "Battlemap");
 
     private final SettlementRuleGateway gateway;
     private final MapOwnerProvider ownerProvider;

@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  * staff of new shops (generated NPCs). Publishing again updates instead of duplicating: a link per stamp remembers
  * marker and shop. A removed stamp removes its marker; its shop stays, because it may hold goods and notes.
  */
-public class MapPublication implements MapPublishListener {
+public class MapPublication {
 
     private static final Logger LOG = LoggerFactory.getLogger(MapPublication.class);
     private static final long NANOS_PER_MILLI = 1_000_000L;
@@ -53,44 +53,49 @@ public class MapPublication implements MapPublishListener {
         this.places = places;
     }
 
-    @Override
+    /** The whole publication at once (tests, small maps). The job (MapPublicationJob) runs it in pieces instead. */
     public PublicationReportDTO published(DrawnMap liveMap, PublicationOptions options) {
+        final PublicationRun run = start(liveMap, options);
+        while (run.hasNext()) {
+            run.publishNext(Integer.MAX_VALUE);
+        }
+        return run.finish();
+    }
+
+    /**
+     * Prepares a publication: buildings of the map, existing links, place, shop types. Call it, every publishNext and
+     * finish each in a transaction; between them the run keeps its state (names taken, counters).
+     */
+    public PublicationRun start(DrawnMap liveMap, PublicationOptions options) {
         if (!options.any()) {
-            return PublicationReportDTO.EMPTY;
+            return new PublicationRun(liveMap, options, List.of(), Map.of(), null);
         }
         if (liveMap.getPlaceId() == null) {
-            return PublicationReportDTO.note("Die Karte hat keine Ortschaft: Markierungen, Shops und NPCs entstehen erst mit einer Ortschaft.");
+            return new PublicationRun(liveMap, options, List.of(), Map.of(),
+                    "Die Karte hat keine Ortschaft: Markierungen, Shops und NPCs entstehen erst mit einer Ortschaft.");
         }
-        final long started = System.nanoTime();
-        final Run run = new Run(liveMap, options);
         final List<PublishedBuilding> buildings = PublishedBuildings.of(liveMap.getDocument(),
                 buildingAssets.buildingsAmong(PublishedBuildings.stampAssetIds(liveMap.getDocument())));
         final Map<String, PublicationLink> linkByElement = links.findByMap(liveMap.getId()).stream()
                 .collect(Collectors.toMap(PublicationLink::getElementId, Function.identity(), (first, second) -> first, HashMap::new));
-        buildings.forEach(building -> run.publish(building, linkByElement.remove(building.elementId())));
-        run.hireStaff();
-        if (options.markers()) {
-            linkByElement.values().forEach(run::removeStale);
-        }
-        if (buildings.isEmpty()) {
-            run.notes.add("Die Karte hat keine Gebäude mit Zweck (Stempel mit Gebäude-Flag).");
-        }
-        // Duration in the log: large towns were slow; this line shows whether a publication needs a background job.
-        LOG.info("Karte {} veroeffentlicht in {} ms: {} Gebaeude, {} Shops, {} NPCs neu", liveMap.getId(),
-                (System.nanoTime() - started) / NANOS_PER_MILLI, buildings.size(), run.shopsCreated, run.npcsCreated);
-        return run.report();
+        return new PublicationRun(liveMap, options, buildings, linkByElement,
+                buildings.isEmpty() ? "Die Karte hat keine Gebäude mit Zweck (Stempel mit Gebäude-Flag)." : null);
     }
 
-    /** One publication: the place, the counters and the names taken in this run. */
-    private final class Run {
+    /** One publication: the buildings still to do, the place, the counters and the names taken so far. */
+    public final class PublicationRun {
 
         private final DrawnMap map;
         private final PublicationOptions options;
+        private final List<PublishedBuilding> buildings;
+        private final Map<String, PublicationLink> linkByElement;
         private final Long worldId;
         private final List<ShopTypeOption> shopTypes;
         private final Set<String> reservedNames = new HashSet<>();
         private final List<String> notes = new ArrayList<>();
         private final List<ShopStaff.StaffOrder> staffOrders = new ArrayList<>();
+        private final long started = System.nanoTime();
+        private int next;
         private int markersCreated;
         private int markersUpdated;
         private int markersRemoved;
@@ -98,11 +103,53 @@ public class MapPublication implements MapPublishListener {
         private int npcsCreated;
         private int shopsKept;
 
-        private Run(DrawnMap map, PublicationOptions options) {
+        private PublicationRun(DrawnMap map, PublicationOptions options, List<PublishedBuilding> buildings,
+                               Map<String, PublicationLink> linkByElement, String note) {
             this.map = map;
             this.options = options;
-            this.worldId = places.place(map.getPlaceId()).map(MapPlaceDTO::worldId).orElse(null);
-            this.shopTypes = options.shops() || options.npcs() ? shops.shopTypes() : List.of();
+            this.buildings = buildings;
+            this.linkByElement = new HashMap<>(linkByElement);
+            final boolean works = !buildings.isEmpty();
+            this.worldId = works ? places.place(map.getPlaceId()).map(MapPlaceDTO::worldId).orElse(null) : null;
+            this.shopTypes = works && (options.shops() || options.npcs()) ? shops.shopTypes() : List.of();
+            if (note != null) {
+                notes.add(note);
+            }
+        }
+
+        public int total() {
+            return buildings.size();
+        }
+
+        public int done() {
+            return next;
+        }
+
+        public boolean hasNext() {
+            return next < buildings.size();
+        }
+
+        /** The next buildings (at most count) with markers, shops and the staff of their new shops. */
+        public void publishNext(int count) {
+            final int end = (int) Math.min(buildings.size(), (long) next + count);
+            for (; next < end; ++next) {
+                final PublishedBuilding building = buildings.get(next);
+                publish(building, linkByElement.remove(building.elementId()));
+            }
+            hireStaff();
+        }
+
+        /** Removes the markers of removed stamps and returns the report. Call it after the last publishNext. */
+        public PublicationReportDTO finish() {
+            if (options.markers()) {
+                linkByElement.values().forEach(this::removeStale);
+                linkByElement.clear();
+            }
+            if (!buildings.isEmpty()) {
+                LOG.info("Karte {} veroeffentlicht in {} ms: {} Gebaeude, {} Shops, {} NPCs neu", map.getId(),
+                        (System.nanoTime() - started) / NANOS_PER_MILLI, buildings.size(), shopsCreated, npcsCreated);
+            }
+            return report();
         }
 
         private void publish(PublishedBuilding building, PublicationLink existing) {
@@ -142,14 +189,18 @@ public class MapPublication implements MapPublishListener {
                     .findFirst().map(ShopTypeOption::positions).orElse(List.of());
             final List<String> hired = positions.isEmpty() ? List.of("Besitzer") : positions.stream().limit(MAX_STAFF_PER_SHOP).toList();
             staffOrders.add(new ShopStaff.StaffOrder(link.getShopId(), hired));
-            // Same transaction as hireStaff(): when hiring fails, the link is not saved as staffed either.
+            // hireStaff() runs in the same transaction: when hiring fails, the link is not saved as staffed either.
             link.setStaffed(true);
         }
 
-        /** All shops in one batch: per shop, the generator would read its lists and all used names again. */
+        /**
+         * The shops of this piece in one batch: per shop, the generator would read its lists and all used names again.
+         * Same transaction as the links that say "staffed".
+         */
         private void hireStaff() {
             if (!staffOrders.isEmpty()) {
-                npcsCreated += staff.hire(staffOrders, worldId, "Erzeugt beim Veröffentlichen der Karte «" + map.getName() + "».");
+                npcsCreated += staff.hire(List.copyOf(staffOrders), worldId, "Erzeugt beim Veröffentlichen der Karte «" + map.getName() + "».");
+                staffOrders.clear();
             }
         }
 

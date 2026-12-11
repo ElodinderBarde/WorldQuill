@@ -4,6 +4,9 @@
 export const DEFAULT_PUBLICATION = Object.freeze({ markers: true, shops: false, npcs: false });
 export const NO_PUBLICATION = Object.freeze({ markers: false, shops: false, npcs: false });
 
+/** Kind of the background job that creates markers, shops and NPCs (backend: MapPublicationJob.KIND). */
+export const MAP_PUBLICATION_JOB = 'MAP_PUBLICATION';
+
 const counted = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 /** Short German summary for the message bar; empty when nothing happened and there is no note. */

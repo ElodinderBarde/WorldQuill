@@ -136,6 +136,25 @@ class MapPublicationTest {
     }
 
     @Test
+    void inPiecesTheRunCountsLikeTheWholePublication() {
+        final MapPublication.PublicationRun run = publication.start(map(stamp("t1", TAVERN_ASSET, 50, 20),
+                stamp("t2", TAVERN_ASSET, 70, 20), stamp("k1", CHURCH_ASSET, 10, 10)), ALL);
+
+        assertThat(run.total()).isEqualTo(3);
+        run.publishNext(1);
+        assertThat(run.done()).isEqualTo(1);
+        run.publishNext(1);
+        run.publishNext(1);
+        final PublicationReportDTO report = run.finish();
+
+        assertThat(run.hasNext()).isFalse();
+        assertThat(hireCalls).isEqualTo(2);
+        assertThat(report.shopsCreated()).isEqualTo(2);
+        assertThat(report.markersCreated()).isEqualTo(3);
+        assertThat(report.npcsCreated()).isEqualTo(2 * MapPublication.MAX_STAFF_PER_SHOP);
+    }
+
+    @Test
     void publishingAgainMovesTheMarkersAndCreatesNoSecondShop() {
         publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), ALL);
 

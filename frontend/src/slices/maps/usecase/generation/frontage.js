@@ -5,8 +5,9 @@
 // Three phases: street fronts of the inner zones, then the inner yards of the blocks (infill toward the nearest
 // street), then the street fronts of the outskirts with the rest.
 
-import { PURPOSE_ORDER, ROLE } from './assetRoles.js';
+import { ROLE } from './assetRoles.js';
 import { lineLengths, pointAlong } from './geometry.js';
+import { planPurposes } from './purposePlan.js';
 import { STREET_LEVEL } from './streetNetwork.js';
 import { SEGMENT_KIND, sizeWithAspect, stampSize, tryStamp } from './site.js';
 
@@ -26,7 +27,10 @@ const LANE_REACH = 1.6;
 /** Back rows exist up to this share of the radius. */
 const BACK_ROW_REACH = 0.8;
 const WALK_STEP_M = 1.5;
-const PURPOSE_SHARE = 0.3;
+/** Size of a purpose building: random share of the size range of its stamp, so the core does not repeat itself. */
+const PURPOSE_SHARE = [0.1, 0.75];
+/** A lane starts up to this far after the start of its street, so the first buildings do not line up on every street. */
+const LANE_START_JITTER_M = 6;
 /** Second row behind the first one in the core of a city, this far back. */
 const BACK_ROW_M = 11;
 const BACK_ROW_DELAY = 0.2;
@@ -47,14 +51,13 @@ const REST_REACH = 1.5;
 export function placeBuildings(site) {
     const { choices, catalog, random } = site;
     const ruin = choices.mapType === 'RUIN';
-    const order = PURPOSE_ORDER[choices.mapType];
-    const available = order.filter((flag) => catalog.hasPurpose(flag));
-    const wishedFlags = Array.from({ length: ruin ? 0 : choices.purposeBuildings }, (_, i) => order[i % order.length]);
-    const purposeFlags = Array.from({ length: ruin ? 0 : choices.purposeBuildings }, (_, i) => available[i % Math.max(1, available.length)]).filter(Boolean);
+    const plan = planPurposes({
+        mapType: choices.mapType, count: ruin ? 0 : choices.purposeBuildings, hasPurpose: (flag) => catalog.hasPurpose(flag), random,
+    });
     const lanes = createLanes(site);
     const placedFlags = [];
     let placedHouses = 0;
-    purposeFlags.forEach((flag) => {
+    plan.built.forEach((flag) => {
         const asset = catalog.purpose(flag, random);
         // The flag of the stamp, not of the wish: through an alias an older flag may serve the purpose.
         if (asset && placeOnLanes(site, lanes, () => asset, { purpose: true })) placedFlags.push(asset.buildingFlag ?? flag);
@@ -69,11 +72,7 @@ export function placeBuildings(site) {
     placedHouses += infill(site, choices.houses - placedHouses, pick, site.radius * REST_REACH);
     return {
         houses: { wanted: choices.houses, placed: placedHouses },
-        purposes: {
-            wanted: wishedFlags.length,
-            placed: placedFlags,
-            missing: [...new Set(order.slice(0, wishedFlags.length).filter((flag) => !catalog.hasPurpose(flag)))],
-        },
+        purposes: { wanted: plan.wished.length, placed: placedFlags, missing: plan.missing },
     };
 }
 
@@ -106,7 +105,8 @@ function createLanes(site) {
         const lengths = lineLengths(street.points);
         const rows = backRows && street.level !== STREET_LEVEL.LANE ? [0, 1] : [0];
         return [1, -1].flatMap((side) => rows.map((row) => {
-            const lane = { street, lengths, side, row, cursor: street.level === STREET_LEVEL.MAIN ? 0 : street.half + 1, closed: false, rank: 0 };
+            const start = (street.level === STREET_LEVEL.MAIN ? 0 : street.half + 1) + site.random.range(0, LANE_START_JITTER_M);
+            const lane = { street, lengths, side, row, cursor: start, closed: false, rank: 0 };
             rank(site, lane);
             return lane;
         }));
@@ -147,9 +147,9 @@ function placeOnLanes(site, lanes, pickAsset, { purpose, limit = Infinity }) {
         const asset = pickAsset(zone);
         if (!asset) return false;
         // A shallow block: the same stamp in its smallest size often still fits.
-        const sizes = [stampSize(site, asset, purpose ? PURPOSE_SHARE : rules.share), sizeWithAspect(site, asset, asset.sizeMinMeters)];
+        const sizes = [stampSize(site, asset, purpose ? random.range(...PURPOSE_SHARE) : rules.share), sizeWithAspect(site, asset, asset.sizeMinMeters)];
         const gap = rules.gap[0] <= 0 ? rules.gap[0] : rules.gap[0] * factor;
-        const flipX = !purpose && random.chance(FLIP_CHANCE);
+        const flipX = random.chance(FLIP_CHANCE);
         const placed = sizes.find((size) => {
             const box = frontBox(site, lane, size, rules, factor);
             if (!box || !tryStamp(site, asset, box, { gap, roadGap: ROAD_CLEARANCE_M, flipX })) return false;

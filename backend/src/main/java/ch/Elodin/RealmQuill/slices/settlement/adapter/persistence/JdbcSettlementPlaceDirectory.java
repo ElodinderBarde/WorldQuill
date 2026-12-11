@@ -12,19 +12,22 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Places of the current user with world, ruling faction and kind (location points to a city, a village or a site),
+ * Places of the current user with world, ruling faction and kind (location points to a city, a village, a site or a
+ * battlemap),
  * and the factions of the worlds.
  */
 public class JdbcSettlementPlaceDirectory implements SettlementPlaceDirectory {
 
     private static final String PLACES = """
-            SELECT l.id AS id, COALESCE(c.city_name, v.village_name, s.name) AS name, l.campaign_ID AS world_id,
+            SELECT l.id AS id, COALESCE(c.city_name, v.village_name, s.name, b.name) AS name, l.campaign_ID AS world_id,
                    l.faction_id AS faction_id,
-                   CASE WHEN l.city_ID IS NOT NULL THEN 'CITY' WHEN l.village_ID IS NOT NULL THEN 'VILLAGE' ELSE 'SITE' END AS kind
+                   CASE WHEN l.city_ID IS NOT NULL THEN 'CITY' WHEN l.village_ID IS NOT NULL THEN 'VILLAGE'
+                        WHEN l.battlemap_id IS NOT NULL THEN 'BATTLEMAP' ELSE 'SITE' END AS kind
             FROM location l
             LEFT JOIN city c ON c.city_ID = l.city_ID
             LEFT JOIN village v ON v.village_ID = l.village_ID
             LEFT JOIN site s ON s.id = l.site_id
+            LEFT JOIN battlemap b ON b.id = l.battlemap_id
             WHERE l.owner_id = ?""";
 
     private static final String FACTIONS = """

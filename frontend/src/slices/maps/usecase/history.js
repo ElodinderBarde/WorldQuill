@@ -2,7 +2,7 @@
 // pure functions. The history keeps commands, not documents: a map with thousands of elements stays cheap.
 
 import {
-    findLayer, insertElements, insertLayer, moveElementsInLayer, removeElements, removeLayer, reorderLayers, replaceElements,
+    findLayer, insertElements, insertLayer, moveElementsInLayer, moveElementsNextTo, removeElements, removeLayer, reorderLayers, replaceElements,
     restoreElements, updateLayer,
 } from './mapDocument.js';
 
@@ -150,7 +150,15 @@ export const batch = (commands, label) => ({
 });
 
 /** Drawing order inside the layers: step +1 / -1 (one place), Infinity / -Infinity (to the front / back). */
-export const reorderElements = (elementIds, step, label = 'Reihenfolge') => {
+export const reorderElements = (elementIds, step, label = 'Reihenfolge') =>
+    orderCommand(elementIds, label, (document) => moveElementsInLayer(document, elementIds, step));
+
+/** Drawing order: the elements go directly over (DROP_SIDE.FRONT) or under (BACK) the target element of their layer. */
+export const moveElementsTo = (elementIds, targetId, side, label = 'Reihenfolge ändern') =>
+    orderCommand(elementIds, label, (document) => moveElementsNextTo(document, elementIds, targetId, side));
+
+/** Command that changes the order of elements; undo restores the old order of every layer that holds one of them. */
+function orderCommand(elementIds, label, move) {
     let orders = new Map();
     return {
         label,
@@ -159,7 +167,7 @@ export const reorderElements = (elementIds, step, label = 'Reihenfolge') => {
             orders = new Map(document.layers
                 .filter((layer) => layer.elements.some((element) => ids.has(element.id)))
                 .map((layer) => [layer.id, layer.elements.map((element) => element.id)]));
-            return moveElementsInLayer(document, elementIds, step);
+            return move(document);
         },
         revert: (document) => ({
             ...document,
@@ -171,4 +179,4 @@ export const reorderElements = (elementIds, step, label = 'Reihenfolge') => {
             }),
         }),
     };
-};
+}

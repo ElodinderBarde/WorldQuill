@@ -21,7 +21,9 @@ import { TOOL, useMapEditor } from '../../usecase/useMapEditor.js';
 import { IconButton, Message } from '../common/Controls.jsx';
 import MapCanvas, { clampScale, fitView } from './canvas/MapCanvas.jsx';
 import { settlementReportText } from '../../usecase/generation/settlementReport.js';
-import { publicationReportText } from '../../usecase/publicationReport.js';
+import { MAP_PUBLICATION_JOB, publicationReportText } from '../../usecase/publicationReport.js';
+import { jobProgressShare, jobProgressText, JOB_STATUS } from '@/slices/jobs/usecase/jobState.js';
+import { useJobTracker } from '@/slices/jobs/usecase/useJobTracker.js';
 import AssetDialog from './dialogs/AssetDialog.jsx';
 import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
 import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
@@ -87,6 +89,10 @@ export default function MapEditorPage() {
         clearTimeout(messageTimer.current);
         messageTimer.current = setTimeout(() => setMessage(null), MESSAGE_MILLIS);
     }, []);
+
+    // Markers, shops and NPCs of a publication come from a background job of the live map.
+    const publicationJob = useJobTracker(MAP_PUBLICATION_JOB, readOnly ? map?.id : null,
+        (report) => showMessage(publicationReportText(report) || 'Ortskarte aktualisiert.'));
 
     // First view: the whole map.
     useEffect(() => {
@@ -225,8 +231,9 @@ export default function MapEditorPage() {
         try {
             // The render must not show the selection glow.
             editor.setSelection([]);
-            const { liveId, publication } = await editor.publish(publicationChoice);
+            const { liveId, publication, jobId } = await editor.publish(publicationChoice);
             setDialog(null);
+            if (jobId != null) publicationJob.track(jobId);
             const publicationText = publicationReportText(publication);
             try {
                 await editor.saveRender(liveId);
@@ -309,6 +316,21 @@ export default function MapEditorPage() {
                     Diese Karte wurde an einem anderen Ort gespeichert (anderer Tab oder anderes Gerät). Das Speichern ist angehalten.
                     <button type="button" className="mm-button" onClick={() => editor.reload()}>Andere Version laden</button>
                     <button type="button" className="mm-button" onClick={() => editor.autosave.overwrite()}>Meine Version behalten</button>
+                </div>
+            )}
+            {publicationJob.job && (
+                <div className={`mm-banner${publicationJob.job.status === JOB_STATUS.FAILED ? ' mm-banner--warning' : ''}`} role="status">
+                    <span>Ortskarte (Markierungen, Shops, NPCs): {jobProgressText(publicationJob.job, 'Gebäude')}</span>
+                    {jobProgressShare(publicationJob.job) !== null && (
+                        <progress className="mm-banner__progress" value={jobProgressShare(publicationJob.job)} max={1} />
+                    )}
+                    {publicationJob.error && <span>Stand nicht abrufbar: {publicationJob.error}</span>}
+                    {publicationJob.job.status === JOB_STATUS.FAILED && (
+                        <>
+                            <button type="button" className="mm-button" onClick={publicationJob.retry}>Erneut versuchen</button>
+                            <button type="button" className="mm-button" onClick={publicationJob.dismiss}>Ausblenden</button>
+                        </>
+                    )}
                 </div>
             )}
             {readOnly && (

@@ -87,6 +87,9 @@ const assets = [
   ['brush-stones', svg(64, 64, [[16, 16, 7], [40, 12, 5], [52, 36, 8], [24, 44, 9], [44, 56, 4], [8, 52, 4]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.75}" fill="#fff" fill-opacity="0.9"/>`).join('')), 'Steinchen', 'BRUSH', [], 0.1, 20, 1, 1, 0.7],
 ];
 
+// Building flags of the simple purpose buildings: without a flag, publishing creates no marker and no shop for them.
+const SIMPLE_FLAGS = { tavern: 'taverne', smithy: 'schmiede', townhall: 'rathaus', temple: 'kirche', 'market-stall': 'marktstand' };
+
 const manifest = assets.map(([key, body, name, section, mapTypes, sizeMin, sizeMax, cellsW, cellsH, spacing]) => {
   writeFileSync(join(out, `${key}.svg`), body);
   return {
@@ -97,7 +100,7 @@ const manifest = assets.map(([key, body, name, section, mapTypes, sizeMin, sizeM
       sizeMinMeters: sizeMin, sizeMaxMeters: sizeMax,
       footprintCellsWide: cellsW, footprintCellsHigh: cellsH,
       brushSpacing: spacing ?? null,
-      buildingFlag: null,
+      buildingFlag: SIMPLE_FLAGS[key] ?? null,
     },
   };
 });

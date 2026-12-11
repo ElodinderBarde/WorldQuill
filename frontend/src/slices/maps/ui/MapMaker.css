@@ -235,6 +235,7 @@ a.mm-button { text-decoration: none; }
 .mm-save--error, .mm-save--conflict { color: var(--rq-danger-color); font-weight: 600; }
 .mm-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 12px; background: color-mix(in srgb, var(--rq-accent-color) 15%, var(--rq-surface-color)); font-size: var(--rq-control-font-size); }
 .mm-banner--warning { background: color-mix(in srgb, #d9a400 25%, var(--rq-surface-color)); }
+.mm-banner__progress { width: 160px; accent-color: var(--rq-accent-color); }
 .mm-editor__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); }
 .mm-editor__left, .mm-editor__right { min-height: 0; overflow-y: auto; padding: 10px; background: var(--rq-surface-color); box-sizing: border-box; }
 /* Left panel: tabs stay, the content of the tab scrolls (library: only the assets, see .mm-library__scroll). */
@@ -332,3 +333,11 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 0 5px; border: 1px soli
 /* Publish dialog: what the building stamps create on the place map. */
 .mm-publish-choices { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--rq-border, #ccc); border-radius: 6px; }
 .mm-publish-choices legend { padding: 0 4px; font-weight: 600; }
+
+/* Element list: drawing order by drag and drop (handle, drop line, row under the pointer). */
+.mm-element__handle { flex: none; width: 18px; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; border: none; background: none; color: var(--rq-text-muted-color); cursor: grab; touch-action: none; }
+.mm-element__handle:hover { color: var(--rq-text-color); }
+.mm-element.is-dragging { opacity: 0.4; }
+.mm-element.is-drop-above { box-shadow: inset 0 2px 0 var(--rq-accent-color); }
+.mm-element.is-drop-below { box-shadow: inset 0 -2px 0 var(--rq-accent-color); }
+.mm-element-drag { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; border: 1px solid var(--rq-accent-color); background: var(--rq-surface-color); box-shadow: var(--rq-shadow); color: var(--rq-text-color); font-size: var(--rq-control-font-size); cursor: grabbing; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

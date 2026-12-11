@@ -29,6 +29,7 @@ export function createSite({ widthM, heightM, choices, catalog, aspectOf, random
         water: [],
         forests: [],
         plazas: [],
+        mainPlaza: null,
         ground: null,
         center: null,
         radius: 0,
@@ -49,6 +50,32 @@ export const clampToMap = (site, x, y) => [Math.min(site.widthM, Math.max(0, x))
 export const inWater = (site, x, y) => site.water.some((ring) => pointInPolygon(x, y, ring));
 
 /**
+ * Radius of a plaza toward a direction (radians). A plaza is { x, y, radius, outer, radii }: radii[i] is the distance
+ * of corner i at the angle 2 * PI * i / radii.length; between two corners the radius is interpolated.
+ */
+export function plazaRadiusToward(plaza, angle) {
+    const count = plaza.radii.length;
+    const turns = angle / (2 * Math.PI);
+    const position = (turns - Math.floor(turns)) * count;
+    const corner = Math.floor(position) % count;
+    const share = position - Math.floor(position);
+    return plaza.radii[corner] * (1 - share) + plaza.radii[(corner + 1) % count] * share;
+}
+
+/** True when the point lies on the plaza or closer to its edge than margin. */
+export const inPlaza = (plaza, x, y, margin = 0) =>
+    Math.hypot(x - plaza.x, y - plaza.y) < plazaRadiusToward(plaza, Math.atan2(y - plaza.y, x - plaza.x)) + margin;
+
+/** Search radius for rivers: wider than the widest river with its bank. */
+const RIVER_SEARCH_M = 16;
+
+/** Nearest river segment whose bank is closer to the point than margin; null when no river is that close. */
+export function riverNear(site, x, y, margin) {
+    const hit = site.index.nearestSegment(x, y, RIVER_SEARCH_M + margin, (segment) => segment.kind === SEGMENT_KIND.RIVER);
+    return hit && hit.distance < hit.segment.half + margin ? hit : null;
+}
+
+/**
  * True when a stamp fits there. gap: free space to other stamps (negative: they may touch). roadGap: free space to
  * roads, rivers and walls beyond their half width.
  */
@@ -57,7 +84,7 @@ export function isFree(site, box, { gap = 0.5, roadGap = 0.5 } = {}) {
     if (site.index.boxBlocked(box, gap)) return false;
     if (site.index.boxNearSegment(box, roadGap)) return false;
     const reach = Math.max(box.w, box.h) / 2;
-    if (site.plazas.some((plaza) => Math.hypot(box.x - plaza.x, box.y - plaza.y) < plaza.radius + reach)) return false;
+    if (site.plazas.some((plaza) => inPlaza(plaza, box.x, box.y, reach))) return false;
     return !boxCorners(box).some(([x, y]) => inWater(site, x, y)) && !inWater(site, box.x, box.y);
 }
 

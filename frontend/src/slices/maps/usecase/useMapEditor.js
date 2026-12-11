@@ -112,7 +112,8 @@ export function useMapEditor(mapId) {
     const publish = useCallback(async (publication) => {
         const version = await autosave.flush();
         const result = await publishMap(mapId, version, publication);
-        return { liveId: result.map.summary.id, publication: result.publication };
+        // jobId: markers, shops and NPCs come from a background job; publication is then null.
+        return { liveId: result.map.summary.id, publication: result.publication, jobId: result.jobId ?? null };
     }, [autosave, mapId]);
 
     /** Uploads one picture per layer of the live map liveId (place map of the world). Only maps with a place need them. */

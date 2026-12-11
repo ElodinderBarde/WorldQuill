@@ -1,10 +1,16 @@
-export const EMPTY_SHOP_FILTERS = { cityId: '', typeId: '' };
+import { allowedLocationIds } from './placeFilter.js';
 
-/** Shops of the selected city (location id) and type. Empty filter values match all shops. */
-export function filterShops(shops, { cityId, typeId }) {
+export const EMPTY_SHOP_FILTERS = { worldId: '', factionName: '', kind: '', placeId: '', typeId: '' };
+
+/**
+ * Shops at the places that the place filter allows (see placeFilter.js) and of the selected type.
+ * Empty filter values match all shops. A shop without place is visible only while no place filter is set.
+ */
+export function filterShops(shops, filters, places = []) {
+    const allowedIds = allowedLocationIds(places, filters);
     return shops.filter((shop) => {
-        const matchesCity = !cityId || String(shop.locationId) === String(cityId);
-        const matchesType = !typeId || String(shop.shopTypeId) === String(typeId);
-        return matchesCity && matchesType;
+        const matchesPlace = !allowedIds || (shop.locationId != null && allowedIds.has(String(shop.locationId)));
+        const matchesType = !filters.typeId || String(shop.shopTypeId) === String(filters.typeId);
+        return matchesPlace && matchesType;
     });
 }

@@ -178,6 +178,9 @@ public class NpcDayRoutineInteractor {
         if (location.getSite() != null) {
             return location.getSite().getName();
         }
+        if (location.getBattlemap() != null) {
+            return location.getBattlemap().getName();
+        }
         return "Ort " + location.getId();
     }
 }

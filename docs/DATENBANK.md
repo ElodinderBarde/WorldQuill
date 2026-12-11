@@ -71,6 +71,8 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 53 | Konto-Mails: `account_token` (Bestätigung der E-Mail, Passwort zurücksetzen), `app_users.email_verified`; bestehende Konten gelten als bestätigt |
 | 54 bis 62 | Map Maker: `drawn_map`, `map_asset` (mit Revisionen und Reihenfolge), Gebäude-Flag, `job_position` mit `shop_type_job_position`, `settlement_rule`, `map_asset.retired`, Ebenenbilder `drawn_map_render_layer` (V60 legt `render_key` an, V61 löscht ihn wieder), `drawn_map_publication_link` (Markierung und Shop pro Gebäudestempel). Details in `docs/MAP_MAKER.md` |
 | 63 | Moderation der gemeinsamen Listen: `shared_list_entry` (PK `list_key` = Name der Liste und `entry_id` ohne FK, `created_by` FK `app_users` ON DELETE SET NULL, `hidden`). Ausgeblendet = unsichtbar für alle ausser dem Ersteller; ältere Einträge haben keine Zeile (Ersteller unbekannt). `npc.from_generator` (BOOLEAN, Standard FALSE): der Generator hat den NPC erstellt (Statistik) |
+| 64 | Hintergrundaufträge: `background_job` (`owner_id` FK `app_users` ON DELETE CASCADE, `kind` z. B. `MAP_PUBLICATION`, `subject_id` = betroffenes Objekt ohne FK, `status` QUEUED/RUNNING/DONE/FAILED, `payload` und `result` JSON, `error_message`, Fortschritt `progress_done`/`progress_total`, `attempts`, Zeitpunkte inkl. `heartbeat_at`). Kein Tenant-Filter: Zugriff nur über den Use Case (eigene Aufträge). Erledigte Aufträge löscht das Backend nach `app.jobs.keep-finished` (7 Tage) |
+| 65 | Battlemaps: `battlemap` (wie `site`: Name je Benutzer eindeutig, Notiz), `location.battlemap_id` (vierte Ortsart, UNIQUE, FK ohne ON DELETE wie `site_id`), `location.parent_location_id` (FK `location` ON DELETE SET NULL: Ortschaft, zu der die Battlemap gehört). Eine Battlemap mit Ortschaft übernimmt deren Fraktion; wird die Ortschaft gelöscht, bleibt die Battlemap ohne Ortschaft in dieser Fraktion. Kein CHECK für „genau eine Ortsart“ (wie bisher) |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 
@@ -78,7 +80,8 @@ Hibernate-Mandant (`@TenantId`) = Benutzer-ID. Die Spalte `owner_id` (bei `campa
 Mandantenspalte: Hibernate ergaenzt jede Abfrage und jedes Laden ueber die ID um `owner_id = <Benutzer>` und setzt
 sie beim Anlegen. Der Resolver ist `core/framework/persistence/OwnerTenantResolver`:
 angemeldet -> eigene ID; Login aus -> Default-User; Login an ohne Benutzer -> nichts sichtbar;
-ausserhalb eines Requests (Start) -> keine Einschraenkung. Kataloge (Items, Monster, NPC-Attribute) sind gemeinsam.
+Hintergrundauftrag (Thread mit dem Besitzer als Benutzer, ohne Request) -> ID des Besitzers;
+ausserhalb eines Requests ohne Benutzer (Start, geplante Aufgaben) -> keine Einschraenkung. Kataloge (Items, Monster, NPC-Attribute) sind gemeinsam.
 Native SQL (z. B. `@Formula`) wird nicht gefiltert; dort nur Daten verwenden, die schon zur gefilterten Zeile gehoeren.
 
 Test: `backend/database/migration-test/run-tenant-test.sh` (nach `run-migration-test.sh`) prueft mit zwei Benutzern

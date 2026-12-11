@@ -202,6 +202,20 @@ Prüfen:
 - Zustellung und Spam-Wert: Testmail an die Adresse von mail-tester.com senden. Ziel: SPF, DKIM und DMARC "pass".
 - Log beim Versand: `journalctl -u 'worldquill-backend@*' -f | grep -i mail`.
 
+## Hintergrundaufträge
+
+Lange Arbeiten (Karte veröffentlichen mit Shops und NPCs) laufen im Backend in einer Warteschlange (Tabelle
+`background_job`, V64). Die Webanfragen bleiben dadurch frei.
+
+- Gleichzeitige Aufträge: `JOB_WORKERS` (Standard 2), pro Benutzer einer. Jeder Auftrag braucht eine Datenbankverbindung:
+  `DB_POOL_SIZE` (Standard 12) = 10 für Webanfragen + `JOB_WORKERS`. Beide Werte optional in `backend.env`.
+- Beim Deploy laufen kurz zwei Slots. Beide nehmen Aufträge; ein Auftrag läuft trotzdem nur einmal (bedingtes UPDATE).
+  Der alte Slot beendet seine Aufträge beim Stopp nach dem nächsten Teilschritt (höchstens 60 s) und stellt sie zurück in
+  die Warteschlange. Ein Auftrag ohne Lebenszeichen seit 5 Minuten (Absturz) wartet wieder; nach 3 Versuchen gilt er
+  als fehlgeschlagen.
+- Log: `journalctl -u 'worldquill-backend@*' | grep -i 'auftrag\|veroeffentlicht'`.
+- Stand in der Datenbank (nur Status, keine Inhalte): `SELECT status, COUNT(*) FROM background_job GROUP BY status;`
+
 ## Sichern und Wiederherstellen
 
 ```bash

@@ -4,12 +4,14 @@ export const LOCATION_KIND = {
     CITY: 'city',
     VILLAGE: 'village',
     SITE: 'site',
+    BATTLEMAP: 'battlemap',
 };
 
 const KIND_ORDER = [
     { kind: LOCATION_KIND.CITY, label: 'Städte' },
     { kind: LOCATION_KIND.VILLAGE, label: 'Dörfer' },
     { kind: LOCATION_KIND.SITE, label: 'Andere Orte' },
+    { kind: LOCATION_KIND.BATTLEMAP, label: 'Battlemaps' },
 ];
 
 export const WITHOUT_FACTION_LABEL = 'Ohne Fraktion';
@@ -18,10 +20,12 @@ const WITHOUT_FACTION_KEY = 'none';
 export function locationKindOf(location) {
     if (location.cityName) return LOCATION_KIND.CITY;
     if (location.villageName) return LOCATION_KIND.VILLAGE;
+    if (location.battlemapName) return LOCATION_KIND.BATTLEMAP;
     return LOCATION_KIND.SITE;
 }
 
-export const locationNameOf = (location) => location.cityName ?? location.villageName ?? location.siteName ?? '';
+export const locationNameOf = (location) => location.cityName ?? location.villageName ?? location.siteName
+    ?? location.battlemapName ?? '';
 
 const matches = (location, searchText) => locationNameOf(location).toLowerCase().includes(searchText.trim().toLowerCase());
 

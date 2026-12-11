@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ruine">
+  <circle cx="32" cy="32" r="30" fill="#3b2a1c" stroke="#c9a227" stroke-width="3"/>
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="#c9a227" stroke-opacity="0.45" stroke-width="1"/>
+  <g fill="none" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 47h36"/>
+    <path d="M19 47V22h5v4h5v-4h4v9l-3 4 4 3v9"/>
+    <path d="M40 47V33l3-3 3 4v13"/>
+  </g>
+</svg>

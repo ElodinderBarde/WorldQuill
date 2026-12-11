@@ -79,7 +79,7 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": "taverne"
     }
   },
   {
@@ -99,7 +99,7 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": "schmiede"
     }
   },
   {
@@ -138,7 +138,7 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": "rathaus"
     }
   },
   {
@@ -159,7 +159,7 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": "kirche"
     }
   },
   {
@@ -202,7 +202,7 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": "marktstand"
     }
   },
   {
@@ -2382,7 +2382,7 @@
       "footprintCellsWide": 24,
       "footprintCellsHigh": 14,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": "hafen"
     }
   },
   {

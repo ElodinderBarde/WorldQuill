@@ -1,6 +1,7 @@
 // Entries of the context menu in the World tree. Pure function: the page passes the actions.
 import {
-    NODE_TYPE, RELIGION, SETTLEMENT_TYPES, hasCoreClan, hasNoteSlot, isEditableEntry, isOwnItem, isReligion,
+    BATTLEMAP_PARENT_TYPES, NODE_TYPE, RELIGION, SETTLEMENT_TYPES, hasCoreClan, hasNoteSlot, isEditableEntry, isOwnItem,
+    isReligion,
 } from './worldTreeConverter.js';
 import { isQuestLine } from './questLineIndex.js';
 
@@ -23,6 +24,7 @@ const NEW_LABELS = {
     [NODE_TYPE.CITY]: 'Neue Stadt',
     [NODE_TYPE.VILLAGE]: 'Neues Dorf',
     [NODE_TYPE.SITE]: 'Neuer anderer Ort',
+    [NODE_TYPE.BATTLEMAP]: 'Neue Battlemap',
     [NODE_TYPE.SHOP]: 'Neuer Shop',
     [NODE_TYPE.CLAN]: 'Neuer Clan',
     [NODE_TYPE.QUEST]: 'Neue Quest',
@@ -44,12 +46,16 @@ export function newEntryOptions(node) {
         case NODE_TYPE.CITY:
         case NODE_TYPE.VILLAGE:
         case NODE_TYPE.SITE:
+            return campaignLevel([...IN_SETTLEMENT, NODE_TYPE.BATTLEMAP], { type: node.type, id: node.id });
+        case NODE_TYPE.BATTLEMAP:
             return campaignLevel(IN_SETTLEMENT, { type: node.type, id: node.id });
         case NODE_TYPE.GROUP: {
             if (node.childType === NODE_TYPE.FACTION) return node.subtype === RELIGION ? [NEW_RELIGION] : campaignLevel([NODE_TYPE.FACTION], null);
             if (SETTLEMENT_TYPES.includes(node.childType)) {
                 // "Städte" of a faction: new cities of the faction; "Ohne Fraktion": all kinds without faction.
                 if (node.owner?.type === NODE_TYPE.FACTION) return campaignLevel([node.childType], node.owner);
+                // "Battlemaps" of a city, village or other place: new battlemaps of that place.
+                if (BATTLEMAP_PARENT_TYPES.includes(node.owner?.type)) return campaignLevel([node.childType], node.owner);
                 return campaignLevel(node.childType === NODE_TYPE.CITY ? SETTLEMENT_TYPES : [node.childType], null);
             }
             if (!IN_SETTLEMENT.includes(node.childType)) return [];

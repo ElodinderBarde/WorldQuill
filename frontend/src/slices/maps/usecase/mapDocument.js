@@ -216,6 +216,30 @@ export function moveElementsInLayer(document, elementIds, step) {
     };
 }
 
+/** Side of the target element: FRONT puts the moved elements directly over it, BACK directly under it. */
+export const DROP_SIDE = Object.freeze({ FRONT: 'FRONT', BACK: 'BACK' });
+
+/**
+ * Moves elements next to a target element of the same layer (drawing order), in their current order. Elements of
+ * other layers stay where they are: a drop never changes the layer. A target that moves itself changes nothing.
+ */
+export function moveElementsNextTo(document, elementIds, targetId, side) {
+    const ids = new Set(elementIds);
+    if (ids.has(targetId)) return document;
+    return {
+        ...document,
+        layers: document.layers.map((layer) => {
+            if (!layer.elements.some((element) => element.id === targetId)) return layer;
+            const moving = layer.elements.filter((element) => ids.has(element.id));
+            if (moving.length === 0) return layer;
+            const staying = layer.elements.filter((element) => !ids.has(element.id));
+            const targetIndex = staying.findIndex((element) => element.id === targetId);
+            const at = side === DROP_SIDE.FRONT ? targetIndex + 1 : targetIndex;
+            return { ...layer, elements: [...staying.slice(0, at), ...moving, ...staying.slice(at)] };
+        }),
+    };
+}
+
 /** Number of elements of the map (statistics in the list, load warnings). */
 /**
  * Layer directly below that can take all elements of the layer (merge down). null: none, e.g. the grid layer,

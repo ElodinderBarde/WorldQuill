@@ -1,7 +1,7 @@
 // Element list of the editor ("Elemente"): rows of the elements of a layer with name, search and type filter,
 // and the centre of an element (the view moves there). Pure functions.
 
-import { ELEMENT_TYPE } from './mapDocument.js';
+import { DROP_SIDE, ELEMENT_TYPE } from './mapDocument.js';
 import { pathRole } from './mapLabels.js';
 import { elementParts } from './shapes.js';
 import { bounds } from './strokes.js';
@@ -68,4 +68,36 @@ export function clickSelection({ selection, id, anchorId, orderedIds, ctrl, shif
     }
     if (ctrl) return selection.includes(id) ? selection.filter((entry) => entry !== id) : [...selection, id];
     return [id];
+}
+
+/**
+ * Rows that move with the row id: all selected visible rows if the row is selected, else only the row. List order.
+ * orderedIds: ids of the visible rows in list order; hidden (filtered) and other layers' elements never move.
+ */
+export function movingIds(orderedIds, selection, id) {
+    if (!selection.includes(id)) return [id];
+    const selected = new Set(selection);
+    return orderedIds.filter((entry) => selected.has(entry));
+}
+
+/**
+ * New place after a drop of row activeId onto row overId: { ids, targetId, side } for moveElementsTo, null: nothing
+ * to do. The list shows the top element first, so a drop further down puts the rows under the target (drawn behind
+ * it) and a drop further up puts them over it. With a filter the target is a visible neighbour; hidden rows stay.
+ */
+export function dropOrder({ orderedIds, selection, activeId, overId }) {
+    const ids = movingIds(orderedIds, selection, activeId);
+    const from = orderedIds.indexOf(activeId);
+    const to = orderedIds.indexOf(overId);
+    if (from < 0 || to < 0 || ids.includes(overId)) return null;
+    return { ids, targetId: overId, side: to > from ? DROP_SIDE.BACK : DROP_SIDE.FRONT };
+}
+
+/** Keyboard move: the rows go one visible place up (direction -1) or down (+1) in the list. null at the list end. */
+export function stepOrder({ orderedIds, selection, id, direction }) {
+    const ids = movingIds(orderedIds, selection, id);
+    const edge = orderedIds.indexOf(direction < 0 ? ids[0] : ids.at(-1));
+    const targetId = edge < 0 ? undefined : orderedIds[edge + direction];
+    if (targetId === undefined) return null;
+    return { ids, targetId, side: direction < 0 ? DROP_SIDE.FRONT : DROP_SIDE.BACK };
 }

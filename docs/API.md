@@ -110,13 +110,14 @@ ist eine Notiz: die App ändert ihn über `PUT /api/notes/{noteId}`), `PATCH /ap
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/world/campaigns/{campaignId}/tree` | Baum der Kampagne: `{ type, id, name, noteId, children }`; type = GROUP, CAMPAIGN, CITY, VILLAGE, SHOP, CLAN, QUEST, NPC. Gruppen haben `childType` (Art der Eintraege), Shops `subtype` (Shop-Typ), Quests `subtype` (Position in der Questreihe, z. B. "Auftakt 2/5"). Unter "Alle Quests" stehen Questreihen als Gruppe `Questreihe: <erste Quest>` (`subtype` QUEST_LINE) in ihrer Reihenfolge. Gruppen: Ortschaften, Alle Quests (alle Quests der Kampagne, zusaetzlich zu den Quests je Ort), Shops/Clans ohne Ort, Alle NPCs; je Ortschaft Shops, Bewohner (NPCs mit diesem Aufenthaltsort) und Quests |
-| `POST /api/world/campaigns/{campaignId}/entries` | Neuer Eintrag nur mit Namen: Body `{ type: CITY/VILLAGE/SHOP/CLAN/QUEST, name, parentType, parentId }` (Ortschaft eines Shops, Clans oder einer Quest; ohne = ohne Ort). Antwort: neuer Knoten. Name max. 50 Zeichen; Stadt, Dorf und Clan je Benutzer eindeutig (400) |
-| `PUT /api/world/campaigns/{campaignId}/entries/{type}/{id}/parent` | Neuer Platz (Drag and Drop): NPC -> SHOP (arbeitet dort) oder CLAN (Mitglied); SHOP/CLAN/QUEST -> CITY/VILLAGE oder CAMPAIGN (ohne Ort). Body `{ parentType, parentId }`, 204; andere Kombination 400 |
-| `GET /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Steckbrief ueber der Notiz (type = npc, shop, clan, quest, city, village): `{ type, id, fields: [{ key, label, kind: TEXT/NUMBER/SELECT/READONLY, value, options }] }`. NPC: Volk, Geschlecht, Klasse (lesen), Alter, Clan, Rolle im Clan, Aufenthaltsort, Arbeitsort; Shop: Typ, Ort; Clan: Ort, Familienclan; Quest: Status, aktiv, Ort, Belohnung, vorherige Quest; Stadt/Dorf: Regierungsform, Ansehen |
+| `GET /api/world/campaigns/{campaignId}/tree` | Baum der Kampagne: `{ type, id, name, noteId, children }`; type = GROUP, CAMPAIGN, CITY, VILLAGE, SHOP, CLAN, QUEST, NPC. Gruppen haben `childType` (Art der Eintraege), Shops `subtype` (Shop-Typ), Quests `subtype` (Position in der Questreihe, z. B. "Auftakt 2/5"). Unter "Alle Quests" stehen Questreihen als Gruppe `Questreihe: <erste Quest>` (`subtype` QUEST_LINE) in ihrer Reihenfolge. Gruppen: Ortschaften, Alle Quests (alle Quests der Kampagne, zusaetzlich zu den Quests je Ort), Shops/Clans ohne Ort, Alle NPCs; je Ortschaft Shops, Bewohner (NPCs mit diesem Aufenthaltsort) und Quests. Battlemaps (type BATTLEMAP) stehen in der Gruppe „Battlemaps“ unter ihrer Ortschaft; Battlemaps ohne Ortschaft in der Gruppe „Battlemaps“ ihrer Fraktion (neben Städte, Dörfer, Anderes). Eine Battlemap hat wie eine Ortschaft Shops, Bewohner und Quests |
+| `POST /api/world/campaigns/{campaignId}/entries` | Neuer Eintrag nur mit Namen: Body `{ type: CITY/VILLAGE/SITE/BATTLEMAP/SHOP/CLAN/QUEST, name, parentType, parentId }` (Ortschaft eines Shops, Clans oder einer Quest; ohne = ohne Ort). BATTLEMAP: parentType CITY/VILLAGE/SITE = gehört zu dieser Ortschaft und übernimmt deren Fraktion; FACTION oder CAMPAIGN = ohne Ortschaft. Antwort: neuer Knoten. Name max. 50 Zeichen; Stadt, Dorf und Clan je Benutzer eindeutig (400) |
+| `PUT /api/world/campaigns/{campaignId}/entries/{type}/{id}/parent` | Neuer Platz (Drag and Drop): NPC -> SHOP (arbeitet dort) oder CLAN (Mitglied); SHOP/CLAN/QUEST -> CITY/VILLAGE/SITE/BATTLEMAP oder CAMPAIGN (ohne Ort); BATTLEMAP -> CITY/VILLAGE/SITE (gehört dazu, Fraktion der Ortschaft), FACTION oder CAMPAIGN (ohne Ortschaft). Ändert sich die Fraktion einer Ortschaft, folgen ihre Battlemaps. Body `{ parentType, parentId }`, 204; andere Kombination 400 |
+| `GET /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Steckbrief ueber der Notiz (type = npc, shop, clan, quest, faction, city, village, site, battlemap): `{ type, id, fields: [{ key, label, kind: TEXT/NUMBER/SELECT/READONLY, value, options }] }`. NPC: Volk, Geschlecht, Klasse (lesen), Alter, Clan, Rolle im Clan, Aufenthaltsort, Arbeitsort; Shop: Typ, Ort; Clan: Ort, Familienclan; Quest: Status, aktiv, Ort, Belohnung, vorherige Quest; Stadt/Dorf: Regierungsform, Ansehen; Battlemap: „Gehört zu“ (Ortschaft, Schlüssel z. B. `CITY:4`, leer = ohne) und Fraktion (nur ohne Ortschaft änderbar). Auswahlen „Ort“ enthalten Battlemaps als „Battlemap · Name (Ortschaft)“ |
 | `PATCH /api/world/campaigns/{campaignId}/entries/{type}/{id}/summary` | Body `{ key: value }` der geaenderten Felder (`""` = leer); Antwort: neuer Steckbrief. Unbekanntes Feld, Kreis in der Questreihe: 400 |
 | `PUT /api/world/campaigns/{campaignId}/quest-lines` | Reihenfolge einer Questreihe: Body `{ questIds }` (mind. 2), jede Quest bekommt die vorherige als `previous_quest_id`; 204 |
-| `PUT /api/world/{type}/{id}/note` | Notiz einer Entitaet anlegen oder aendern (type = city, village, shop, clan, quest, npc); Body `{ "notes": "..." }`, Antwort `{ "noteId": ... }` |
+| `GET /api/locations`, `GET /api/locations/by-campaign/{campaignId}` | Ortschaften: `{ locationId, cityName, villageName, siteName, battlemapName, cityId, villageId, siteId, battlemapId, factionId, factionName, parentLocationId, parentName, ... }`; genau einer der Namen ist gesetzt. `parentLocationId`/`parentName`: Ortschaft einer Battlemap. `GET /api/maps/places` liefert zusätzlich `kind` BATTLEMAP und `parentName` |
+| `PUT /api/world/{type}/{id}/note` | Notiz einer Entitaet anlegen oder aendern (type = city, village, site, battlemap, shop, clan, quest, npc); Body `{ "notes": "..." }`, Antwort `{ "noteId": ... }` |
 | `GET /api/notes/search?q=` | Alle Notizen des Benutzers (frei und von Entitaeten), deren Titel oder Text `q` enthaelt (ab 2 Zeichen, max. 50) |
 | `GET /api/notes/{id}/backlinks` | Notizen, die mit `[[Titel]]` auf diese Notiz verweisen |
 
@@ -265,6 +266,21 @@ Details: `frontend/src/slices/support/README.md`.
 | `PUT/DELETE /api/map-layers/{id}` | Umbenennen; Löschen lässt Markierungen und Gebiete ohne Ebene |
 
 Markierungen und Gebiete haben das Feld `layerId` (Anfrage und Antwort). Details: `docs/KARTE.md`, Abschnitt "Ebenen".
+
+## Hintergrundaufträge
+
+Lange Arbeiten (zurzeit: Markierungen, Shops und NPCs beim Veröffentlichen einer Karte) laufen als Auftrag in einer
+Warteschlange. Pro Benutzer läuft ein Auftrag gleichzeitig, im Backend höchstens `app.jobs.workers` (Standard 2).
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/jobs?kind=&subjectId=` | Eigene Aufträge, die warten oder laufen, und die in der letzten Stunde beendeten; neueste zuerst (höchstens 50). Beide Parameter optional |
+| `GET /api/jobs/{id}` | `{ id, kind, subjectId, status, progressDone, progressTotal, queuePosition, result, errorMessage, createdAt, finishedAt }`. `status` QUEUED, RUNNING, DONE, FAILED; `queuePosition` nur bei QUEUED (1 = der nächste); `result` bei DONE (bei `MAP_PUBLICATION` der Bericht wie früher `publication`). Fremder Auftrag: 403 |
+| `POST /api/jobs/{id}/retry` | Fehlgeschlagenen Auftrag erneut in die Warteschlange stellen; anderer Status: 400 |
+
+`POST /api/maps/{id}/publish` antwortet `{ map, publication, jobId }`: Bei gewählten Optionen und einer Karte mit
+Ortschaft ist `publication` null und `jobId` gesetzt. Ein zweites Veröffentlichen derselben Karte, solange ihr Auftrag
+wartet oder läuft, gibt 409; die Karte bleibt dann Entwurf.
 
 ## Bilder (Galerie)
 

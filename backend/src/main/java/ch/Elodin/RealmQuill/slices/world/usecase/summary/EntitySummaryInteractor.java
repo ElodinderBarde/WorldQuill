@@ -14,6 +14,7 @@ import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.entity.GovernmentType;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.usecase.BattlemapPlacement;
 import ch.Elodin.RealmQuill.slices.world.usecase.NpcWorkplace;
 import ch.Elodin.RealmQuill.slices.world.usecase.SettlementLocator;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway;
@@ -39,6 +40,8 @@ import java.util.stream.Stream;
 public class EntitySummaryInteractor {
 
     static final String NONE = "";
+    /** Prefix of a battlemap in a choice of places, so that it is not taken for a city or village. */
+    static final String BATTLEMAP_LABEL = "Battlemap · ";
     private static final String YES = "Ja";
     private static final String NO = "Nein";
     private static final List<SummaryOption> YES_NO = List.of(new SummaryOption("true", YES), new SummaryOption("false", NO));
@@ -49,13 +52,16 @@ public class EntitySummaryInteractor {
     private final WorldTreeGateway treeGateway;
     private final SettlementLocator settlementLocator;
     private final NpcWorkplace npcWorkplace;
+    private final BattlemapPlacement battlemapPlacement;
 
     public EntitySummaryInteractor(EntityGatewayCatalog gatewayCatalog, WorldTreeGateway treeGateway,
-                                   SettlementLocator settlementLocator, NpcWorkplace npcWorkplace) {
+                                   SettlementLocator settlementLocator, NpcWorkplace npcWorkplace,
+                                   BattlemapPlacement battlemapPlacement) {
         this.gatewayCatalog = gatewayCatalog;
         this.treeGateway = treeGateway;
         this.settlementLocator = settlementLocator;
         this.npcWorkplace = npcWorkplace;
+        this.battlemapPlacement = battlemapPlacement;
     }
 
     @Transactional(readOnly = true)
@@ -67,6 +73,7 @@ public class EntitySummaryInteractor {
             case QUEST -> questFields(campaignId, gateway(Quest.class).getById(id));
             case FACTION -> factionFields(faction(campaignId, id));
             case CITY, VILLAGE, SITE -> settlementFields(campaignId, settlementLocator.locate(campaignId, type, id));
+            case BATTLEMAP -> battlemapFields(campaignId, settlementLocator.locate(campaignId, type, id));
             default -> throw new IllegalArgumentException("Dieser Eintrag hat keinen Steckbrief: " + type);
         };
         return new EntitySummaryDTO(type, id, fields);
@@ -94,6 +101,11 @@ public class EntitySummaryInteractor {
             case CITY, VILLAGE, SITE -> {
                 final Location location = settlementLocator.locate(campaignId, type, id);
                 values.forEach((key, value) -> setSettlement(campaignId, location, key, value));
+                gateway(Location.class).save(location);
+            }
+            case BATTLEMAP -> {
+                final Location location = settlementLocator.locate(campaignId, type, id);
+                values.forEach((key, value) -> setBattlemap(campaignId, location, key, value));
                 gateway(Location.class).save(location);
             }
             default -> throw new IllegalArgumentException("Dieser Eintrag hat keinen Steckbrief: " + type);
@@ -259,10 +271,37 @@ public class EntitySummaryInteractor {
 
     private void setSettlement(int campaignId, Location location, String key, String value) {
         switch (key) {
-            case "faction" -> location.setFaction(isEmpty(value) ? null : politicalFaction(campaignId, Integer.parseInt(value)));
+            case "faction" -> battlemapPlacement.assignFaction(campaignId, location,
+                    isEmpty(value) ? null : politicalFaction(campaignId, Integer.parseInt(value)));
             case "siteKind" -> location.getSite().setKind(isEmpty(value) ? null : value.trim());
             case "government" -> location.setGovernmentType(governmentOf(value));
             case "reputation" -> location.setSettlementReputation(Objects.requireNonNullElse(number(value), 0));
+            default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
+        }
+    }
+
+    // Battlemap (part of a place: its faction follows the place)
+
+    private List<SummaryField> battlemapFields(int campaignId, Location location) {
+        final Location parent = location.getParentLocation();
+        final SummaryField faction = parent == null
+                ? SummaryField.select("faction", "Fraktion", factionKey(location.getFaction()), politicalFactionOptions(campaignId))
+                : SummaryField.readOnly("faction", "Fraktion", location.getFaction() == null ? NONE : location.getFaction().getName());
+        return List.of(
+                SummaryField.select("parent", "Gehört zu", SettlementLocator.keyOf(parent), parentOptions(campaignId)),
+                faction);
+    }
+
+    private void setBattlemap(int campaignId, Location location, String key, String value) {
+        switch (key) {
+            case "parent" -> {
+                if (isEmpty(value)) {
+                    battlemapPlacement.detach(location, location.getFaction());
+                } else {
+                    battlemapPlacement.attach(location, settlementLocator.locate(campaignId, value));
+                }
+            }
+            case "faction" -> location.setFaction(isEmpty(value) ? null : politicalFaction(campaignId, Integer.parseInt(value)));
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
         }
     }
@@ -317,18 +356,34 @@ public class EntitySummaryInteractor {
                 .map(row -> new SummaryOption(String.valueOf(row.id()), Objects.toString(row.name(), "Shop " + row.id()))));
     }
 
+    /** Every place of the campaign; a battlemap shows the place it belongs to. */
     private List<SummaryOption> settlementOptions(int campaignId) {
-        return withNone(treeGateway.findLocations(campaignId).stream().map(EntitySummaryInteractor::settlementOption));
+        final List<WorldTreeGateway.LocationRow> rows = treeGateway.findLocations(campaignId);
+        final Map<Integer, String> names = rows.stream()
+                .collect(Collectors.toMap(WorldTreeGateway.LocationRow::locationId, row -> Objects.toString(row.name(), NONE)));
+        return withNone(rows.stream().map(row -> settlementOption(row, names)));
     }
 
-    private static SummaryOption settlementOption(WorldTreeGateway.LocationRow row) {
+    /** Places that a battlemap can belong to: cities, villages and other places. */
+    private List<SummaryOption> parentOptions(int campaignId) {
+        return withNone(treeGateway.findLocations(campaignId).stream()
+                .filter(row -> row.battlemapId() == null)
+                .map(row -> settlementOption(row, Map.of())));
+    }
+
+    static SummaryOption settlementOption(WorldTreeGateway.LocationRow row, Map<Integer, String> placeNames) {
         if (row.cityId() != null) {
             return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.CITY, row.cityId()), row.cityName());
         }
         if (row.villageId() != null) {
             return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.VILLAGE, row.villageId()), row.villageName());
         }
-        return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.SITE, row.siteId()), row.siteName());
+        if (row.siteId() != null) {
+            return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.SITE, row.siteId()), row.siteName());
+        }
+        final String parentName = row.parentLocationId() == null ? null : placeNames.get(row.parentLocationId());
+        return new SummaryOption(SettlementLocator.keyOf(WorldNodeType.BATTLEMAP, row.battlemapId()),
+                BATTLEMAP_LABEL + row.battlemapName() + (parentName == null ? "" : " (" + parentName + ")"));
     }
 
     private static List<SummaryOption> withNone(Stream<SummaryOption> options) {

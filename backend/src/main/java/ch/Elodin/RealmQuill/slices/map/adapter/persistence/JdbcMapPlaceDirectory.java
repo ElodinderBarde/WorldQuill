@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Worlds (campaign) and places (location with city, village or site) of the current user. Plain SQL: the map slice
+ * Worlds (campaign) and places (location with city, village, site or battlemap) of the current user. Plain SQL: the map slice
  * reads only ids and names and stays independent of the JPA entities of the world slice.
  */
 public class JdbcMapPlaceDirectory implements MapPlaceDirectory {
@@ -20,22 +20,28 @@ public class JdbcMapPlaceDirectory implements MapPlaceDirectory {
             FROM campaign
             WHERE app_user_id = ?""";
 
-    /** Name of a place: the city, village or site that the location points to. */
+    /** Name of a place: the city, village, site or battlemap that the location points to; parent: see MapPlaceDTO. */
     private static final String PLACES = """
-            SELECT l.id AS id, COALESCE(c.city_name, v.village_name, s.name) AS name, l.campaign_ID AS world_id,
-                   CASE WHEN l.city_ID IS NOT NULL THEN 'CITY' WHEN l.village_ID IS NOT NULL THEN 'VILLAGE' ELSE 'SITE' END AS kind,
-                   f.name AS faction_name
+            SELECT l.id AS id, COALESCE(c.city_name, v.village_name, s.name, b.name) AS name, l.campaign_ID AS world_id,
+                   CASE WHEN l.city_ID IS NOT NULL THEN 'CITY' WHEN l.village_ID IS NOT NULL THEN 'VILLAGE'
+                        WHEN l.battlemap_id IS NOT NULL THEN 'BATTLEMAP' ELSE 'SITE' END AS kind,
+                   f.name AS faction_name, COALESCE(pc.city_name, pv.village_name, ps.name) AS parent_name
             FROM location l
             LEFT JOIN city c ON c.city_ID = l.city_ID
             LEFT JOIN village v ON v.village_ID = l.village_ID
             LEFT JOIN site s ON s.id = l.site_id
+            LEFT JOIN battlemap b ON b.id = l.battlemap_id
             LEFT JOIN faction f ON f.id = l.faction_id
+            LEFT JOIN location pl ON pl.id = l.parent_location_id
+            LEFT JOIN city pc ON pc.city_ID = pl.city_ID
+            LEFT JOIN village pv ON pv.village_ID = pl.village_ID
+            LEFT JOIN site ps ON ps.id = pl.site_id
             WHERE l.owner_id = ?""";
 
     private static final RowMapper<MapPlaceDTO> WORLD_ROW = (row, index) -> new MapPlaceDTO(row.getLong("id"), row.getString("name"), null);
     private static final RowMapper<MapPlaceDTO> PLACE_ROW = (row, index) ->
             new MapPlaceDTO(row.getLong("id"), row.getString("name"), row.getObject("world_id", Long.class),
-                    row.getString("kind"), row.getString("faction_name"));
+                    row.getString("kind"), row.getString("faction_name"), row.getString("parent_name"));
 
     private final JdbcTemplate jdbc;
     private final MapOwnerProvider owner;

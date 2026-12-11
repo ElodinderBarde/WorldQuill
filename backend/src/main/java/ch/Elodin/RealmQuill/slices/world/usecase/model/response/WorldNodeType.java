@@ -8,6 +8,8 @@ public enum WorldNodeType {
     CITY,
     VILLAGE,
     SITE,
+    /** Battlemap: a place like a site, mostly part of another place (its parent). */
+    BATTLEMAP,
     SHOP,
     CLAN,
     QUEST,

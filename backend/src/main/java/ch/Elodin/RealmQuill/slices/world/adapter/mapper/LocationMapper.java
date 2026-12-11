@@ -23,7 +23,11 @@ public class LocationMapper {
                 location.getFaction() != null ? location.getFaction().getName() : null,
                 location.getCity() != null ? location.getCity().getId() : null,
                 location.getVillage() != null ? location.getVillage().getId() : null,
-                location.getSite() != null ? location.getSite().getId() : null);
+                location.getSite() != null ? location.getSite().getId() : null,
+                location.getBattlemap() != null ? location.getBattlemap().getName() : null,
+                location.getBattlemap() != null ? location.getBattlemap().getId() : null,
+                location.getParentLocation() != null ? location.getParentLocation().getId() : null,
+                location.getParentLocation() != null ? location.getParentLocation().toString() : null);
     }
 
     public List<LocationDTO> toLocationDTOs(List<Location> locations) {

@@ -10,6 +10,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.quest.entity.EnumQuest;
 import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
+import ch.Elodin.RealmQuill.slices.world.entity.Battlemap;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
 import ch.Elodin.RealmQuill.slices.world.entity.Faction;
@@ -28,11 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
  * Creates an entry of the World tree with only a name (the details follow on the pages of the entry):
  * faction; city, village or other place (with its location, in a faction or without one);
+ * battlemap (with its location, part of a city, village or other place, or alone in a faction or without one);
  * shop, clan or quest, in a settlement or without one.
  * NPCs are not created here: the tree uses the NPC generator for them.
  * move() gives an entry a new place (rules: {@link WorldMoveRule}).
@@ -44,6 +47,8 @@ public class WorldEntryInteractor {
     static final int MAX_NAME_LENGTH = 50;
     /** city.citymap is NOT NULL (default ''); the map follows on the city page. */
     private static final String NO_MAP = "";
+    /** Parents of a battlemap that mean "without parent". */
+    private static final Set<WorldNodeType> FACTION_OR_CAMPAIGN = Set.of(WorldNodeType.FACTION, WorldNodeType.CAMPAIGN);
 
     private final CampaignGateway campaignGateway;
     private final LocationGateway locationGateway;
@@ -52,10 +57,12 @@ public class WorldEntryInteractor {
     private final NpcWorkplace npcWorkplace;
     private final MapMarkerGateway markerGateway;
     private final EntityNoteUpdater noteUpdater;
+    private final BattlemapPlacement battlemapPlacement;
 
     public WorldEntryInteractor(CampaignGateway campaignGateway, LocationGateway locationGateway,
                                 EntityGatewayCatalog gatewayCatalog, SettlementLocator settlementLocator,
-                                NpcWorkplace npcWorkplace, MapMarkerGateway markerGateway, EntityNoteUpdater noteUpdater) {
+                                NpcWorkplace npcWorkplace, MapMarkerGateway markerGateway, EntityNoteUpdater noteUpdater,
+                                BattlemapPlacement battlemapPlacement) {
         this.campaignGateway = campaignGateway;
         this.locationGateway = locationGateway;
         this.gatewayCatalog = gatewayCatalog;
@@ -63,6 +70,7 @@ public class WorldEntryInteractor {
         this.npcWorkplace = npcWorkplace;
         this.markerGateway = markerGateway;
         this.noteUpdater = noteUpdater;
+        this.battlemapPlacement = battlemapPlacement;
     }
 
     @Transactional
@@ -77,11 +85,12 @@ public class WorldEntryInteractor {
             case CITY -> createCity(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
             case VILLAGE -> createVillage(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
             case SITE -> createSite(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+            case BATTLEMAP -> createBattlemap(campaign, name, request.parentType(), request.parentId());
             case SHOP -> createShop(campaign, name, settlementOf(campaignId, request));
             case CLAN -> createClan(campaign, name, settlementOf(campaignId, request));
             case QUEST -> createQuest(campaign, name, settlementOf(campaignId, request));
             default -> throw new IllegalArgumentException(
-                    "Im Baum lassen sich nur Fraktion, Stadt, Dorf, anderer Ort, Shop, Clan und Quest anlegen.");
+                    "Im Baum lassen sich nur Fraktion, Stadt, Dorf, anderer Ort, Battlemap, Shop, Clan und Quest anlegen.");
         };
     }
 
@@ -96,9 +105,12 @@ public class WorldEntryInteractor {
             case SHOP -> gateway(Shop.class).modify(id, shop -> shop.setLocation(placeOf(campaignId, request)));
             case CLAN -> gateway(Clan.class).modify(id, clan -> moveClan(campaignId, clan, request));
             case QUEST -> gateway(Quest.class).modify(id, quest -> quest.setQuestlocation(placeOf(campaignId, request)));
-            case CITY, VILLAGE, SITE -> {
+            case CITY, VILLAGE, SITE -> battlemapPlacement.assignFaction(campaignId,
+                    settlementLocator.locate(campaignId, type, id),
+                    settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+            case BATTLEMAP -> {
                 final Location location = settlementLocator.locate(campaignId, type, id);
-                location.setFaction(settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+                placeBattlemap(campaignId, location, request.parentType(), request.parentId());
                 locationGateway.save(location);
             }
             default -> throw new IllegalStateException("Regel ohne Umsetzung: " + type);
@@ -176,6 +188,30 @@ public class WorldEntryInteractor {
         location.setFaction(faction);
         locationGateway.save(location);
         return leaf(WorldNodeType.SITE, saved.getId(), name, saved);
+    }
+
+    private WorldNodeDTO createBattlemap(Campaign campaign, String name, WorldNodeType parentType, Integer parentId) {
+        requireUnused(name, gateway(Battlemap.class).findAll(), Battlemap::getName, "Eine Battlemap");
+        final Battlemap battlemap = new Battlemap();
+        battlemap.setName(name);
+        final Location location = new Location();
+        location.setCampaign(campaign);
+        location.setBattlemap(battlemap);
+        // Placed before the save, so that a wrong parent stores nothing.
+        placeBattlemap(campaign.getId(), location, parentType, parentId);
+        final Battlemap saved = gateway(Battlemap.class).save(battlemap);
+        location.setBattlemap(saved);
+        locationGateway.save(location);
+        return leaf(WorldNodeType.BATTLEMAP, saved.getId(), name, saved);
+    }
+
+    /** Under a city, village or other place: part of it; under a faction or the campaign: without parent. */
+    private void placeBattlemap(int campaignId, Location battlemap, WorldNodeType parentType, Integer parentId) {
+        if (parentType == null || FACTION_OR_CAMPAIGN.contains(parentType)) {
+            battlemapPlacement.detach(battlemap, settlementFactionOf(campaignId, parentType, parentId));
+        } else {
+            battlemapPlacement.attach(battlemap, settlementLocator.locate(campaignId, parentType, parentId));
+        }
     }
 
     private WorldNodeDTO createShop(Campaign campaign, String name, Location location) {
@@ -277,7 +313,7 @@ public class WorldEntryInteractor {
 
     // Rename and delete (factions and settlements)
 
-    /** New name of a faction, city, village or other place; the title of its note follows. */
+    /** New name of a faction, city, village, other place or battlemap; the title of its note follows. */
     @Transactional
     public WorldNodeDTO rename(int campaignId, WorldNodeType type, int id, String newName) {
         final String name = validName(newName);
@@ -318,13 +354,23 @@ public class WorldEntryInteractor {
                 noteUpdater.write(site, site.getNotes());
                 yield leaf(WorldNodeType.SITE, site.getId(), name, gateway(Site.class).save(site));
             }
+            case BATTLEMAP -> {
+                final Battlemap battlemap = settlementLocator.locate(campaignId, type, id).getBattlemap();
+                if (!name.equalsIgnoreCase(battlemap.getName())) {
+                    requireUnused(name, gateway(Battlemap.class).findAll(), Battlemap::getName, "Eine Battlemap");
+                }
+                battlemap.setName(name);
+                noteUpdater.write(battlemap, battlemap.getNotes());
+                yield leaf(WorldNodeType.BATTLEMAP, battlemap.getId(), name, gateway(Battlemap.class).save(battlemap));
+            }
             default -> throw new IllegalArgumentException("Nur Fraktionen und Ortschaften lassen sich hier umbenennen.");
         };
     }
 
     /**
      * Deletes a faction (settlements and clans stay without faction) or a settlement. The shops, clans and quests
-     * of a settlement stay without place; its map markers and all notes go with it.
+     * of a settlement stay without place; its map markers and all notes go with it. Its battlemaps stay without
+     * parent in the faction of the settlement.
      */
     @Transactional
     public void delete(int campaignId, WorldNodeType type, int id) {
@@ -334,7 +380,8 @@ public class WorldEntryInteractor {
             gateway(Faction.class).delete(faction);
             return;
         }
-        if (type != WorldNodeType.CITY && type != WorldNodeType.VILLAGE && type != WorldNodeType.SITE) {
+        if (type != WorldNodeType.CITY && type != WorldNodeType.VILLAGE && type != WorldNodeType.SITE
+                && type != WorldNodeType.BATTLEMAP) {
             throw new IllegalArgumentException("Nur Fraktionen und Ortschaften lassen sich hier loeschen.");
         }
         final Location location = settlementLocator.locate(campaignId, type, id);
@@ -346,13 +393,24 @@ public class WorldEntryInteractor {
             noteUpdater.remove(marker);
             markerGateway.delete(marker);
         }
-        final NoteOwner place = location.getCity() != null ? location.getCity()
-                : location.getVillage() != null ? location.getVillage() : location.getSite();
-        noteUpdater.remove(place);
+        // The database clears the parent as well; done here so that no loaded battlemap points to a deleted row.
+        for (Location battlemap : battlemapPlacement.battlemapsOf(campaignId, location)) {
+            battlemapPlacement.detach(battlemap, battlemap.getFaction());
+            locationGateway.save(battlemap);
+        }
+        noteUpdater.remove(noteOwnerOf(location));
         locationGateway.delete(location);
         if (location.getCity() != null) gateway(City.class).delete(location.getCity());
         if (location.getVillage() != null) gateway(Village.class).delete(location.getVillage());
         if (location.getSite() != null) gateway(Site.class).delete(location.getSite());
+        if (location.getBattlemap() != null) gateway(Battlemap.class).delete(location.getBattlemap());
+    }
+
+    private static NoteOwner noteOwnerOf(Location location) {
+        if (location.getCity() != null) return location.getCity();
+        if (location.getVillage() != null) return location.getVillage();
+        if (location.getSite() != null) return location.getSite();
+        return location.getBattlemap();
     }
 
     private Collection<Faction> factionsOf(int campaignId) {
@@ -372,7 +430,7 @@ public class WorldEntryInteractor {
         return trimmed;
     }
 
-    /** Names of cities, villages, sites and clans are unique per user, faction names per campaign (database);
+    /** Names of cities, villages, sites, battlemaps and clans are unique per user, faction names per campaign (database);
      *  a clear message instead of an error. */
     private static <T> void requireUnused(String name, Collection<T> existing, Function<T, String> nameOf, String what) {
         if (existing.stream().map(nameOf).filter(Objects::nonNull).anyMatch(name::equalsIgnoreCase)) {

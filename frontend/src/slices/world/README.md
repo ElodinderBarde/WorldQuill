@@ -44,7 +44,7 @@ Intro (`WorldIntroDialog`):
 - **Weiter** im Schritt Party legt alles mit einem Request an (`POST /api/campaigns`, eine Transaktion) und macht die Welt aktiv. Die Tour lässt sich später unter ⚙ → **Tutorial wiederholen** öffnen.
 - Klick öffnet einen Eintrag. Strg+Klick (Cmd auf macOS) wählt mehrere Zeilen.
 - Rechtsklick öffnet das Kontextmenü. Je nach Eintrag: Notiz öffnen, Wiki-Link kopieren, Detailseite öffnen (NPC, Shop, Spieler), Questboard, Clan-Seite oder Spielerseite öffnen, neue Einträge anlegen, alles darunter aufklappen oder zusammenklappen, umbenennen, löschen.
-- Neue Einträge: Fraktion, Religion, Stadt, Dorf, anderer Ort, Shop, Clan, Quest. Ein Dialog fragt nach dem Namen. Der neue Eintrag öffnet sich im Bearbeiten-Modus.
+- Neue Einträge: Fraktion, Religion, Stadt, Dorf, anderer Ort, Battlemap, Shop, Clan, Quest. Eine Battlemap gehört zu einer Ortschaft (Gruppe „Battlemaps“ unter der Ortschaft) oder steht ohne Ortschaft in ihrer Fraktion; sie hat wie eine Ortschaft Shops, Bewohner, Quests und eine eigene Karte. Ein Dialog fragt nach dem Namen. Der neue Eintrag öffnet sich im Bearbeiten-Modus.
 - Shop und Clan: **Neuer NPC hier (zufällig)** beziehungsweise **Neues Mitglied (zufälliger NPC)** erzeugt einen NPC über den Generator und speichert ihn sofort.
 - Gruppe "NPCs": **Neuer NPC im Generator** öffnet `/generator`.
 - Fraktion: **Neuer Ordner**, **Clan zusammenführen …** (Dialog) oder **Kern-Clan lösen**.

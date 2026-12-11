@@ -7,7 +7,8 @@ import { createRandom, randomSeed } from '../../../usecase/generation/random.js'
 import { settlementCommand } from '../../../usecase/generation/settlementCommand.js';
 import { generateSettlement } from '../../../usecase/generation/settlementGenerator.js';
 import {
-    DENSITIES, emptySettlementChoices, resolveSettlementChoices, settlementChoiceErrors, SETTLEMENT_TYPES, TERRAIN_FEATURES,
+    DENSITIES, emptySettlementChoices, resolveSettlementChoices, RIVER_COURSES, settlementChoiceErrors, SETTLEMENT_TYPES, TERRAIN_FEATURE,
+    TERRAIN_FEATURES,
 } from '../../../usecase/generation/settlementOptions.js';
 import { elementCount } from '../../../usecase/mapDocument.js';
 import { formatMeters } from '../../../usecase/mapLabels.js';
@@ -133,6 +134,14 @@ export default function GenerateSettlementDialog({ editor, library, onClose, onG
                     </div>
                 )}
             </Field>
+            {(choices.terrain === null || choices.terrain.includes(TERRAIN_FEATURE.RIVER)) && (
+                <Field label="Flusslauf" hint="Gilt nur, wenn die Ortschaft einen Fluss hat. Der Fluss lässt den Hauptplatz frei; Strassen queren ihn auf Brücken.">
+                    <select value={choices.riverCourse ?? ''} onChange={(event) => set({ riverCourse: event.target.value || null })}>
+                        <option value="">Zufällig</option>
+                        {RIVER_COURSES.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
+                    </select>
+                </Field>
+            )}
             <Field label="Startwert" hint="Gleicher Startwert und gleiche Angaben geben die gleiche Ortschaft.">
                 <OptionalNumber value={choices.seed} onChange={(seed) => set({ seed })} />
             </Field>

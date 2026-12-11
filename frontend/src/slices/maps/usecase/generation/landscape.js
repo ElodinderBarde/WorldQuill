@@ -4,7 +4,8 @@
 
 import { ROLE } from './assetRoles.js';
 import {
-    boxCorners, pointInPolygon, polygonArea, polygonCenter, segmentTouchesPolygon, shrinkPolygon,
+    boxCorners, crossingSine, lineCrossings, lineLengths, pointInPolygon, polygonArea, polygonCenter, segmentTouchesPolygon,
+    shrinkPolygon, subLine,
 } from './geometry.js';
 import {
     SEGMENT_KIND, addTerrain, areaElement, blobRing, clampToMap, inWater, insideMap, pathElement, preset, sizeWithAspect, tryStamp,
@@ -25,6 +26,11 @@ const HEDGE_TREE_SPACING_M = [5, 9];
 const FOREST_EDGE_SPACING_M = 11;
 const WALL_STYLE = { color: '#4F4A45', widthM: 3, dash: false, role: 'WALL' };
 const WALL_HALF_M = 1.9;
+/** Water gate: free wall beside the river (bank and a little more), on each side. */
+const WATER_GATE_M = 3;
+/** A flat crossing needs a longer gap; the gap is at most 1 / MIN_GATE_SINE times longer. */
+const MIN_GATE_SINE = 0.4;
+const MIN_WALL_PIECE_M = 2;
 /** Upper limits of stamps per type, so the editor stays fast (measured: 2000 elements are fine). */
 const MAX_OBJECTS = { VILLAGE: 900, CITY: 1800, RUIN: 900 };
 const TREE_SHRINK = 0.45;
@@ -40,12 +46,45 @@ function weightedPick(random, entries) {
     }) ?? entries[0])[0];
 }
 
-/** Ring wall around the core; must exist before the buildings, so they keep away from it. */
+/**
+ * Ring wall around the core; must exist before the buildings, so they keep away from it. Where a river passes, the
+ * wall has a gap (water gate): then it consists of open pieces instead of one closed ring.
+ */
 export function addWall(site) {
     const radius = site.radius * site.random.range(0.58, 0.72);
     const ring = blobRing(site, site.center.x, site.center.y, radius, 18, 0.08);
-    site.index.addLine([...ring, ring[0], ring[1]], WALL_HALF_M, SEGMENT_KIND.WALL, 'wall');
-    addTerrain(site, 'wall', pathElement(site, ring, WALL_STYLE, 0.4, true));
+    const closed = [...ring, ring[0], ring[1]];
+    const gates = waterGates(site, closed);
+    if (gates.length === 0) {
+        site.index.addLine(closed, WALL_HALF_M, SEGMENT_KIND.WALL, 'wall');
+        addTerrain(site, 'wall', pathElement(site, ring, WALL_STYLE, 0.4, true));
+        return;
+    }
+    wallPieces(closed, gates).forEach((piece) => {
+        site.index.addLine(piece, WALL_HALF_M, SEGMENT_KIND.WALL, 'wall');
+        addTerrain(site, 'wall', pathElement(site, piece, WALL_STYLE, 0.4, false));
+    });
+}
+
+/** Stretches of the closed wall line (meters along it, { from, to }, sorted) where a river passes. */
+function waterGates(site, closed) {
+    return site.rivers
+        .flatMap((river) => lineCrossings(closed, river.points).map((crossing) => {
+            const reach = (river.half + WATER_GATE_M) / Math.max(crossingSine(crossing.angle, crossing.crossedAngle), MIN_GATE_SINE);
+            return { from: crossing.along - reach, to: crossing.along + reach };
+        }))
+        .sort((a, b) => a.from - b.from);
+}
+
+/** The wall between the gates. The closed line runs twice, so a piece may pass its start point. */
+function wallPieces(closed, gates) {
+    const lengths = lineLengths(closed);
+    const total = lengths[lengths.length - 1];
+    const twice = [...closed, ...closed.slice(2)];
+    const twiceLengths = lineLengths(twice);
+    return gates
+        .map((gate, i) => subLine(twice, twiceLengths, gate.to, i + 1 < gates.length ? gates[i + 1].from : gates[0].from + total))
+        .filter((piece) => piece && lineLengths(piece).at(-1) >= MIN_WALL_PIECE_M);
 }
 
 /** Light ground under the built-up area: a soft outline around the buildings, seen from the center. */

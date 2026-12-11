@@ -97,16 +97,39 @@ export function segmentCrossing(ax, ay, bx, by, cx, cy, dx, dy) {
     return { x: ax + t * (bx - ax), y: ay + t * (by - ay), angle: Math.atan2(by - ay, bx - ax) };
 }
 
-/** All crossings of two lines; angle is the direction of the first line there. */
+/**
+ * All crossings of two lines. angle: direction of the first line there; crossedAngle: direction of the second line;
+ * along: meters from the start of the first line to the crossing.
+ */
 export function lineCrossings(first, second) {
     const crossings = [];
+    let start = 0;
     for (let i = 0; i + 3 < first.length; i += 2) {
         for (let j = 0; j + 3 < second.length; j += 2) {
             const crossing = segmentCrossing(first[i], first[i + 1], first[i + 2], first[i + 3], second[j], second[j + 1], second[j + 2], second[j + 3]);
-            if (crossing) crossings.push(crossing);
+            if (crossing) {
+                const crossedAngle = Math.atan2(second[j + 3] - second[j + 1], second[j + 2] - second[j]);
+                crossings.push({ ...crossing, crossedAngle, along: start + Math.hypot(crossing.x - first[i], crossing.y - first[i + 1]) });
+            }
         }
+        start += Math.hypot(first[i + 2] - first[i], first[i + 3] - first[i + 1]);
     }
     return crossings;
+}
+
+/** Sine of the angle between two directions (radians): 1 at a right angle, 0 when parallel. */
+export const crossingSine = (angle, other) => Math.abs(Math.sin(angle - other));
+
+/** Part of a line between the distances from and to (meters along the line); null when it is empty. */
+export function subLine(flat, lengths, from, to) {
+    const first = pointAlong(flat, lengths, from);
+    const last = pointAlong(flat, lengths, to);
+    if (!first || !last || to <= from) return null;
+    const inner = [];
+    lengths.forEach((length, i) => {
+        if (length > from && length < to) inner.push(flat[2 * i], flat[2 * i + 1]);
+    });
+    return [first.x, first.y, ...inner, last.x, last.y];
 }
 
 /** Points along a line every step meters from offset on, with the direction of the line there (radians). */

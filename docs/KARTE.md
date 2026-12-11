@@ -56,7 +56,9 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
 
 - **Weltkarte:** Der Knopf „Weltkarte“ öffnet die Karte der aktiven Welt. Ohne Bild zeigt er „Weltkarte hochladen“.
 - **Ort verknüpfen:** Im Formular wählt „Führt zu Ort“ einen Ort. Für Städte auf der Weltkarte gibt es die Symbole
-  „Stadt“, „Dorf“ und „Burg / Festung“.
+  „Stadt“, „Dorf“ und „Burg / Festung“. Battlemaps stehen in der Liste als „Battlemap · Name (Ortschaft)“: eine
+  Markierung auf der Ortskarte führt so zur Battlemap (zum Beispiel die Taverne). Eine Battlemap hat wie jede Ortschaft
+  eine eigene Karte, Markierungen, Shops und Bewohner.
 - **Doppelklick:** Ein Doppelklick auf eine Markierung öffnet die Karte dahinter. Zuerst gilt der verknüpfte Ort,
   sonst das Interieur des verknüpften Shops. In den Details macht der Knopf „Karte öffnen“ dasselbe.
   Während ein Formular offen ist, wechselt die Karte nicht (sonst gehen die Eingaben verloren).

@@ -73,7 +73,7 @@ export function buildNoteCascade(nodes, choices) {
             chooseEntity('Fraktion', ofType(NODE_TYPE.FACTION));
             break;
         case AREA.SETTLEMENT: {
-            const settlement = chooseEntity('Ortschaft', ofType(NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE));
+            const settlement = chooseEntity('Ortschaft', ofType(NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE, NODE_TYPE.BATTLEMAP));
             const groups = (settlement?.children ?? []).filter((child) => SETTLEMENT_KINDS.includes(child.childType));
             if (!settlement || groups.length === 0) break;
             const kind = choose('Art', groups.map((group) => ({ value: group.childType, label: group.name, node: group })));

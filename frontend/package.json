@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test \"src/slices/maps/**/*.test.js\" \"src/slices/settlement/**/*.test.js\" \"src/slices/world/**/*.test.js\" \"src/slices/admin/**/*.test.js\""
+    "test": "node --test \"src/slices/maps/**/*.test.js\" \"src/slices/settlement/**/*.test.js\" \"src/slices/world/**/*.test.js\" \"src/slices/admin/**/*.test.js\" \"src/slices/jobs/**/*.test.js\" \"src/slices/shop/**/*.test.js\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

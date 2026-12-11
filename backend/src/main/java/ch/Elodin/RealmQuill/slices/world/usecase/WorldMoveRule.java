@@ -10,15 +10,19 @@ import java.util.Set;
  * NPC into a shop = works there (clan stays), NPC into a clan = becomes member (shop stays);
  * shop, clan or quest into a settlement = is there, into the campaign = without settlement;
  * clan into a faction = belongs to it (settlement stays);
- * settlement (city, village, other place) into a faction = belongs to it, into the campaign = without faction.
+ * settlement (city, village, other place) into a faction = belongs to it, into the campaign = without faction;
+ * battlemap into a city, village or other place = part of it (takes its faction), into a faction = without parent
+ * in that faction, into the campaign = without parent and faction.
  */
 public final class WorldMoveRule {
 
-    private static final Set<WorldNodeType> PLACES =
-            Set.of(WorldNodeType.CITY, WorldNodeType.VILLAGE, WorldNodeType.SITE, WorldNodeType.CAMPAIGN);
+    private static final Set<WorldNodeType> PLACES = Set.of(WorldNodeType.CITY, WorldNodeType.VILLAGE,
+            WorldNodeType.SITE, WorldNodeType.BATTLEMAP, WorldNodeType.CAMPAIGN);
     private static final Set<WorldNodeType> FACTION_OR_NONE = Set.of(WorldNodeType.FACTION, WorldNodeType.CAMPAIGN);
     private static final Set<WorldNodeType> CLAN_TARGETS = Set.of(WorldNodeType.CITY, WorldNodeType.VILLAGE,
-            WorldNodeType.SITE, WorldNodeType.CAMPAIGN, WorldNodeType.FACTION);
+            WorldNodeType.SITE, WorldNodeType.BATTLEMAP, WorldNodeType.CAMPAIGN, WorldNodeType.FACTION);
+    private static final Set<WorldNodeType> BATTLEMAP_TARGETS = Set.of(WorldNodeType.CITY, WorldNodeType.VILLAGE,
+            WorldNodeType.SITE, WorldNodeType.FACTION, WorldNodeType.CAMPAIGN);
 
     private static final Map<WorldNodeType, Set<WorldNodeType>> TARGETS = Map.of(
             WorldNodeType.NPC, Set.of(WorldNodeType.SHOP, WorldNodeType.CLAN),
@@ -27,7 +31,8 @@ public final class WorldMoveRule {
             WorldNodeType.QUEST, PLACES,
             WorldNodeType.CITY, FACTION_OR_NONE,
             WorldNodeType.VILLAGE, FACTION_OR_NONE,
-            WorldNodeType.SITE, FACTION_OR_NONE);
+            WorldNodeType.SITE, FACTION_OR_NONE,
+            WorldNodeType.BATTLEMAP, BATTLEMAP_TARGETS);
 
     private WorldMoveRule() {
     }

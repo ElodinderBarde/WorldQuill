@@ -23,7 +23,8 @@ import java.util.concurrent.atomic.AtomicReference;
  *   <li>Logged-in user: its id.</li>
  *   <li>Login switched off: the default user (the whole application acts as this user).</li>
  *   <li>Login switched on, no user: an id that no row has, so nothing is visible.</li>
- *   <li>No web request (application start): system tenant without restriction.</li>
+ *   <li>Logged-in user without web request (background job): its id.</li>
+ *   <li>No web request and no user (application start, scheduled tasks): system tenant without restriction.</li>
  * </ul>
  */
 @Component
@@ -49,12 +50,13 @@ public class OwnerTenantResolver implements CurrentTenantIdentifierResolver<Long
 
     @Override
     public Long resolveCurrentTenantIdentifier() {
-        if (RequestContextHolder.getRequestAttributes() == null) {
-            return SYSTEM_TENANT;
-        }
+        // The user first: a background job (slice job) runs as its owner without a web request.
         final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof AppUser user) {
             return user.getId();
+        }
+        if (RequestContextHolder.getRequestAttributes() == null) {
+            return SYSTEM_TENANT;
         }
         return authenticationMode.isEnforced() ? NOBODY : defaultOwner();
     }

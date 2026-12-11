@@ -19,6 +19,14 @@ export const TERRAIN_FEATURES = [
     { id: TERRAIN_FEATURE.FIELDS, label: 'Felder' },
 ];
 
+/** Course of the river (only with the terrain feature RIVER): through the town core or past the town. */
+export const RIVER_COURSE = Object.freeze({ THROUGH: 'THROUGH', EDGE: 'EDGE' });
+export const RIVER_COURSES = [
+    { id: RIVER_COURSE.THROUGH, label: 'Durch den Ort' },
+    { id: RIVER_COURSE.EDGE, label: 'Am Ortsrand' },
+];
+const RIVER_THROUGH_CHANCE = 0.5;
+
 /** Density of the built-up area: plot area and gaps between houses are multiplied by the factor. */
 export const DENSITY = Object.freeze({ LOOSE: 'LOOSE', MEDIUM: 'MEDIUM', DENSE: 'DENSE' });
 export const DENSITIES = [
@@ -65,6 +73,7 @@ export const emptySettlementChoices = (mapType) => ({
     style: 'Standard',
     density: null,
     walled: null,
+    riverCourse: null,
     seed: null,
 });
 
@@ -90,6 +99,7 @@ export function resolveSettlementChoices(choices, random) {
     const terrain = choices.terrain ?? TERRAIN_FEATURES.filter(() => random.chance(FEATURE_CHANCE)).map((feature) => feature.id);
     const density = choices.density ?? random.pick(DENSITIES).id;
     const walled = choices.walled ?? random.chance(rules.wallChance);
+    const riverCourse = choices.riverCourse ?? (random.chance(RIVER_THROUGH_CHANCE) ? RIVER_COURSE.THROUGH : RIVER_COURSE.EDGE);
     return {
         mapType,
         population,
@@ -98,6 +108,7 @@ export function resolveSettlementChoices(choices, random) {
         density,
         densityFactor: DENSITIES.find((entry) => entry.id === density).factor,
         walled,
+        riverCourse,
         style: choices.style,
         houses: Math.max(1, Math.ceil(population / rules.perHouse)),
         purposeBuildings: Math.max(1, Math.round(population / inhabitantsPerPurpose)),

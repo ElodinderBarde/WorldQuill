@@ -27,6 +27,14 @@ public class Location {
     @ManyToOne
     @JoinColumn(name = "site_id", unique = true)
     private Site site;
+    @ManyToOne
+    @JoinColumn(name = "battlemap_id", unique = true)
+    private Battlemap battlemap;
+    /** Place that a battlemap belongs to (city, village or site); null for every other place. */
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = "parent_location_id")
+    private Location parentLocation;
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "faction_id")
@@ -64,6 +72,7 @@ public void  setLocationMap(String locationMapUrl){
         if (city != null) return city.getCityName();
         if (village != null) return village.getName();
         if (site != null) return site.getName();
+        if (battlemap != null) return battlemap.getName();
         return "Unbekannter Ort";
     }
 
@@ -73,6 +82,7 @@ public void  setLocationMap(String locationMapUrl){
         if (city != null) return city.getCityName();
         if (village != null) return village.getName();
         if (site != null) return site.getName();
+        if (battlemap != null) return battlemap.getName();
         return "Keine Karte hinterlegt";
     }
 }

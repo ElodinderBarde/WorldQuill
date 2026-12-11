@@ -3,8 +3,9 @@ import {
     ArrowLeft, ArrowRight, Building2, Castle, Check, Hexagon, Home, Mountain, Sofa, Square, Swords, X,
 } from 'lucide-react';
 
-import { groupPlaces } from '../../adapter/placeGroups.js';
+import { groupPlaces, placeLabel } from '../../adapter/placeGroups.js';
 import { useMapWizard } from '../../usecase/useMapWizard.js';
+import { MAP_TYPE } from '../../usecase/mapDocument.js';
 import {
     cellCount, MAP_TYPES, MAX_CELL_METERS, MAX_NAME_LENGTH, MAX_SIDE_METERS, MIN_CELL_METERS, MIN_SIDE_METERS,
     pixelSize, WIZARD_STEP, WIZARD_STEPS, DEFAULT_GRID_STYLE,
@@ -169,9 +170,10 @@ function BindingStep({ wizard }) {
                 <Field label="Ortschaft" hint="Optional. Die Ortschaft legt die Welt fest.">
                     <select value={choices.placeId ?? ''} onChange={(event) => wizard.choosePlace(event.target.value ? Number(event.target.value) : null)}>
                         <option value="">Ohne Ortschaft</option>
-                        {groupPlaces(wizard.places, new Map(wizard.worlds.map((world) => [world.id, world.name]))).map((group) => (
+                        {groupPlaces(wizard.places, new Map(wizard.worlds.map((world) => [world.id, world.name])),
+                            choices.type === MAP_TYPE.BATTLEMAP ? MAP_TYPE.BATTLEMAP : null).map((group) => (
                             <optgroup key={group.label} label={group.label}>
-                                {group.places.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
+                                {group.places.map((place) => <option key={place.id} value={place.id}>{placeLabel(place)}</option>)}
                             </optgroup>
                         ))}
                     </select>

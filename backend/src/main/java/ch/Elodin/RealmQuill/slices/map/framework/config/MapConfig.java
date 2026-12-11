@@ -3,7 +3,11 @@ package ch.Elodin.RealmQuill.slices.map.framework.config;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.map.adapter.persistence.JdbcBuildingAssets;
 import ch.Elodin.RealmQuill.slices.map.adapter.persistence.JpaPublicationLinkGateway;
+import ch.Elodin.RealmQuill.core.usecase.transaction.UnitOfWork;
+import ch.Elodin.RealmQuill.slices.job.usecase.BackgroundJobInteractor;
 import ch.Elodin.RealmQuill.slices.map.adapter.publication.GeneratedShopStaff;
+import ch.Elodin.RealmQuill.slices.map.adapter.publication.MapPublicationJob;
+import ch.Elodin.RealmQuill.slices.map.adapter.publication.QueuedMapPublication;
 import ch.Elodin.RealmQuill.slices.map.adapter.publication.RealmQuillPlaceShops;
 import ch.Elodin.RealmQuill.slices.map.adapter.publication.WorldPlaceMarkers;
 import ch.Elodin.RealmQuill.slices.map.framework.persistence.PublicationLinkRepository;
@@ -64,17 +68,29 @@ public class MapConfig {
 
     /** Phase 4: markers, shops and staff from the building stamps of a published map (see MapPublication). */
     @Bean
-    public MapPublishListener mapPublishListener(JdbcTemplate jdbc, MapMarkerInteractor markerInteractor,
-                                                 MapMarkerGateway markerGateway, EntityGatewayCatalog gatewayCatalog,
-                                                 ShopInteractor shopInteractor, ShopTypeCatalog shopTypeCatalog,
-                                                 SettlementRuleInteractor settlement, NpcGeneratorInteractor npcGenerator,
-                                                 NpcDraftMapper npcDraftMapper, NpcWriteInteractor npcWriter,
-                                                 PublicationLinkRepository links, MapPlaceDirectory places) {
+    public MapPublication mapPublication(JdbcTemplate jdbc, MapMarkerInteractor markerInteractor,
+                                         MapMarkerGateway markerGateway, EntityGatewayCatalog gatewayCatalog,
+                                         ShopInteractor shopInteractor, ShopTypeCatalog shopTypeCatalog,
+                                         SettlementRuleInteractor settlement, NpcGeneratorInteractor npcGenerator,
+                                         NpcDraftMapper npcDraftMapper, NpcWriteInteractor npcWriter,
+                                         PublicationLinkRepository links, MapPlaceDirectory places) {
         return new MapPublication(new JdbcBuildingAssets(new NamedParameterJdbcTemplate(jdbc)),
                 new WorldPlaceMarkers(markerInteractor, markerGateway, gatewayCatalog),
                 new RealmQuillPlaceShops(shopInteractor, shopTypeCatalog, settlement, gatewayCatalog),
-                new GeneratedShopStaff(npcGenerator, npcDraftMapper, npcWriter),
+                new GeneratedShopStaff(npcGenerator, npcDraftMapper, npcWriter, gatewayCatalog),
                 new JpaPublicationLinkGateway(links), places);
+    }
+
+    /** The work of a publication runs as background job (slice job), in pieces of a few buildings. */
+    @Bean
+    public MapPublicationJob mapPublicationJob(DrawnMapGateway gateway, MapOwnerProvider ownerProvider,
+                                               MapPublication publication, UnitOfWork unitOfWork) {
+        return new MapPublicationJob(gateway, ownerProvider, publication, unitOfWork);
+    }
+
+    @Bean
+    public MapPublishListener mapPublishListener(BackgroundJobInteractor jobs) {
+        return new QueuedMapPublication(jobs);
     }
 
     @Bean
