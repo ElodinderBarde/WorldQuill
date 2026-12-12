@@ -12,7 +12,10 @@
 -- The junction shop_type_job_position becomes shop_type_position (global positions only).
 -- Helper tables v66_*, the helper column v66_source_id and the old tables are dropped at the end.
 
+-- The legacy schema has UNIQUE KEY `position` (position): a global row "Wirt" next to the old row "Wirt" and one own
+-- copy per user need the same name several times. The use case checks the names per user from now on.
 ALTER TABLE shop_employee
+    DROP INDEX `position`,
     ADD COLUMN owner_id BIGINT NULL,
     ADD COLUMN v66_source_id INT NULL,
     ADD INDEX idx_shop_employee_owner (owner_id),
