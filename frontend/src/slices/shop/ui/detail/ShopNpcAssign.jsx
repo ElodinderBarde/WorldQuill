@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useNpcSearch } from '@/slices/npc/usecase/useNpcSearch.js';
 import { createNpcPath } from '@/slices/npc/usecase/npcCreatePrefill.js';
-import { useShopDetail } from '../../usecase/useShopDetail.js';
+import { SHOP_NPC_KIND, useShopDetail } from '../../usecase/useShopDetail.js';
 import { createRoleFor } from '../../usecase/shopNpcAssignment.js';
+import OwnPositionQuickAdd from '../OwnPositionQuickAdd.jsx';
 
 /**
  * Finds an existing NPC and assigns it with a role, or opens the NPC create page with this shop prefilled.
@@ -15,6 +16,10 @@ export default function ShopNpcAssign({ shopId, kind, assignment, assignedIds })
     const [roleId, setRoleId] = useState('');
     const { results } = useNpcSearch(searchText);
     const candidates = results.filter((choice) => !assignedIds.includes(choice.npcId));
+    const selectNewPosition = (position) => {
+        assignment.addPosition(position);
+        setRoleId(String(position.id));
+    };
 
     return (
         <div className="shop-npc-assign">
@@ -22,6 +27,9 @@ export default function ShopNpcAssign({ shopId, kind, assignment, assignedIds })
                 <option value="">Rolle wählen</option>
                 {assignment.roles.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
             </select>
+            {kind === SHOP_NPC_KIND.EMPLOYEES && (
+                <OwnPositionQuickAdd positions={assignment.positions} onCreated={selectNewPosition} />
+            )}
             <input type="search" value={searchText} placeholder="NPC suchen" aria-label="NPC suchen"
                    onChange={(event) => setSearchText(event.target.value)} />
             {candidates.length > 0 && (

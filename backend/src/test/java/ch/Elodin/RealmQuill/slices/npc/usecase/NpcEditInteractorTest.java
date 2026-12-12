@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.npc.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.ExpectedVersion;
+import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.exception.VersionConflictException;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
@@ -17,6 +18,7 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
+import ch.Elodin.RealmQuill.slices.shop.usecase.ShopPositionAccess;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 
@@ -44,6 +46,7 @@ class NpcEditInteractorTest {
     private static final int RELATION_ID = 3;
     private static final int SHOP_ID = 11;
     private static final int ROLE_ID = 2;
+    private static final int FOREIGN_ROLE_ID = 12;
     private static final int LOCATION_ID = 5;
     private static final int OTHER_LOCATION_ID = 6;
     private static final int MARKER_ID = 40;
@@ -61,6 +64,7 @@ class NpcEditInteractorTest {
     private NpcGateway npcGateway;
     private EntityGatewayCatalog catalog;
     private EntityGateway<ShopRelations, Integer> relations;
+    private ShopPositionAccess positions;
     private NpcEditInteractor interactor;
     private Npc npc;
 
@@ -72,7 +76,8 @@ class NpcEditInteractorTest {
         relations = mock(EntityGateway.class);
         when(catalog.<ShopRelations, Integer>gatewayFor(ShopRelations.class)).thenReturn(relations);
         when(relations.save(any())).thenAnswer(call -> call.getArgument(0));
-        interactor = new NpcEditInteractor(npcGateway, mock(StatsGateway.class), catalog);
+        positions = mock(ShopPositionAccess.class);
+        interactor = new NpcEditInteractor(npcGateway, mock(StatsGateway.class), catalog, positions);
         npc = new Npc();
         npc.setNpc_ID(NPC_ID);
         when(npcGateway.getById(NPC_ID)).thenReturn(npc);
@@ -185,6 +190,17 @@ class NpcEditInteractorTest {
     }
 
     @Test
+    void workplaceWithThePositionOfAnotherUserIsRefusedAndSavesNothing() {
+        stubPlace();
+        when(positions.requireAssignable(FOREIGN_ROLE_ID)).thenThrow(new ForbiddenException("fremd"));
+
+        assertThrows(ForbiddenException.class,
+                () -> interactor.updateWorkplace(NPC_ID, ExpectedVersion.NONE, new NpcWorkplaceRequest(SHOP_ID, FOREIGN_ROLE_ID, null)));
+
+        verify(npcGateway, never()).save(any());
+    }
+
+    @Test
     void workplaceNeedsShopAndRoleTogether() {
         assertThrows(IllegalArgumentException.class,
                 () -> interactor.updateWorkplace(NPC_ID, ExpectedVersion.NONE, new NpcWorkplaceRequest(SHOP_ID, null, null)));
@@ -264,7 +280,7 @@ class NpcEditInteractorTest {
         final Location location = new Location();
         location.setId(LOCATION_ID);
         when(catalog.<Shop, Integer>findById(Shop.class, SHOP_ID)).thenReturn(Optional.of(shop));
-        when(catalog.<ShopEmployee, Integer>findById(ShopEmployee.class, ROLE_ID)).thenReturn(Optional.of(new ShopEmployee()));
+        when(positions.requireAssignable(ROLE_ID)).thenReturn(new ShopEmployee());
         when(catalog.<Location, Integer>findById(Location.class, LOCATION_ID)).thenReturn(Optional.of(location));
     }
 

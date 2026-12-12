@@ -1,0 +1,49 @@
+.own-positions {
+    max-width: 480px;
+    width: calc(100vw - 32px);
+    padding: 16px 20px;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
+.own-positions h2 {
+    margin-top: 0;
+}
+
+.own-positions__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 4px;
+}
+
+.own-positions__list li,
+.own-positions__rename,
+.own-positions__create {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Long names stay on one line; the buttons keep their place. */
+.own-positions__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.own-positions__rename input,
+.own-positions__create input {
+    flex: 1;
+    min-width: 0;
+}
+
+.own-positions__error {
+    margin: 0;
+    color: var(--rq-danger-color);
+}

@@ -5,8 +5,8 @@ import ch.Elodin.RealmQuill.slices.settlement.usecase.model.ShopTypeDTO;
 import java.util.List;
 
 /**
- * Port: shop types and the job positions that each type hires (tables shop_type, job_position,
- * shop_type_job_position). The same SQL works standalone and in RealmQuill.
+ * Port: shop types and the global positions that each type hires (tables shop_type, shop_type_position,
+ * shop_employee).
  */
 public interface ShopTypeCatalog {
 

@@ -34,4 +34,7 @@ public interface BackupStore {
     Optional<Object> findMatch(BackupTable table, long ownerId, Map<String, Object> matchValues);
 
     void update(BackupTable table, Object key, Map<String, Object> values);
+
+    /** The row exists and has no owner (shared row of all users, e.g. a global shop position). */
+    boolean isSharedRow(BackupTable table, Object key);
 }

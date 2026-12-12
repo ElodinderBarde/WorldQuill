@@ -48,9 +48,9 @@ Die gemeinsamen Listen der NPC-Merkmale (`slices/npc/adapter/web/attribute`, Unt
 | `DELETE /api/admin/shop-types/{id}` | ADMIN | löscht einen unbenutzten Typ mit seinen Positions-Zuordnungen; 409 mit Anzahl, wenn Läden oder Siedlungsregeln (aller Benutzer) ihn verwenden |
 | `PUT /api/admin/shop-types/{id}/positions/{positionId}` | ADMIN | ordnet die Position dem Typ zu (eine bestehende Zuordnung bleibt) |
 | `DELETE /api/admin/shop-types/{id}/positions/{positionId}` | ADMIN | entfernt die Zuordnung |
-| `POST /api/admin/job-positions` | ADMIN | Body `{ name }` (1 bis 50 Zeichen); 409 bei doppeltem Namen |
-| `PUT /api/admin/job-positions/{id}` | ADMIN | Body `{ name }`; 409 bei doppeltem Namen |
-| `DELETE /api/admin/job-positions/{id}` | ADMIN | löscht die Position und ihre Zuordnungen zu den Ladentypen |
+| `POST /api/admin/job-positions` | ADMIN | allgemeine Position (`shop_employee`, `owner_id` NULL, seit V66). Body `{ name }` (1 bis 50 Zeichen); 409 bei doppeltem Namen unter den allgemeinen Positionen |
+| `PUT /api/admin/job-positions/{id}` | ADMIN | Body `{ name }`; 409 bei doppeltem Namen. Eigene Positionen der Benutzer sind hier unbekannt (404) |
+| `DELETE /api/admin/job-positions/{id}` | ADMIN | löscht die Position und ihre Zuordnungen zu den Ladentypen; 409 mit Anzahl, wenn NPCs (aller Benutzer) die Position haben |
 
 Die Endpunkte für Ladentypen und Positionen (`slices/settlement/adapter/web/ShopTypeAdminController`) antworten bei jeder Änderung mit dem ganzen Katalog wie `GET /api/admin/shop-catalog`. Unbekannte IDs: 404; andere Benutzer: 403.
 
@@ -120,6 +120,23 @@ ist eine Notiz: die App ändert ihn über `PUT /api/notes/{noteId}`), `PATCH /ap
 | `PUT /api/world/{type}/{id}/note` | Notiz einer Entitaet anlegen oder aendern (type = city, village, site, battlemap, shop, clan, quest, npc); Body `{ "notes": "..." }`, Antwort `{ "noteId": ... }` |
 | `GET /api/notes/search?q=` | Alle Notizen des Benutzers (frei und von Entitaeten), deren Titel oder Text `q` enthaelt (ab 2 Zeichen, max. 50) |
 | `GET /api/notes/{id}/backlinks` | Notizen, die mit `[[Titel]]` auf diese Notiz verweisen |
+
+## Positionen im Shop (Mitarbeiter)
+
+Ein Katalog (`shop_employee`, V66): allgemeine Positionen (Admin-Seite, `/api/admin/job-positions`) und eigene
+Positionen je Benutzer. Controller `slices/shop/adapter/web/ShopEmployeeController`, Use Case `ShopPositionInteractor`.
+Eine Position: `{ id, position, global }`; `global` false = eigene Position (das Frontend zeigt „(eigene)“).
+
+| Endpunkt | Beschreibung |
+|---|---|
+| `GET /api/shop-employees` | allgemeine und eigene Positionen, nach Name sortiert |
+| `POST /api/shop-employees` | eigene Position anlegen. Body `{ name }` (1 bis 50 Zeichen, wird getrimmt); 409, wenn der Benutzer schon eine Position mit diesem Namen sieht (auch eine allgemeine; Gross-/Kleinschreibung und Akzente zählen nicht) |
+| `PUT /api/shop-employees/{id}` | eigene Position umbenennen, Body `{ name }`; Regeln wie `POST`. Allgemeine Position oder Position eines anderen Benutzers: 403 |
+| `DELETE /api/shop-employees/{id}` | eigene Position löschen (204); 409, solange ein NPC sie hat; 403 wie `PUT` |
+
+`GET /{id}` und `GET /random` des früheren `LookupController` entfallen (kein Aufrufer). Beim Zuordnen einer Position
+(`POST /api/npcs`, `PUT /api/npcs/{id}/place`, `/workplace`, NPC-Generator) gilt: unbekannte ID 400, eigene Position
+eines anderen Benutzers 403.
 
 ## Quests
 
@@ -378,6 +395,9 @@ schreibt das Backend selbst (Port `core/usecase/gamelog/GameLog`, gleiche Transa
 
 Inhalt der ZIP: `manifest.json` (`formatVersion`, `createdAt`, `tables`), `data/<tabelle>.json` (Zeilen ohne Besitzerspalte),
 `images/<schlüssel>.<endung>`, `notes/<ordner>/<titel>.md` (nur zum Lesen; der Import nutzt die JSON-Daten).
+Positionen im Shop: nur die eigenen (`shop_employee` mit `owner_id`) sind in der Sicherung; der Import nutzt eine eigene
+Position mit gleichem Namen wieder. Ein Verweis von `shop_relations` auf eine allgemeine Position behält seine ID
+(`BackupTable.refsWithSharedRows`); ein Verweis auf eine fremde eigene Position wird leer.
 Ohne Anmeldung (bei eingeschalteter Anmeldung) -> 401. Grenzen beim Lesen: 20 000 Dateien, 50 MB pro Datei, 300 MB gesamt;
 die Grösse des Uploads begrenzt zuerst `UPLOAD_MAX_FILE_SIZE` (Standard 100 MB) und nginx (`client_max_body_size` 10M ausser für `/api/own-source-books`).
 
@@ -419,7 +439,7 @@ Spalte "FE": x = vom Frontend verwendet. "-" = im Frontend nicht verwendet, im B
 | reputation | `/api/reputation` | `/api/reputations` | - |
 | reputation | `/api/reputation-conflict` | `/api/reputation-conflicts` | - |
 | shop | `/api/ShopCustomer` | `/api/shop-customers` | x |
-| shop | `/api/ShopEmployee` | `/api/shop-employees` | x |
+| shop | `/api/ShopEmployee` | `/api/shop-employees` (seit V66 kein Lookup mehr, siehe „Positionen im Shop“) | x |
 | shop | `/api/ShopRelations` | `/api/shop-relations` | - |
 | shop | `/api/ShopType` | `/api/shop-types` | x |
 | world | `/api/City` | `/api/cities` | - |

@@ -10,7 +10,9 @@ import java.util.Set;
 /**
  * The tables of a backup and how their rows refer to each other. A new table with user data belongs here;
  * BackupSchemaCheck reports at start any table or foreign key that this list does not cover.
- * References to shared tables (races, names, items, monsters, shop types, roles) are not listed: they keep their value.
+ * References to shared tables (races, names, items, monsters, shop types, customer roles) are not listed: they keep
+ * their value. shop_employee holds global positions (owner_id NULL) and own ones: only the own ones are in the backup,
+ * a reference to a global one keeps its value (refsWithSharedRows).
  */
 final class BackupTables {
 
@@ -65,7 +67,10 @@ final class BackupTables {
                 BackupTable.owned("shop", "shop_ID", OWNER)
                         .refs("location_ID", "location", "campaign_id", WORLD_TABLE, NOTE_ID, NOTE),
                 BackupTable.owned("shop_items", "shop_item_id", OWNER).refs("shop_id", "shop"),
-                BackupTable.owned("shop_relations", "shop_relations_ID", OWNER).refs("shop_ID", "shop"),
+                // Own positions; the import reuses an own position of the same name.
+                BackupTable.owned("shop_employee", "shop_employee_ID", OWNER).matchBy("position"),
+                BackupTable.owned("shop_relations", "shop_relations_ID", OWNER).refs("shop_ID", "shop")
+                        .refsWithSharedRows("shop_employee_ID", "shop_employee"),
                 BackupTable.owned("npc", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "shop_relations_id", "shop_relations", "clan_id", "npc_clan",
                                 "location_id", "location", "home_location_id", "location", "home_marker_id", "map_marker",

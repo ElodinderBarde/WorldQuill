@@ -1,0 +1,10 @@
+.own-position-add {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.own-position-add__error {
+    color: var(--rq-danger-color);
+}

@@ -209,7 +209,7 @@ function ShopTypePositions({ shopTypes, canEdit }) {
                                     <td>
                                         {type.positions.length === 0
                                             ? <span className="mm-muted">Keine Position zugeordnet</span>
-                                            : type.positions.map((position) => <span key={position} className="mm-chip is-static">{position}</span>)}
+                                            : type.positions.map((position) => <span key={position.id} className="mm-chip is-static">{position.name}</span>)}
                                     </td>
                                 </tr>
                             ))}

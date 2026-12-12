@@ -27,7 +27,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Admin of shop types and job positions: admin only, unique names, no delete of a used shop type. */
+/** Admin of shop types and global positions: admin only, unique names, no delete of a used shop type or position. */
 class ShopTypeAdminInteractorTest {
 
     private static final long TAVERN = 1;
@@ -53,6 +53,7 @@ class ShopTypeAdminInteractorTest {
         when(gateway.shopCountByType()).thenReturn(Map.of(TAVERN, 3));
         when(gateway.ruleCountByType()).thenReturn(Map.of(TAVERN, 1, HERB_HOUSE, 2));
         when(gateway.deleteUnusedShopType(anyLong())).thenReturn(true);
+        when(gateway.deleteUnassignedJobPosition(anyLong())).thenReturn(true);
     }
 
     @Test
@@ -64,7 +65,7 @@ class ShopTypeAdminInteractorTest {
         assertThatThrownBy(() -> interactor.deleteJobPosition(HOST)).isInstanceOf(ForbiddenException.class);
         assertThatThrownBy(() -> interactor.linkPosition(SHIPPING, HOST)).isInstanceOf(ForbiddenException.class);
         verify(gateway, never()).createShopType(anyString());
-        verify(gateway, never()).deleteJobPosition(anyLong());
+        verify(gateway, never()).deleteUnassignedJobPosition(anyLong());
         verify(gateway, never()).linkPosition(anyLong(), anyLong());
     }
 
@@ -151,10 +152,28 @@ class ShopTypeAdminInteractorTest {
 
         verify(gateway).createJobPosition("Koch");
         verify(gateway).renameJobPosition(HOST, "Gastwirt");
-        verify(gateway).deleteJobPosition(GUARD);
+        verify(gateway).deleteUnassignedJobPosition(GUARD);
         assertThatThrownBy(() -> interactor.createJobPosition(new CatalogNameRequest("wachter")))
                 .isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> interactor.deleteJobPosition(UNKNOWN)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void deleteJobPosition_assignedToNpcs_isRefusedWithTheCount() {
+        when(gateway.assignmentCount(HOST)).thenReturn(4L);
+
+        assertThatThrownBy(() -> interactor.deleteJobPosition(HOST))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("«Wirt»")
+                .hasMessageContaining("4 NPCs");
+        verify(gateway, never()).deleteUnassignedJobPosition(anyLong());
+    }
+
+    @Test
+    void deleteJobPosition_assignedInTheMeantime_isRefused() {
+        when(gateway.deleteUnassignedJobPosition(GUARD)).thenReturn(false);
+
+        assertThatThrownBy(() -> interactor.deleteJobPosition(GUARD)).isInstanceOf(ConflictException.class);
     }
 
     @Test

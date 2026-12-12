@@ -14,8 +14,8 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWorkplaceRequest
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.StatsDTO;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopCustomer;
-import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
+import ch.Elodin.RealmQuill.slices.shop.usecase.ShopPositionAccess;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 
@@ -37,11 +37,14 @@ public class NpcEditInteractor {
     private final NpcGateway npcGateway;
     private final StatsGateway statsGateway;
     private final EntityGatewayCatalog catalog;
+    private final ShopPositionAccess positions;
 
-    public NpcEditInteractor(NpcGateway npcGateway, StatsGateway statsGateway, EntityGatewayCatalog catalog) {
+    public NpcEditInteractor(NpcGateway npcGateway, StatsGateway statsGateway, EntityGatewayCatalog catalog,
+                             ShopPositionAccess positions) {
         this.npcGateway = npcGateway;
         this.statsGateway = statsGateway;
         this.catalog = catalog;
+        this.positions = positions;
     }
 
     @Transactional
@@ -148,8 +151,7 @@ public class NpcEditInteractor {
         }
         final ShopRelations relation = ownRelation ? current : new ShopRelations();
         relation.setShop(shopId == null ? null : existing(Shop.class, shopId, "Shop"));
-        relation.setShopEmployeeRole(employeeRoleId == null ? null
-                : existing(ShopEmployee.class, employeeRoleId, "Mitarbeiterrolle"));
+        relation.setShopEmployeeRole(employeeRoleId == null ? null : positions.requireAssignable(employeeRoleId));
         relation.setShopCustomerRole(customerRoleId == null ? null
                 : existing(ShopCustomer.class, customerRoleId, "Kundenrolle"));
         npc.setShop_relations_ID(relations().save(relation));

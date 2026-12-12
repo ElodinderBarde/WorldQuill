@@ -99,7 +99,8 @@ Mitarbeitende (links unten) und Kund:innen (rechts):
 - Jeder Eintrag lässt sich aufklappen: Geschlecht, Volk, Alter, Position.
 - Doppelklick öffnet die NPC-Detailseite.
 - "+" neben dem Titel öffnet die Zuordnung, "−" schliesst sie:
-  - Auswahlfeld "Rolle" (Mitarbeiterrollen oder Kundentypen), Suchfeld "NPC suchen" (Vor- oder Nachname, ab dem ersten Zeichen).
+  - Auswahlfeld "Rolle" (Positionen oder Kundentypen), Suchfeld "NPC suchen" (Vor- oder Nachname, ab dem ersten Zeichen). Eigene Positionen tragen den Zusatz "(eigene)".
+  - Bei Mitarbeitenden: "+ eigene Position" legt eine eigene Position an und wählt sie (`ui/OwnPositionQuickAdd.jsx`).
   - Klick auf "+ Name" ordnet den NPC mit der Rolle dem Shop zu. Ohne Rolle sind die Treffer gesperrt. NPCs der Liste erscheinen nicht als Treffer.
   - Ein NPC hat genau einen Arbeitsplatz. Die Zuordnung verschiebt ihn aus seinem alten Shop. Der Aufenthaltsort bleibt.
   - "Neuer NPC …" öffnet `/npc/create` mit Ort, Shoptyp, Shop und Rolle (Mitarbeiter oder Kunde) vorausgefüllt.
@@ -130,6 +131,11 @@ Interieur: Das Panel "Interieur" der Detailseite zeigt die Stockwerke des Shops 
 | `usecase/shopNpcAssignment.js` | UseCase | Arbeitsplatz-Body je Liste, Rolle für die NPC-Anlage (rein) |
 | `usecase/useShopNpcAssignment.js` | UseCase | Rollen laden, NPC zuordnen oder entfernen |
 | `ui/detail/ShopNpcAssign.jsx` | UI | Suche, Rolle und Link „Neuer NPC …“ |
+| `framework/api/shopPositionGateway.js` | Framework | Positionen lesen; eigene anlegen, umbenennen, löschen |
+| `usecase/shopPositions.js` | UseCase | Bezeichnung „(eigene)“, eigene Positionen, Namensprüfung, Liste ändern (rein) |
+| `usecase/useAddedPositions.js` | UseCase | Geladene Positionen plus auf der Seite angelegte |
+| `usecase/usePositionQuickAdd.js`, `ui/OwnPositionQuickAdd.jsx` | UseCase, UI | „+ eigene Position“ neben einer Positionsauswahl (Shop-Seite, NPC-Anlage, NPC-Seite) |
+| `usecase/useOwnShopPositions.js`, `ui/OwnShopPositionsPanel.jsx` | UseCase, UI | Einstellungen, Eintrag „Positionen“: eigene Positionen anlegen, umbenennen, löschen |
 | `usecase/useShopDetail.js` | UseCase | Shop, Mitarbeitende, Kund:innen |
 | `ui/detail/ShopInteriorList.jsx` | UI | Stockwerke als Liste (Reihenfolge, Name, Löschen); öffnet `world/ui/LocationMap.jsx` → `ShopInteriorMap` |
 | `usecase/useShopItems.js` | UseCase | Bestand laden, Filter "an Lager" |
@@ -149,7 +155,7 @@ Fremde Slices: `item` (Katalog, Filter), `maps` (`getMapWorlds`, `getMapPlaces`,
 
 ## Backend und API
 
-Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Interactors: `ShopInteractor`, `ShopItemInteractor`. Mitarbeitende und Kund:innen liefert `NpcQueryInteractor` (Slice `npc`).
+Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Interactors: `ShopInteractor`, `ShopItemInteractor`, `ShopPositionInteractor` (Positionen; Port `ShopPositionAccess` prüft für den Slice `npc`, ob der Benutzer eine Position zuordnen darf). Mitarbeitende und Kund:innen liefert `NpcQueryInteractor` (Slice `npc`).
 
 | Methode | Pfad | Zweck |
 |---|---|---|
@@ -160,6 +166,8 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Intera
 | GET | `/api/shops/{id}/employees` | Mitarbeitende |
 | GET | `/api/shops/{id}/customers` | Kund:innen |
 | GET | `/api/shop-types` | Shoptypen (Nachschlagetabelle) |
+| GET | `/api/shop-employees` | Positionen: allgemeine und eigene, `{ id, position, global }` |
+| POST, PUT, DELETE | `/api/shop-employees`, `/api/shop-employees/{id}` | Eigene Position anlegen, umbenennen, löschen (409, solange ein NPC sie hat) |
 | GET | `/api/maps/worlds` | Welten für den Filter (Slice `maps`) |
 | GET | `/api/maps/places` | Ortschaften aller Arten für Filter, Formular und Shopliste (Slice `maps`) |
 | GET | `/api/shop-items/by-shop/{shopId}` | Bestand eines Shops |
@@ -167,18 +175,19 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Intera
 | PUT | `/api/shop-items/{id}/quantity` | Menge setzen |
 | GET | `/api/items`, `/api/items/resources`, `/types`, `/rarities` | Katalog und Filterwerte im Dialog (Slice `item`) |
 
-Nicht verwendet: `DELETE /api/shops/{id}`, `/api/shops/by-campaign/{id}`, `/api/shops/by-location/{id}`, `/api/shop-customers`, `/api/shop-employees`, `/api/shop-relations`.
+Nicht verwendet: `DELETE /api/shops/{id}`, `/api/shops/by-campaign/{id}`, `/api/shops/by-location/{id}`, `/api/shop-relations`.
 
 Siehe [API.md](../../../../docs/API.md).
 
 ## Daten
 
-- Tabellen: `shop`, `shop_type`, `shop_items`, `shop_relations` (NPC arbeitet oder kauft im Shop), `shop_employee` und `shop_customer` (Rollen), Katalog `items`.
+- Tabellen: `shop`, `shop_type`, `shop_items`, `shop_relations` (NPC arbeitet oder kauft im Shop), `shop_employee` (Positionen: `owner_id` NULL = allgemein, sonst eigene Position des Benutzers) und `shop_customer` (Kundentypen), `shop_type_position` (Positionen je Shoptyp), Katalog `items`.
 - V1: Baseline mit dem Grundschema.
 - V4: `shop.note_id` statt Spalte `notes`; die Notiz liegt in `worldnotes_note`.
 - V5: `shop.owner_id` (jeder Benutzer sieht nur seine Shops).
 - V7: `owner_id` für `shop_items` und `shop_relations`; verwaiste Verweise bereinigt.
 - V16, V20: Kartenmarkierungen können auf einen Shop zeigen (nicht Teil dieser Seiten).
+- V66: ein Katalog der Positionen (`job_position` in `shop_employee` zusammengeführt, alte Positionen als eigene Positionen der Benutzer).
 
 Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 
@@ -187,7 +196,8 @@ Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 - `backend/src/test/java/ch/Elodin/RealmQuill/slices/shop/usecase/ShopItemInteractorTest.java`: ein Shop-Item je Request; unbekannter Shop wirft NotFound und speichert nichts.
 - `backend/database/migration-test/run-tenant-test.sh`: Mandantentrennung für `/api/shops`, Shop-Notiz, `/api/shop-items/by-shop`, `/api/shop-relations`.
 - `backend/database/migration-test/run-migration-test.sh`: ruft alle GET-Endpunkte ohne Pfadvariable auf.
-- Frontend (`npm test`): `usecase/placeFilter.test.js` (Eingrenzung, Zurücksetzen, Shopfilter, Shops ohne Ortschaft), `adapter/placeFilterOptions.test.js` (Optionen, Reihenfolge, Bezeichnung der Art, Ortsname des Shops). Keine Tests für `presetItemPicker.js`, obwohl die Funktion für Tests vorbereitet ist.
+- `backend/src/test/java/ch/Elodin/RealmQuill/slices/shop/usecase/ShopPositionInteractorTest.java`: Sichtbarkeit, eigene Positionen anlegen, umbenennen, löschen, fremde und allgemeine Positionen gesperrt, Löschen einer zugeordneten Position abgelehnt.
+- Frontend (`npm test`): `usecase/shopPositions.test.js` (Bezeichnung, eigene Positionen, Namensprüfung), `usecase/placeFilter.test.js` (Eingrenzung, Zurücksetzen, Shopfilter, Shops ohne Ortschaft), `adapter/placeFilterOptions.test.js` (Optionen, Reihenfolge, Bezeichnung der Art, Ortsname des Shops). Keine Tests für `presetItemPicker.js`, obwohl die Funktion für Tests vorbereitet ist.
 
 ## Offene Punkte
 

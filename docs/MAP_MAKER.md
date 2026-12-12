@@ -59,16 +59,18 @@ Hintergrundauftrag (`MapPublicationJob`, Art `MAP_PUBLICATION`, siehe `docs/API.
 - Shops: für Flags mit Shop-Typ (`taverne` = «Taverne», `kraeuter` = «Kräuterladen»). Der Name kommt aus dem
   Namensgenerator der Siedlungsregeln und ist in der Welt eindeutig. Flags ohne Shop-Typ (Kirche, Friedhof) bekommen
   nur eine Markierung. Standard: aus.
-- NPCs: generiertes Personal für Shops ohne Personal, höchstens drei pro Shop, nach den Stellen des Shop-Typs. Die Stelle
-  steht in der Notiz des NPC. Standard: aus.
+- NPCs: generiertes Personal für Shops ohne Personal, höchstens drei pro Shop, nach den Positionen des Shop-Typs
+  (allgemeine Positionen, Admin-Seite). Ein Shop-Typ ohne Positionen stellt niemanden ein: der Bericht nennt ihn, und der
+  Shop bleibt ohne Personal, bis ein späteres Veröffentlichen ihn mit Positionen besetzt. Standard: aus.
 - Erneutes Veröffentlichen erzeugt nichts doppelt: `drawn_map_publication_link` (V62) merkt sich pro Stempel Markierung
   und Shop. Die Markierung wandert mit dem Stempel; Name, Notiz und Farbe der Markierung bleiben.
 - Ein entfernter Stempel entfernt seine Markierung. Der Shop bleibt, weil er Waren und Notizen haben kann; die Meldung
   nach dem Veröffentlichen nennt ihn.
 - Löscht der Benutzer eine Markierung oder einen Shop in RealmQuill, erzeugt das nächste Veröffentlichen sie neu,
   wenn die Checkbox an ist.
-- Personal: Jeder NPC bekommt die Rolle seiner Stelle (`shop_employee`); nur NPCs mit Rolle erscheinen als Mitarbeiter
-  des Shops. Fehlt eine Rolle mit dem Namen der Stelle (`job_position`), legt das Veröffentlichen sie an.
+- Personal: Jeder NPC bekommt die Position seiner Stelle über ihre ID (`shop_employee`, seit V66 der einzige Katalog der
+  Positionen; `shop_type_position` ordnet sie den Shop-Typen zu). Nur NPCs mit Position erscheinen als Mitarbeiter des
+  Shops. Das Veröffentlichen legt keine Positionen an.
 - Symbole: Jedes Gebäude-Flag hat ein Bild in `world/adapter/mapMarkerView.js`. Shop-Typen ohne eigenes Bild nutzen ein
   ähnliches Bild (`like`) oder das Ladenschild `public/Flags/Map/laden.svg`. Ein eigenes Bild ersetzt später die Zeile.
 
@@ -76,7 +78,6 @@ Hintergrundauftrag (`MapPublicationJob`, Art `MAP_PUBLICATION`, siehe `docs/API.
 
 - Backup: `drawn_map`, `map_asset`, `settlement_rule` stehen in `BackupTables.EXCLUDED`. Dateien liegen ausserhalb
   der Datenbank, und die Karten-Dokumente enthalten Asset- und Fraktions-IDs im JSON. Ein Import müsste sie umschlüsseln.
-- Personal-NPCs bekommen keine Stelle als Feld (RealmQuill hat dafür kein Feld), nur eine Notiz.
 - Die Siedlungsregeln fliessen noch nicht in den Generator ein.
 - `slices/maps/usecase/buildingFlags.js` ist eine Kopie der Flag-Liste aus `world/adapter/mapMarkerView.js`.
 - Die Integrationstests des Map Makers (H2) sind nicht übernommen; die Unit-Tests laufen (`./mvnw test`, `npm test`).

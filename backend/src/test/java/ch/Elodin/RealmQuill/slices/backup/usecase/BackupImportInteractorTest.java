@@ -17,6 +17,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -125,6 +126,26 @@ class BackupImportInteractorTest {
 
         final BackupArchive future = new BackupArchive(BackupArchive.FORMAT_VERSION + 1, "now", Map.of(), Map.of(), Map.of());
         assertThrows(IllegalArgumentException.class, () -> interactor.importInto(future, OTHER_USER));
+    }
+
+    @Test
+    void referenceToASharedRow_keepsItsKey_ownRowsFollow_foreignRowsBecomeNull() {
+        final BackupSchema positions = new BackupSchema(List.of(
+                BackupTable.owned("world", "id", "owner_id"),
+                BackupTable.owned("position", "id", "owner_id").matchBy("name"),
+                BackupTable.owned("relation", "id", "owner_id").refsWithSharedRows("target_id", "position")));
+        store.add("position", row("id", 10, "owner_id", null, "name", "Wirt"));
+        store.add("position", row("id", 30, "owner_id", OTHER_USER, "name", "Fährmann"));
+
+        new BackupImportInteractor(positions, store, imageStorage, "world").importInto(archive(Map.of(
+                "position", List.of(row("id", 20, "name", "Fischer")),
+                "relation", List.of(row("id", 1, "target_id", 10), row("id", 2, "target_id", 20), row("id", 3, "target_id", 30)))),
+                TARGET_USER);
+
+        final Object fisher = store.rows("position").get(2).get("id");
+        assertEquals(List.of(10, fisher), List.of(store.rows("relation").get(0).get("target_id"),
+                store.rows("relation").get(1).get("target_id")), "shared row keeps its key, own row gets the new key");
+        assertNull(store.rows("relation").get(2).get("target_id"), "own position of another user is not taken over");
     }
 
     private static BackupArchive archive(Map<String, List<Map<String, Object>>> rows) {

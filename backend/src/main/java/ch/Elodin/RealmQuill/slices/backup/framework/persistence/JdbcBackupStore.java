@@ -125,6 +125,13 @@ public class JdbcBackupStore implements BackupStore {
         jdbc.update(sql, Stream.concat(names.stream().map(values::get), Stream.of(key)).toArray());
     }
 
+    @Override
+    public boolean isSharedRow(BackupTable table, Object key) {
+        final Long count = jdbc.queryForObject("SELECT COUNT(*) FROM " + quoted(table.name()) + " WHERE "
+                + column(table, table.keyColumn()) + " = ? AND " + column(table, table.ownerColumn()) + " IS NULL", Long.class, key);
+        return count != null && count > 0;
+    }
+
     private Map<String, Boolean> columnInfo(String table) {
         return columnsByTable.computeIfAbsent(identifier(table), name -> {
             final Map<String, Boolean> columns = new LinkedHashMap<>();

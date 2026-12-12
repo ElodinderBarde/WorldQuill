@@ -8,6 +8,7 @@ import ch.Elodin.RealmQuill.slices.map.usecase.model.MarkerDraft;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationOptions;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationReportDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,10 +29,15 @@ class MapPublicationTest {
     private static final long CHURCH_ASSET = 101L;
     private static final long HOUSE_ASSET = 102L;
     private static final PublicationOptions ALL = new PublicationOptions(true, true, true);
+    private static final long TAVERN_TYPE = 7L;
+    private static final ShopTypeOption TAVERN = new ShopTypeOption(TAVERN_TYPE, "Taverne", List.of(new StaffPosition(20, "Wirt"),
+            new StaffPosition(21, "Schankmagd"), new StaffPosition(22, "Koch"), new StaffPosition(23, "Stallbursche")));
 
     private final Map<Integer, MarkerDraft> markers = new HashMap<>();
     private final Map<Integer, String> shops = new HashMap<>();
     private final List<String> hired = new ArrayList<>();
+    private final List<Integer> hiredPositionIds = new ArrayList<>();
+    private List<ShopTypeOption> shopTypes = List.of(TAVERN);
     private final Map<String, PublicationLink> links = new HashMap<>();
     private MapPublication publication;
     private int nextId = 1;
@@ -62,7 +68,7 @@ class MapPublicationTest {
         final PlaceShops placeShops = new PlaceShops() {
             @Override
             public List<ShopTypeOption> shopTypes() {
-                return List.of(new ShopTypeOption(7, "Taverne", List.of("Wirt", "Schankmagd", "Koch", "Stallbursche")));
+                return shopTypes;
             }
 
             @Override
@@ -83,7 +89,10 @@ class MapPublicationTest {
         };
         final ShopStaff staff = (orders, worldId, note) -> {
             ++hireCalls;
-            orders.forEach(order -> hired.addAll(order.positions()));
+            orders.forEach(order -> order.positions().forEach(position -> {
+                hired.add(position.name());
+                hiredPositionIds.add(position.id());
+            }));
             return orders.stream().mapToInt(order -> order.positions().size()).sum();
         };
         final PublicationLinkGateway linkGateway = new PublicationLinkGateway() {
@@ -115,6 +124,7 @@ class MapPublicationTest {
         assertThat(report.shopsCreated()).isEqualTo(1);
         assertThat(report.npcsCreated()).isEqualTo(MapPublication.MAX_STAFF_PER_SHOP);
         assertThat(hired).containsExactly("Wirt", "Schankmagd", "Koch");
+        assertThat(hiredPositionIds).containsExactly(20, 21, 22);
         final MarkerDraft tavern = markers.get(links.get("t1").getMarkerId());
         assertThat(tavern.x()).isEqualTo(0.5);
         assertThat(tavern.y()).isEqualTo(0.4);
@@ -178,6 +188,20 @@ class MapPublicationTest {
         assertThat(markers).isEmpty();
         assertThat(shops).hasSize(1);
         assertThat(report.notes()).anyMatch(note -> note.contains("bleiben bestehen"));
+    }
+
+    @Test
+    void shopTypeWithoutPositionsHiresNobodyAndStaysUnstaffed() {
+        shopTypes = List.of(new ShopTypeOption(TAVERN_TYPE, "Taverne", List.of()));
+
+        final PublicationReportDTO report = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20),
+                stamp("t2", TAVERN_ASSET, 70, 20)), ALL);
+
+        assertThat(report.shopsCreated()).isEqualTo(2);
+        assertThat(hired).isEmpty();
+        assertThat(hireCalls).isZero();
+        assertThat(links.get("t1").isStaffed()).isFalse();
+        assertThat(report.notes()).filteredOn(note -> note.contains("keine Positionen")).hasSize(1);
     }
 
     @Test

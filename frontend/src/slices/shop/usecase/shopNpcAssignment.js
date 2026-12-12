@@ -1,6 +1,7 @@
 // Assignment of NPCs to a shop as employee or customer. Pure functions.
 import { ROLE } from '@/slices/npc/usecase/npcCreateForm.js';
 import { SHOP_NPC_KIND } from './useShopDetail.js';
+import { positionLabel } from './shopPositions.js';
 
 /** Body of PUT /api/npcs/{id}/workplace for a role of the given kind. */
 export function workplaceFor(shopId, kind, roleId) {
@@ -17,5 +18,5 @@ export const LEAVE_SHOP = { shopId: null, employeeRoleId: null, customerRoleId: 
 /** Role on the NPC create page for the kind of list. */
 export const createRoleFor = (kind) => (kind === SHOP_NPC_KIND.EMPLOYEES ? ROLE.EMPLOYEE : ROLE.CUSTOMER);
 
-/** Role entries of the lookup tables: { id, position }. */
-export const toRoleOption = (role) => ({ id: role.shop_employee_ID ?? role.shop_customer_ID ?? role.id, label: role.position });
+/** Role entries of the lookup tables: { id, position, global? }; own positions end with "(eigene)". */
+export const toRoleOption = (role) => ({ id: role.shop_employee_ID ?? role.shop_customer_ID ?? role.id, label: positionLabel(role) });

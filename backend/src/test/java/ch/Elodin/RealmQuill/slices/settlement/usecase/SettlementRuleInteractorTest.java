@@ -10,6 +10,7 @@ import ch.Elodin.RealmQuill.slices.settlement.entity.RuleMode;
 import ch.Elodin.RealmQuill.slices.settlement.entity.SettlementRule;
 import ch.Elodin.RealmQuill.slices.settlement.entity.ShopRequirement;
 import ch.Elodin.RealmQuill.slices.settlement.framework.stub.SampleSettlementPlaceDirectory;
+import ch.Elodin.RealmQuill.slices.settlement.usecase.model.JobPositionDTO;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.NameRequest;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.PlanRequest;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.PlannedShopDTO;
@@ -42,9 +43,9 @@ class SettlementRuleInteractorTest {
     private static final long BANK = 2;
     private static final long BOOKSHOP = 4;
     private static final List<ShopTypeDTO> SHOP_TYPES = List.of(
-            new ShopTypeDTO(TAVERN, "Taverne", List.of("Wirt", "Schankmagd")),
-            new ShopTypeDTO(BANK, "Bank", List.of("Bankier", "Kassier")),
-            new ShopTypeDTO(BOOKSHOP, "Bücherei", List.of("Bibliothekar")));
+            new ShopTypeDTO(TAVERN, "Taverne", List.of(new JobPositionDTO(10, "Wirt"), new JobPositionDTO(11, "Schankmagd"))),
+            new ShopTypeDTO(BANK, "Bank", List.of(new JobPositionDTO(12, "Bankier"), new JobPositionDTO(13, "Kassier"))),
+            new ShopTypeDTO(BOOKSHOP, "Bücherei", List.of(new JobPositionDTO(14, "Bibliothekar"))));
 
     private final InMemoryRuleGateway gateway = new InMemoryRuleGateway();
     /** Proposals in a fixed order; the test controls which proposals collide. */

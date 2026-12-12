@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.map.adapter.publication;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.map.usecase.PlaceShops;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.SettlementRuleInteractor;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.ShopTypeCatalog;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.NameRequest;
@@ -37,7 +38,9 @@ public class RealmQuillPlaceShops implements PlaceShops {
     @Override
     public List<ShopTypeOption> shopTypes() {
         return shopTypeCatalog.shopTypes().stream()
-                .map(type -> new ShopTypeOption(type.id(), type.name(), type.positions()))
+                .map(type -> new ShopTypeOption(type.id(), type.name(), type.positions().stream()
+                        .map(position -> new StaffPosition(Math.toIntExact(position.id()), position.name()))
+                        .toList()))
                 .toList();
     }
 

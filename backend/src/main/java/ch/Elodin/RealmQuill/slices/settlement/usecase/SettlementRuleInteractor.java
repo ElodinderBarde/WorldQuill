@@ -154,11 +154,11 @@ public class SettlementRuleInteractor {
                 .forEach(required -> {
                     final ShopTypeDTO type = typesById.get(required.shopTypeId());
                     required.fixedNames().forEach(name -> shops.add(new PlannedShopDTO(type.id(), type.name(), name,
-                            PlannedShopDTO.NameSource.RULE, required.ruleNames(), type.positions())));
+                            PlannedShopDTO.NameSource.RULE, required.ruleNames(), type.positionNames())));
                     final int generatedCount = required.minCount() - required.fixedNames().size();
                     Stream.generate(() -> namePicker.pick(type.name(), taken, random)).limit(Math.max(0, generatedCount))
                             .forEach(name -> shops.add(new PlannedShopDTO(type.id(), type.name(), name,
-                                    PlannedShopDTO.NameSource.GENERATED, required.ruleNames(), type.positions())));
+                                    PlannedShopDTO.NameSource.GENERATED, required.ruleNames(), type.positionNames())));
                 });
         final List<String> forbidden = resolution.forbiddenTypeIds().stream().map(typeName(typesById)).toList();
         return new SettlementPlanDTO(place, shops, forbidden, resolution.specialNotes(), resolution.appliedRules(),

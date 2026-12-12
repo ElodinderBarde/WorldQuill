@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.usecase;
 
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ShopTypeMatchTest {
 
     private static final List<ShopTypeOption> TYPES = List.of(
-            new ShopTypeOption(1, "Taverne", List.of("Wirt")),
+            new ShopTypeOption(1, "Taverne", List.of(new StaffPosition(10, "Wirt"))),
             new ShopTypeOption(2, "Einkauf (Diverses)", List.of()),
             new ShopTypeOption(3, "Kräuterladen", List.of()),
             new ShopTypeOption(4, "Bücherei", List.of()),

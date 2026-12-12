@@ -1,12 +1,14 @@
 package ch.Elodin.RealmQuill.slices.map.usecase;
 
+import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
+
 import java.util.List;
 
 /** Port: generated NPCs that work in a shop. */
 public interface ShopStaff {
 
     /** Positions to fill in one shop. */
-    record StaffOrder(int shopId, List<String> positions) {
+    record StaffOrder(int shopId, List<StaffPosition> positions) {
     }
 
     /**

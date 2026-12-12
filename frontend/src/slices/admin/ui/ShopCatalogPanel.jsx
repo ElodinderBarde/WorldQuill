@@ -196,7 +196,11 @@ export default function ShopCatalogPanel() {
                     : <p className="shop-catalog__detail admin-panel__hint">Ladentyp links wählen, um seine Positionen zu bearbeiten.</p>}
             </div>
             <h3>Positionen ({catalog.positions.length})</h3>
-            <p className="admin-panel__hint">Die Zahl nennt die Ladentypen mit dieser Position. Löschen entfernt die Position auch aus diesen Ladentypen.</p>
+            <p className="admin-panel__hint">
+                Allgemeine Positionen für alle Benutzer; daneben legt jeder Benutzer eigene Positionen an (Einstellungen, „Positionen“).
+                Die Zahl nennt die Ladentypen mit dieser Position. Löschen entfernt die Position auch aus diesen Ladentypen; eine Position,
+                die ein NPC hat, kann man nur umbenennen.
+            </p>
             <ul className="admin-entries">
                 {catalog.positions.map((position) => (
                     <JobPositionRow key={position.id} position={position} shopTypeCount={typeCounts.get(position.id) ?? 0} change={change} />

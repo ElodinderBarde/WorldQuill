@@ -79,4 +79,10 @@ class FakeBackupStore implements BackupStore {
     public void update(BackupTable table, Object key, Map<String, Object> values) {
         rows(table.name()).stream().filter(row -> Objects.equals(row.get(table.keyColumn()), key)).forEach(row -> row.putAll(values));
     }
+
+    @Override
+    public boolean isSharedRow(BackupTable table, Object key) {
+        return rows(table.name()).stream()
+                .anyMatch(row -> Objects.equals(row.get(table.keyColumn()), key) && row.get(table.ownerColumn()) == null);
+    }
 }

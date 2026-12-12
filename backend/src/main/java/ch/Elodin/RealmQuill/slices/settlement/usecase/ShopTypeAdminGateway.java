@@ -7,14 +7,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Port for the admin of the shop type catalog (tables shop_type, job_position, shop_type_job_position). The tables
- * have no owner: a change applies to all users. The use case checks the rules; the gateway only reads and writes.
+ * Port for the admin of the shop type catalog (tables shop_type, shop_type_position and the global rows of
+ * shop_employee, owner_id NULL). These rows have no owner: a change applies to all users. The own positions of the
+ * users (owner_id set) stay out. The use case checks the rules; the gateway only reads and writes.
  */
 public interface ShopTypeAdminGateway {
 
     List<CatalogShopType> shopTypes();
 
+    /** The global positions. */
     List<JobPositionDTO> jobPositions();
+
+    /** NPCs (shop relations) of all users with this position. */
+    long assignmentCount(long positionId);
 
     /** Shops of all users per shop type id; a type without shops is missing. */
     Map<Long, Integer> shopCountByType();
@@ -33,8 +38,12 @@ public interface ShopTypeAdminGateway {
 
     void renameJobPosition(long id, String name);
 
-    /** Deletes the position and its links to the shop types. */
-    void deleteJobPosition(long id);
+    /**
+     * Deletes the position and its links to the shop types.
+     *
+     * @return false if an NPC got the position in the meantime: the position stays
+     */
+    boolean deleteUnassignedJobPosition(long id);
 
     /** Adds the link; an existing link stays unchanged. */
     void linkPosition(long shopTypeId, long positionId);

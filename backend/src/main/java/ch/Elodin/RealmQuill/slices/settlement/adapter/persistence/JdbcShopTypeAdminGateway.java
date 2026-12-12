@@ -43,10 +43,10 @@ public class JdbcShopTypeAdminGateway implements ShopTypeAdminGateway {
         final Map<Long, String> names = new LinkedHashMap<>();
         final Map<Long, List<Long>> positions = new HashMap<>();
         jdbc.query("""
-                SELECT s.shop_type_ID AS type_id, s.name AS type_name, l.job_position_id AS position_id
+                SELECT s.shop_type_ID AS type_id, s.name AS type_name, l.shop_employee_ID AS position_id
                 FROM shop_type s
-                LEFT JOIN shop_type_job_position l ON l.shop_type_ID = s.shop_type_ID
-                ORDER BY s.shop_type_ID, l.job_position_id""", row -> {
+                LEFT JOIN shop_type_position l ON l.shop_type_ID = s.shop_type_ID
+                ORDER BY s.shop_type_ID, l.shop_employee_ID""", row -> {
             final long id = row.getLong("type_id");
             names.put(id, row.getString("type_name") == null ? "" : row.getString("type_name"));
             final List<Long> list = positions.computeIfAbsent(id, key -> new ArrayList<>());
@@ -62,8 +62,14 @@ public class JdbcShopTypeAdminGateway implements ShopTypeAdminGateway {
 
     @Override
     public List<JobPositionDTO> jobPositions() {
-        return jdbc.query("SELECT id, name FROM job_position ORDER BY id",
+        return jdbc.query("SELECT shop_employee_ID AS id, position AS name FROM shop_employee WHERE owner_id IS NULL ORDER BY shop_employee_ID",
                 (row, index) -> new JobPositionDTO(row.getLong("id"), row.getString("name")));
+    }
+
+    @Override
+    public long assignmentCount(long positionId) {
+        final Long count = jdbc.queryForObject("SELECT COUNT(*) FROM shop_relations WHERE shop_employee_ID = ?", Long.class, positionId);
+        return count == null ? 0 : count;
     }
 
     @Override
@@ -104,42 +110,50 @@ public class JdbcShopTypeAdminGateway implements ShopTypeAdminGateway {
         final int deleted = jdbc.update("""
                 DELETE FROM shop_type
                 WHERE shop_type_ID = ? AND NOT EXISTS (SELECT 1 FROM shop WHERE shop.shop_type_ID = ?)""", id, id);
-        // The foreign key of V57 deletes the links as well (ON DELETE CASCADE); explicit for databases without it.
+        // The foreign key of V66 deletes the links as well (ON DELETE CASCADE); explicit for databases without it.
         if (deleted > 0) {
-            jdbc.update("DELETE FROM shop_type_job_position WHERE shop_type_ID = ?", id);
+            jdbc.update("DELETE FROM shop_type_position WHERE shop_type_ID = ?", id);
         }
         return deleted > 0;
     }
 
     @Override
     public void createJobPosition(String name) {
-        jdbc.update("INSERT INTO job_position (name) VALUES (?)", name);
+        jdbc.update("INSERT INTO shop_employee (position, owner_id) VALUES (?, NULL)", name);
     }
 
     @Override
     public void renameJobPosition(long id, String name) {
-        jdbc.update("UPDATE job_position SET name = ? WHERE id = ?", name, id);
+        jdbc.update("UPDATE shop_employee SET position = ? WHERE shop_employee_ID = ? AND owner_id IS NULL", name, id);
     }
 
+    /** One statement: an NPC that gets the position after the check of the use case keeps the position alive. */
     @Override
     @Transactional
-    public void deleteJobPosition(long id) {
-        jdbc.update("DELETE FROM shop_type_job_position WHERE job_position_id = ?", id);
-        jdbc.update("DELETE FROM job_position WHERE id = ?", id);
+    public boolean deleteUnassignedJobPosition(long id) {
+        final int deleted = jdbc.update("""
+                DELETE FROM shop_employee
+                WHERE shop_employee_ID = ? AND owner_id IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM shop_relations r WHERE r.shop_employee_ID = ?)""", id, id);
+        // The foreign key of V66 deletes the links as well (ON DELETE CASCADE); explicit for databases without it.
+        if (deleted > 0) {
+            jdbc.update("DELETE FROM shop_type_position WHERE shop_employee_ID = ?", id);
+        }
+        return deleted > 0;
     }
 
     @Override
     public void linkPosition(long shopTypeId, long positionId) {
         jdbc.update("""
-                INSERT INTO shop_type_job_position (shop_type_ID, job_position_id)
+                INSERT INTO shop_type_position (shop_type_ID, shop_employee_ID)
                 SELECT ?, ? FROM DUAL
-                WHERE NOT EXISTS (SELECT 1 FROM shop_type_job_position WHERE shop_type_ID = ? AND job_position_id = ?)""",
+                WHERE NOT EXISTS (SELECT 1 FROM shop_type_position WHERE shop_type_ID = ? AND shop_employee_ID = ?)""",
                 shopTypeId, positionId, shopTypeId, positionId);
     }
 
     @Override
     public void unlinkPosition(long shopTypeId, long positionId) {
-        jdbc.update("DELETE FROM shop_type_job_position WHERE shop_type_ID = ? AND job_position_id = ?", shopTypeId, positionId);
+        jdbc.update("DELETE FROM shop_type_position WHERE shop_type_ID = ? AND shop_employee_ID = ?", shopTypeId, positionId);
     }
 
     private Set<Long> shopTypeIds(long ruleId, String requirements) {

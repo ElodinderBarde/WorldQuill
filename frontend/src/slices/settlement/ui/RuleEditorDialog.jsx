@@ -197,7 +197,7 @@ function ShopsSection({ draft, setDraft, options }) {
                                     <NamesInput names={requirement.fixedNames} onChange={(fixedNames) => update({ fixedNames })} />
                                 )}
                                 {type?.positions.length > 0 && (
-                                    <p className="mm-muted sr-positions">Stellt ein: {type.positions.join(', ')}</p>
+                                    <p className="mm-muted sr-positions">Stellt ein: {type.positions.map((position) => position.name).join(', ')}</p>
                                 )}
                             </li>
                         );

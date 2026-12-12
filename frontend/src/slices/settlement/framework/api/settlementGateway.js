@@ -4,7 +4,7 @@ const RULES_PATH = '/api/settlement-rules';
 
 export const getSettlementRules = () => apiClient.get(RULES_PATH);
 
-/** Worlds, factions, place kinds, map types, shop types with positions and places, for the dropdowns. */
+/** Worlds, factions, place kinds, map types, shop types with positions ([{ id, name }]) and places, for the dropdowns. */
 export const getSettlementRuleOptions = () => apiClient.get(`${RULES_PATH}/options`);
 
 export const createSettlementRule = (request) => apiClient.post(RULES_PATH, request);

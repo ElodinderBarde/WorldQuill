@@ -77,7 +77,7 @@ public class MapConfig {
         return new MapPublication(new JdbcBuildingAssets(new NamedParameterJdbcTemplate(jdbc)),
                 new WorldPlaceMarkers(markerInteractor, markerGateway, gatewayCatalog),
                 new RealmQuillPlaceShops(shopInteractor, shopTypeCatalog, settlement, gatewayCatalog),
-                new GeneratedShopStaff(npcGenerator, npcDraftMapper, npcWriter, gatewayCatalog),
+                new GeneratedShopStaff(npcGenerator, npcDraftMapper, npcWriter),
                 new JpaPublicationLinkGateway(links), places);
     }
 

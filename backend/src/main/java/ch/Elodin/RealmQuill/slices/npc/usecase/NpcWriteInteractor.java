@@ -37,7 +37,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Trousers;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcWriteDTO;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopCustomer;
-import ch.Elodin.RealmQuill.slices.shop.entity.ShopEmployee;
+import ch.Elodin.RealmQuill.slices.shop.usecase.ShopPositionAccess;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 
 import org.springframework.stereotype.Service;
@@ -59,15 +59,17 @@ public class NpcWriteInteractor {
     private final ClanGateway clanGateway;
     private final EntityGatewayCatalog catalog;
     private final EntityNoteUpdater noteUpdater;
+    private final ShopPositionAccess positions;
 
     public NpcWriteInteractor(NpcGateway npcGateway, StatsGateway statsGateway, ClanGateway clanGateway,
                               EntityGatewayCatalog catalog,
-                              EntityNoteUpdater noteUpdater) {
+                              EntityNoteUpdater noteUpdater, ShopPositionAccess positions) {
         this.npcGateway = npcGateway;
         this.statsGateway = statsGateway;
         this.clanGateway = clanGateway;
         this.catalog = catalog;
         this.noteUpdater = noteUpdater;
+        this.positions = positions;
     }
 
     /** Returns the saved NPC, so that callers can link it (for example to generated relatives). */
@@ -274,8 +276,7 @@ public class NpcWriteInteractor {
             relation.setShop(mandatory(Shop.class, request.getShopId(), "Shop nicht gefunden: "));
         }
         if (request.getShopEmployeeRole() != null) {
-            relation.setShopEmployeeRole(mandatory(ShopEmployee.class, request.getShopEmployeeRole(),
-                    "ShopEmployee nicht gefunden: "));
+            relation.setShopEmployeeRole(positions.requireAssignable(request.getShopEmployeeRole()));
         }
         if (request.getShopCustomerRole() != null) {
             relation.setShopCustomerRole(mandatory(ShopCustomer.class, request.getShopCustomerRole(),

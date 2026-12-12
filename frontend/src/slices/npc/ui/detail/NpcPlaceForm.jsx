@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { toLocationDisplayName } from '@/slices/world/adapter/locationConverter.js';
 import { ROLE_KIND, placeDraftOf, placeSummary, shopChoices } from '../../adapter/npcEditFields.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import OwnPositionQuickAdd from '@/slices/shop/ui/OwnPositionQuickAdd.jsx';
+import { positionLabel } from '@/slices/shop/usecase/shopPositions.js';
+import { useAddedPositions } from '@/slices/shop/usecase/useAddedPositions.js';
 
 const toId = (value) => (value === '' ? null : Number(value));
 
@@ -14,6 +17,7 @@ export default function NpcPlaceForm({ editor, lists }) {
     const { npc, status } = editor;
     const [draft, setDraft] = useState(null);
     const [onlyHere, setOnlyHere] = useState(true);
+    const employeeRoles = useAddedPositions(lists.employeeRoles);
 
     if (!npc) return null;
 
@@ -31,7 +35,11 @@ export default function NpcPlaceForm({ editor, lists }) {
     }
 
     const change = (fields) => setDraft((current) => ({ ...current, ...fields }));
-    const roles = draft.roleKind === ROLE_KIND.CUSTOMER ? lists.customerRoles : lists.employeeRoles;
+    const roles = draft.roleKind === ROLE_KIND.CUSTOMER ? lists.customerRoles : employeeRoles.positions;
+    const selectNewEmployeeRole = (position) => {
+        employeeRoles.add(position);
+        change({ roleId: position.id });
+    };
     const shops = shopChoices(lists.shops, draft, onlyHere);
     const save = async (event) => {
         event.preventDefault();
@@ -74,8 +82,11 @@ export default function NpcPlaceForm({ editor, lists }) {
                     <select value={draft.roleId ?? ''} aria-label="Position"
                             onChange={(event) => change({ roleId: toId(event.target.value) })}>
                         <option value="">— Position wählen —</option>
-                        {sortedByLabel(roles, (role) => role.position).map((role) => <option key={role.id} value={role.id}>{role.position}</option>)}
+                        {sortedByLabel(roles, (role) => role.position).map((role) => <option key={role.id} value={role.id}>{positionLabel(role)}</option>)}
                     </select>
+                )}
+                {draft.roleKind === ROLE_KIND.EMPLOYEE && (
+                    <OwnPositionQuickAdd positions={employeeRoles.positions} onCreated={selectNewEmployeeRole} />
                 )}
             </fieldset>
             <div className="npc-field__actions">

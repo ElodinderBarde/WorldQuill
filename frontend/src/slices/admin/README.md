@@ -27,11 +27,11 @@ Werkzeuge des Betreibers: Funktionen pro Rolle freischalten (Feature-Flags), Rol
 - Gemeinsame Listen: die 24 Listen der NPC-Merkmale (Namen, Aussehen, Sprechstile …). Sie haben kein owner_id und gelten für alle Benutzer.
 - Ausblenden (gemeinsame Listen): Der Eintrag fehlt in Auswahllisten, Zufallswahl und Generator aller Benutzer ausser dem Ersteller. NPCs, die ihn verwenden, zeigen ihn weiter. Ein ausgeblendeter Eintrag ohne bekannten Ersteller (vor V63) fehlt für alle Benutzer. Löschen geht weiterhin nur bei unbenutzten Einträgen.
 - Statistik: Anzahl der vorhandenen Zeilen pro Benutzer, gelöschte zählen nicht. „davon generiert“ (`npc.from_generator`) und „Listen-Einträge“ zählen ab V63. Der Filter zeigt zuerst nur die Tester.
-- Ladentypen und Positionen gelten für alle Benutzer (kein owner_id). Namen werden getrimmt; ein Name darf nur einmal vorkommen, Gross-/Kleinschreibung und Akzente zählen nicht („Kräuterhaus“ = „krauterhaus“). Ladentyp höchstens 45, Position höchstens 50 Zeichen.
+- Ladentypen und Positionen gelten für alle Benutzer (allgemeine Positionen: `shop_employee` mit `owner_id` NULL, seit V66). Daneben legt jeder Benutzer eigene Positionen an (Einstellungen, „Positionen“); sie erscheinen hier nicht. Namen werden getrimmt; ein Name darf nur einmal vorkommen, Gross-/Kleinschreibung und Akzente zählen nicht („Kräuterhaus“ = „krauterhaus“). Ladentyp höchstens 45, Position höchstens 50 Zeichen.
 - Ladentyp entfernen: nur, wenn kein Laden und keine Siedlungsregel (aller Benutzer) ihn verwendet. Sonst antwortet das Backend 409 mit der Anzahl. Es verschiebt keine Läden auf einen anderen Typ, weil die Läden anderen Benutzern gehören. Ein verwendeter Typ lässt sich umbenennen.
 - Umbenennen: Läden und Regeln behalten den Typ (Verweis über die ID). Karten-Stempel finden den Typ über den Schlüssel des Namens (klein, Umlaute als ae/oe/ue, andere Zeichen als „_“); die Seite zeigt, wenn sich der Schlüssel ändert.
-- Position entfernen: nach Rückfrage; entfernt sie auch aus allen Ladentypen. Bereits eingestellte NPCs bleiben.
-- Ein Ladentyp ohne Position bekommt beim Veröffentlichen einer Karte nur einen Besitzer. Der Filter „Ohne Position“ zeigt diese Typen.
+- Position entfernen: nach Rückfrage; entfernt sie auch aus allen Ladentypen. Hat ein NPC (eines beliebigen Benutzers) die Position, lehnt das Backend ab (409 mit Anzahl); dann nur umbenennen.
+- Ein Ladentyp ohne Position bekommt beim Veröffentlichen einer Karte kein Personal (Hinweis im Bericht). Der Filter „Ohne Position“ zeigt diese Typen.
 - Ohne Login (lokaler Betrieb) gilt der einzige Benutzer als Admin.
 
 ## Aufbau

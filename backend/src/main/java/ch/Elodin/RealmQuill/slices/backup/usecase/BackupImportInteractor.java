@@ -11,6 +11,7 @@ import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupTable;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,7 @@ public class BackupImportInteractor {
         private final IdMap ids = new IdMap();
         private final List<OpenReference> openReferences = new ArrayList<>();
         private final Map<String, Integer> rowsPerTable = new LinkedHashMap<>();
+        private final Map<String, Boolean> sharedRows = new HashMap<>();
         private int images;
         private int skippedRows;
 
@@ -92,7 +94,7 @@ public class BackupImportInteractor {
             final List<BackupReference> open = new ArrayList<>();
             for (final BackupReference reference : referencesOf(table, row)) {
                 final Object oldKey = row.get(reference.column());
-                final Optional<Object> newKey = oldKey == null ? Optional.empty() : ids.find(reference.table(), oldKey);
+                final Optional<Object> newKey = oldKey == null ? Optional.empty() : newKey(reference, oldKey);
                 if (oldKey != null && newKey.isEmpty() && required.contains(reference.column())) {
                     return false;
                 }
@@ -110,6 +112,17 @@ public class BackupImportInteractor {
                 open.forEach(reference -> openReferences.add(new OpenReference(table, key, reference, row.get(reference.column()))));
             }
             return true;
+        }
+
+        /** A row of the archive has a new key in ids; a shared row (not in the archive) keeps its key. */
+        private Optional<Object> newKey(BackupReference reference, Object oldKey) {
+            final Optional<Object> imported = ids.find(reference.table(), oldKey);
+            if (imported.isPresent() || !reference.sharedRows()) {
+                return imported;
+            }
+            final boolean shared = sharedRows.computeIfAbsent(reference.table() + ":" + oldKey, cacheKey ->
+                    schema.table(reference.table()).map(target -> store.isSharedRow(target, oldKey)).orElse(false));
+            return shared ? Optional.of(oldKey) : Optional.empty();
         }
 
         // Only known columns: the names of the archive become column names of the SQL statement.

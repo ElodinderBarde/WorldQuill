@@ -28,6 +28,7 @@ import { FEATURE, hasFeature, isAllowed, useAccess } from '@/slices/admin/usecas
 import { legalRoutes } from '@/slices/legal/comproot/routes.jsx';
 import BackupPanel from '@/slices/backup/ui/BackupPanel.jsx';
 import OwnSourceBooksPanel from '@/slices/monster/ui/OwnSourceBooksPanel.jsx';
+import OwnShopPositionsPanel from '@/slices/shop/ui/OwnShopPositionsPanel.jsx';
 import AppDownloadsPanel from '@/slices/apps/ui/AppDownloadsPanel.jsx';
 import { NAVIGATION_GROUPS, NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
@@ -47,6 +48,7 @@ function TourPanel({ onClose }) {
 const SETTINGS_PANELS = [
     { id: 'backup', label: 'Sicherung', Panel: BackupPanel },
     { id: 'sourceBooks', label: 'Quellbücher', Panel: OwnSourceBooksPanel },
+    { id: 'shopPositions', label: 'Positionen', Panel: OwnShopPositionsPanel },
     { id: 'apps', label: 'Android-Apps(BETA)', Panel: AppDownloadsPanel },
     { id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel },
 ];

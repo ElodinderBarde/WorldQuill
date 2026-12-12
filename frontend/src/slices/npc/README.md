@@ -117,7 +117,7 @@ Die NPC-Seite zeigt alle Werte eines NPC und erlaubt das Ändern jedes Werts ein
 - Ort und Arbeitsplatz (Mitte links): Schaltfläche "Ändern" öffnet das Formular.
   - Aufenthaltsort wählen.
   - Shop wählen. Das Kontrollkästchen "nur Shops am Aufenthaltsort" schränkt die Liste ein.
-  - Rolle im Shop: "keine Rolle", "Mitarbeiter" oder "Kunde", danach die Position.
+  - Rolle im Shop: "keine Rolle", "Mitarbeiter" oder "Kunde", danach die Position. Eigene Positionen tragen den Zusatz "(eigene)"; "+ eigene Position" legt eine an und wählt sie (Slice `shop`, `ui/OwnPositionQuickAdd.jsx`). Eine eigene Position eines anderen Benutzers lehnt das Backend ab (403).
   - Ein Link "Zum Shop ..." öffnet `/shops/{shopId}`.
 - Wohnort (unter Ort und Arbeitsplatz): "Wohnort ändern" öffnet Ort und Marker. Die Marker-Liste zeigt die Marker der Karte des gewählten Orts. Ein neuer Ort setzt den Marker zurück. "— ohne Wohnort —" entfernt beides.
 - Tagesablauf (unten links): je Tageszeit ein Ort, "Wo genau", die Art (Arbeit, Gast, Umherziehend, Zuhause; Spalte `activity`, V51) und eine Position. Der Ort filtert die Auswahl "Wo genau": die Shops des Ortes und die Markierungen seiner Karte (zum Beispiel Kirche oder Zuhause). Ohne Ort zeigt sie alle Shops der Welt. Ein Shop oder eine Markierung setzt den Ort selbst. Eine Markierung, die einen Shop zeigt, erscheint nur als Shop. Auswahlen speichern sofort, die Position (Freitext bis 100 Zeichen) beim Verlassen des Felds oder mit Enter. Alles leer löscht den Eintrag. Ein gelöschter Shop oder eine gelöschte Markierung lässt den Ort stehen. Die aktuelle Tageszeit der Welt des NPCs ist mit "(jetzt)" markiert.
@@ -221,7 +221,7 @@ Das Formular legt einen NPC von Hand an. Der Spielleiter wählt Werte aus Listen
 - Rechte Spalte:
   - Kleidungsqualität, Oberteil, Beinkleid, Schmuck, Haarstil, Haarfarbe, Bartstil. Ein Wechsel des Geschlechts leert Oberteil, Beinkleid, Bartstil und Haarstil.
   - Aufenthaltsort, danach Gebäudetyp und Gebäude (nur Shops an diesem Ort und von diesem Typ).
-  - Rolle "Mitarbeiter" (mit Position) oder "Kunde" (mit Kundentyp). Fehlt die Position oder der Kundentyp, bricht das Speichern mit einer Meldung ab.
+  - Rolle "Mitarbeiter" (mit Position) oder "Kunde" (mit Kundentyp). Fehlt die Position oder der Kundentyp, bricht das Speichern mit einer Meldung ab. Die Positionen sind die allgemeinen und die eigenen ("(eigene)"); "+ eigene Position" legt eine neue an. Umbenennen und Löschen: Einstellungen, Eintrag "Positionen".
   - Symbol.
   - Schaltfläche "Npc Erstellen".
 - Schaltfläche "Preset" neben einem Textfeld: öffnet ein Fenster mit einer Tabelle der Vorlagen, mit Suchfeld. Namen sind nach Volk und Geschlecht gefiltert. Klick auf eine Zeile übernimmt den Wert.

@@ -47,11 +47,20 @@ public record BackupTable(String name, String keyColumn, String ownerColumn, Bac
 
     /** Adds references, given as pairs column, table. */
     public BackupTable refs(String... columnTablePairs) {
+        return withReferences(false, columnTablePairs);
+    }
+
+    /** Adds references to tables with own and shared rows (see {@link BackupReference#sharedRows()}). */
+    public BackupTable refsWithSharedRows(String... columnTablePairs) {
+        return withReferences(true, columnTablePairs);
+    }
+
+    private BackupTable withReferences(boolean sharedRows, String... columnTablePairs) {
         if (columnTablePairs.length % 2 != 0) {
             throw new IllegalArgumentException(name + ": references need pairs of column and table");
         }
         final List<BackupReference> added = Stream.iterate(0, index -> index < columnTablePairs.length, index -> index + 2)
-                .map(index -> new BackupReference(columnTablePairs[index], columnTablePairs[index + 1]))
+                .map(index -> new BackupReference(columnTablePairs[index], columnTablePairs[index + 1], sharedRows))
                 .toList();
         return new BackupTable(name, keyColumn, ownerColumn, parent,
                 Stream.concat(references.stream(), added.stream()).toList(), subject, matchColumns, imageKeyColumn,

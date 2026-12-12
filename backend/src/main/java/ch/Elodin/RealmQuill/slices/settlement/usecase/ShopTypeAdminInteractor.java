@@ -18,8 +18,9 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * Admin of the shop types and job positions (admin page, section "Ladentypen und Positionen"). The catalog applies to
- * all users, so only an admin changes it. A shop type that shops or settlement rules use is not deleted: the shops
+ * Admin of the shop types and the global job positions (admin page, section "Ladentypen und Positionen"). The catalog
+ * applies to all users, so only an admin changes it. The own positions of the users are not part of it
+ * (ShopPositionInteractor, slice shop); an own position may have the name of a global one created later. A shop type that shops or settlement rules use is not deleted: the shops
  * belong to other users, and the admin must not move their data. Renaming keeps the shops; map stamps match the
  * types by name, so a new name can change which stamps get the type.
  */
@@ -93,11 +94,23 @@ public class ShopTypeAdminInteractor {
         return currentCatalog();
     }
 
-    /** Also removes the position from every shop type; staff hired earlier keeps its note. */
+    /**
+     * Also removes the position from every shop type. A position that NPCs have is not deleted: the NPCs belong to
+     * other users and would disappear from the staff lists of their shops.
+     */
     public ShopTypeAdminCatalogDTO deleteJobPosition(long id) {
         adminAccess.requireAdmin();
-        requirePosition(gateway.jobPositions(), id);
-        gateway.deleteJobPosition(id);
+        final JobPositionDTO position = requirePosition(gateway.jobPositions(), id);
+        final String name = position.name() == null ? "" : position.name().strip();
+        final long assignments = gateway.assignmentCount(id);
+        if (assignments > 0) {
+            throw new ConflictException("Die Position «" + name + "» ist noch "
+                    + (assignments == 1 ? "einem NPC" : assignments + " NPCs") + " (aller Benutzer) zugewiesen. "
+                    + "Eine verwendete Position kann nicht gelöscht werden; benenne sie stattdessen um.");
+        }
+        if (!gateway.deleteUnassignedJobPosition(id)) {
+            throw new ConflictException("Die Position «" + name + "» wurde inzwischen einem NPC zugewiesen.");
+        }
         return currentCatalog();
     }
 
@@ -136,10 +149,9 @@ public class ShopTypeAdminInteractor {
                 .orElseThrow(() -> new NotFoundException(SHOP_TYPE, id));
     }
 
-    private static void requirePosition(List<JobPositionDTO> positions, long id) {
-        if (positions.stream().noneMatch(position -> position.id() == id)) {
-            throw new NotFoundException(POSITION, id);
-        }
+    private static JobPositionDTO requirePosition(List<JobPositionDTO> positions, long id) {
+        return positions.stream().filter(position -> position.id() == id).findFirst()
+                .orElseThrow(() -> new NotFoundException(POSITION, id));
     }
 
     private static String validName(CatalogNameRequest request, int maxLength) {
@@ -155,8 +167,7 @@ public class ShopTypeAdminInteractor {
 
     /**
      * Compares like the collation of the tables (utf8mb4_0900_ai_ci): "Bücherei" and "bucherei" are the same name.
-     * The unique key of job_position would refuse such a duplicate anyway, but without a clear message. Existing
-     * names are stripped: older rows can end with a space ("Schiffahrt ").
+     * Existing names are stripped: older rows can end with a space ("Schiffahrt ").
      */
     private static <T> void requireUniqueName(String name, List<T> entries, Function<T, Long> id, Function<T, String> nameOf,
                                               Long ownId, String kind) {

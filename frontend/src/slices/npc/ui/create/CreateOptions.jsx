@@ -3,6 +3,9 @@ import { PresetInputRow, SelectRow } from './FormRow.jsx';
 import PresetModal from './PresetModal.jsx';
 import RelativeForm from '../relatives/RelativeForm.jsx';
 import RelativeList from '../relatives/RelativeList.jsx';
+import OwnPositionQuickAdd from '@/slices/shop/ui/OwnPositionQuickAdd.jsx';
+import { positionLabel } from '@/slices/shop/usecase/shopPositions.js';
+import { useAddedPositions } from '@/slices/shop/usecase/useAddedPositions.js';
 import './CreateNpc.css';
 
 const PERSONALITY_FIELDS = [
@@ -135,6 +138,11 @@ function RoleRadio({ label, value, form, onChange }) {
 
 function AppearanceAndPlaceColumn({ npcCreate }) {
     const { form, lookups, availableShopTypes, availableShops, handleChange, submit, preset } = npcCreate;
+    const employeeRoles = useAddedPositions(lookups.employeeRoles);
+    const selectNewEmployeeRole = (position) => {
+        employeeRoles.add(position);
+        handleChange({ target: { name: 'employeePosition', value: String(position.id) } });
+    };
     const locationOptions = lookups.locations.map((location) => ({
         key: location.locationId,
         value: location.locationId,
@@ -168,8 +176,14 @@ function AppearanceAndPlaceColumn({ npcCreate }) {
 
                 <SelectRow label="Position:" name="employeePosition" value={form.employeePosition} onChange={handleChange}
                     emptyLabel="Wähle den Beruf"
-                    options={lookups.employeeRoles.map((role) => ({ value: roleId(role, 'shop_employee_ID'), label: role.position }))}
+                    options={employeeRoles.positions.map((role) => ({ value: roleId(role, 'shop_employee_ID'), label: positionLabel(role) }))}
                     disabled={form.customerOrEmployee !== ROLE.EMPLOYEE} />
+                {form.customerOrEmployee === ROLE.EMPLOYEE && (
+                    <div className="field-row">
+                        <label />
+                        <OwnPositionQuickAdd positions={employeeRoles.positions} onCreated={selectNewEmployeeRole} />
+                    </div>
+                )}
                 <SelectRow label="Kundentyp:" name="customerRoleId" value={form.customerRoleId} onChange={handleChange}
                     emptyLabel="Wähle den Kundentyp"
                     options={lookups.customerRoles.map((role) => ({ value: roleId(role, 'shop_customer_ID'), label: role.position }))}
