@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.map.usecase;
 
 import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
 import ch.Elodin.RealmQuill.slices.map.entity.PublicationLink;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.BuildingAssetDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.MapPlaceDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.MarkerDraft;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationOptions;
@@ -27,8 +28,10 @@ import java.util.stream.Collectors;
 /**
  * Phase 4 of the Map Maker: publishing a live map with a place creates, from its building stamps (stamps with a
  * building flag), what the user chose: markers on the place map, shops (when the flag names a shop type) and the
- * staff of new shops (generated NPCs). Publishing again updates instead of duplicating: a link per stamp remembers
- * marker and shop. A removed stamp removes its marker; its shop stays, because it may hold goods and notes.
+ * staff of new shops (generated NPCs). With NPCs and a population, the dwellings (houses without building flag) get
+ * households, and all NPCs of the place get a day routine (see Settling). Publishing again updates instead of
+ * duplicating: a link per stamp remembers marker, shop and household. A removed stamp removes its marker; its shop
+ * and its household stay, because they may hold goods, notes and relations.
  */
 public class MapPublication {
 
@@ -37,6 +40,9 @@ public class MapPublication {
 
     static final int MAX_STAFF_PER_SHOP = 3;
     static final int MAX_LABEL_LENGTH = 60;
+    /** Households per transaction of the job: a household generates several NPCs with family tree and day routine. */
+    static final int HOUSEHOLDS_PER_STEP = 5;
+    private static final BuildingAssetDTO DWELLING = new BuildingAssetDTO("Wohnhaus", null);
     /** Staff of a shop type without own positions: global positions (V67 makes sure they exist). */
     static final List<String> STANDARD_POSITIONS = List.of("Inhaber", "Verkäufer", "Lehrling");
 
@@ -46,15 +52,17 @@ public class MapPublication {
     private final ShopStaff staff;
     private final PublicationLinkGateway links;
     private final MapPlaceDirectory places;
+    private final InhabitantPorts inhabitants;
 
     public MapPublication(BuildingAssets buildingAssets, PlaceMarkers markers, PlaceShops shops, ShopStaff staff,
-                          PublicationLinkGateway links, MapPlaceDirectory places) {
+                          PublicationLinkGateway links, MapPlaceDirectory places, InhabitantPorts inhabitants) {
         this.buildingAssets = buildingAssets;
         this.markers = markers;
         this.shops = shops;
         this.staff = staff;
         this.links = links;
         this.places = places;
+        this.inhabitants = inhabitants;
     }
 
     /** The whole publication at once (tests, small maps). The job (MapPublicationJob) runs it in pieces instead. */
@@ -72,27 +80,34 @@ public class MapPublication {
      */
     public PublicationRun start(DrawnMap liveMap, PublicationOptions options) {
         if (!options.any()) {
-            return new PublicationRun(liveMap, options, List.of(), Map.of(), null);
+            return new PublicationRun(liveMap, options, List.of(), List.of(), Map.of(), null);
         }
         if (liveMap.getPlaceId() == null) {
-            return new PublicationRun(liveMap, options, List.of(), Map.of(),
+            return new PublicationRun(liveMap, options, List.of(), List.of(), Map.of(),
                     "Die Karte hat keine Ortschaft: Markierungen, Shops und NPCs entstehen erst mit einer Ortschaft.");
         }
-        final List<PublishedBuilding> buildings = PublishedBuildings.of(liveMap.getDocument(),
-                buildingAssets.buildingsAmong(PublishedBuildings.stampAssetIds(liveMap.getDocument())));
+        final Set<Long> assetIds = PublishedBuildings.stampAssetIds(liveMap.getDocument());
+        final List<PublishedBuilding> buildings = PublishedBuildings.of(liveMap.getDocument(), buildingAssets.buildingsAmong(assetIds));
+        final List<PublishedBuilding> dwellings = PublishedBuildings.of(liveMap.getDocument(), inhabitants.dwellings().dwellingsAmong(assetIds)
+                .stream().collect(Collectors.toMap(Function.identity(), id -> DWELLING)));
         final Map<String, PublicationLink> linkByElement = links.findByMap(liveMap.getId()).stream()
                 .collect(Collectors.toMap(PublicationLink::getElementId, Function.identity(), (first, second) -> first, HashMap::new));
-        return new PublicationRun(liveMap, options, buildings, linkByElement,
-                buildings.isEmpty() ? "Die Karte hat keine Gebäude mit Zweck (Stempel mit Gebäude-Flag)." : null);
+        return new PublicationRun(liveMap, options, buildings, dwellings, linkByElement, buildings.isEmpty() && dwellings.isEmpty()
+                ? "Die Karte hat keine Gebäude (Stempel mit Gebäude-Flag oder Wohnhäuser)." : null);
     }
 
-    /** One publication: the buildings still to do, the place, the counters and the names taken so far. */
+    /**
+     * One publication: the buildings and then the dwellings still to do, the place, the counters and the names taken
+     * so far. The dwellings come last, so that the staff of all shops exists when the households are formed.
+     */
     public final class PublicationRun {
 
         private final DrawnMap map;
         private final PublicationOptions options;
         private final List<PublishedBuilding> buildings;
+        private final List<PublishedBuilding> dwellings;
         private final Map<String, PublicationLink> linkByElement;
+        private final Settling settling;
         private final Long worldId;
         private final List<ShopTypeOption> shopTypes;
         private final Set<String> reservedNames = new HashSet<>();
@@ -112,21 +127,23 @@ public class MapPublication {
         private int buildingsWithoutShop;
 
         private PublicationRun(DrawnMap map, PublicationOptions options, List<PublishedBuilding> buildings,
-                               Map<String, PublicationLink> linkByElement, String note) {
+                               List<PublishedBuilding> dwellings, Map<String, PublicationLink> linkByElement, String note) {
             this.map = map;
             this.options = options;
             this.buildings = buildings;
+            this.dwellings = dwellings;
             this.linkByElement = new HashMap<>(linkByElement);
-            final boolean works = !buildings.isEmpty();
+            final boolean works = !buildings.isEmpty() || !dwellings.isEmpty();
             this.worldId = works ? places.place(map.getPlaceId()).map(MapPlaceDTO::worldId).orElse(null) : null;
             this.shopTypes = works && (options.shops() || options.npcs()) ? shops.shopTypes() : List.of();
             if (note != null) {
                 notes.add(note);
             }
+            this.settling = new Settling(inhabitants, markers, links, map, worldId, options, dwellings, linkByElement);
         }
 
         public int total() {
-            return buildings.size();
+            return buildings.size() + dwellings.size();
         }
 
         public int done() {
@@ -134,28 +151,42 @@ public class MapPublication {
         }
 
         public boolean hasNext() {
-            return next < buildings.size();
+            return next < total();
         }
 
-        /** The next buildings (at most count) with markers, shops and the staff of their new shops. */
+        /**
+         * The next buildings (at most count) with markers, shops and the staff of their new shops; then the next
+         * dwellings (at most HOUSEHOLDS_PER_STEP per call) with their households.
+         */
         public void publishNext(int count) {
-            final int end = (int) Math.min(buildings.size(), (long) next + count);
-            for (; next < end; ++next) {
-                final PublishedBuilding building = buildings.get(next);
-                publish(building, linkByElement.remove(building.elementId()));
+            int done = 0;
+            int households = 0;
+            for (; hasNext() && done < count && households < HOUSEHOLDS_PER_STEP; ++next, ++done) {
+                if (next < buildings.size()) {
+                    final PublishedBuilding building = buildings.get(next);
+                    publish(building, linkByElement.remove(building.elementId()));
+                } else {
+                    // The households need the staff of the shops of this piece.
+                    hireStaff();
+                    final PublishedBuilding dwelling = dwellings.get(next - buildings.size());
+                    settling.publish(dwelling, linkByElement.remove(dwelling.elementId()));
+                    ++households;
+                }
             }
             hireStaff();
         }
 
         /** Removes the markers of removed stamps and returns the report. Call it after the last publishNext. */
         public PublicationReportDTO finish() {
+            settling.finish(notes);
             if (options.markers()) {
                 linkByElement.values().forEach(this::removeStale);
                 linkByElement.clear();
             }
-            if (!buildings.isEmpty()) {
-                LOG.info("Karte {} veroeffentlicht in {} ms: {} Gebaeude, {} Shops, {} NPCs neu", map.getId(),
-                        (System.nanoTime() - started) / NANOS_PER_MILLI, buildings.size(), shopsCreated, npcsCreated);
+            if (total() > 0) {
+                LOG.info("Karte {} veroeffentlicht in {} ms: {} Gebaeude, {} Wohnhaeuser, {} Shops, {} Haushalte, {} NPCs neu",
+                        map.getId(), (System.nanoTime() - started) / NANOS_PER_MILLI, buildings.size(), dwellings.size(),
+                        shopsCreated, settling.householdsCreated(), npcsCreated + settling.npcsCreated());
             }
             return report();
         }
@@ -173,6 +204,9 @@ public class MapPublication {
             }
             if (options.markers()) {
                 placeMarker(building, link);
+            }
+            if (link.getShopId() != null) {
+                settling.knowShop(link.getShopId(), link.getShopTypeId());
             }
             links.save(link);
         }
@@ -285,11 +319,12 @@ public class MapPublication {
             if (shopsKept > 0) {
                 notes.add(shopsKept + " Shop(s) bleiben bestehen, obwohl ihr Gebäude nicht mehr auf der Karte ist.");
             }
-            return new PublicationReportDTO(markersCreated, markersUpdated, markersRemoved, shopsCreated, npcsCreated, List.copyOf(notes));
+            return new PublicationReportDTO(markersCreated + settling.markersCreated(), markersUpdated + settling.markersUpdated(),
+                    markersRemoved, shopsCreated, npcsCreated + settling.npcsCreated(), settling.householdsCreated(), List.copyOf(notes));
         }
     }
 
-    private static String label(String name) {
+    static String label(String name) {
         final String trimmed = name == null || name.isBlank() ? "Gebäude" : name.strip();
         return trimmed.length() > MAX_LABEL_LENGTH ? trimmed.substring(0, MAX_LABEL_LENGTH) : trimmed;
     }

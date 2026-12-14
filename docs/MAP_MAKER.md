@@ -59,9 +59,29 @@ Hintergrundauftrag (`MapPublicationJob`, Art `MAP_PUBLICATION`, siehe `docs/API.
 - Shops: für Flags mit Shop-Typ (`taverne` = «Taverne», `kraeuter` = «Kräuterladen»). Der Name kommt aus dem
   Namensgenerator der Siedlungsregeln und ist in der Welt eindeutig. Flags ohne Shop-Typ (Kirche, Friedhof) bekommen
   nur eine Markierung. Standard: aus.
-- NPCs: generiertes Personal für Shops ohne Personal, höchstens drei pro Shop, nach den Positionen des Shop-Typs
-  (allgemeine Positionen, Admin-Seite). Ein Shop-Typ ohne Positionen stellt niemanden ein: der Bericht nennt ihn, und der
-  Shop bleibt ohne Personal, bis ein späteres Veröffentlichen ihn mit Positionen besetzt. Standard: aus.
+- NPCs: generiertes Personal für Shops ohne Mitarbeiter, höchstens drei pro Shop, nach den Positionen des Shop-Typs
+  (allgemeine Positionen, Admin-Seite). Ein Shop-Typ ohne Positionen stellt das Standardpersonal ein (Inhaber, Verkäufer,
+  Lehrling; V67); der Bericht nennt diese Typen. Das Flag `staffed` allein zählt nicht: ein Shop ohne Mitarbeiter stellt
+  wieder ein. Jeder NPC der Ortschaft bekommt einen Tagesablauf (siehe unten). Standard: aus.
+- Einwohner (nur mit NPCs): Der Generator speichert die Einwohnerzahl im Kartendokument (`population`); der Dialog
+  schlägt sie vor, bei einer gezeichneten Karte ist das Feld leer. Wohnhäuser sind Stempel ohne Gebäude-Flag aus den
+  Hausserien (`system-hd-house-`, `-row-`, `-long-`, `-farm-`, `house-small/large/slate`) und eigene Gebäude bis 16 m
+  (wie `assetRoles.js`). `HouseholdPlanner` verteilt die Einwohner auf die leeren Wohnhäuser: gemischte Haushalte
+  (allein, Paar, Familie mit Kindern, mit Grosseltern), höchstens 8 pro Haus, höchstens 500 Einwohner pro
+  Veröffentlichung. Das Personal ohne Wohnung führt die ersten Haushalte an; die Verwandten tragen den Nachnamen des
+  Haupts und stehen im Stammbaum. Jedes bewohnte Haus bekommt die Markierung «Wohnhaus Familie X» auf der Ebene
+  «Wohnhäuser» (`map_layer.hidden_by_default`, auf der Ortskarte anfangs ausgeblendet). `drawn_map_publication_link`
+  merkt sich den Familiennamen (`household_name`, V68): ein bewohntes Haus bekommt keine zweite Familie. Haushalte
+  laufen nach den Gebäuden, höchstens 5 pro Transaktion.
+- Tagesablauf (`DayPlanner`): Personal arbeitet zu den Arbeitszeiten seines Ladentyps im Shop. Sonst geht ein NPC mit
+  einer Wahrscheinlichkeit je Tageszeit als Gast in einen Shop, der dann Gäste hat (gewichtet nach Anziehung), und ist
+  sonst zu Hause (Morgen, Abend) oder im Ort (Mittag). Nachts sind alle Einwohner zu Hause. Der häufigste Gast-Shop
+  (der vom Abend zuerst) macht ihn zum Stammgast (`shop_customer` «Stammgast», V68). Die Regeln stehen in den
+  Siedlungsregeln, Liste «Tagesablauf»: Standard im Code (`DefaultDayRoutines`, Gruppen nach Stichwort im Namen des
+  Ladentyps: Taverne, Speisen, Vergnügen, Kirche, Amt, Markt, Handwerk), eigene Regel pro Ladentyp in
+  `day_routine_rule` (V68).
+- Reisende (nur mit Einwohnern): 2 bis 5 generierte NPCs, Kundenrolle «Reisender» in einem Shop mit Gästen in der
+  Nacht (Unterkunft), nur solange dort noch keine Reisenden sind.
 - Erneutes Veröffentlichen erzeugt nichts doppelt: `drawn_map_publication_link` (V62) merkt sich pro Stempel Markierung
   und Shop. Die Markierung wandert mit dem Stempel; Name, Notiz und Farbe der Markierung bleiben.
 - Ein entfernter Stempel entfernt seine Markierung. Der Shop bleibt, weil er Waren und Notizen haben kann; die Meldung

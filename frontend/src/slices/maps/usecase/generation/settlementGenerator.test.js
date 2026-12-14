@@ -117,6 +117,21 @@ test('the command puts terrain and stamps into their layers and creates missing 
     assert.deepEqual(kinds(created), ['TERRAIN:t', 'OBJECTS:o', 'NOTES:']);
 });
 
+test('the command keeps the population in the document, undo removes it', async () => {
+    const { createDocument } = await import('../mapDocument.js');
+    const { createHistory, execute, undo } = await import('../history.js');
+    const { settlementCommand } = await import('./settlementCommand.js');
+    let next = 0;
+    const newId = () => `p${++next}`;
+    const document = createDocument({ widthM: 10, heightM: 10, metersPerPixel: 0.1, background: { pattern: 'grass' }, grid: null }, newId);
+    const result = { terrain: [], objects: [], report: { population: 120 } };
+
+    const done = execute(createHistory(), document, settlementCommand(document, result, newId));
+
+    assert.equal(done.document.population, 120);
+    assert.equal(undo(done.history, done.document).document.population, null);
+});
+
 test('generated streets get a surface that fits the map type', () => {
     const textures = (mapType) => new Set(generate(11, { mapType, terrain: [] }).terrain
         .filter((element) => element.style?.role === 'ROAD')

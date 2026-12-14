@@ -25,3 +25,12 @@ export const generateShopName = (worldId, shopTypeId, excludedNames) =>
 /** Duplicate check of a typed name: { taken, hint }. Only a hint, never a refusal. */
 export const checkShopName = (worldId, name) =>
     apiClient.get(`${RULES_PATH}/names/check`, { query: { worldId: worldId ?? undefined, name } });
+
+/** List "Tagesablauf": per shop type { shopTypeId, shopTypeName, workTimes, guestTimes, guestWeight, custom }. */
+export const getDayRoutines = () => apiClient.get(`${RULES_PATH}/day-routines`);
+
+/** Own rule of a shop type: { workTimes, guestTimes, guestWeight }; answers the saved row. */
+export const saveDayRoutine = (shopTypeId, request) => apiClient.put(`${RULES_PATH}/day-routines/${shopTypeId}`, request);
+
+/** Back to the default of the code; answers the row with the default. */
+export const resetDayRoutine = (shopTypeId) => apiClient.delete(`${RULES_PATH}/day-routines/${shopTypeId}`);

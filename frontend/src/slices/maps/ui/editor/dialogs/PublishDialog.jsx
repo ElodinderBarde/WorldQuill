@@ -1,20 +1,21 @@
 import { useState } from 'react';
 
 import { Dialog } from '../../common/Controls.jsx';
-import { DEFAULT_PUBLICATION, NO_PUBLICATION } from '../../../usecase/publicationReport.js';
+import { initialPublication, NO_PUBLICATION, publicationRequest } from '../../../usecase/publicationReport.js';
 
 const CHOICES = [
     { key: 'markers', label: 'Markierungen auf der Ortskarte setzen oder verschieben (Gebäude mit Flag)' },
     { key: 'shops', label: 'Shops für Gebäude mit Shop-Typ erstellen (nur fehlende)' },
-    { key: 'npcs', label: 'NPCs als Personal für neue Shops erstellen' },
+    { key: 'npcs', label: 'NPCs erstellen: Personal neuer Shops, Tagesablauf nach den Siedlungsregeln' },
 ];
 
 /**
  * Asks before publishing what the building stamps create on the place map. A map without place creates nothing.
- * Publishing again creates no second marker or shop for the same stamp.
+ * Publishing again creates no second marker or shop for the same stamp. With NPCs and inhabitants the empty dwellings
+ * get families; the generator of a settlement prefills its population.
  */
-export default function PublishDialog({ map, busy, onCancel, onConfirm }) {
-    const [publication, setPublication] = useState(DEFAULT_PUBLICATION);
+export default function PublishDialog({ map, document, busy, onCancel, onConfirm }) {
+    const [publication, setPublication] = useState(() => initialPublication(document));
     const hasPlace = map.placeId != null;
     const set = (key, value) => setPublication((current) => ({ ...current, [key]: value }));
     return (
@@ -25,7 +26,7 @@ export default function PublishDialog({ map, busy, onCancel, onConfirm }) {
                 <>
                     <button type="button" className="mm-button" onClick={onCancel} disabled={busy}>Abbrechen</button>
                     <button type="button" className="mm-button mm-button--primary" disabled={busy}
-                            onClick={() => onConfirm(hasPlace ? publication : NO_PUBLICATION)}>
+                            onClick={() => onConfirm(hasPlace ? publicationRequest(publication) : NO_PUBLICATION)}>
                         Veröffentlichen
                     </button>
                 </>
@@ -46,6 +47,17 @@ export default function PublishDialog({ map, busy, onCancel, onConfirm }) {
                             {choice.label}
                         </label>
                     ))}
+                    <label className="mm-field">
+                        <span>Einwohner für die Wohnhäuser (leer: keine Familien)</span>
+                        <input type="number" min="0" step="1" inputMode="numeric" value={publication.population ?? ''}
+                               disabled={busy || !publication.npcs}
+                               onChange={(event) => set('population', event.target.value === '' ? null : Number(event.target.value))} />
+                    </label>
+                    <p className="mm-hint">
+                        Leere Wohnhäuser (Häuser ohne Gebäude-Flag) bekommen Familien. Das Personal der Shops wohnt in diesen
+                        Familien. Dazu kommen einige Reisende als Gäste. Bewohnte Häuser erhalten eine Markierung auf der
+                        Ebene «Wohnhäuser», die anfangs ausgeblendet ist.
+                    </p>
                 </fieldset>
             ) : (
                 <p>Die Karte hat keine Ortschaft. Markierungen, Shops und NPCs entstehen erst mit einer Ortschaft.</p>

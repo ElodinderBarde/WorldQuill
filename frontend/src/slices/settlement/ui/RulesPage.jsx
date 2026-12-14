@@ -8,16 +8,18 @@ import '@/slices/maps/ui/MapMaker.css';
 import { worldLabel } from '../adapter/optionsConverter.js';
 import { copyDraft, describeRule, draftFromRule, emptyDraft, RULE_MODE } from '../usecase/ruleDraft.js';
 import { useSettlementRules } from '../usecase/useSettlementRules.js';
+import DayRoutineList from './DayRoutineList.jsx';
 import PlanPreview from './PlanPreview.jsx';
 import RuleEditorDialog from './RuleEditorDialog.jsx';
 import './Settlement.css';
 
-const TAB = { RULES: 'regeln', TEST: 'testlauf', POSITIONS: 'positionen' };
+const TAB = { RULES: 'regeln', TEST: 'testlauf', POSITIONS: 'positionen', ROUTINES: 'tagesablauf' };
 const ALL_WORLDS = '';
 
 /**
- * Rules menu of the settlement generator ("Siedlungsregeln"): the rules, a test run per place and the positions
- * that each shop type hires. The tab lives in the URL, so the back button returns to it.
+ * Rules menu of the settlement generator ("Siedlungsregeln"): the rules, a test run per place, the positions
+ * that each shop type hires and the day routine of the shop types. The tab lives in the URL, so the back button
+ * returns to it.
  */
 export default function RulesPage() {
     const navigate = useNavigate();
@@ -73,6 +75,7 @@ export default function RulesPage() {
                         <TabButton tab={TAB.RULES} current={tab} setParams={setParams}>Regeln ({rules.length})</TabButton>
                         <TabButton tab={TAB.TEST} current={tab} setParams={setParams}>Testlauf</TabButton>
                         <TabButton tab={TAB.POSITIONS} current={tab} setParams={setParams}>Ladentypen und Positionen</TabButton>
+                        <TabButton tab={TAB.ROUTINES} current={tab} setParams={setParams}>Tagesablauf</TabButton>
                     </div>
                     {tab === TAB.RULES && (
                         <select value={worldFilter} onChange={(event) => setWorldFilter(event.target.value)} aria-label="Welt filtern">
@@ -120,6 +123,8 @@ export default function RulesPage() {
             )}
 
             {!loading && tab === TAB.POSITIONS && <ShopTypePositions shopTypes={options.shopTypes} canEdit={admin} />}
+
+            {tab === TAB.ROUTINES && <DayRoutineList />}
 
             {editing && (
                 <RuleEditorDialog initialDraft={editing} options={options} onSave={settlement.save} onClose={() => setEditing(null)} />

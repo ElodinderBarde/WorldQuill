@@ -295,6 +295,17 @@ Warteschlange. Pro Benutzer läuft ein Auftrag gleichzeitig, im Backend höchste
 | `GET /api/jobs/{id}` | `{ id, kind, subjectId, status, progressDone, progressTotal, queuePosition, result, errorMessage, createdAt, finishedAt }`. `status` QUEUED, RUNNING, DONE, FAILED; `queuePosition` nur bei QUEUED (1 = der nächste); `result` bei DONE (bei `MAP_PUBLICATION` der Bericht wie früher `publication`). Fremder Auftrag: 403 |
 | `POST /api/jobs/{id}/retry` | Fehlgeschlagenen Auftrag erneut in die Warteschlange stellen; anderer Status: 400 |
 
+`POST /api/maps/{id}/publish` nimmt `{ version, markers, shops, npcs, population }`; `population` (Einwohner für die
+Wohnhäuser, nur mit `npcs`) darf fehlen. Der Bericht `{ markersCreated, markersUpdated, markersRemoved, shopsCreated,
+npcsCreated, householdsCreated, notes }` zählt in `npcsCreated` Personal, Einwohner und Reisende.
+
+Siedlungsregeln, Liste «Tagesablauf» (`/api/settlement-rules/day-routines`):
+`GET` liefert pro Ladentyp `{ shopTypeId, shopTypeName, workTimes, guestTimes, guestWeight, custom }` (Zeiten
+`MORNING`, `NOON`, `EVENING`, `NIGHT`; `custom` false = Standard des Codes). `PUT /{shopTypeId}` mit
+`{ workTimes, guestTimes, guestWeight }` (0 bis 10) speichert die eigene Regel, `DELETE /{shopTypeId}` kehrt zum
+Standard zurück; beide antworten die Zeile. Unbekannter Ladentyp oder Anziehung ausserhalb 0 bis 10: 400.
+Die Ebenen der Karte (`GET /api/map-layers`) liefern zusätzlich `hiddenByDefault`.
+
 `POST /api/maps/{id}/publish` antwortet `{ map, publication, jobId }`: Bei gewählten Optionen und einer Karte mit
 Ortschaft ist `publication` null und `jobId` gesetzt. Ein zweites Veröffentlichen derselben Karte, solange ihr Auftrag
 wartet oder läuft, gibt 409; die Karte bleibt dann Entwurf.

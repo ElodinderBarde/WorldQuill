@@ -4,11 +4,15 @@ import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
 import ch.Elodin.RealmQuill.slices.map.entity.PublicationLink;
 import ch.Elodin.RealmQuill.slices.map.framework.stub.SampleMapPlaceDirectory;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.BuildingAssetDTO;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.DayPlace;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.MarkerDraft;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationOptions;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationReportDTO;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopRoutine;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
+import ch.Elodin.RealmQuill.slices.npc.entity.DayActivity;
+import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +38,10 @@ class MapPublicationTest {
     private static final long TAVERN_TYPE = 7L;
     private static final ShopTypeOption TAVERN = new ShopTypeOption(TAVERN_TYPE, "Taverne", List.of(new StaffPosition(20, "Wirt"),
             new StaffPosition(21, "Schankmagd"), new StaffPosition(22, "Koch"), new StaffPosition(23, "Stallbursche")));
+    private static final ShopRoutine TAVERN_ROUTINE = new ShopRoutine(Set.of(TimeOfDay.NOON, TimeOfDay.EVENING),
+            Set.of(TimeOfDay.NOON, TimeOfDay.EVENING, TimeOfDay.NIGHT), 8);
+    private static final int HOUSEHOLD_LAYER = 77;
+    private static final long SEED = 42L;
 
     private final Map<Integer, MarkerDraft> markers = new HashMap<>();
     private final Map<Integer, String> shops = new HashMap<>();
@@ -43,6 +52,7 @@ class MapPublicationTest {
             new StaffPosition(32, "Lehrling"));
     private List<ShopTypeOption> shopTypes = List.of(TAVERN);
     private final Map<String, PublicationLink> links = new HashMap<>();
+    private final InMemoryHouseholds households = new InMemoryHouseholds();
     private MapPublication publication;
     private int nextId = 1;
     private int hireCalls;
@@ -67,6 +77,11 @@ class MapPublicationTest {
             @Override
             public void delete(int markerId) {
                 markers.remove(markerId);
+            }
+
+            @Override
+            public int householdLayer() {
+                return HOUSEHOLD_LAYER;
             }
         };
         final PlaceShops placeShops = new PlaceShops() {
@@ -107,6 +122,7 @@ class MapPublicationTest {
             orders.forEach(order -> order.positions().forEach(position -> {
                 hired.add(position.name());
                 hiredPositionIds.add(position.id());
+                households.hire(order.shopId());
             }));
             return orders.stream().mapToInt(order -> order.positions().size()).sum();
         };
@@ -127,7 +143,10 @@ class MapPublicationTest {
                 links.remove(link.getElementId());
             }
         };
-        publication = new MapPublication(assets, placeMarkers, placeShops, staff, linkGateway, new SampleMapPlaceDirectory());
+        final DwellingAssets dwellings = ids -> ids.contains(HOUSE_ASSET) ? Set.of(HOUSE_ASSET) : Set.of();
+        final DayRoutineRules routines = () -> Map.of(TAVERN_TYPE, TAVERN_ROUTINE);
+        publication = new MapPublication(assets, placeMarkers, placeShops, staff, linkGateway, new SampleMapPlaceDirectory(),
+                new InhabitantPorts(dwellings, households, routines, new Random(SEED)));
     }
 
     @Test
@@ -289,6 +308,104 @@ class MapPublicationTest {
         assertThat(publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), PublicationOptions.NONE))
                 .isEqualTo(PublicationReportDTO.EMPTY);
         assertThat(links).isEmpty();
+    }
+
+    @Test
+    void dwellingsGetHouseholdsWithAMarkerOnTheHouseholdLayer() {
+        final PublicationReportDTO report = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20),
+                stamp("h1", HOUSE_ASSET, 10, 10), stamp("h2", HOUSE_ASSET, 20, 10), stamp("h3", HOUSE_ASSET, 30, 10)), withPopulation(12));
+
+        assertThat(report.householdsCreated()).isEqualTo(3);
+        assertThat(households.inhabitants()).isEqualTo(12);
+        final PublicationLink house = links.get("h1");
+        assertThat(house.getHouseholdName()).startsWith("Muster");
+        final MarkerDraft marker = markers.get(house.getMarkerId());
+        assertThat(marker.label()).isEqualTo("Wohnhaus Familie " + house.getHouseholdName());
+        assertThat(marker.layerId()).isEqualTo(HOUSEHOLD_LAYER);
+        // The staff heads three households: staff plus the other inhabitants are the population.
+        assertThat(report.npcsCreated()).isEqualTo(12 + households.travellerLodgings.size());
+    }
+
+    @Test
+    void theStaffHeadsTheFirstHouseholdsAndWorksAtTheWorkTimesOfItsShop() {
+        publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20), stamp("h1", HOUSE_ASSET, 10, 10),
+                stamp("h2", HOUSE_ASSET, 20, 10), stamp("h3", HOUSE_ASSET, 30, 10), stamp("h4", HOUSE_ASSET, 40, 10)), withPopulation(8));
+
+        final int tavern = links.get("t1").getShopId();
+        final List<Integer> heads = households.orders.stream().map(Households.HouseholdOrder::headNpcId).toList();
+        assertThat(heads).filteredOn(head -> head != null).hasSize(MapPublication.MAX_STAFF_PER_SHOP);
+        assertThat(households.unhousedStaff).isEmpty();
+        final Map<TimeOfDay, DayPlace> innkeeper = households.days.get(heads.stream().filter(head -> head != null).findFirst().orElseThrow());
+        assertThat(innkeeper.get(TimeOfDay.NOON)).isEqualTo(DayPlace.inShop(DayActivity.WORK, tavern));
+        assertThat(innkeeper.get(TimeOfDay.EVENING)).isEqualTo(DayPlace.inShop(DayActivity.WORK, tavern));
+        assertThat(innkeeper.get(TimeOfDay.NIGHT).activity()).isEqualTo(DayActivity.HOME);
+    }
+
+    @Test
+    void everybodyIsAtHomeAtNightAndGuestsGoToTheTavern() {
+        publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20), stamp("h1", HOUSE_ASSET, 10, 10),
+                stamp("h2", HOUSE_ASSET, 20, 10), stamp("h3", HOUSE_ASSET, 30, 10), stamp("h4", HOUSE_ASSET, 40, 10),
+                stamp("h5", HOUSE_ASSET, 60, 10)), withPopulation(30));
+
+        final int tavern = links.get("t1").getShopId();
+        final List<Map<TimeOfDay, DayPlace>> inhabitants = households.days.entrySet().stream()
+                .filter(entry -> !households.travellerLodgings.containsKey(entry.getKey()))
+                .map(Map.Entry::getValue).toList();
+        assertThat(inhabitants).allMatch(day -> day.get(TimeOfDay.NIGHT).activity() == DayActivity.HOME);
+        assertThat(inhabitants).anyMatch(day -> DayPlace.inShop(DayActivity.GUEST, tavern).equals(day.get(TimeOfDay.EVENING)));
+        assertThat(households.regulars).containsValue(tavern);
+    }
+
+    @Test
+    void travellersArriveOnceAtTheLodging() {
+        final DrawnMap village = map(stamp("t1", TAVERN_ASSET, 50, 20), stamp("h1", HOUSE_ASSET, 10, 10));
+
+        final PublicationReportDTO first = publication.published(village, withPopulation(4));
+        final int travellers = households.travellerLodgings.size();
+        publication.published(village, withPopulation(4));
+
+        assertThat(travellers).isBetween(Settling.MIN_TRAVELLERS, Settling.MAX_TRAVELLERS);
+        assertThat(households.travellerLodgings).hasSize(travellers).containsValue(links.get("t1").getShopId());
+        assertThat(first.notes()).anyMatch(note -> note.contains("Reisende"));
+    }
+
+    @Test
+    void publishingAgainKeepsTheHouseholdsAndMovesTheirMarkers() {
+        publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20), stamp("h1", HOUSE_ASSET, 10, 10)), withPopulation(4));
+        final String family = links.get("h1").getHouseholdName();
+
+        final PublicationReportDTO again = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20),
+                stamp("h1", HOUSE_ASSET, 90, 40)), withPopulation(4));
+
+        assertThat(again.householdsCreated()).isZero();
+        assertThat(links.get("h1").getHouseholdName()).isEqualTo(family);
+        assertThat(markers.get(links.get("h1").getMarkerId()).x()).isEqualTo(0.9);
+        assertThat(again.notes()).anyMatch(note -> note.contains("schon bewohnt"));
+    }
+
+    @Test
+    void npcsWithoutPopulationHireStaffAndPlanItsDayWithoutHouseholds() {
+        final PublicationReportDTO report = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20), stamp("h1", HOUSE_ASSET, 10, 10)), ALL);
+
+        assertThat(report.householdsCreated()).isZero();
+        assertThat(report.npcsCreated()).isEqualTo(MapPublication.MAX_STAFF_PER_SHOP);
+        assertThat(households.days).hasSize(MapPublication.MAX_STAFF_PER_SHOP);
+        assertThat(households.days.values()).allMatch(day -> !day.containsKey(TimeOfDay.NIGHT));
+        assertThat(links).doesNotContainKey("h1");
+    }
+
+    @Test
+    void thePopulationHasAnUpperLimit() {
+        final PublicationReportDTO report = publication.published(map(stamp("h1", HOUSE_ASSET, 10, 10)),
+                withPopulation(Settling.MAX_INHABITANTS + 1));
+
+        assertThat(households.inhabitants()).isEqualTo(HouseholdPlanner.MAX_HOUSEHOLD_SIZE);
+        assertThat(report.notes()).anyMatch(note -> note.contains("höchstens " + Settling.MAX_INHABITANTS));
+        assertThat(report.notes()).anyMatch(note -> note.contains("Platz für " + HouseholdPlanner.MAX_HOUSEHOLD_SIZE));
+    }
+
+    private static PublicationOptions withPopulation(int population) {
+        return new PublicationOptions(true, true, true, population);
     }
 
     private static Map<String, Object> stamp(String id, long assetId, double x, double y) {

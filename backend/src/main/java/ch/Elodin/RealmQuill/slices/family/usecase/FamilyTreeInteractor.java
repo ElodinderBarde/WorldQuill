@@ -73,16 +73,36 @@ public class FamilyTreeInteractor {
 
     /** Relatives of a generated, not yet saved NPC. Nothing is saved. */
     public List<GeneratedRelative> previewFamily(NpcWriteDTO sourceDraft, int memberCount, ClassGeneration classGeneration) {
+        final FamilySource source = sourceOf(sourceDraft);
+        return generateRelatives(source, planRelatives(source, memberCount), reservedNamesOf(sourceDraft), classGeneration);
+    }
+
+    /**
+     * Relatives in the given roles (household of a published map), with the race and last name of the source NPC.
+     * A role without a possible age (child of a young NPC) is left out. Nothing is saved.
+     */
+    public List<GeneratedRelative> previewRelatives(NpcWriteDTO sourceDraft, List<RelationType> roles, ClassGeneration classGeneration) {
+        final FamilySource source = sourceOf(sourceDraft);
+        final RaceAges ages = RaceAges.of(source.race());
+        final List<PlannedRelative> plan = roles.stream()
+                .flatMap(role -> ageRule.rangeFor(role, source.age(), ages).map(range -> new PlannedRelative(role, range)).stream())
+                .toList();
+        return generateRelatives(source, plan, reservedNamesOf(sourceDraft), classGeneration);
+    }
+
+    private FamilySource sourceOf(NpcWriteDTO sourceDraft) {
         final Race race = catalog.<Race, Integer>findById(Race.class, sourceDraft.getRaceId())
                 .orElseThrow(() -> new IllegalArgumentException("Volk nicht gefunden: " + sourceDraft.getRaceId()));
         final Lastname lastname = sourceDraft.getLastnameId() == null ? null
                 : catalog.<Lastname, Integer>findById(Lastname.class, sourceDraft.getLastnameId()).orElse(null);
-        // The source NPC is not saved yet: its name must be kept free for it.
-        final Set<NameKey> reservedNames = sourceDraft.getFirstnameId() != null && sourceDraft.getLastnameId() != null
+        return new FamilySource(race, lastname, ageOrAdult(sourceDraft.getNpc_age(), race));
+    }
+
+    // The source NPC may not be saved yet: its name must be kept free for it.
+    private static Set<NameKey> reservedNamesOf(NpcWriteDTO sourceDraft) {
+        return sourceDraft.getFirstnameId() != null && sourceDraft.getLastnameId() != null
                 ? Set.of(new NameKey(sourceDraft.getFirstnameId(), sourceDraft.getLastnameId()))
                 : Set.of();
-        return generateRelatives(new FamilySource(race, lastname, ageOrAdult(sourceDraft.getNpc_age(), race)),
-                memberCount, reservedNames, classGeneration);
     }
 
     /** Generates relatives with the race and last name of a saved NPC and saves both directions. */
@@ -92,7 +112,7 @@ public class FamilyTreeInteractor {
         final FamilySource source = new FamilySource(sourceNpc.getRace(), sourceNpc.getLastname(),
                 ageOrAdult(sourceNpc.getNpc_age(), sourceNpc.getRace()));
         // Family of a saved NPC (NPC page): the relatives keep the random class of the time before the option.
-        return generateRelatives(source, memberCount, Set.of(), ClassGeneration.RANDOM).stream()
+        return generateRelatives(source, planRelatives(source, memberCount), Set.of(), ClassGeneration.RANDOM).stream()
                 .map(relative -> link(sourceNpc, saveProfile(relative.relative()), relative.role()))
                 .toList();
     }
@@ -140,9 +160,8 @@ public class FamilyTreeInteractor {
         relationGateway.deleteAll(relationGateway.findBySourceNpc(npcGateway.getById(npcId)));
     }
 
-    private List<GeneratedRelative> generateRelatives(FamilySource source, int memberCount, Set<NameKey> reservedNames,
+    private List<GeneratedRelative> generateRelatives(FamilySource source, List<PlannedRelative> plan, Set<NameKey> reservedNames,
                                                       ClassGeneration classGeneration) {
-        final List<PlannedRelative> plan = planRelatives(source, memberCount);
         final List<Optional<NpcProfile>> relatives = npcGenerator.generateRelatives(plan.stream()
                 .map(planned -> fixedValuesOfRelative(source, planned.ageRange()))
                 .toList(), source.lastname() == null ? null : source.lastname().getId(), reservedNames, classGeneration);

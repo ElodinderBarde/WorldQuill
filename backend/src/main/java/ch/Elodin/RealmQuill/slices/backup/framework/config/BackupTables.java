@@ -90,6 +90,9 @@ final class BackupTables {
                                 "LOCATION_MAP", "location", "WORLD_MAP", WORLD_TABLE))
                         .image("image_key"),
                 BackupTable.owned("map_layer", "id", OWNER).matchBy("name"),
+                // Day routine of a shop type (settlement rules, list "Tagesablauf"); shop_type is shared and keeps its id.
+                // One own rule per shop type: the import reuses the rule of the same shop type.
+                BackupTable.owned("day_routine_rule", "id", OWNER).matchBy("shop_type_id"),
                 BackupTable.owned("map_marker", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "clan_id", "npc_clan", "image_id", "gallery_image", "layer_id", "map_layer",
                                 "linked_location_id", "location", "location_id", "location", NOTE_ID, NOTE, "npc_id", "npc",

@@ -80,3 +80,8 @@
     .sr-row { grid-template-columns: 1fr 1fr auto; }
     .sr-row > .mm-muted { display: none; }
 }
+
+/* List "Tagesablauf": four times of day per cell, a narrow number for the attraction. */
+.sr-routines__times { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.sr-routines__weight { width: 4.5em; }
+.sr-routines .sr-badge { margin-left: 6px; }

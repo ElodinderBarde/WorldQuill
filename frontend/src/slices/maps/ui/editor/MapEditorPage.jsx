@@ -407,7 +407,7 @@ export default function MapEditorPage() {
             </footer>
 
             {dialog?.type === 'publish' && (
-                <PublishDialog map={map} busy={busy} onCancel={() => setDialog(null)} onConfirm={publish} />
+                <PublishDialog map={map} document={document} busy={busy} onCancel={() => setDialog(null)} onConfirm={publish} />
             )}
             {dialog?.type === 'settings' && <MapSettingsDialog editor={editor} onClose={() => setDialog(null)} />}
             {dialog?.type === 'generate' && (

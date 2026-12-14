@@ -14,6 +14,8 @@ import jakarta.persistence.Table;
 @Entity @Table(name = "drawn_map_publication_link")
 public class PublicationLink {
 
+    public static final int MAX_HOUSEHOLD_NAME_LENGTH = 80;
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -34,6 +36,9 @@ public class PublicationLink {
 
     @Column(name = "staffed", nullable = false)
     private boolean staffed;
+    /** Dwelling stamp with a household: its family name; null for every other stamp. */
+    @Column(name = "household_name", length = MAX_HOUSEHOLD_NAME_LENGTH)
+    private String householdName;
 
     public PublicationLink() {
     }
@@ -85,5 +90,13 @@ public class PublicationLink {
 
     public void setStaffed(boolean staffed) {
         this.staffed = staffed;
+    }
+
+    public String getHouseholdName() {
+        return householdName;
+    }
+
+    public void setHouseholdName(String householdName) {
+        this.householdName = householdName;
     }
 }

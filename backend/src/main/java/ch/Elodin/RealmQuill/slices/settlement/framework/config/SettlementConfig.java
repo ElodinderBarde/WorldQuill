@@ -3,7 +3,10 @@ package ch.Elodin.RealmQuill.slices.settlement.framework.config;
 import ch.Elodin.RealmQuill.slices.auth.usecase.AdminAccess;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapOwnerProvider;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapPlaceDirectory;
+import ch.Elodin.RealmQuill.slices.settlement.adapter.persistence.JdbcDayRoutineRuleGateway;
 import ch.Elodin.RealmQuill.slices.settlement.adapter.persistence.JdbcSettlementPlaceDirectory;
+import ch.Elodin.RealmQuill.slices.settlement.entity.DefaultDayRoutines;
+import ch.Elodin.RealmQuill.slices.settlement.usecase.DayRoutineRuleInteractor;
 import ch.Elodin.RealmQuill.slices.settlement.adapter.persistence.JdbcShopNameDirectory;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.PatternShopNameGenerator;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.SettlementPlaceDirectory;
@@ -52,5 +55,11 @@ public class SettlementConfig {
     @Bean
     public ShopTypeAdminInteractor shopTypeAdminInteractor(ShopTypeAdminGateway gateway, AdminAccess adminAccess) {
         return new ShopTypeAdminInteractor(gateway, adminAccess);
+    }
+
+    /** List "Tagesablauf" of the settlement rules; publishing a map reads it for the day routine of its NPCs. */
+    @Bean
+    public DayRoutineRuleInteractor dayRoutineRuleInteractor(JdbcTemplate jdbc, MapOwnerProvider ownerProvider, ShopTypeCatalog catalog) {
+        return new DayRoutineRuleInteractor(new JdbcDayRoutineRuleGateway(jdbc), ownerProvider, catalog, new DefaultDayRoutines());
     }
 }

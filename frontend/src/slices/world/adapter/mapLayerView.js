@@ -1,5 +1,7 @@
-// Layers of the map: markers and zones belong to one layer or to none. The map hides whole layers; the hidden layers
-// are stored as keys (layer id as text, NO_LAYER_KEY for the items without layer).
+// Layers of the map: markers and zones belong to one layer or to none. The map hides whole layers. The user's toggles
+// are stored as keys (layer id as text, NO_LAYER_KEY for the items without layer): a toggled layer is hidden, a
+// toggled layer with hiddenByDefault (layer "Wohnhäuser" of a published map) is shown. For the other layers the
+// stored keys are the hidden layers, as before.
 
 export const NO_LAYER_KEY = 'none';
 export const NO_LAYER_NAME = 'Ohne Ebene';
@@ -23,9 +25,21 @@ export function toggleLayer(hiddenKeys, key) {
     return current.includes(key) ? current.filter((entry) => entry !== key) : [...current, key];
 }
 
+/** Keys of the hidden layers: a layer is hidden when its default and the toggle of the user disagree. */
+export function hiddenLayerKeys(toggledKeys, layers) {
+    const toggled = new Set(toggledKeys ?? []);
+    const hidden = layers.filter((layer) => Boolean(layer.hiddenByDefault) !== toggled.has(layerKey(layer))).map(layerKey);
+    return toggled.has(NO_LAYER_KEY) ? [...hidden, NO_LAYER_KEY] : hidden;
+}
+
+/** Toggles that show every layer: only the layers hidden by default are toggled. */
+export function showAllToggles(layers) {
+    return layers.filter((layer) => layer.hiddenByDefault).map(layerKey);
+}
+
 /**
- * Hidden keys without the layers that do not exist any more (deleted on another device); "Ohne Ebene" stays.
- * Without this, a deleted layer would count as hidden forever.
+ * Toggled keys without the layers that do not exist any more (deleted on another device); "Ohne Ebene" stays.
+ * Without this, a deleted layer would count as toggled forever.
  */
 export function knownHiddenKeys(hiddenKeys, layers) {
     const known = new Set([NO_LAYER_KEY, ...layers.map(layerKey)]);

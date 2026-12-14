@@ -16,4 +16,7 @@ public interface PlaceMarkers {
 
     /** Removes the marker when it still exists. */
     void delete(int markerId);
+
+    /** Id of the layer "Wohnhäuser" of the current user; creates it (hidden by default) when it is missing. */
+    int householdLayer();
 }

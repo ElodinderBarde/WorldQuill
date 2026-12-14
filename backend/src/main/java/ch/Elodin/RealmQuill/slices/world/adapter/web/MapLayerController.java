@@ -50,6 +50,6 @@ public class MapLayerController {
     }
 
     private static MapLayerDTO toDto(MapLayer layer) {
-        return new MapLayerDTO(layer.getId(), layer.getName());
+        return new MapLayerDTO(layer.getId(), layer.getName(), layer.isHiddenByDefault());
     }
 }

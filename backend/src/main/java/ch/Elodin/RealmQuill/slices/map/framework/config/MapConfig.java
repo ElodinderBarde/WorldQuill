@@ -5,7 +5,17 @@ import ch.Elodin.RealmQuill.slices.map.adapter.persistence.JdbcBuildingAssets;
 import ch.Elodin.RealmQuill.slices.map.adapter.persistence.JpaPublicationLinkGateway;
 import ch.Elodin.RealmQuill.core.usecase.transaction.UnitOfWork;
 import ch.Elodin.RealmQuill.slices.job.usecase.BackgroundJobInteractor;
+import ch.Elodin.RealmQuill.slices.family.usecase.FamilyTreeInteractor;
+import ch.Elodin.RealmQuill.slices.map.adapter.publication.GeneratedHouseholds;
 import ch.Elodin.RealmQuill.slices.map.adapter.publication.GeneratedShopStaff;
+import ch.Elodin.RealmQuill.slices.map.adapter.publication.SettlementDayRoutineRules;
+import ch.Elodin.RealmQuill.slices.map.usecase.InhabitantPorts;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcDayRoutineInteractor;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcGateway;
+import ch.Elodin.RealmQuill.slices.settlement.usecase.DayRoutineRuleInteractor;
+import ch.Elodin.RealmQuill.slices.world.usecase.MapLayerGateway;
+import jakarta.persistence.EntityManager;
+import java.util.Random;
 import ch.Elodin.RealmQuill.slices.map.adapter.publication.MapPublicationJob;
 import ch.Elodin.RealmQuill.slices.map.adapter.publication.QueuedMapPublication;
 import ch.Elodin.RealmQuill.slices.map.adapter.publication.RealmQuillPlaceShops;
@@ -73,12 +83,27 @@ public class MapConfig {
                                          ShopInteractor shopInteractor, ShopTypeCatalog shopTypeCatalog,
                                          SettlementRuleInteractor settlement, NpcGeneratorInteractor npcGenerator,
                                          NpcDraftMapper npcDraftMapper, NpcWriteInteractor npcWriter,
-                                         PublicationLinkRepository links, MapPlaceDirectory places) {
+                                         PublicationLinkRepository links, MapPlaceDirectory places,
+                                         MapLayerGateway layers, InhabitantPorts inhabitants) {
         return new MapPublication(new JdbcBuildingAssets(new NamedParameterJdbcTemplate(jdbc)),
-                new WorldPlaceMarkers(markerInteractor, markerGateway, gatewayCatalog),
+                new WorldPlaceMarkers(markerInteractor, markerGateway, gatewayCatalog, layers),
                 new RealmQuillPlaceShops(shopInteractor, shopTypeCatalog, settlement, gatewayCatalog, jdbc),
                 new GeneratedShopStaff(npcGenerator, npcDraftMapper, npcWriter),
-                new JpaPublicationLinkGateway(links), places);
+                new JpaPublicationLinkGateway(links), places, inhabitants);
+    }
+
+    /** Households in the dwellings of a published map, day routines (settlement rules) and travellers. */
+    @Bean
+    public InhabitantPorts mapInhabitantPorts(JdbcTemplate jdbc, NpcGeneratorInteractor npcGenerator, NpcDraftMapper npcDraftMapper,
+                                              NpcWriteInteractor npcWriter, FamilyTreeInteractor family,
+                                              NpcDayRoutineInteractor dayRoutines, NpcGateway npcGateway,
+                                              EntityGatewayCatalog gatewayCatalog, EntityManager entityManager,
+                                              DayRoutineRuleInteractor routineRules) {
+        return new InhabitantPorts(new JdbcBuildingAssets(new NamedParameterJdbcTemplate(jdbc)),
+                new GeneratedHouseholds(npcGenerator, npcDraftMapper, npcWriter, family, dayRoutines, npcGateway, gatewayCatalog,
+                        jdbc, entityManager),
+                // java.util.Random is thread-safe: several publication jobs share this bean.
+                new SettlementDayRoutineRules(routineRules), new Random());
     }
 
     /** The work of a publication runs as background job (slice job), in pieces of a few buildings. */

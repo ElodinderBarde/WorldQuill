@@ -25,4 +25,7 @@ public class MapLayer {
     private int id;
     @Column(name = "name", nullable = false, length = 40)
     private String name;
+    /** The place map hides the layer until the user shows it (layer "Wohnhäuser" of a published map). */
+    @Column(name = "hidden_by_default", nullable = false)
+    private boolean hiddenByDefault;
 }

@@ -15,7 +15,7 @@ import { useMapMarkers } from '../usecase/useMapMarkers.js';
 import { useMapZones } from '../usecase/useMapZones.js';
 import { useMapFilterGroups } from '../usecase/useMapFilterGroups.js';
 import { useMapLayers } from '../usecase/useMapLayers.js';
-import { countByLayer, knownHiddenKeys, toggleLayer, visibleOnLayers } from '../adapter/mapLayerView.js';
+import { countByLayer, hiddenLayerKeys, knownHiddenKeys, showAllToggles, toggleLayer, visibleOnLayers } from '../adapter/mapLayerView.js';
 import { GRID_LAYER, drawnLayerShown, toggleDrawnLayer } from '../adapter/drawnMapLayerView.js';
 import { useMapSource } from '../usecase/useMapSource.js';
 import { useMapTrail } from '../usecase/useMapTrail.js';
@@ -158,8 +158,9 @@ function MapFrame({
     const [storedShowZones, setShowZones] = usePersistedState(ZONES_KEY);
     const showZones = storedShowZones ?? true;
     const [storedHiddenLayers, setHiddenLayers] = usePersistedState(HIDDEN_LAYERS_KEY);
-    const hiddenLayers = knownHiddenKeys(storedHiddenLayers, layerApi.layers);
-    const changeLayer = (key) => setHiddenLayers(toggleLayer(hiddenLayers, key));
+    const layerToggles = knownHiddenKeys(storedHiddenLayers, layerApi.layers);
+    const hiddenLayers = hiddenLayerKeys(layerToggles, layerApi.layers);
+    const changeLayer = (key) => setHiddenLayers(toggleLayer(layerToggles, key));
     const [drawnOverrides, setDrawnOverrides] = usePersistedState(DRAWN_LAYERS_KEY);
     const drawnPanelLayers = source.drawnGrid ? [...source.drawnLayers, GRID_LAYER] : source.drawnLayers;
     const drawnShown = (layer) => drawnLayerShown(drawnOverrides, source.drawnMapId, layer);
@@ -482,7 +483,7 @@ function MapFrame({
                             title="Filter aufheben">Filter: {filterText(filter)} ✕</button>
                 )}
                 {hiddenLayers.length > 0 && (
-                    <button type="button" className="map-toolbar__filter" onClick={() => setHiddenLayers([])}
+                    <button type="button" className="map-toolbar__filter" onClick={() => setHiddenLayers(showAllToggles(layerApi.layers))}
                             title="Alle Ebenen zeigen">Ebenen: {hiddenLayers.length} ausgeblendet ✕</button>
                 )}
             </div>
