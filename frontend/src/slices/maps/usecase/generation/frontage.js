@@ -8,6 +8,7 @@
 import { ROLE } from './assetRoles.js';
 import { lineLengths, pointAlong } from './geometry.js';
 import { planPurposes } from './purposePlan.js';
+import { NO_SETTLEMENT_RULES, shopNamesByFlag } from './settlementRules.js';
 import { STREET_LEVEL } from './streetNetwork.js';
 import { SEGMENT_KIND, sizeWithAspect, stampSize, tryStamp } from './site.js';
 
@@ -51,16 +52,28 @@ const REST_REACH = 1.5;
 export function placeBuildings(site) {
     const { choices, catalog, random } = site;
     const ruin = choices.mapType === 'RUIN';
+    // A ruin has no shops: the settlement rules do not apply to it.
+    const rules = ruin ? NO_SETTLEMENT_RULES : (choices.settlementRules ?? NO_SETTLEMENT_RULES);
     const plan = planPurposes({
         mapType: choices.mapType, count: ruin ? 0 : choices.purposeBuildings, hasPurpose: (flag) => catalog.hasPurpose(flag), random,
+        required: rules.required.map((shop) => shop.flag), forbidden: rules.forbidden,
     });
+    const shopNames = shopNamesByFlag(rules.required);
     const lanes = createLanes(site);
     const placedFlags = [];
+    const namedShops = [];
     let placedHouses = 0;
     plan.built.forEach((flag) => {
         const asset = catalog.purpose(flag, random);
+        const shopName = shopNames.get(flag)?.[0] ?? null;
+        const fields = shopName ? { shopName } : undefined;
+        if (!asset || !placeOnLanes(site, lanes, () => asset, { purpose: true, fields })) return;
         // The flag of the stamp, not of the wish: through an alias an older flag may serve the purpose.
-        if (asset && placeOnLanes(site, lanes, () => asset, { purpose: true })) placedFlags.push(asset.buildingFlag ?? flag);
+        placedFlags.push(asset.buildingFlag ?? flag);
+        if (shopName) {
+            shopNames.get(flag).shift();
+            namedShops.push(shopName);
+        }
     });
     const pick = (zone) => (ruin && catalog.hasPurpose('ruine') && random.chance(0.5) ? catalog.purpose('ruine', random) : houseAsset(site, zone));
     const innerLimit = site.radius * (choices.mapType === 'VILLAGE' ? VILLAGE_MIDDLE_LIMIT : MIDDLE_LIMIT);
@@ -73,6 +86,14 @@ export function placeBuildings(site) {
     return {
         houses: { wanted: choices.houses, placed: placedHouses },
         purposes: { wanted: plan.wished.length, placed: placedFlags, missing: plan.missing },
+        rules: {
+            applied: rules.appliedRules,
+            required: rules.required.length,
+            forbidden: rules.forbidden,
+            namedShops,
+            unplacedNames: [...shopNames.values()].flat(),
+            notes: rules.notes,
+        },
     };
 }
 
@@ -133,7 +154,8 @@ function advance(site, lane, meters) {
 }
 
 /** Places one building on the best lane; false when every lane is full. */
-function placeOnLanes(site, lanes, pickAsset, { purpose, limit = Infinity }) {
+/** fields: extra fields of the stamp (shopName of a settlement rule). */
+function placeOnLanes(site, lanes, pickAsset, { purpose, limit = Infinity, fields }) {
     const { random, choices } = site;
     const factor = choices.densityFactor ?? 1;
     for (;;) {
@@ -152,7 +174,7 @@ function placeOnLanes(site, lanes, pickAsset, { purpose, limit = Infinity }) {
         const flipX = random.chance(FLIP_CHANCE);
         const placed = sizes.find((size) => {
             const box = frontBox(site, lane, size, rules, factor);
-            if (!box || !tryStamp(site, asset, box, { gap, roadGap: ROAD_CLEARANCE_M, flipX })) return false;
+            if (!box || !tryStamp(site, asset, box, { gap, roadGap: ROAD_CLEARANCE_M, flipX, fields })) return false;
             site.buildings.push(box);
             return true;
         });

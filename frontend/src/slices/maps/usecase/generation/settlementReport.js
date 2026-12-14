@@ -15,5 +15,17 @@ export function settlementReportText(report) {
         parts.push(`Keine Stempel für: ${report.purposes.missing.map(buildingFlagLabel).join(', ')}.`);
     }
     if (report.houses.placed < report.houses.wanted) parts.push('Für den Rest war auf der Karte kein Platz.');
+    parts.push(...rulesText(report.rules));
     return parts.join(' ');
+}
+
+/** Sentences about the settlement rules of the place; empty without fitting rules. */
+function rulesText(rules) {
+    if (!rules || rules.applied.length === 0) return [];
+    const parts = [`Siedlungsregeln: ${rules.applied.join(', ')}.`];
+    if (rules.namedShops.length > 0) parts.push(`Feste Namen: ${rules.namedShops.join(', ')}.`);
+    if (rules.unplacedNames.length > 0) parts.push(`Ohne Platz oder Stempel: ${rules.unplacedNames.join(', ')}.`);
+    if (rules.forbidden.length > 0) parts.push(`Ausgeschlossen: ${rules.forbidden.map(buildingFlagLabel).join(', ')}.`);
+    parts.push(...rules.notes);
+    return parts;
 }

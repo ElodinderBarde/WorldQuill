@@ -39,7 +39,7 @@ public final class PublishedBuildings {
             final BuildingAssetDTO asset = buildingAssets.get(assetId(stamp));
             if (asset != null && stamp.get("id") instanceof String elementId) {
                 buildings.add(new PublishedBuilding(elementId, asset.name(), asset.flag(), share(stamp.get("x"), width),
-                        share(stamp.get("y"), height)));
+                        share(stamp.get("y"), height), shopName(stamp)));
             }
         });
         return buildings;
@@ -55,6 +55,15 @@ public final class PublishedBuildings {
                 .flatMap(layer -> ((Map<?, ?>) layer).get("elements") instanceof List<?> elements ? elements.stream() : Stream.empty())
                 .filter(element -> element instanceof Map<?, ?> entry && "STAMP".equals(entry.get("type")))
                 .map(element -> (Map<?, ?>) element);
+    }
+
+    /** The editor limits the name; a longer or empty name from an older or edited document counts as no name. */
+    private static String shopName(Map<?, ?> stamp) {
+        if (!(stamp.get("shopName") instanceof String text)) {
+            return null;
+        }
+        final String name = text.strip();
+        return name.isEmpty() || name.length() > PublishedBuilding.MAX_SHOP_NAME_LENGTH ? null : name;
     }
 
     private static Long assetId(Map<?, ?> stamp) {

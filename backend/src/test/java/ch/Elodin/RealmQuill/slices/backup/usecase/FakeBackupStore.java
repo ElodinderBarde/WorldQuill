@@ -44,7 +44,7 @@ class FakeBackupStore implements BackupStore {
     @Override
     public Set<String> columns(String table) {
         return Set.of("id", "owner_id", "name", "note_id", "parent_id", "clan_id", "subject", "subject_id", "image_key",
-                "source_id", "target_id", "page");
+                "source_id", "target_id", "page", "file_key", "thumb_key", "preview_key", "doc", "logical_key", "asset_id");
     }
 
     @Override

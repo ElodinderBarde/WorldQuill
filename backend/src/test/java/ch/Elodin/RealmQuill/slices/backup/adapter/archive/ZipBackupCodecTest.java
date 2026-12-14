@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.backup.adapter.archive;
 import ch.Elodin.RealmQuill.core.usecase.image.ImageType;
 import ch.Elodin.RealmQuill.core.usecase.image.StoredImage;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupArchive;
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupFile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,17 @@ class ZipBackupCodecTest {
         assertArrayEquals(PNG, read.images().get("a/b.png").content());
         assertEquals("2026-12-03T12:00:00Z", read.createdAt());
         assertTrue(read.markdown().isEmpty());
+    }
+
+    @Test
+    void writeThenRead_keepsTheMapFiles_withTheirExtension() {
+        final BackupFile svg = new BackupFile("<svg/>".getBytes(StandardCharsets.UTF_8), "svg");
+        final BackupArchive original = new BackupArchive(BackupArchive.FORMAT_VERSION, "now", Map.of(), Map.of(), Map.of(),
+                Map.of("0f0e-key.svg", svg));
+
+        final BackupArchive read = codec.read(new ByteArrayInputStream(write(original)));
+
+        assertEquals(Map.of("0f0e-key.svg", svg), read.files());
     }
 
     @Test

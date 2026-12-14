@@ -32,7 +32,7 @@ class BackupExportInteractorTest {
             BackupTable.owned("gallery", "id", "owner_id").image("image_key")));
     private final FakeBackupStore store = new FakeBackupStore();
     private final ImageStorage imageStorage = mock(ImageStorage.class);
-    private final BackupExportInteractor interactor = new BackupExportInteractor(schema, store, imageStorage,
+    private final BackupExportInteractor interactor = new BackupExportInteractor(schema, store, imageStorage, new InMemoryBackupFiles(),
             new NotesMarkdown(), Clock.fixed(Instant.parse("2026-12-03T12:00:00Z"), ZoneOffset.UTC));
 
     @Test

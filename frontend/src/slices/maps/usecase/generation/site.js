@@ -101,23 +101,24 @@ export function sizeWithAspect(site, asset, longer) {
 
 /**
  * Adds the stamp and blocks its place. shrink: share of the stamp that blocks later stamps (tree crowns overlap).
- * flipX: mirrored picture (more variety from the same stamp).
+ * flipX: mirrored picture (more variety from the same stamp). fields: extra fields of the stamp (shopName).
  */
-export function addStamp(site, asset, box, { shrink = 1, flipX = false } = {}) {
+export function addStamp(site, asset, box, { shrink = 1, flipX = false, fields } = {}) {
     site.index.addBox({ ...box, w: box.w * shrink, h: box.h * shrink });
     const stamp = {
         id: site.newId(), type: ELEMENT_TYPE.STAMP, assetId: asset.id, x: box.x, y: box.y, w: box.w, h: box.h,
         rotation: toDegrees(box.angle), opacity: 1,
     };
     if (flipX) stamp.flipX = true;
+    if (fields) Object.assign(stamp, fields);
     site.objects.push(stamp);
     return stamp;
 }
 
 /** Places the stamp when the place is free; true when placed. */
-export function tryStamp(site, asset, box, { gap, roadGap, shrink, flipX } = {}) {
+export function tryStamp(site, asset, box, { gap, roadGap, shrink, flipX, fields } = {}) {
     if (!isFree(site, box, { gap, roadGap })) return false;
-    addStamp(site, asset, box, { shrink, flipX });
+    addStamp(site, asset, box, { shrink, flipX, fields });
     return true;
 }
 

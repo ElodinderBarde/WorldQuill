@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.backup.usecase.model;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -19,10 +20,14 @@ import java.util.stream.Stream;
  *                       instead of inserting a second one; for start data that every user has (notes, layouts)
  * @param imageKeyColumn column with the key of a stored image; the image goes into the archive
  * @param omittedColumns columns that the backup leaves out (legacy columns with a global unique key)
+ * @param fileColumns    columns with the key of a stored file (Map Maker); the file goes into the archive
+ * @param jsonReferences JSON columns that hold keys of other tables of the backup
+ * @param freshValues    columns that get a new value at the import (keys that are unique over all users)
  */
 public record BackupTable(String name, String keyColumn, String ownerColumn, BackupReference parent,
                           List<BackupReference> references, SubjectReference subject, List<String> matchColumns,
-                          String imageKeyColumn, List<String> omittedColumns) {
+                          String imageKeyColumn, List<String> omittedColumns, List<String> fileColumns,
+                          List<JsonReference> jsonReferences, List<FreshValue> freshValues) {
 
     public BackupTable {
         Objects.requireNonNull(name, "name");
@@ -32,17 +37,21 @@ public record BackupTable(String name, String keyColumn, String ownerColumn, Bac
         references = List.copyOf(references);
         matchColumns = List.copyOf(matchColumns);
         omittedColumns = List.copyOf(omittedColumns);
+        fileColumns = List.copyOf(fileColumns);
+        jsonReferences = List.copyOf(jsonReferences);
+        freshValues = List.copyOf(freshValues);
     }
 
     /** Table with an owner column. */
     public static BackupTable owned(String name, String keyColumn, String ownerColumn) {
-        return new BackupTable(name, keyColumn, ownerColumn, null, List.of(), null, List.of(), null, List.of());
+        return new BackupTable(name, keyColumn, ownerColumn, null, List.of(), null, List.of(), null, List.of(),
+                List.of(), List.of(), List.of());
     }
 
     /** Table without owner column: the rows whose column parentColumn points to an exported row of parentTable. */
     public static BackupTable dependent(String name, String keyColumn, String parentColumn, String parentTable) {
         return new BackupTable(name, keyColumn, null, new BackupReference(parentColumn, parentTable),
-                List.of(), null, List.of(), null, List.of());
+                List.of(), null, List.of(), null, List.of(), List.of(), List.of(), List.of());
     }
 
     /** Adds references, given as pairs column, table. */
@@ -64,26 +73,48 @@ public record BackupTable(String name, String keyColumn, String ownerColumn, Bac
                 .toList();
         return new BackupTable(name, keyColumn, ownerColumn, parent,
                 Stream.concat(references.stream(), added.stream()).toList(), subject, matchColumns, imageKeyColumn,
-                omittedColumns);
+                omittedColumns, fileColumns, jsonReferences, freshValues);
     }
 
     public BackupTable subject(String column, String typeColumn, Map<String, String> tableByType) {
         return new BackupTable(name, keyColumn, ownerColumn, parent, references,
-                new SubjectReference(column, typeColumn, tableByType), matchColumns, imageKeyColumn, omittedColumns);
+                new SubjectReference(column, typeColumn, tableByType), matchColumns, imageKeyColumn, omittedColumns,
+                fileColumns, jsonReferences, freshValues);
     }
 
     public BackupTable matchBy(String... columns) {
         return new BackupTable(name, keyColumn, ownerColumn, parent, references, subject, List.of(columns), imageKeyColumn,
-                omittedColumns);
+                omittedColumns, fileColumns, jsonReferences, freshValues);
     }
 
     public BackupTable image(String column) {
-        return new BackupTable(name, keyColumn, ownerColumn, parent, references, subject, matchColumns, column, omittedColumns);
+        return new BackupTable(name, keyColumn, ownerColumn, parent, references, subject, matchColumns, column, omittedColumns,
+                fileColumns, jsonReferences, freshValues);
     }
 
     public BackupTable omit(String... columns) {
         return new BackupTable(name, keyColumn, ownerColumn, parent, references, subject, matchColumns, imageKeyColumn,
-                List.of(columns));
+                List.of(columns), fileColumns, jsonReferences, freshValues);
+    }
+
+    /** Columns with keys of stored files; a missing file skips a row with a NOT NULL column, else the column is null. */
+    public BackupTable files(String... columns) {
+        return new BackupTable(name, keyColumn, ownerColumn, parent, references, subject, matchColumns, imageKeyColumn,
+                omittedColumns, List.of(columns), jsonReferences, freshValues);
+    }
+
+    /** JSON column with keys of the tables; the import writes it after those tables. */
+    public BackupTable json(String column, JsonKeyRewriter rewriter, String... tables) {
+        final JsonReference added = new JsonReference(column, List.of(tables), rewriter);
+        return new BackupTable(name, keyColumn, ownerColumn, parent, references, subject, matchColumns, imageKeyColumn,
+                omittedColumns, fileColumns, Stream.concat(jsonReferences.stream(), Stream.of(added)).toList(), freshValues);
+    }
+
+    /** Column that gets a new value at the import, from source. */
+    public BackupTable fresh(String column, Supplier<Object> source) {
+        final FreshValue added = new FreshValue(column, source);
+        return new BackupTable(name, keyColumn, ownerColumn, parent, references, subject, matchColumns, imageKeyColumn,
+                omittedColumns, fileColumns, jsonReferences, Stream.concat(freshValues.stream(), Stream.of(added)).toList());
     }
 
     public boolean isOwned() {
@@ -97,5 +128,17 @@ public record BackupTable(String name, String keyColumn, String ownerColumn, Bac
     /** Fixed references into the backup: the parent column and the references (not the subject column). */
     public List<BackupReference> allReferences() {
         return Stream.concat(parent == null ? Stream.empty() : Stream.of(parent), references.stream()).toList();
+    }
+
+    /** JSON column with keys of other tables. */
+    public record JsonReference(String column, List<String> tables, JsonKeyRewriter rewriter) {
+
+        public JsonReference {
+            tables = List.copyOf(tables);
+        }
+    }
+
+    /** Column with a new value from source at the import. */
+    public record FreshValue(String column, Supplier<Object> source) {
     }
 }

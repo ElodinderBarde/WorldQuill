@@ -38,7 +38,7 @@ class BackupSchemaTest {
                 BackupTable.dependent("link", "id", "note_id", "note"),
                 BackupTable.owned("note", "id", "owner_id"))));
         assertThrows(IllegalArgumentException.class,
-                () -> new BackupTable("x", "id", null, null, List.of(), null, List.of(), null, List.of()));
+                () -> new BackupTable("x", "id", null, null, List.of(), null, List.of(), null, List.of(), List.of(), List.of(), List.of()));
         assertThrows(IllegalArgumentException.class, () -> BackupTable.owned("x", "id", "owner_id").refs("only_column"));
     }
 }

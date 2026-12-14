@@ -8,6 +8,7 @@ import ch.Elodin.RealmQuill.slices.map.usecase.model.DayPlace;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.MarkerDraft;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationOptions;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationReportDTO;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishedBuilding;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopRoutine;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
@@ -402,6 +403,20 @@ class MapPublicationTest {
         assertThat(households.inhabitants()).isEqualTo(HouseholdPlanner.MAX_HOUSEHOLD_SIZE);
         assertThat(report.notes()).anyMatch(note -> note.contains("höchstens " + Settling.MAX_INHABITANTS));
         assertThat(report.notes()).anyMatch(note -> note.contains("Platz für " + HouseholdPlanner.MAX_HOUSEHOLD_SIZE));
+    }
+
+    @Test
+    void theShopOfAStampWithANameGetsThatName() {
+        final Map<String, Object> named = new HashMap<>(stamp("t1", TAVERN_ASSET, 50, 20));
+        named.put("shopName", "  Pontisbank ");
+        final Map<String, Object> tooLong = new HashMap<>(stamp("t2", TAVERN_ASSET, 70, 20));
+        tooLong.put("shopName", "x".repeat(PublishedBuilding.MAX_SHOP_NAME_LENGTH + 1));
+
+        publication.published(map(named, tooLong), ALL);
+
+        assertThat(shops.get(links.get("t1").getShopId())).isEqualTo("Pontisbank");
+        assertThat(markers.get(links.get("t1").getMarkerId()).label()).isEqualTo("Pontisbank");
+        assertThat(shops.get(links.get("t2").getShopId())).startsWith("Zum Krug");
     }
 
     private static PublicationOptions withPopulation(int population) {

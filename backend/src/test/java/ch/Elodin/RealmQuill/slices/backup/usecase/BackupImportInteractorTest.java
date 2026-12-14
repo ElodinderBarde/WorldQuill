@@ -42,7 +42,7 @@ class BackupImportInteractorTest {
                     .image("image_key")));
     private final FakeBackupStore store = new FakeBackupStore();
     private final ImageStorage imageStorage = mock(ImageStorage.class);
-    private final BackupImportInteractor interactor = new BackupImportInteractor(schema, store, imageStorage, "world");
+    private final BackupImportInteractor interactor = new BackupImportInteractor(schema, store, imageStorage, new InMemoryBackupFiles(), "world");
 
     BackupImportInteractorTest() {
         store.required.put("clan", Set.of("parent_id"));
@@ -137,7 +137,7 @@ class BackupImportInteractorTest {
         store.add("position", row("id", 10, "owner_id", null, "name", "Wirt"));
         store.add("position", row("id", 30, "owner_id", OTHER_USER, "name", "Fährmann"));
 
-        new BackupImportInteractor(positions, store, imageStorage, "world").importInto(archive(Map.of(
+        new BackupImportInteractor(positions, store, imageStorage, new InMemoryBackupFiles(), "world").importInto(archive(Map.of(
                 "position", List.of(row("id", 20, "name", "Fischer")),
                 "relation", List.of(row("id", 1, "target_id", 10), row("id", 2, "target_id", 20), row("id", 3, "target_id", 30)))),
                 TARGET_USER);

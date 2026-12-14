@@ -16,6 +16,7 @@ import {
     clampStampSize, isStretchable, isStretched, normalizeRotation, proportionalStamp, STRETCH_LIMIT, stretchStamp,
 } from '../../usecase/stamps.js';
 import { TOOL } from '../../usecase/useMapEditor.js';
+import { MAX_SHOP_NAME_LENGTH, withShopName } from '../../usecase/generation/settlementRules.js';
 import { ColorInput, Field, NumberInput, PercentSlider } from '../common/Controls.jsx';
 import PatternStyleEditor from '../common/PatternStyleEditor.jsx';
 
@@ -177,6 +178,13 @@ function StampFields({ elements, single, assetsById, update, seal, onMessage }) 
                     <p className="mm-muted">{formatMeters(single.w)} × {formatMeters(single.h)}</p>
                     {isStretchable(asset) && <p className="mm-hint">Die Griffe an den Seiten strecken den Stempel. Shift an einer Ecke streckt frei.</p>}
                 </>
+            )}
+            {single && asset?.buildingFlag && (
+                <Field label="Shop-Name" hint="Beim Veröffentlichen bekommt der neue Shop dieses Gebäudes diesen Namen. Leer: Namensgenerator.">
+                    <input type="text" value={single.shopName ?? ''} maxLength={MAX_SHOP_NAME_LENGTH}
+                           onChange={(event) => update((element) => withShopName(element, event.target.value), 'Shop-Name', 'shopName')}
+                           onBlur={seal} />
+                </Field>
             )}
             {single && (
                 <>

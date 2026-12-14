@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * All tables of a backup. The list order is the export order: a dependent table comes after its parent.
@@ -39,7 +40,8 @@ public final class BackupSchema {
 
     /**
      * Order in which the import inserts the tables: a table comes after every table that a required (NOT NULL)
-     * reference points to. Optional references may point forward; the import fills them in at the end.
+     * reference or a JSON column points to. Optional references may point forward; the import fills them in at the
+     * end. A JSON column cannot do that, so its tables come first.
      * Among tables without such a dependency the list order stays.
      *
      * @param requiredColumns NOT NULL columns per table
@@ -63,9 +65,10 @@ public final class BackupSchema {
 
     private Set<String> requiredTargets(BackupTable table, Map<String, Set<String>> requiredColumns) {
         final Set<String> required = requiredColumns.getOrDefault(table.name(), Set.of());
-        return table.allReferences().stream()
-                .filter(reference -> required.contains(reference.column()))
-                .map(BackupReference::table)
+        return Stream.concat(table.allReferences().stream()
+                                .filter(reference -> required.contains(reference.column()))
+                                .map(BackupReference::table),
+                        table.jsonReferences().stream().flatMap(json -> json.tables().stream()))
                 .filter(target -> !target.equals(table.name()))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }

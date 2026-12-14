@@ -23,8 +23,10 @@ Der Benutzer lädt alle eigenen Daten als ZIP herunter und liest sie bei Bedarf 
 
 ## Inhalt
 
-- Alle Tabellen mit Benutzerdaten: Notizen (mit Ordnern und Links), Welten, Orte, Fraktionen, Clans, NPCs, Shops, Quests, Begegnungen, Karten (Marker, Gebiete, Bilder), Spielercharaktere, Partys, Inventar, Ruf mit Verlauf, Spiel-Log, Grafik-Positionen, Raster-Anordnung, eigene Themes, Filtergruppen.
-- Nicht enthalten: Chat-Sitzungen (live, mit Codes anderer Personen) und der Papierkorb der Notizen.
+- Alle Tabellen mit Benutzerdaten: Notizen (mit Ordnern und Links), Welten, Orte, Fraktionen, Clans, NPCs, Shops, Quests, Begegnungen, Karten (Marker, Gebiete, Bilder), Map Maker (eigene Stempel mit Dateien, Karten mit Vorschau, Verknüpfungen der veröffentlichten Stempel, Siedlungsregeln, Tagesablauf), Spielercharaktere, Partys, Inventar, Ruf mit Verlauf, Spiel-Log, Grafik-Positionen, Raster-Anordnung, eigene Themes, Filtergruppen.
+- Nicht enthalten: Chat-Sitzungen (live, mit Codes anderer Personen), der Papierkorb der Notizen und die Ebenenbilder live geschalteter Karten (`drawn_map_render_layer`, gross). Nach einem Import zeigt die Ortskarte das Bild erst, wenn der Benutzer die Karte einmal im Editor öffnet; der Editor rendert die Ebenen dann neu.
+- Map Maker: Stempel-IDs im Kartendokument und Fraktions-IDs in den Bedingungen der Siedlungsregeln folgen den neuen IDs (`MapDocumentKeys`, `RuleConditionKeys`). Systemstempel behalten ihre ID wie andere gemeinsame Listen. Ein eigener Stempel bekommt einen neuen `logical_key`. Die Dateien prüft der Import wie ein Upload (PNG, WebP, SVG; SVG wird bereinigt, `MapBackupFiles`); eine abgelehnte Datei überspringt die Revision.
+- Format: Version 2 seit den Map-Maker-Tabellen. Sicherungen der Version 1 lassen sich weiter einlesen; ein älterer Server lehnt Version 2 ab.
 - Gemeinsame Listen (Namen, Rassen, Klassen, Items, Monster, Shop-Typen, Rollen) sind nicht Teil der Sicherung. Die Verweise darauf behalten ihren Wert. Auf einem anderen Server müssen diese Listen gleich sein.
 - Startdaten eines neuen Kontos (Kategorie, Ordner und Notizen gleichen Namens, Raster, Themes) werden überschrieben, nicht verdoppelt. Startnotizen mit anderem Namen bleiben zusätzlich bestehen.
 
@@ -49,7 +51,7 @@ Der Eintrag steht in `comproot/App.jsx` (`SETTINGS_PANELS`).
 
 ## Backend
 
-Slice `backup`: `BackupTables` (Tabellenbeschreibung), `BackupSchemaCheck`, `BackupExportInteractor`, `BackupImportInteractor`, `NotesMarkdown`, `JdbcBackupStore`, `ZipBackupCodec`, `BackupController`, `TemplateAccountCopy`, `TemplateAccountInitializer`. Tests: `BackupImportInteractorTest`, `BackupExportInteractorTest`, `BackupSchemaTest`, `NotesMarkdownTest`, `ZipBackupCodecTest`, `TemplateAccountCopyTest`.
+Slice `backup`: `BackupTables` (Tabellenbeschreibung), `BackupSchemaCheck`, `BackupExportInteractor`, `BackupImportInteractor`, `NotesMarkdown`, `JdbcBackupStore`, `ZipBackupCodec`, `BackupController`, `TemplateAccountCopy`, `TemplateAccountInitializer`, Port `BackupFiles` (Adapter `MapBackupFiles`), JSON-Umschlüsseler `MapDocumentKeys` und `RuleConditionKeys` (`BackupTable.json`), neue Werte beim Import (`BackupTable.fresh`), Dateispalten (`BackupTable.files`). Tests: `BackupImportInteractorTest`, `BackupExportInteractorTest`, `BackupMapTablesTest`, `BackupSchemaTest`, `BackupTablesTest`, `MapBackupFilesTest`, `NotesMarkdownTest`, `ZipBackupCodecTest`, `TemplateAccountCopyTest`.
 
 ## Offene Punkte
 

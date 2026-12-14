@@ -37,7 +37,8 @@ import java.util.stream.Collectors;
 public class MapAssetInteractor {
 
     private static final String ENTITY_NAME = "Asset";
-    private static final String USER_KEY_PREFIX = "user-";
+    /** Start of the logical key of an own asset; the backup gives an imported asset a new key with it. */
+    public static final String USER_KEY_PREFIX = "user-";
     private static final String SYSTEM_KEY_PREFIX = "system-";
     // Own assets without a saved place come after the sorted ones, then by name.
     private static final int UNSORTED = Integer.MAX_VALUE;

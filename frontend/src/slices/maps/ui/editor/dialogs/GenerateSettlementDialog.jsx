@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 
+import { planSettlement } from '@/slices/settlement/framework/api/settlementGateway.js';
 import { newId } from '../../../framework/newId.js';
 import { assetImage } from '../../../framework/canvas/assetImages.js';
 import { createAssetCatalog } from '../../../usecase/generation/assetRoles.js';
 import { createRandom, randomSeed } from '../../../usecase/generation/random.js';
 import { settlementCommand } from '../../../usecase/generation/settlementCommand.js';
 import { generateSettlement } from '../../../usecase/generation/settlementGenerator.js';
+import { NO_SETTLEMENT_RULES, settlementRulesOf } from '../../../usecase/generation/settlementRules.js';
 import {
     DENSITIES, emptySettlementChoices, resolveSettlementChoices, RIVER_COURSES, settlementChoiceErrors, SETTLEMENT_TYPES, TERRAIN_FEATURE,
     TERRAIN_FEATURES,
@@ -14,6 +16,15 @@ import { elementCount } from '../../../usecase/mapDocument.js';
 import { formatMeters } from '../../../usecase/mapLabels.js';
 import { DEFAULT_STYLE } from '../../../usecase/useAssetLibrary.js';
 import { Dialog, Field, Message } from '../../common/Controls.jsx';
+
+/**
+ * Settlement rules of the place for the generation (test run of the rules, saves nothing). A map without place and a
+ * ruin (no shops) need no rules; the seed of the map does not matter, the generator uses only the fixed names.
+ */
+async function rulesOfPlace(placeId, mapType) {
+    if (!placeId || mapType === 'RUIN') return NO_SETTLEMENT_RULES;
+    return settlementRulesOf(await planSettlement(placeId, mapType, null));
+}
 
 /** Choice of the wall: a select knows only strings, the choice is null (random), true or false. */
 const WALL_OPTIONS = { RANDOM: { label: 'Zufällig', walled: null }, YES: { label: 'Ja', walled: true }, NO: { label: 'Nein', walled: false } };
@@ -43,12 +54,13 @@ export default function GenerateSettlementDialog({ editor, library, onClose, onG
             const seed = choices.seed ?? randomSeed();
             const random = createRandom(seed);
             const resolved = resolveSettlementChoices(choices, random);
+            const settlementRules = await rulesOfPlace(map?.placeId, resolved.mapType);
             const catalog = createAssetCatalog(library.assets, resolved.style, resolved.mapType);
             const aspects = await loadAspects(catalog.candidates());
             const result = generateSettlement({
                 widthM: document.size.widthM,
                 heightM: document.size.heightM,
-                choices: resolved,
+                choices: { ...resolved, settlementRules },
                 catalog,
                 aspectOf: (asset) => aspects.get(asset.id) ?? null,
                 random,
@@ -82,6 +94,12 @@ export default function GenerateSettlementDialog({ editor, library, onClose, onG
                 danach änderst du alles von Hand. Ctrl+Z entfernt die ganze Generierung.
             </p>
             {existing > 0 && <Message kind="warning">Die Karte hat schon {existing} Elemente. Die generierten Elemente kommen dazu.</Message>}
+            {map?.placeId && (
+                <p className="mm-hint">
+                    Es gelten die Siedlungsregeln für «{map.placeName}»: Geforderte Shops baut der Generator zuerst, verbotene
+                    Ladentypen lässt er weg. Feste Namen der Regeln stehen am Stempel und gelten beim Veröffentlichen.
+                </p>
+            )}
             <div className="mm-form-grid mm-form-grid--two">
                 <Field label="Ortschaft">
                     <select value={choices.mapType ?? ''} onChange={(event) => set({ mapType: event.target.value || null })}>

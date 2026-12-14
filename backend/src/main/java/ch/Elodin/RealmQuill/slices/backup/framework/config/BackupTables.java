@@ -1,11 +1,17 @@
 package ch.Elodin.RealmQuill.slices.backup.framework.config;
 
+import ch.Elodin.RealmQuill.slices.backup.adapter.json.MapDocumentKeys;
+import ch.Elodin.RealmQuill.slices.backup.adapter.json.RuleConditionKeys;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupSchema;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupTable;
+
+import ch.Elodin.RealmQuill.slices.mapasset.usecase.MapAssetInteractor;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * The tables of a backup and how their rows refer to each other. A new table with user data belongs here;
@@ -13,6 +19,10 @@ import java.util.Set;
  * References to shared tables (races, names, items, monsters, shop types, customer roles) are not listed: they keep
  * their value. shop_employee holds global positions (owner_id NULL) and own ones: only the own ones are in the backup,
  * a reference to a global one keeps its value (refsWithSharedRows).
+ * Map Maker: own assets with their files, maps with their preview, the links of the published stamps and the
+ * settlement rules. System assets are shared rows (owner NULL) and keep their key, also inside the map documents.
+ * The pictures of the layers of a live map (drawn_map_render_layer) stay out because of their size: opening the map
+ * in the editor renders them again.
  */
 final class BackupTables {
 
@@ -24,17 +34,16 @@ final class BackupTables {
     /** Tables with user data that the backup leaves out on purpose. */
     static final Set<String> EXCLUDED = Set.of(
             "chat_session",      // live sessions with join codes of other people
-            "notes_trash_item",  // trash, deleted after 24 hours
-            // Map Maker: not yet in the backup. The files (assets, previews) lie outside the database, and the map
-            // documents and rules hold asset and faction ids inside JSON that an import would have to map.
-            "drawn_map",
-            "map_asset",
-            "settlement_rule");
+            "notes_trash_item"); // trash, deleted after 24 hours
 
     private BackupTables() {
     }
 
-    static BackupSchema schema() {
+    private static final String MAP = "drawn_map";
+    private static final String ASSET = "map_asset";
+    private static final String ASSET_ID = "asset_id";
+
+    static BackupSchema schema(ObjectMapper json) {
         return new BackupSchema(List.of(
                 // Notes first: almost every world table points to its note. Start data of a new user is reused.
                 BackupTable.owned("worldnotes_category", "id", "user_id").matchBy("name"),
@@ -117,6 +126,23 @@ final class BackupTables {
                 // entry_id points to the shared catalog (monster, items) and keeps its value.
                 BackupTable.owned("hidden_catalog_entry", "id", OWNER).matchBy("catalog", "entry_id"),
                 // Own prices: item_id points to the shared catalog and keeps its value.
-                BackupTable.owned("user_item_price", "id", OWNER).matchBy("item_id")));
+                BackupTable.owned("user_item_price", "id", OWNER).matchBy("item_id"),
+
+                // Map Maker. logical_key is unique over all users: an imported asset gets a new one.
+                BackupTable.owned(ASSET, "id", OWNER).refs("current_revision_id", "map_asset_revision")
+                        .fresh("logical_key", () -> MapAssetInteractor.USER_KEY_PREFIX + UUID.randomUUID()),
+                BackupTable.dependent("map_asset_revision", "id", ASSET_ID, ASSET).files("file_key", "thumbnail_key"),
+                BackupTable.dependent("map_asset_map_type", null, ASSET_ID, ASSET),
+                BackupTable.dependent("map_asset_biome", null, ASSET_ID, ASSET),
+                // The order of the library: own and system assets.
+                BackupTable.owned("map_asset_sort_order", null, "user_id").refsWithSharedRows(ASSET_ID, ASSET),
+                BackupTable.owned(MAP, "id", OWNER)
+                        .refs("draft_of_id", MAP, "place_id", "location", "world_id", WORLD_TABLE)
+                        .files("preview_key")
+                        .json("document", new MapDocumentKeys(json, ASSET), ASSET),
+                BackupTable.dependent("drawn_map_publication_link", "id", "map_id", MAP)
+                        .refs("marker_id", "map_marker", "shop_id", "shop"),
+                BackupTable.owned("settlement_rule", "id", OWNER).refs("world_id", WORLD_TABLE)
+                        .json("conditions", new RuleConditionKeys(json, "faction"), "faction")));
     }
 }

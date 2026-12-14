@@ -7,13 +7,17 @@ import ch.Elodin.RealmQuill.slices.auth.usecase.NewUserInitializer;
 import ch.Elodin.RealmQuill.slices.backup.adapter.archive.ZipBackupCodec;
 import ch.Elodin.RealmQuill.slices.backup.framework.persistence.JdbcBackupStore;
 import ch.Elodin.RealmQuill.slices.backup.framework.security.TenantBackupOwner;
+import ch.Elodin.RealmQuill.slices.backup.framework.storage.MapBackupFiles;
 import ch.Elodin.RealmQuill.slices.backup.usecase.BackupExportInteractor;
+import ch.Elodin.RealmQuill.slices.backup.usecase.BackupFiles;
 import ch.Elodin.RealmQuill.slices.backup.usecase.BackupImportInteractor;
 import ch.Elodin.RealmQuill.slices.backup.usecase.BackupOwner;
 import ch.Elodin.RealmQuill.slices.backup.usecase.BackupStore;
 import ch.Elodin.RealmQuill.slices.backup.usecase.NotesMarkdown;
 import ch.Elodin.RealmQuill.slices.backup.usecase.TemplateAccountCopy;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupSchema;
+import ch.Elodin.RealmQuill.slices.map.usecase.MapFileStorage;
+import ch.Elodin.RealmQuill.slices.mapasset.usecase.SvgSanitizer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,8 +33,13 @@ import java.time.Clock;
 public class BackupConfig {
 
     @Bean
-    public BackupSchema backupSchema() {
-        return BackupTables.schema();
+    public BackupSchema backupSchema(ObjectMapper objectMapper) {
+        return BackupTables.schema(objectMapper);
+    }
+
+    @Bean
+    public BackupFiles backupFiles(MapFileStorage mapFileStorage, SvgSanitizer svgSanitizer) {
+        return new MapBackupFiles(mapFileStorage, svgSanitizer);
     }
 
     @Bean
@@ -39,13 +48,15 @@ public class BackupConfig {
     }
 
     @Bean
-    public BackupExportInteractor backupExportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage) {
-        return new BackupExportInteractor(schema, store, imageStorage, new NotesMarkdown(), Clock.systemUTC());
+    public BackupExportInteractor backupExportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage,
+                                                         BackupFiles files) {
+        return new BackupExportInteractor(schema, store, imageStorage, files, new NotesMarkdown(), Clock.systemUTC());
     }
 
     @Bean
-    public BackupImportInteractor backupImportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage) {
-        return new BackupImportInteractor(schema, store, imageStorage, BackupTables.WORLD_TABLE);
+    public BackupImportInteractor backupImportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage,
+                                                         BackupFiles files) {
+        return new BackupImportInteractor(schema, store, imageStorage, files, BackupTables.WORLD_TABLE);
     }
 
     @Bean

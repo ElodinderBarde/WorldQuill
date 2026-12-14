@@ -218,7 +218,8 @@ public class MapPublication {
             link.setShopId(null);
             link.setStaffed(false);
             ShopTypeMatch.forFlag(building.flag(), shopTypes).ifPresent(type -> {
-                final String name = shops.newName(type.id(), worldId, reservedNames);
+                // A name on the stamp wins: fixed names of the settlement rules are exempt from the duplicate check.
+                final String name = building.shopName() != null ? building.shopName() : shops.newName(type.id(), worldId, reservedNames);
                 reservedNames.add(name);
                 link.setShopId(shops.create(map.getPlaceId(), worldId, type.id(), name));
                 link.setShopTypeId(type.id());

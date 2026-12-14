@@ -3,10 +3,12 @@ package ch.Elodin.RealmQuill.slices.backup.usecase;
 import ch.Elodin.RealmQuill.core.usecase.image.ImageStorage;
 import ch.Elodin.RealmQuill.core.usecase.image.StoredImage;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupArchive;
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupFile;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupImportResult;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupReference;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupSchema;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupTable;
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.JsonKeyRewriter;
 
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,19 +26,23 @@ import java.util.stream.Stream;
  * Writes a backup into an account without worlds. Every row gets a new key; references follow the new keys.
  * The owner of every row is the target user, whatever the archive says. Rows of tables with match columns
  * (start data such as the notes root folder) overwrite the existing row instead of adding a second one.
+ * Keys inside JSON columns follow the new keys too; files of the Map Maker get new keys like the images.
  */
 public class BackupImportInteractor {
 
     private final BackupSchema schema;
     private final BackupStore store;
     private final ImageStorage imageStorage;
+    private final BackupFiles files;
     private final String worldTable;
 
     /** @param worldTable table whose rows count as worlds; the import needs an account without them */
-    public BackupImportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage, String worldTable) {
+    public BackupImportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage, BackupFiles files,
+                                  String worldTable) {
         this.schema = schema;
         this.store = store;
         this.imageStorage = imageStorage;
+        this.files = files;
         this.worldTable = worldTable;
     }
 
@@ -106,6 +112,13 @@ public class BackupImportInteractor {
             if (table.imageKeyColumn() != null && !copyImage(table, row, values)) {
                 return false;
             }
+            if (!copyFiles(table, required, row, values)) {
+                return false;
+            }
+            table.jsonReferences().stream().filter(json -> values.containsKey(json.column()))
+                    .forEach(json -> values.put(json.column(), json.rewriter().rewrite(values.get(json.column()), keys)));
+            table.freshValues().stream().filter(fresh -> columns.contains(fresh.column()))
+                    .forEach(fresh -> values.put(fresh.column(), fresh.source().get()));
             final Object key = write(table, values);
             if (table.hasKey()) {
                 ids.put(table.name(), row.get(table.keyColumn()), key);
@@ -114,15 +127,23 @@ public class BackupImportInteractor {
             return true;
         }
 
+        /** Keys for the JSON columns: the new key of an imported row, the old key of a shared row. */
+        private final JsonKeyRewriter.KeyLookup keys = (table, oldKey) -> oldKey == null ? Optional.empty()
+                : ids.find(table, oldKey).or(() -> isShared(table, oldKey) ? Optional.of(oldKey) : Optional.empty());
+
         /** A row of the archive has a new key in ids; a shared row (not in the archive) keeps its key. */
         private Optional<Object> newKey(BackupReference reference, Object oldKey) {
             final Optional<Object> imported = ids.find(reference.table(), oldKey);
             if (imported.isPresent() || !reference.sharedRows()) {
                 return imported;
             }
-            final boolean shared = sharedRows.computeIfAbsent(reference.table() + ":" + oldKey, cacheKey ->
-                    schema.table(reference.table()).map(target -> store.isSharedRow(target, oldKey)).orElse(false));
-            return shared ? Optional.of(oldKey) : Optional.empty();
+            return isShared(reference.table(), oldKey) ? Optional.of(oldKey) : Optional.empty();
+        }
+
+        // Only a table with an owner column has shared rows (owner NULL).
+        private boolean isShared(String table, Object key) {
+            return sharedRows.computeIfAbsent(table + ":" + key, cacheKey -> schema.table(table)
+                    .filter(BackupTable::isOwned).map(target -> store.isSharedRow(target, key)).orElse(false));
         }
 
         // Only known columns: the names of the archive become column names of the SQL statement.
@@ -154,6 +175,33 @@ public class BackupImportInteractor {
             }
             values.put(table.imageKeyColumn(), imageStorage.store(image));
             ++images;
+            return true;
+        }
+
+        /**
+         * Stores the files of the row under new keys. A missing or refused file skips a row whose column is NOT NULL;
+         * an optional column becomes null. Files are stored only when the row is imported.
+         */
+        private boolean copyFiles(BackupTable table, Set<String> required, Map<String, Object> row, Map<String, Object> values) {
+            final Map<String, BackupFile> found = new LinkedHashMap<>();
+            for (final String column : table.fileColumns()) {
+                final Object oldKey = row.get(column);
+                final BackupFile file = oldKey == null ? null : archive.files().get(String.valueOf(oldKey));
+                if (file == null && oldKey != null && required.contains(column)) {
+                    return false;
+                }
+                if (file != null) {
+                    found.put(column, file);
+                }
+                values.put(column, null);
+            }
+            for (final Map.Entry<String, BackupFile> file : found.entrySet()) {
+                final Optional<String> newKey = files.store(file.getValue());
+                if (newKey.isEmpty() && required.contains(file.getKey())) {
+                    return false;
+                }
+                values.put(file.getKey(), newKey.orElse(null));
+            }
             return true;
         }
 

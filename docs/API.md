@@ -405,7 +405,8 @@ schreibt das Backend selbst (Port `core/usecase/gamelog/GameLog`, gleiche Transa
 | `POST /api/backup/import` | Multipart, Feld `file`: Sicherung einlesen. Antwort `{ rowsPerTable, images, skippedRows }`. Konto mit Welten -> 409, keine Sicherung oder zu gross -> 400 |
 
 Inhalt der ZIP: `manifest.json` (`formatVersion`, `createdAt`, `tables`), `data/<tabelle>.json` (Zeilen ohne Besitzerspalte),
-`images/<schlüssel>.<endung>`, `notes/<ordner>/<titel>.md` (nur zum Lesen; der Import nutzt die JSON-Daten).
+`images/<schlüssel>.<endung>`, `files/<schlüssel>.<endung>` (Dateien des Map Makers, seit `formatVersion` 2),
+`notes/<ordner>/<titel>.md` (nur zum Lesen; der Import nutzt die JSON-Daten). Der Import liest Version 1 und 2.
 Positionen im Shop: nur die eigenen (`shop_employee` mit `owner_id`) sind in der Sicherung; der Import nutzt eine eigene
 Position mit gleichem Namen wieder. Ein Verweis von `shop_relations` auf eine allgemeine Position behält seine ID
 (`BackupTable.refsWithSharedRows`); ein Verweis auf eine fremde eigene Position wird leer.

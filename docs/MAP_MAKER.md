@@ -94,12 +94,31 @@ Hintergrundauftrag (`MapPublicationJob`, Art `MAP_PUBLICATION`, siehe `docs/API.
 - Symbole: Jedes Gebäude-Flag hat ein Bild in `world/adapter/mapMarkerView.js`. Shop-Typen ohne eigenes Bild nutzen ein
   ähnliches Bild (`like`) oder das Ladenschild `public/Flags/Map/laden.svg`. Ein eigenes Bild ersetzt später die Zeile.
 
+## Siedlungsregeln im Generator
+
+Hat die Karte eine Ortschaft, holt der Dialog «Ortschaft generieren» vor dem Generieren den Testlauf der Regeln
+(`POST /api/settlement-rules/plan`, Kartentyp der Generierung). `settlementRules.js` übersetzt ihn:
+- Geforderte Shops werden Zweckgebäude mit dem Flag ihres Ladentyps (Schlüssel des Namens wie `ShopTypeMatch.key`,
+  sonst das längste verwandte Flag). Sie zählen in die Zahl der Zweckgebäude und kommen nach den Gebäuden am
+  Hauptplatz zuerst an die Reihe. Gibt es mehr geforderte Shops als Zweckgebäude, baut der Generator alle.
+- Verbotene Ladentypen fallen aus der Liste der Zweckgebäude. Fordert eine Regel denselben Typ, gilt die Forderung;
+  der Bericht nennt den Konflikt aus dem Backend.
+- Feste Namen («Pontisbank») stehen am Stempel (`shopName`). Beim Veröffentlichen bekommt der neue Shop diesen Namen
+  statt eines generierten (`PublishedBuilding.shopName`, höchstens 80 Zeichen). Das Feld «Shop-Name» im
+  Eigenschaften-Panel eines Gebäudestempels ändert oder löscht ihn. Ein bestehender Shop behält seinen Namen.
+- Eine Ruine bekommt keine Shops; für sie gelten keine Regeln. Ohne Regeln erzeugt derselbe Startwert dieselbe Ortschaft
+  wie vorher.
+- Die Flag-Liste hat eine Quelle: `world/usecase/buildingFlagCatalog.js` (Schlüssel, Namen, Bilddateien, ohne Bilder).
+  `world/adapter/mapMarkerView.js` ergänzt die Bildpfade, `maps/usecase/buildingFlags.js` nimmt die Liste ohne
+  «Battlemap».
+
 ## Bewusst offen
 
-- Backup: `drawn_map`, `map_asset`, `settlement_rule` stehen in `BackupTables.EXCLUDED`. Dateien liegen ausserhalb
-  der Datenbank, und die Karten-Dokumente enthalten Asset- und Fraktions-IDs im JSON. Ein Import müsste sie umschlüsseln.
-- Die Siedlungsregeln fliessen noch nicht in den Generator ein.
-- `slices/maps/usecase/buildingFlags.js` ist eine Kopie der Flag-Liste aus `world/adapter/mapMarkerView.js`.
+- Sicherung: Die Ebenenbilder live geschalteter Karten (`drawn_map_render_layer`) fehlen in der Sicherung (Grösse);
+  der Editor rendert sie beim ersten Öffnen neu. Alle anderen Map-Maker-Tabellen sind enthalten
+  (`frontend/src/slices/backup/README.md`).
+- Siedlungsregeln im Generator: nur für Karten mit Ortschaft. Gilt eine Regel erst nach dem Generieren (neue Regel,
+  andere Fraktion), passt der Benutzer die Karte von Hand an oder generiert neu.
 - Die Integrationstests des Map Makers (H2) sind nicht übernommen; die Unit-Tests laufen (`./mvnw test`, `npm test`).
 
 ## Prüfung von Hand
