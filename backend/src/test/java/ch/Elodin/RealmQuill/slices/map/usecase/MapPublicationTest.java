@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,6 +38,9 @@ class MapPublicationTest {
     private final Map<Integer, String> shops = new HashMap<>();
     private final List<String> hired = new ArrayList<>();
     private final List<Integer> hiredPositionIds = new ArrayList<>();
+    private final Set<Integer> shopsWithStaff = new HashSet<>();
+    private List<StaffPosition> globalPositions = List.of(new StaffPosition(30, "Inhaber"), new StaffPosition(31, "Verkäufer"),
+            new StaffPosition(32, "Lehrling"));
     private List<ShopTypeOption> shopTypes = List.of(TAVERN);
     private final Map<String, PublicationLink> links = new HashMap<>();
     private MapPublication publication;
@@ -86,9 +90,20 @@ class MapPublicationTest {
                 shops.put(nextId, name);
                 return nextId++;
             }
+
+            @Override
+            public boolean hasStaff(int shopId) {
+                return shopsWithStaff.contains(shopId);
+            }
+
+            @Override
+            public List<StaffPosition> globalPositions(List<String> names) {
+                return globalPositions.stream().filter(position -> names.contains(position.name())).toList();
+            }
         };
         final ShopStaff staff = (orders, worldId, note) -> {
             ++hireCalls;
+            orders.forEach(order -> shopsWithStaff.add(order.shopId()));
             orders.forEach(order -> order.positions().forEach(position -> {
                 hired.add(position.name());
                 hiredPositionIds.add(position.id());
@@ -191,17 +206,60 @@ class MapPublicationTest {
     }
 
     @Test
-    void shopTypeWithoutPositionsHiresNobodyAndStaysUnstaffed() {
+    void shopTypeWithoutPositionsHiresTheStandardStaffAndNamesTheType() {
         shopTypes = List.of(new ShopTypeOption(TAVERN_TYPE, "Taverne", List.of()));
 
         final PublicationReportDTO report = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20),
                 stamp("t2", TAVERN_ASSET, 70, 20)), ALL);
 
         assertThat(report.shopsCreated()).isEqualTo(2);
-        assertThat(hired).isEmpty();
+        assertThat(hired).containsExactly("Inhaber", "Verkäufer", "Lehrling", "Inhaber", "Verkäufer", "Lehrling");
+        assertThat(links.get("t1").isStaffed()).isTrue();
+        assertThat(report.notes()).filteredOn(note -> note.contains("Standardpersonal") && note.contains("Taverne")).hasSize(1);
+    }
+
+    @Test
+    void withoutStandardPositionsTheShopStaysUnstaffedWithANote() {
+        shopTypes = List.of(new ShopTypeOption(TAVERN_TYPE, "Taverne", List.of()));
+        globalPositions = List.of();
+
+        final PublicationReportDTO report = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), ALL);
+
         assertThat(hireCalls).isZero();
         assertThat(links.get("t1").isStaffed()).isFalse();
-        assertThat(report.notes()).filteredOn(note -> note.contains("keine Positionen")).hasSize(1);
+        assertThat(report.notes()).anyMatch(note -> note.contains("fehlen im Katalog"));
+    }
+
+    @Test
+    void aStaffedLinkWhoseShopHasNoEmployeesHiresAgain() {
+        publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), ALL);
+        shopsWithStaff.clear();
+        hired.clear();
+
+        final PublicationReportDTO again = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), ALL);
+
+        assertThat(again.shopsCreated()).isZero();
+        assertThat(again.npcsCreated()).isEqualTo(MapPublication.MAX_STAFF_PER_SHOP);
+        assertThat(hired).containsExactly("Wirt", "Schankmagd", "Koch");
+    }
+
+    @Test
+    void aShopWithEmployeesHiresNobodyAndTheReportSaysSo() {
+        publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), ALL);
+
+        final PublicationReportDTO again = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), ALL);
+
+        assertThat(again.npcsCreated()).isZero();
+        assertThat(again.notes()).anyMatch(note -> note.contains("hatten schon Personal"));
+    }
+
+    @Test
+    void npcsWithoutShopsNamesTheBuildingsThatNeedAShop() {
+        final PublicationReportDTO report = publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20), stamp("k1", CHURCH_ASSET, 10, 10)),
+                new PublicationOptions(true, false, true));
+
+        assertThat(hireCalls).isZero();
+        assertThat(report.notes()).anyMatch(note -> note.startsWith("1 Gebäude haben noch keinen Shop"));
     }
 
     @Test

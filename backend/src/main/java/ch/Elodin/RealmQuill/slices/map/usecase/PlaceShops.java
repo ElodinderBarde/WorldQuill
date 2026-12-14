@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.usecase;
 
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,4 +20,10 @@ public interface PlaceShops {
 
     /** Returns the id of the new shop. */
     int create(long placeId, Long worldId, long shopTypeId, String name);
+
+    /** True when at least one NPC works in the shop (an NPC with a position in this shop). */
+    boolean hasStaff(int shopId);
+
+    /** The global positions with these names, in the order of the names; a missing name is left out. */
+    List<StaffPosition> globalPositions(List<String> names);
 }

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -36,6 +37,8 @@ public class MapPublication {
 
     static final int MAX_STAFF_PER_SHOP = 3;
     static final int MAX_LABEL_LENGTH = 60;
+    /** Staff of a shop type without own positions: global positions (V67 makes sure they exist). */
+    static final List<String> STANDARD_POSITIONS = List.of("Inhaber", "Verkäufer", "Lehrling");
 
     private final BuildingAssets buildingAssets;
     private final PlaceMarkers markers;
@@ -95,6 +98,8 @@ public class MapPublication {
         private final Set<String> reservedNames = new HashSet<>();
         private final List<String> notes = new ArrayList<>();
         private final List<ShopStaff.StaffOrder> staffOrders = new ArrayList<>();
+        private final Set<String> typesWithStandardStaff = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        private List<StaffPosition> standardPositions;
         private final long started = System.nanoTime();
         private int next;
         private int markersCreated;
@@ -103,6 +108,8 @@ public class MapPublication {
         private int shopsCreated;
         private int npcsCreated;
         private int shopsKept;
+        private int shopsAlreadyStaffed;
+        private int buildingsWithoutShop;
 
         private PublicationRun(DrawnMap map, PublicationOptions options, List<PublishedBuilding> buildings,
                                Map<String, PublicationLink> linkByElement, String note) {
@@ -160,6 +167,9 @@ public class MapPublication {
             }
             if (options.npcs()) {
                 ensureStaff(link);
+                if (link.getShopId() == null && ShopTypeMatch.forFlag(building.flag(), shopTypes).isPresent()) {
+                    ++buildingsWithoutShop;
+                }
             }
             if (options.markers()) {
                 placeMarker(building, link);
@@ -183,24 +193,41 @@ public class MapPublication {
         }
 
         /**
-         * A shop type without positions hires nobody: the staff needs a global position (admin page), and the
-         * publication creates no positions. The link stays unstaffed, so a later publication hires the staff.
+         * The staffed flag of the link alone is not trusted: older publications set it while the staff stayed
+         * invisible, or the user deleted the staff. A shop without employees hires again. A shop type without own
+         * positions hires the standard positions; the report names these types.
          */
         private void ensureStaff(PublicationLink link) {
-            if (link.getShopId() == null || link.isStaffed() || shops.name(link.getShopId()).isEmpty()) {
+            if (link.getShopId() == null || shops.name(link.getShopId()).isEmpty()) {
+                return;
+            }
+            if (shops.hasStaff(link.getShopId())) {
+                link.setStaffed(true);
+                ++shopsAlreadyStaffed;
                 return;
             }
             final Optional<ShopTypeOption> type = shopTypes.stream().filter(option -> option.id() == orZero(link.getShopTypeId()))
                     .findFirst();
-            final List<StaffPosition> positions = type.map(ShopTypeOption::positions).orElse(List.of());
+            List<StaffPosition> positions = type.map(ShopTypeOption::positions).orElse(List.of());
             if (positions.isEmpty()) {
-                noteOnce("Ladentyp «" + type.map(ShopTypeOption::name).orElse("?") + "» hat keine Positionen: "
-                        + "seine Shops bleiben ohne Personal. Ein Admin legt die Positionen auf der Admin-Seite fest.");
-                return;
+                positions = standardPositions();
+                if (positions.isEmpty()) {
+                    noteOnce("Die Standardpositionen (" + String.join(", ", STANDARD_POSITIONS) + ") fehlen im Katalog: "
+                            + "Shops ohne eigene Positionen bleiben ohne Personal.");
+                    return;
+                }
+                typesWithStandardStaff.add(type.map(ShopTypeOption::name).orElse("?"));
             }
             staffOrders.add(new ShopStaff.StaffOrder(link.getShopId(), positions.stream().limit(MAX_STAFF_PER_SHOP).toList()));
             // hireStaff() runs in the same transaction: when hiring fails, the link is not saved as staffed either.
             link.setStaffed(true);
+        }
+
+        private List<StaffPosition> standardPositions() {
+            if (standardPositions == null) {
+                standardPositions = shops.globalPositions(STANDARD_POSITIONS);
+            }
+            return standardPositions;
         }
 
         /**
@@ -244,6 +271,17 @@ public class MapPublication {
         }
 
         private PublicationReportDTO report() {
+            if (!typesWithStandardStaff.isEmpty()) {
+                notes.add("Ohne eigene Positionen, daher mit Standardpersonal (" + String.join(", ", STANDARD_POSITIONS) + "): "
+                        + String.join(", ", typesWithStandardStaff) + ". Ein Admin legt passende Positionen auf der Admin-Seite fest.");
+            }
+            if (shopsAlreadyStaffed > 0) {
+                notes.add(shopsAlreadyStaffed + " Shop(s) hatten schon Personal und bekamen keine neuen NPCs.");
+            }
+            if (buildingsWithoutShop > 0) {
+                notes.add(buildingsWithoutShop + " Gebäude haben noch keinen Shop: Personal entsteht nur zusammen mit dem Shop. "
+                        + "Wählen Sie beim Veröffentlichen auch «Shops».");
+            }
             if (shopsKept > 0) {
                 notes.add(shopsKept + " Shop(s) bleiben bestehen, obwohl ihr Gebäude nicht mehr auf der Karte ist.");
             }

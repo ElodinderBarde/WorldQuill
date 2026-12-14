@@ -12,6 +12,9 @@ import ch.Elodin.RealmQuill.slices.shop.usecase.ShopInteractor;
 import ch.Elodin.RealmQuill.slices.shop.usecase.model.response.ShopDTO;
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -26,13 +29,15 @@ public class RealmQuillPlaceShops implements PlaceShops {
     private final ShopTypeCatalog shopTypeCatalog;
     private final SettlementRuleInteractor settlement;
     private final EntityGatewayCatalog gatewayCatalog;
+    private final JdbcTemplate jdbc;
 
     public RealmQuillPlaceShops(ShopInteractor shopInteractor, ShopTypeCatalog shopTypeCatalog,
-                                SettlementRuleInteractor settlement, EntityGatewayCatalog gatewayCatalog) {
+                                SettlementRuleInteractor settlement, EntityGatewayCatalog gatewayCatalog, JdbcTemplate jdbc) {
         this.shopInteractor = shopInteractor;
         this.shopTypeCatalog = shopTypeCatalog;
         this.settlement = settlement;
         this.gatewayCatalog = gatewayCatalog;
+        this.jdbc = jdbc;
     }
 
     @Override
@@ -66,5 +71,30 @@ public class RealmQuillPlaceShops implements PlaceShops {
             gatewayCatalog.<Campaign, Integer>gatewayFor(Campaign.class).findById(Math.toIntExact(worldId)).ifPresent(shop::setCampaign);
         }
         return shop.getShopId();
+    }
+
+    /**
+     * Plain SQL: the shop page query loads whole NPCs (joins of up to 61 tables); here one row per shop is enough.
+     * The shop id comes from a link of the current user's map.
+     */
+    @Override
+    public boolean hasStaff(int shopId) {
+        final Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM npc n
+                JOIN shop_relations r ON r.shop_relations_ID = n.shop_relations_id
+                WHERE r.shop_ID = ? AND r.shop_employee_ID IS NOT NULL""", Integer.class, shopId);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public List<StaffPosition> globalPositions(List<String> names) {
+        if (names.isEmpty()) {
+            return List.of();
+        }
+        final String placeholders = String.join(", ", names.stream().map(name -> "?").toList());
+        final List<StaffPosition> found = jdbc.query(
+                "SELECT shop_employee_ID, position FROM shop_employee WHERE owner_id IS NULL AND position IN (" + placeholders + ")",
+                (row, index) -> new StaffPosition(row.getInt("shop_employee_ID"), row.getString("position")), names.toArray());
+        return found.stream().sorted(Comparator.comparingInt(position -> names.indexOf(position.name()))).toList();
     }
 }
