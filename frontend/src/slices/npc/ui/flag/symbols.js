@@ -1,58 +1,80 @@
-// Symbol letter -> flag image. Meaning: a chef, b rose, c angel, d kiss, e candle, f anchor, g info,
-// h present, i ghost, j cat, k spy, l enlightenment, m book, n card, o dragon, p priced, q circus,
-// r castle, s rip, t demon, u bite, v fire, w sun, x star, y bulb, z flag.
-import a from "./media/a.svg";
-import b from "./media/b.svg";
-import c from "./media/c.svg";
-import d from "./media/d.svg";
-import e from "./media/e.svg";
-import f from "./media/f.svg";
-import g from "./media/g.svg";
-import h from "./media/h.svg";
-import i from "./media/i.svg";
-import j from "./media/j.svg";
-import k from "./media/k.svg";
-import l from "./media/l.svg";
-import m from "./media/m.svg";
-import n from "./media/n.svg";
-import o from "./media/o.svg";
-import p from "./media/p.svg";
-import q from "./media/q.svg";
-import r from "./media/r.svg";
-import s from "./media/s.svg";
-import t from "./media/t.svg";
-import u from "./media/u.svg";
-import v from "./media/v.svg";
-import w from "./media/w.svg";
-import x from "./media/x.svg";
-import y from "./media/y.svg";
-import z from "./media/z.svg";
+// Images of the NPC symbols by key (names and keys: npc/usecase/npcSymbols.js).
+import koch from "./media/koch.svg";
+import romanze from "./media/romanze.svg";
+import engel from "./media/engel.svg";
+import kuss from "./media/kuss.svg";
+import kerze from "./media/kerze.svg";
+import anker from "./media/anker.svg";
+import information from "./media/information.svg";
+import geschenkgeber from "./media/geschenkgeber.svg";
+import geist from "./media/geist.svg";
+import katze from "./media/katze.svg";
+import spion from "./media/spion.svg";
+import erleuchtung from "./media/erleuchtung.svg";
+import buch from "./media/buch.svg";
+import spielkarte from "./media/spielkarte.svg";
+import drache from "./media/drache.svg";
+import preis from "./media/preis.svg";
+import zirkus from "./media/zirkus.svg";
+import schloss from "./media/schloss.svg";
+import grab from "./media/grab.svg";
+import daemon from "./media/daemon.svg";
+import biss from "./media/biss.svg";
+import feuer from "./media/feuer.svg";
+import sonne from "./media/sonne.svg";
+import stern from "./media/stern.svg";
+import idee from "./media/idee.svg";
+import fahne from "./media/fahne.svg";
+import questgeber from "./media/questgeber.svg";
+import questHinweis from "./media/quest_hinweis.svg";
+import wanderhaendler from "./media/wanderhaendler.webp";
+import alchemist from "./media/alchemist.svg";
+import gluecksspieler from "./media/gluecksspieler.svg";
+import duell from "./media/duell.svg";
+import schatzkarte from "./media/schatzkarte.svg";
+import reise from "./media/reise.svg";
+import wegweiser from "./media/wegweiser.svg";
+import sternenbanner from "./media/sternenbanner.svg";
+import wolfsbanner from "./media/wolfsbanner.svg";
+import kleeblattbanner from "./media/kleeblattbanner.svg";
 
 export const SYMBOL_ICON = {
-    a,
-    b,
-    c,
-    d,
-    e,
-    f,
-    g,
-    h,
-    i,
-    j,
-    k,
-    l,
-    m,
-    n,
-    o,
-    p,
-    q,
-    r,
-    s,
-    t,
-    u,
-    v,
-    w,
-    x,
-    y,
-    z,
+    koch,
+    romanze,
+    engel,
+    kuss,
+    kerze,
+    anker,
+    information,
+    geschenkgeber,
+    geist,
+    katze,
+    spion,
+    erleuchtung,
+    buch,
+    spielkarte,
+    drache,
+    preis,
+    zirkus,
+    schloss,
+    grab,
+    daemon,
+    biss,
+    feuer,
+    sonne,
+    stern,
+    idee,
+    fahne,
+    questgeber,
+    quest_hinweis: questHinweis,
+    wanderhaendler,
+    alchemist,
+    gluecksspieler,
+    duell,
+    schatzkarte,
+    reise,
+    wegweiser,
+    sternenbanner,
+    wolfsbanner,
+    kleeblattbanner,
 };

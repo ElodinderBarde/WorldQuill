@@ -1,4 +1,5 @@
 import EntityList from '@/core/ui/list/EntityList.jsx';
+import { symbolLabel } from '../../usecase/npcSymbols.js';
 
 const NPC_COLUMNS = [
     { key: 'firstname', label: 'Vorname' },
@@ -11,7 +12,7 @@ const NPC_COLUMNS = [
     { key: 'clanPosition', label: 'Clan-Position' },
     { key: 'shopRelation', label: 'Standort' },
     { key: 'pictureUrl', label: 'Bild', render: (npc) => (npc.pictureUrl ? '✅' : '❌') },
-    { key: 'symbol', label: 'Symbol', render: (npc) => npc.symbol ?? '🧍‍♂️' },
+    { key: 'symbol', label: 'Symbol', render: (npc) => (npc.symbol ? symbolLabel(npc.symbol) ?? npc.symbol : '🧍‍♂️') },
 ];
 
 export default function NpcList({ npcs, totalItems, hasMore, loadingMore, onLoadMore, selectedNpc, onSelect, onDoubleClick }) {

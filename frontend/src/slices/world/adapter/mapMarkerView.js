@@ -1,20 +1,15 @@
 // Flags of the map markers and the request body of a marker.
-// Three kinds of flags: the NPC symbols (one letter a ... z, npc/ui/flag/symbols.js), the buildings (key such as
+// Three kinds of flags: the NPC symbols (key such as "katze", npc/usecase/npcSymbols.js), the buildings (key such as
 // "taverne", image in public/Flags/Shops or public/Flags/Map) and the special symbols (hidden things, quests;
-// public/Flags/Map). The marker stores only the letter or the key.
+// public/Flags/Map). The marker stores only the key.
 import { SYMBOL_ICON } from '@/slices/npc/ui/flag/symbols.js';
+import { NPC_SYMBOLS, symbolKey, symbolLabel } from '@/slices/npc/usecase/npcSymbols.js';
 import {
-    GENERIC_SHOP_FILE, SHOP_BUILDINGS, SHOP_TYPE_BUILDINGS, SPECIAL_SYMBOLS, SVG_BUILDINGS,
+    GENERIC_SHOP_FILE, MAP_BUILDINGS, SHOP_BUILDINGS, SHOP_TYPE_BUILDINGS, SPECIAL_SYMBOLS,
 } from '../usecase/buildingFlagCatalog.js';
 
-/** Letter -> name of the NPC symbol. */
-export const FLAG_LABELS = {
-    a: 'Koch', b: 'Rose', c: 'Engel', d: 'Kuss', e: 'Kerze', f: 'Anker', g: 'Info', h: 'Geschenk', i: 'Geist',
-    j: 'Katze', k: 'Spion', l: 'Erleuchtung', m: 'Buch', n: 'Karte', o: 'Drache', p: 'Preis', q: 'Zirkus',
-    r: 'Burg', s: 'Grab', t: 'Dämon', u: 'Biss', v: 'Feuer', w: 'Sonne', x: 'Stern', y: 'Idee', z: 'Fahne',
-};
-
-export const FLAG_KEYS = Object.keys(FLAG_LABELS);
+/** NPC symbols for a select: key and name. */
+export const NPC_FLAGS = NPC_SYMBOLS.map(({ key, label }) => ({ key, label }));
 
 const BUILDING_IMAGE_FOLDER = '/Flags/Shops/';
 const MAP_SYMBOL_FOLDER = '/Flags/Map/';
@@ -26,7 +21,7 @@ const byLabel = (left, right) => left.label.localeCompare(right.label, 'de', { s
 
 const IMAGE_BUILDINGS = [
     ...SHOP_BUILDINGS.map((building) => ({ ...building, src: BUILDING_IMAGE_FOLDER + building.file })),
-    ...SVG_BUILDINGS.map((building) => ({ ...building, src: MAP_SYMBOL_FOLDER + building.file })),
+    ...MAP_BUILDINGS.map((building) => ({ ...building, src: MAP_SYMBOL_FOLDER + building.file })),
 ];
 const IMAGE_BY_KEY = new Map(IMAGE_BUILDINGS.map((building) => [building.key, building.src]));
 
@@ -54,12 +49,12 @@ export function flagKind(flag) {
 /** Image of the flag, or null for a plain pin (also for an unknown key). */
 export function flagIcon(flag) {
     if (!flag) return null;
-    return BUILDINGS_BY_KEY.get(flag)?.src ?? SPECIALS_BY_KEY.get(flag)?.src ?? SYMBOL_ICON[flag] ?? null;
+    return BUILDINGS_BY_KEY.get(flag)?.src ?? SPECIALS_BY_KEY.get(flag)?.src ?? SYMBOL_ICON[symbolKey(flag)] ?? null;
 }
 
 export function flagLabel(flag) {
     if (!flag) return 'Stecknadel';
-    return BUILDINGS_BY_KEY.get(flag)?.label ?? SPECIALS_BY_KEY.get(flag)?.label ?? FLAG_LABELS[flag] ?? flag;
+    return BUILDINGS_BY_KEY.get(flag)?.label ?? SPECIALS_BY_KEY.get(flag)?.label ?? symbolLabel(flag) ?? flag;
 }
 
 /**
@@ -145,7 +140,7 @@ export const isFiltered = (filter) => filter.kind !== MARKER_FILTER_ALL.kind || 
 export const SYMBOL_GROUPS = [
     { title: 'Gebäude', flags: BUILDING_FLAGS.map(({ key, label }) => ({ key, label })) },
     { title: 'Spezial', flags: SPECIAL_FLAGS.map(({ key, label }) => ({ key, label })) },
-    { title: 'NPC-Symbole', flags: FLAG_KEYS.map((key) => ({ key, label: FLAG_LABELS[key] })) },
+    { title: 'NPC-Symbole', flags: NPC_FLAGS },
 ];
 
 /** Markers grouped by symbol: [{ flag, label, kind, markers }] in the order of the list. */

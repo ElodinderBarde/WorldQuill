@@ -3,27 +3,18 @@ import { FILTER_FIELD_TYPE } from '@/core/ui/filter/filterFieldType.js';
 import { toOptions } from '@/core/usecase/text.js';
 import { useNpcFilterOptions } from '../../usecase/useNpcFilterOptions.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import { NPC_SYMBOLS, symbolOptions } from '../../usecase/npcSymbols.js';
 
 // "__NONE__" asks the backend for NPCs without class.
 const NO_CLASS_OPTION = { value: '__NONE__', label: 'Keine Klasse' };
+
+const SYMBOL_OPTIONS = symbolOptions(NPC_SYMBOLS.map((symbol) => symbol.key));
 
 const YES_NO_OPTIONS = [
     { value: 'true', label: 'Ja' },
     { value: 'false', label: 'Nein' },
 ];
 
-const SYMBOL_OPTIONS = [
-    { value: 'a', label: '🧭 a' },
-    { value: 'b', label: '🛡️ b' },
-    { value: 'c', label: '⚔️ c' },
-    { value: 'd', label: '📜 d' },
-    { value: 'e', label: '🔮 e' },
-    { value: 'f', label: '🪓 f' },
-    { value: 'g', label: '🏹 g' },
-    { value: 'h', label: '👑 h' },
-    { value: 'i', label: '📘 i' },
-    { value: 'j', label: '🗡️ j' },
-];
 
 const toSelectValue = (value) => (typeof value === 'boolean' ? String(value) : value);
 

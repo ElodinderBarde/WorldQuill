@@ -130,7 +130,7 @@ public class Npc implements NoteOwner {
     private String notes;
     @ManyToOne @JoinColumn(name = "armor_id")
     private Armor armor_ID;
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = NpcSymbolConverter.class)
     @Column(name = "symbol")
     private EnumSymbol symbol;
     @ManyToOne @JoinColumn(name = "hair_color_id")

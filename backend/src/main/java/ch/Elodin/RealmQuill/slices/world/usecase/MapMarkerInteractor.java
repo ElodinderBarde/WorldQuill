@@ -24,8 +24,8 @@ public class MapMarkerInteractor {
     private static final double MIN_POSITION = 0.0;
     private static final double MAX_POSITION = 1.0;
     /**
-     * Flag of a marker: an NPC symbol (one letter a ... z) or a building (key such as "taverne"). The frontend
-     * knows the images; the backend only checks the form, so a new building image needs no backend change.
+     * Flag of a marker: an NPC symbol (key such as "katze"; before V69 one letter a ... z) or a building (key such as
+     * "taverne"). The frontend knows the images; the backend only checks the form, so a new building image needs no backend change.
      */
     private static final Pattern FLAG = Pattern.compile("[a-z]|[a-z][a-z_]{1,39}");
     /** Color: key of the palette of the frontend (for example "red"); the backend checks only the form. */

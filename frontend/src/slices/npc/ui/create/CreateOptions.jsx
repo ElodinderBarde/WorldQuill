@@ -6,6 +6,7 @@ import RelativeList from '../relatives/RelativeList.jsx';
 import OwnPositionQuickAdd from '@/slices/shop/ui/OwnPositionQuickAdd.jsx';
 import { positionLabel } from '@/slices/shop/usecase/shopPositions.js';
 import { useAddedPositions } from '@/slices/shop/usecase/useAddedPositions.js';
+import { symbolOptions } from '../../usecase/npcSymbols.js';
 import './CreateNpc.css';
 
 const PERSONALITY_FIELDS = [
@@ -194,7 +195,7 @@ function AppearanceAndPlaceColumn({ npcCreate }) {
                 <br />
 
                 <SelectRow label="Symbol:" name="symbol" value={form.symbol} onChange={handleChange}
-                    emptyLabel="Wähle Symbol" options={lookups.symbols.map((symbol) => ({ value: symbol, label: symbol }))} />
+                    emptyLabel="Wähle Symbol" options={symbolOptions(lookups.symbols)} />
 
                 <br />
                 <br />

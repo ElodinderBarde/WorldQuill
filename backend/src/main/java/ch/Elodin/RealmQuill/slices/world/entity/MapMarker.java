@@ -56,7 +56,7 @@ public class MapMarker implements NoteOwner, MapScoped {
     private double y;
     @Column(name = "label", nullable = false)
     private String label;
-    /** NPC symbol (letter a ... z), building key (for example "taverne") or null for a plain pin. */
+    /** NPC symbol (key such as "katze", npc/entity/EnumSymbol), building key (for example "taverne") or null for a plain pin. */
     @Column(name = "flag", length = 40)
     private String flag;
     /** Key of the color palette of the frontend (for example "red") or null for the color of the theme. */

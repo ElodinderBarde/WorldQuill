@@ -3,10 +3,12 @@
 Die Karte der gewählten Ortschaft zeigt Markierungen. Eine Markierung hat einen Namen, eine Flagge, optional einen
 Shop und einen NPC, und eine Notiz (Markdown).
 
-Flaggen: Stecknadel, **Gebäude** (Bilder in `frontend/public/Flags/Shops`, zum Beispiel Taverne, Schmiede, und
-SVG-Symbole in `frontend/public/Flags/Map`: Hafen, Restaurant, Clanhaus, Arena), **Spezial** (nur für den
-Spielleiter: versteckter Gegenstand, Quest, versteckter Ort, Gefahr; violett, getrennt von den NPC-Symbolen) oder
-**NPC-Symbole** (die Symbole der NPC-Flaggen).
+Flaggen: Stecknadel, **Gebäude** (Tokens in `frontend/public/Flags/Shops/<schlüssel>.webp`, zum Beispiel Taverne,
+Schmied, und in `frontend/public/Flags/Map`: Hafen, Clanhaus, Arena, Burg als SVG, Stadt, Dorf, Ruine, Battlemap als
+WebP), **Spezial** (nur für den Spielleiter: versteckter Gegenstand, Quest, versteckter Ort, Gefahr, Attentäter, Schatz,
+Portal, Person in Not, Galgen, Fluch; violett, getrennt von den NPC-Symbolen) oder **NPC-Symbole** (die Symbole der
+NPC-Flaggen). Quelle der Liste: `world/usecase/buildingFlagCatalog.js` und `npc/usecase/npcSymbols.js`; ein neues Bild
+braucht dort eine Zeile, das Backend prüft nur die Form des Schlüssels.
 
 - **Farbe:** acht feste Farben (`MARKER_COLORS`), unabhängig vom Theme. Eine Stecknadel hat die Farbe als Punkt,
   ein Symbol einen farbigen Rand. Ohne Farbe gilt die Akzentfarbe des Themes.
@@ -119,7 +121,7 @@ der Name hängt darunter. Darum wandert ein Symbol beim Zoomen nicht.
 
 ## Technik
 
-- Tabelle `map_marker` (Flyway V16, V17, V28: `color` = Schlüssel der Palette, `clan_id` ON DELETE SET NULL): Position `pos_x`/`pos_y` (0 bis 1, CHECK), `flag` (NPC-Symbol a bis z,
+- Tabelle `map_marker` (Flyway V16, V17, V28: `color` = Schlüssel der Palette, `clan_id` ON DELETE SET NULL): Position `pos_x`/`pos_y` (0 bis 1, CHECK), `flag` (NPC-Symbol als Schlüssel wie `katze`, bis V69 Buchstabe a bis z,
   Gebäude-Schlüssel wie `taverne` oder leer),
   `shop_id`/`npc_id` (ON DELETE SET NULL), Notiz über `note_id`.
 - Karte einer Markierung (V29, `MapScope`): genau eine der Spalten `location_id` (Ort), `campaign_id` (Weltkarte)

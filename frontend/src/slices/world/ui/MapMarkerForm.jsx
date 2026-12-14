@@ -3,7 +3,7 @@ import { getNpcPage } from '@/slices/npc/framework/api/npcGateway.js';
 import { useDebouncedValue } from '@/core/adapter/hooks/useDebouncedValue.js';
 import { getClans } from '@/slices/clan/framework/api/clanGateway.js';
 import {
-    BUILDING_FLAGS, CLAN_HOUSE_FLAG, FLAG_KEYS, FLAG_KIND, FLAG_LABELS, SPECIAL_FLAGS, flagIcon, flagKind,
+    BUILDING_FLAGS, CLAN_HOUSE_FLAG, FLAG_KIND, NPC_FLAGS, SPECIAL_FLAGS, flagIcon, flagKind,
     flagLabel,
 } from '../adapter/mapMarkerView.js';
 import { toLocationDisplayName } from '../adapter/locationConverter.js';
@@ -15,7 +15,6 @@ const NPC_RESULTS = 50;
 
 const npcName = (npc) => [npc.firstname, npc.lastname].filter(Boolean).join(' ') || `NPC ${npc.npcId}`;
 
-const NPC_FLAGS = FLAG_KEYS.map((key) => ({ key, label: FLAG_LABELS[key] }));
 
 function FlagButton({ flag, label, selected, onChange }) {
     const icon = flagIcon(flag);

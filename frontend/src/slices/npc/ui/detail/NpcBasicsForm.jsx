@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import Flag from '../flag/Flag.jsx';
 import { basicsDraftOf } from '../../adapter/npcEditFields.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import { symbolLabel, symbolOptions } from '../../usecase/npcSymbols.js';
 
 const toId = (value) => (value === '' ? null : Number(value));
 // Same size as on the home page; the default size of Flag covers the fields of the detail page.
@@ -20,7 +21,7 @@ export default function NpcBasicsForm({ editor, lists }) {
             <div className="npc-basics">
                 <div className="npc-field"><span className="npc-field__label">Alter</span><span>{npc.age != null ? `${npc.age} Jahre` : '—'}</span></div>
                 <div className="npc-field"><span className="npc-field__label">Symbol</span>
-                    <span>{npc.symbol ? <><Flag symbol={npc.symbol} size={FLAG_SIZE} /> {npc.symbol}</> : '—'}</span></div>
+                    <span>{npc.symbol ? <><Flag symbol={npc.symbol} size={FLAG_SIZE} /> {symbolLabel(npc.symbol) ?? npc.symbol}</> : '—'}</span></div>
                 <div className="npc-field"><span className="npc-field__label">Clan</span><span>{npc.clan ?? '—'}</span></div>
                 <div className="npc-field"><span className="npc-field__label">Position</span><span>{npc.clanPosition ?? '—'}</span></div>
                 <button type="button" onClick={() => setDraft(basicsDraftOf(npc))}>Alter, Symbol, Clan ändern</button>
@@ -42,7 +43,7 @@ export default function NpcBasicsForm({ editor, lists }) {
             <label>Symbol
                 <select value={draft.symbol} onChange={(event) => change({ symbol: event.target.value })}>
                     <option value="">— ohne —</option>
-                    {sortedByLabel(lists.symbols).map((symbol) => <option key={symbol} value={symbol}>{symbol}</option>)}
+                    {symbolOptions(lists.symbols).map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                 </select>
             </label>
             <label>Clan
