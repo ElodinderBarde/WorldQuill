@@ -1,6 +1,8 @@
 package ch.Elodin.RealmQuill.slices.world.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.TenantId;
 
 import jakarta.persistence.*;
@@ -27,12 +29,17 @@ public class Location {
     @ManyToOne
     @JoinColumn(name = "site_id", unique = true)
     private Site site;
+    // Own SELECT instead of a JOIN: Npc loads several places in one join; with these two references the join of
+    // an NPC passed the MySQL limit of 61 tables (every GET /api/npcs/{id} failed with 500). Not LAZY:
+    // toString() and the mappers read them outside a transaction (open-in-view is off).
     @ManyToOne
+    @Fetch(FetchMode.SELECT)
     @JoinColumn(name = "battlemap_id", unique = true)
     private Battlemap battlemap;
     /** Place that a battlemap belongs to (city, village or site); null for every other place. */
     @JsonIgnore
     @ManyToOne
+    @Fetch(FetchMode.SELECT)
     @JoinColumn(name = "parent_location_id")
     private Location parentLocation;
     @JsonIgnore
