@@ -93,3 +93,38 @@ test('without interior stamps only the plan; missing furniture is named; a tiny 
     assert.ok(generate(3, 'schmied').report.missing.includes('anvil'));
     assert.throws(() => buildingRect(5, 20), /zu klein/);
 });
+
+const linesOf = (result, role) => result.objects.filter((element) => element.type === ELEMENT_TYPE.PATH && element.style.role === role);
+const covers = (wall, [x, y]) => (wall.points[0] === wall.points[2]
+    ? x === wall.points[0] && y > wall.points[1] && y < wall.points[3]
+    : y === wall.points[1] && x > wall.points[0] && x < wall.points[2]);
+const middle = ({ points: [x1, y1, x2, y2] }) => [(x1 + x2) / 2, (y1 + y2) / 2];
+
+test('no wall runs through a door or a window; the entrance is open', () => {
+    for (let seed = 1; seed <= 20; ++seed) {
+        const result = generate(seed, DWELLING);
+        const walls = linesOf(result, PATH_ROLE.WALL);
+        [...linesOf(result, PATH_ROLE.DOOR), ...linesOf(result, PATH_ROLE.WINDOW)].forEach((opening) => {
+            assert.ok(!walls.some((wall) => covers(wall, middle(opening))), `seed ${seed}: opening without a wall over it`);
+        });
+    }
+});
+
+test('windows lie in the outer walls and keep away from doors and from each other', () => {
+    const building = buildingRect(20, 16);
+    const onOuterWall = ([x, y]) => x === building.x || x === building.x + building.w || y === building.y || y === building.y + building.h;
+    let total = 0;
+    for (let seed = 1; seed <= 20; ++seed) {
+        const result = generate(seed);
+        const windows = linesOf(result, PATH_ROLE.WINDOW);
+        const openings = [...linesOf(result, PATH_ROLE.DOOR), ...windows].map(middle);
+        total += windows.length;
+        assert.equal(result.report.windows, windows.length);
+        windows.map(middle).forEach((center) => {
+            assert.ok(onOuterWall(center), `seed ${seed}: window in an outer wall`);
+            const near = openings.filter(([x, y]) => Math.hypot(x - center[0], y - center[1]) < 1.5);
+            assert.equal(near.length, 1, `seed ${seed}: no other opening closer than 1.5 m`);
+        });
+    }
+    assert.ok(total > 20, 'most buildings get windows');
+});

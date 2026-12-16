@@ -9,6 +9,7 @@ import { DOOR_WIDTH_M } from './interiorLayout.js';
 const ROOM_INSET_M = 0.3;
 const DOOR_FREE_DEPTH_M = 1.2;
 const DOOR_FREE_SIDE_M = 0.2;
+const WINDOW_FREE_DEPTH_M = 0.4;
 const ITEM_GAP_M = 0.2;
 const SEAT_GAP_M = 0.02;
 const SEAT_SPACING_M = 0.15;
@@ -54,6 +55,15 @@ export function keepDoorsFree(furnishing, doors) {
         furnishing.occupied.push(vertical
             ? { x0: x - DOOR_FREE_DEPTH_M, y0: y - along, x1: x + DOOR_FREE_DEPTH_M, y1: y + along }
             : { x0: x - along, y0: y - DOOR_FREE_DEPTH_M, x1: x + along, y1: y + DOOR_FREE_DEPTH_M });
+    });
+}
+
+/** Blocks a narrow zone at every window, so no wall furniture stands in front of it. */
+export function keepWindowsFree(furnishing, windows) {
+    windows.forEach(({ center: [x, y], vertical, width }) => {
+        furnishing.occupied.push(vertical
+            ? { x0: x - WINDOW_FREE_DEPTH_M, y0: y - width / 2, x1: x + WINDOW_FREE_DEPTH_M, y1: y + width / 2 }
+            : { x0: x - width / 2, y0: y - WINDOW_FREE_DEPTH_M, x1: x + width / 2, y1: y + WINDOW_FREE_DEPTH_M });
     });
 }
 

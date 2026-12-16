@@ -90,7 +90,7 @@ export default function GenerateInteriorDialog({ editor, library, onClose, onGen
         >
             <p className="mm-hint">
                 Das Gebäude füllt die Karte ({formatMeters(document.size.widthM)} × {formatMeters(document.size.heightM)}) bis auf einen
-                Rand von 1 m. Der Generator teilt es in Räume mit Wänden, Türen, Böden und Möbeln passend zum Gebäudetyp. Der Eingang liegt
+                Rand von 1 m. Der Generator teilt es in Räume mit Wänden, Türen, Fenstern, Böden und Möbeln passend zum Gebäudetyp. Der Eingang liegt
                 unten. Ctrl+Z entfernt die ganze Generierung.
             </p>
             {sizeError && <Message>{sizeError}</Message>}

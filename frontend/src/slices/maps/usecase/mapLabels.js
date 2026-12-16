@@ -21,6 +21,7 @@ export const VISIBILITY_LABEL = { VISIBLE: 'Sichtbar', PARTIAL: 'Teilweise (tran
 export const PATH_ROLES = [
     { id: 'WALL', label: 'Mauer', color: '#3b3129', widthM: 0.5 },
     { id: 'DOOR', label: 'Tür', color: '#8b5a2b', widthM: 0.3 },
+    { id: 'WINDOW', label: 'Fenster', color: '#8fb8d6', widthM: 0.2 },
     { id: 'ROAD', label: 'Strasse', color: '#a89276', widthM: 3 },
     { id: 'RIVER', label: 'Fluss', color: '#2f6fa3', widthM: 4 },
     { id: 'LINE', label: 'Linie', color: '#222222', widthM: 0.2 },

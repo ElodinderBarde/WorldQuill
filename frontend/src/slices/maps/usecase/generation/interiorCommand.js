@@ -7,7 +7,7 @@ import { buildingTypeLabel } from './interiorRooms.js';
 const LAYER_NAMES = { [LAYER_KIND.TERRAIN]: 'Gelände', [LAYER_KIND.OBJECTS]: 'Objekte', [LAYER_KIND.NOTES]: 'Notizen' };
 
 /**
- * Floors into the first terrain layer, furniture, walls and doors into the first objects layer, room names into the
+ * Floors into the first terrain layer, furniture, walls, doors and windows into the first objects layer, room names into the
  * notes layer, each of the ground level. A missing layer is created (terrain at the bottom, the others on top).
  */
 export function interiorCommand(document, result, newId) {
@@ -32,9 +32,9 @@ export function interiorCommand(document, result, newId) {
 /** German message after the generation. */
 export function interiorReportText(report) {
     const parts = [`${buildingTypeLabel(report.buildingType)} generiert (Startwert ${report.seed}): ${report.building.w} × ${report.building.h} m, `
-        + `${report.rooms.length} Räume (${report.rooms.join(', ')}), ${report.doors} Türen, ${report.furniture} Möbelstücke.`];
+        + `${report.rooms.length} Räume (${report.rooms.join(', ')}), ${report.doors} Türen, ${report.windows} Fenster, ${report.furniture} Möbelstücke.`];
     if (report.dropped > 0) parts.push(`${report.dropped} Räume hatten keinen Platz.`);
-    if (report.noStamps) parts.push('Die Bibliothek hat keine Interieur-Stempel: nur Räume, Wände und Türen.');
+    if (report.noStamps) parts.push('Die Bibliothek hat keine Interieur-Stempel: nur Räume, Wände, Türen und Fenster.');
     else if (report.missing.length > 0) parts.push(`Ohne Stempel in der Bibliothek: ${report.missing.join(', ')}.`);
     return parts.join(' ');
 }

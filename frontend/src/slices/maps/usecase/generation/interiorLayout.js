@@ -1,12 +1,19 @@
 // Floor plan of the interior generator: the building rectangle is cut again and again (binary space partition).
 // Every cut becomes an inner wall with one door, so every room is reachable. The main room touches the front wall
-// (bottom edge of the map), which gets the entrance. Meters; pure functions.
+// (bottom edge of the map), which gets the entrance. Rooms at the outer walls get windows. Meters; pure functions.
+
+import { ROOM_KIND } from './interiorRooms.js';
 
 export const SNAP_M = 0.5;
 export const MIN_ROOM_M = 2.5;
 export const DOOR_WIDTH_M = 1;
+export const WINDOW_WIDTH_M = 1;
 // Space between a door and a wall that meets the same wall line.
 const DOOR_CLEARANCE_M = 0.4;
+// Space between a window and a corner, an inner wall or a door.
+const WINDOW_CLEARANCE_M = 0.5;
+const WINDOW_CHANCE = 0.7;
+const STORAGE_WINDOW_CHANCE = 0.3;
 const CUT_JITTER = 0.08;
 
 const snap = (value) => Math.round(value / SNAP_M) * SNAP_M;
@@ -105,11 +112,15 @@ function doorPosition(segment, others, random) {
 }
 
 const pointAt = (segment, position) => (isVertical(segment) ? [segment.x1, position] : [position, segment.y1]);
+// By coordinates: the front door and the outer walls are built separately.
+const sameSegment = (a, b) => a.x1 === b.x1 && a.y1 === b.y1 && a.x2 === b.x2 && a.y2 === b.y2;
 
-/** A door on the segment: { segment, center: [x, y], vertical }. */
-function door(segment, position) {
-    return { segment, center: pointAt(segment, position), position, vertical: isVertical(segment) };
+/** An opening (door or window) on the segment: { segment, center: [x, y], position, width, vertical }. */
+function opening(segment, position, width) {
+    return { segment, center: pointAt(segment, position), position, width, vertical: isVertical(segment) };
 }
+
+const door = (segment, position) => opening(segment, position, DOOR_WIDTH_M);
 
 /** Front door in the bottom wall inside the stretch of the main room. */
 function frontDoor(building, mainRect, random) {
@@ -143,10 +154,39 @@ export function planDoors(building, plan, random) {
     return doors;
 }
 
-/** Wall pieces of a segment without the door gaps: [{ x1, y1, x2, y2 }]. */
-export function wallPieces(segment, doors) {
-    const gaps = doors.filter((entry) => entry.segment === segment)
-        .map((entry) => [entry.position - DOOR_WIDTH_M / 2, entry.position + DOOR_WIDTH_M / 2])
+/** Stretch [from, to] of the cell on the outer wall, or null when the cell does not touch it. */
+function spanOn(wall, rect) {
+    if (isVertical(wall)) return rect.x === wall.x1 || rect.x + rect.w === wall.x1 ? [rect.y, rect.y + rect.h] : null;
+    return rect.y === wall.y1 || rect.y + rect.h === wall.y1 ? [rect.x, rect.x + rect.w] : null;
+}
+
+const overlaps = (position, width, other) => Math.abs(position - other.position) < (width + other.width) / 2 + WINDOW_CLEARANCE_M;
+
+/** Window position in the stretch: the middle, else near one of the ends; null when nothing fits beside the doors. */
+function windowPosition([from, to], wallDoors) {
+    const half = WINDOW_WIDTH_M / 2 + WINDOW_CLEARANCE_M;
+    if (to - from < 2 * half) return null;
+    const candidates = [snap((from + to) / 2), from + half, to - half].filter((position) => position >= from + half && position <= to - half);
+    return candidates.find((position) => !wallDoors.some((entry) => overlaps(position, WINDOW_WIDTH_M, entry))) ?? null;
+}
+
+/** Windows of the plan: at most one per room and outer wall, never at a door. Storage rooms seldom get one. */
+export function planWindows(building, plan, doors, random) {
+    return outerWalls(building).flatMap((wall) => {
+        const wallDoors = doors.filter((entry) => sameSegment(entry.segment, wall));
+        return plan.cells.flatMap(({ room, rect }) => {
+            const span = spanOn(wall, rect);
+            if (!span || !random.chance(room.kind === ROOM_KIND.STORAGE ? STORAGE_WINDOW_CHANCE : WINDOW_CHANCE)) return [];
+            const position = windowPosition(span, wallDoors);
+            return position === null ? [] : [opening(wall, position, WINDOW_WIDTH_M)];
+        });
+    });
+}
+
+/** Wall pieces of a segment without the gaps of doors and windows: [{ x1, y1, x2, y2 }]. */
+export function wallPieces(segment, openings) {
+    const gaps = openings.filter((entry) => sameSegment(entry.segment, segment))
+        .map((entry) => [entry.position - entry.width / 2, entry.position + entry.width / 2])
         .sort((a, b) => a[0] - b[0]);
     const pieces = [];
     let from = startOf(segment);
@@ -162,9 +202,9 @@ export function wallPieces(segment, doors) {
     });
 }
 
-/** The two ends of a door gap: [x1, y1, x2, y2]. */
-export function doorLine(entry) {
-    const [x1, y1] = pointAt(entry.segment, entry.position - DOOR_WIDTH_M / 2);
-    const [x2, y2] = pointAt(entry.segment, entry.position + DOOR_WIDTH_M / 2);
+/** The two ends of a gap (door or window): [x1, y1, x2, y2]. */
+export function openingLine(entry) {
+    const [x1, y1] = pointAt(entry.segment, entry.position - entry.width / 2);
+    const [x2, y2] = pointAt(entry.segment, entry.position + entry.width / 2);
     return [x1, y1, x2, y2];
 }

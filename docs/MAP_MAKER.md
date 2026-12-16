@@ -126,9 +126,10 @@ Hat die Karte eine Ortschaft, holt der Dialog «Ortschaft generieren» vor dem G
 - Nur bei Karten vom Typ «Interieur»: Knopf «Interieur generieren» (Sessel) statt «Ortschaft generieren».
 - Dialog: Gebäudetyp (Wohnhaus oder Ladentyp aus `interiorSets.js`, sonst zufällig), Zahl der Räume (sonst nach Fläche, etwa 18 m² pro Raum), Startwert.
 - Das Gebäude füllt die Karte bis auf 1 m Rand (höchstens 40 × 40 m). Binäre Teilung in Räume (`interiorLayout.js`); jede Teilung bekommt eine Tür, darum sind alle Räume erreichbar. Der Hauptraum liegt an der unteren Wand mit dem Eingang.
-- Wände und Türen sind Linien (Rolle WALL und DOOR), Böden Flächen mit Muster je Raumart, Raumnamen Notizen. Möbel aus den Interieur-Stempeln (`in-<ding>-<n>`) je Raumart und Gebäudetyp (`interiorRooms.js`, `interiorFurnishing.js`): Wandmöbel mit der Bildoberkante zur Wand, Theken mit Platz dahinter, Tische mit Sitzen, Bänke in Reihen zum Altar, Kleinteile in die Ecken. Vor jeder Tür bleibt eine Zone frei.
+- Wände, Türen und Fenster sind Linien (Rolle WALL, DOOR und WINDOW), Böden Flächen mit Muster je Raumart, Raumnamen Notizen. Möbel aus den Interieur-Stempeln (`in-<ding>-<n>`) je Raumart und Gebäudetyp (`interiorRooms.js`, `interiorFurnishing.js`): Wandmöbel mit der Bildoberkante zur Wand, Theken mit Platz dahinter, Tische mit Sitzen, Bänke in Reihen zum Altar, Kleinteile in die Ecken. Vor jeder Tür bleibt eine Zone frei.
+- Fenster: höchstens eines pro Raum und Aussenwand (Wahrscheinlichkeit 70 %, Lager 30 %), mit 0,5 m Abstand zu Ecken, Innenwänden und Türen. Vor einem Fenster steht kein Wandmöbel. Die Rolle «Fenster» gibt es auch im Pfad-Werkzeug.
 - Ein Schritt für Ctrl+Z (`interiorCommand.js`). Fehlende Stempel nennt die Meldung nach dem Generieren.
-- Offen: nur eine Höhenstufe (keine Treppen, kein Obergeschoss), nur rechteckige Gebäude, keine Fenster.
+- Offen: nur eine Höhenstufe (keine Treppen, kein Obergeschoss), nur rechteckige Gebäude.
 
 ## Bewusst offen
 

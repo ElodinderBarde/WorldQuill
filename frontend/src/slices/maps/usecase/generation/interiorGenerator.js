@@ -1,11 +1,11 @@
 // Interior generator: floor plan with rooms, walls, doors, floors and furniture that fit the building type.
-// Walls and doors are lines (PATH_ROLE WALL and DOOR), as the export needs them for the line of sight.
+// Walls, doors and windows are lines (PATH_ROLE WALL, DOOR and WINDOW), so each keeps its own kind for the line of sight.
 // Pure: the dialog gives the assets, the image aspects, the random source and the id factory.
 
 import { ELEMENT_TYPE, PATH_ROLE } from '../mapDocument.js';
 import { pathRole } from '../mapLabels.js';
-import { createFurnishing, furnishRoom, keepDoorsFree } from './interiorFurnishing.js';
-import { doorLine, outerWalls, partitionBuilding, planDoors, SNAP_M, wallPieces } from './interiorLayout.js';
+import { createFurnishing, furnishRoom, keepDoorsFree, keepWindowsFree } from './interiorFurnishing.js';
+import { openingLine, outerWalls, partitionBuilding, planDoors, planWindows, SNAP_M, wallPieces } from './interiorLayout.js';
 import { maxRoomsOf, roomProgram } from './interiorRooms.js';
 import { areaElement, preset } from './site.js';
 
@@ -84,29 +84,33 @@ const roomNote = (newId, { rect, room }) => ({
 
 /**
  * choices: { buildingType, roomCount (null = from the floor area) }.
- * Result: { terrain: floors, objects: furniture, walls and doors, notes: room names, report }.
+ * Result: { terrain: floors, objects: furniture, walls, doors and windows, notes: room names, report }.
  */
 export function generateInterior({ widthM, heightM, choices, catalog, random, newId }) {
     const building = buildingRect(widthM, heightM);
     const roomCount = choices.roomCount ?? autoRoomCount(building, choices.buildingType);
     const plan = partitionBuilding(building, roomProgram(choices.buildingType, roomCount), random);
     const doors = planDoors(building, plan, random);
-    const walls = [...outerWalls(building), ...plan.cuts].flatMap((segment) => wallPieces(segment, doors))
+    const windows = planWindows(building, plan, doors, random);
+    const walls = [...outerWalls(building), ...plan.cuts].flatMap((segment) => wallPieces(segment, [...doors, ...windows]))
         .map(({ x1, y1, x2, y2 }) => lineElement(newId, [x1, y1, x2, y2], PATH_ROLE.WALL));
-    const doorElements = doors.map((entry) => lineElement(newId, doorLine(entry), PATH_ROLE.DOOR));
+    const doorElements = doors.map((entry) => lineElement(newId, openingLine(entry), PATH_ROLE.DOOR));
+    const windowElements = windows.map((entry) => lineElement(newId, openingLine(entry), PATH_ROLE.WINDOW));
     const furnishing = createFurnishing({ catalog, random, newId });
     keepDoorsFree(furnishing, doors);
+    keepWindowsFree(furnishing, windows);
     plan.cells.forEach((cell) => furnishRoom(furnishing, cell));
     return {
         terrain: plan.cells.map((cell) => floorElement(newId, cell)),
         // Walls over the furniture: a stamp at the wall must not hide the wall line.
-        objects: [...furnishing.stamps, ...walls, ...doorElements],
+        objects: [...furnishing.stamps, ...walls, ...doorElements, ...windowElements],
         notes: plan.cells.map((cell) => roomNote(newId, cell)),
         report: {
             buildingType: choices.buildingType,
             rooms: plan.cells.map((cell) => cell.room.label),
             dropped: plan.dropped.length,
             doors: doors.length,
+            windows: windows.length,
             furniture: furnishing.stamps.length,
             missing: [...furnishing.missing].sort(),
             noStamps: catalog.isEmpty,

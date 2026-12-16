@@ -22,7 +22,7 @@ export const ELEMENT_TYPE = Object.freeze({
 });
 
 /** Role of a line: walls and doors must be lines (not stamps), the later export needs them for line of sight. */
-export const PATH_ROLE = Object.freeze({ WALL: 'WALL', DOOR: 'DOOR', ROAD: 'ROAD', RIVER: 'RIVER', LINE: 'LINE' });
+export const PATH_ROLE = Object.freeze({ WALL: 'WALL', DOOR: 'DOOR', WINDOW: 'WINDOW', ROAD: 'ROAD', RIVER: 'RIVER', LINE: 'LINE' });
 
 export const FILL_MODE = Object.freeze({ COLOR: 'COLOR', PATTERN: 'PATTERN', TEXTURE: 'TEXTURE' });
 
