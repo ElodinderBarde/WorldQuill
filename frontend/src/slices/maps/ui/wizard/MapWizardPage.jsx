@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import {
-    ArrowLeft, ArrowRight, Building2, Castle, Check, Hexagon, Home, Mountain, Sofa, Square, Swords, X,
+    ArrowLeft, ArrowRight, Building2, Castle, Check, Globe, Hexagon, Home, Mountain, Sofa, Square, Swords, X,
 } from 'lucide-react';
 
 import { groupPlaces, placeLabel } from '../../adapter/placeGroups.js';
@@ -18,7 +18,7 @@ import GridPreview from '../common/GridPreview.jsx';
 import PatternStyleEditor, { PatternSwatch } from '../common/PatternStyleEditor.jsx';
 import '../MapMaker.css';
 
-const TYPE_ICON = { VILLAGE: Home, CITY: Building2, RUIN: Castle, BATTLEMAP: Swords, INTERIOR: Sofa, CAVE: Mountain };
+const TYPE_ICON = { VILLAGE: Home, CITY: Building2, RUIN: Castle, BATTLEMAP: Swords, INTERIOR: Sofa, CAVE: Mountain, WORLD: Globe };
 
 /** Scales for the size step, from a detailed room to a large city. */
 const SCALES = [

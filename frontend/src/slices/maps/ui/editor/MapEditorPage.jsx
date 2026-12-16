@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft, Armchair, Brush, Globe, Hand, Magnet, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
-    Trees, Wand2, ZoomIn, ZoomOut,
+    Mountain, Trees, Wand2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
 import { newId } from '../../framework/newId.js';
@@ -48,9 +48,10 @@ const TOOLS = [
     { id: TOOL.AREA, label: 'Fläche', key: 'f', icon: Pentagon },
     { id: TOOL.BRUSH, label: 'Pinsel', key: 'b', icon: Brush },
     { id: TOOL.STAMP_BRUSH, label: 'Stempelpinsel (Wald, Steine, Büsche streuen)', key: 'k', icon: Trees },
+    { id: TOOL.ROUGH, label: 'Felspinsel (Höhlenwände, Gelände)', key: 'w', icon: Mountain },
     { id: TOOL.NOTE, label: 'Notiz', key: 'n', icon: StickyNote },
 ];
-const DRAWING_TOOLS = new Set([TOOL.STAMP, TOOL.PATH, TOOL.AREA, TOOL.BRUSH, TOOL.NOTE, TOOL.STAMP_BRUSH]);
+const DRAWING_TOOLS = new Set([TOOL.STAMP, TOOL.PATH, TOOL.AREA, TOOL.BRUSH, TOOL.NOTE, TOOL.STAMP_BRUSH, TOOL.ROUGH]);
 const LEFT_TABS = [
     { id: 'library', label: 'Bibliothek' },
     { id: 'layers', label: 'Ebenen' },

@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    arrowStep, createArea, createNote, createPath, createStroke, DEFAULT_TOOL_SETTINGS, duplicateElements, moveElement,
-    snapPoint, snapStampCenter, targetLayerFor,
+    arrowStep, canFillShape, caveLayerFor, createArea, createNote, createPath, createStroke, DEFAULT_TOOL_SETTINGS,
+    duplicateElements, filledShape, hasSquareEnds, moveElement, pathStyle, snapPoint, snapStampCenter, targetLayerFor,
+    withSquareEnds,
 } from './editorTools.js';
 import { createDocument, ELEMENT_TYPE, updateLayer } from './mapDocument.js';
 import { GRID_SHAPE } from './grid.js';
@@ -63,4 +64,34 @@ test('snapping works only with a grid', () => {
     assert.deepEqual(snapStampCenter(grid, { footprintCellsWide: 2, footprintCellsHigh: 1 }, 1.1, 2.2), { x: 1.5, y: 2.25 });
     assert.equal(arrowStep(grid, false), 1.5);
     assert.equal(arrowStep(null, true), 5);
+});
+
+test('square ends: the style field cap, removed again for round ends', () => {
+    const style = pathStyle({ ...DEFAULT_TOOL_SETTINGS, pathSquareEnds: true });
+    assert.ok(hasSquareEnds(style));
+    assert.ok(!hasSquareEnds(pathStyle(DEFAULT_TOOL_SETTINGS)));
+    assert.equal('cap' in withSquareEnds(style, false), false);
+    assert.ok(hasSquareEnds(withSquareEnds({ color: '#000' }, true)));
+});
+
+test('"Füllen": a painting stroke or a path becomes an area with the same points and the area fill', () => {
+    const stroke = { id: 's', type: 'STROKE', points: [0, 0, 10, 0, 10, 10], brush: { mode: 'TIP' }, round: 0.5 };
+    assert.ok(canFillShape(stroke));
+    assert.ok(canFillShape({ id: 'p', type: 'PATH', points: [0, 0, 1, 1] }));
+    assert.ok(!canFillShape({ ...stroke, brush: { mode: 'BLEND' } }));
+    assert.ok(!canFillShape({ id: 'a', type: 'AREA', points: [] }));
+    const area = filledShape('a', stroke, DEFAULT_TOOL_SETTINGS);
+    assert.equal(area.type, 'AREA');
+    assert.equal(area.round, 0.5);
+    assert.deepEqual(area.fill, DEFAULT_TOOL_SETTINGS.areaFill);
+    assert.equal(area.points.length, 6);
+});
+
+test('the cave goes to the layer that has one, else to the terrain layer', () => {
+    const terrain = { id: 't', kind: 'TERRAIN', level: 0, visibility: 'VISIBLE', locked: false, elements: [] };
+    const objects = { id: 'o', kind: 'OBJECTS', level: 0, visibility: 'VISIBLE', locked: false, elements: [] };
+    const document = { levels: { active: 0 }, activeLayerId: 'o', layers: [terrain, objects] };
+    assert.equal(caveLayerFor(document).id, 't');
+    const withCave = { ...document, layers: [terrain, { ...objects, elements: [{ id: 'c', type: 'AREA', cave: {} }] }] };
+    assert.equal(caveLayerFor(withCave).id, 'o');
 });

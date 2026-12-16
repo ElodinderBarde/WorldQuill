@@ -122,6 +122,8 @@ export function canMerge(elements) {
     if (elements.length < 2) return false;
     const type = elements[0].type;
     if (type !== ELEMENT_TYPE.AREA && type !== ELEMENT_TYPE.STROKE) return false;
+    // A cave has no fill; its rings are passages, not a union of areas.
+    if (elements.some((element) => element.cave)) return false;
     // Blend strokes only with blend strokes: the merged element takes the brush of the first one.
     return elements.every((element) => element.type === type && isBlendStroke(element) === isBlendStroke(elements[0]));
 }

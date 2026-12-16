@@ -4,9 +4,12 @@ import { snapStamp, snapToVertex } from './grid.js';
 import { renewGroups } from './groups.js';
 import { isEditable } from './levels.js';
 import { pathRole } from './mapLabels.js';
-import { acceptsElement, activeLayer, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, LAYER_KIND, PATH_ROLE } from './mapDocument.js';
+import {
+    acceptsElement, activeLayer, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, LAYER_KIND, PATH_CAP, PATH_ROLE,
+} from './mapDocument.js';
 import { PATTERN_PRESETS } from './patterns/backgroundPatterns.js';
-import { closeRing, DRAW_SHAPE, translateParts } from './shapes.js';
+import { caveOf, DEFAULT_ROUGH_BRUSH } from './roughBrush.js';
+import { closeRing, DRAW_SHAPE, sameDirection, translateParts } from './shapes.js';
 import { DEFAULT_STAMP_BRUSH } from './stampBrush.js';
 import { simplify } from './strokes.js';
 
@@ -25,6 +28,8 @@ export const DEFAULT_TOOL_SETTINGS = Object.freeze({
     pathWidthM: pathRole('WALL').widthM,
     pathDashed: false,
     pathRound: 0,
+    /** Square ends at the end points (loose wall pieces); otherwise round. */
+    pathSquareEnds: false,
     /** Surface of new roads (patterns/roadTextures.js); null: plain colour. */
     pathTexture: null,
     areaShape: DRAW_SHAPE.FREE,
@@ -35,6 +40,7 @@ export const DEFAULT_TOOL_SETTINGS = Object.freeze({
     brush: { mode: BRUSH_MODE.TIP, assetId: null, pattern: PATTERN_PRESETS.find((p) => p.id === 'meadow').style, color: '#3f6b2a', sizeM: 2, opacity: 0.8, spacing: 0.25 },
     noteColor: '#ffe58a',
     stampBrush: DEFAULT_STAMP_BRUSH,
+    rough: DEFAULT_ROUGH_BRUSH,
 });
 
 /**
@@ -48,6 +54,17 @@ export function targetLayerFor(document, elementType) {
     return [...document.layers].reverse().find(fits) ?? null;
 }
 
+/**
+ * Layer of the cave of the rock brush: the editable layer that has a cave already, else the lowest editable terrain
+ * layer (the rock covers what lies below it, the elements above stay visible), else the layer of new areas.
+ */
+export function caveLayerFor(document) {
+    const editable = document.layers.filter((layer) => isEditable(layer, document.levels) && acceptsElement(layer, ELEMENT_TYPE.AREA));
+    return editable.find((layer) => caveOf(layer))
+        ?? editable.find((layer) => layer.kind === LAYER_KIND.TERRAIN)
+        ?? targetLayerFor(document, ELEMENT_TYPE.AREA);
+}
+
 /** German message when no layer accepts the element type. */
 export function noLayerMessage(elementType) {
     const kind = elementType === ELEMENT_TYPE.NOTE ? 'Notizen' : 'Objekte oder Gelände';
@@ -57,8 +74,37 @@ export function noLayerMessage(elementType) {
 /** Style of a new path. Only roads carry a surface (style.texture); without one the field is missing. */
 export function pathStyle(settings) {
     const style = { color: settings.pathColor, widthM: settings.pathWidthM, dash: settings.pathDashed, role: settings.pathRole };
+    if (settings.pathSquareEnds) style.cap = PATH_CAP.BUTT;
     return settings.pathRole === PATH_ROLE.ROAD && settings.pathTexture ? { ...style, texture: settings.pathTexture } : style;
 }
+
+/** True when the line ends square ("Eckige Enden"). */
+export const hasSquareEnds = (style) => style?.cap === PATH_CAP.BUTT;
+
+/** Style with round or square ends; round removes the field (as in older documents). */
+export function withSquareEnds(style, square) {
+    const rest = { ...style };
+    delete rest.cap;
+    return square ? { ...rest, cap: PATH_CAP.BUTT } : rest;
+}
+
+/** True when the element is a line that "Füllen" can turn into an area: a path or a painting brush stroke. */
+export const canFillShape = (element) => element?.type === ELEMENT_TYPE.PATH
+    || (element?.type === ELEMENT_TYPE.STROKE && element.brush?.mode !== BRUSH_MODE.BLEND && element.brush?.mode !== BRUSH_MODE.SOFTEN);
+
+/**
+ * Area inside a drawn line (button "Füllen"): the line and its merged parts become the rings, closed from the last
+ * point back to the first. The fill comes from the area tool; the rounding from the line.
+ */
+export const filledShape = (id, element, settings) => ({
+    id,
+    type: ELEMENT_TYPE.AREA,
+    points: sameDirection(element.points),
+    parts: (element.parts ?? []).map(sameDirection),
+    fill: { ...settings.areaFill },
+    stroke: null,
+    round: element.round ?? 0,
+});
 
 export const createPath = (id, points, settings, closed = false) => ({
     id,

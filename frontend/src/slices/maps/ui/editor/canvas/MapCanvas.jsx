@@ -4,11 +4,14 @@ import { Circle, Group, Image as KImage, Layer, Line, Rect, Stage, Transformer }
 import { newId } from '../../../framework/newId.js';
 import { patchTile, patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
 import {
-    CLOSE_DISTANCE_PIXELS, createArea, createNote, createPath, createStroke, MIN_AREA_POINTS, MIN_PATH_POINTS,
+    caveLayerFor, CLOSE_DISTANCE_PIXELS, createArea, createNote, createPath, createStroke, MIN_AREA_POINTS, MIN_PATH_POINTS,
     moveElement, noLayerMessage, snapPoint, snapStampCenter, STROKE_POINT_STEP, targetLayerFor,
 } from '../../../usecase/editorTools.js';
+import {
+    caveOf, caveRings, createCave, createRoughArea, ROUGH_MODE, ROUGH_POINT_STEP, terrainRings, withCaveRings,
+} from '../../../usecase/roughBrush.js';
 import { withGroupMembers } from '../../../usecase/groups.js';
-import { addElements, changeElements } from '../../../usecase/history.js';
+import { addElements, changeElements, deleteElements } from '../../../usecase/history.js';
 import { isEditable, layerOpacity } from '../../../usecase/levels.js';
 import { BRUSH_MODE, drawingGroups, ELEMENT_TYPE, LAYER_KIND, usedAssetIds } from '../../../usecase/mapDocument.js';
 import { PATCH_REPEAT } from '../../../usecase/patterns/backgroundPatterns.js';
@@ -45,6 +48,8 @@ const WHEEL_ZOOM = 1.12;
 const MIDDLE_BUTTON = 1;
 const FIT_MARGIN = 0.92;
 const DRAW_COLOR = '#4da3ff';
+/** Draft of the rock brush (not an element type). */
+const ROUGH_DRAFT = 'ROUGH';
 const VIEW_REST_MILLIS = 200;
 /** A dragged shape smaller than this (screen pixels) counts as a click and is dropped. */
 const MIN_SHAPE_PIXELS = 4;
@@ -83,7 +88,7 @@ export default function MapCanvas({
     const [cursor, setCursor] = useState(null);
     // Drawing in progress. Click polygon or freehand: { type, points }. Dragged shape: { type, shape, start, end, square }.
     const [draft, setDraft] = useState(null);
-    const polygonDraft = draft && !draft.shape && draft.type !== ELEMENT_TYPE.STROKE;
+    const polygonDraft = draft && !draft.shape && draft.type !== ELEMENT_TYPE.STROKE && draft.type !== ROUGH_DRAFT;
     const [band, setBand] = useState(null); // rubber band selection in screen pixels
     const panRef = useRef(null);
     const dragRef = useRef(null);
@@ -341,6 +346,7 @@ export default function MapCanvas({
         else if (tool === TOOL.NOTE) addToLayer(createNote(newId(), x, y, toolSettings.noteColor), 'Notiz setzen');
         else if (tool === TOOL.BRUSH) startBrush(x, y, event);
         else if (tool === TOOL.STAMP_BRUSH) startScatter(x, y);
+        else if (tool === TOOL.ROUGH) setDraft({ type: ROUGH_DRAFT, points: [x, y] });
         else if (tool === TOOL.AREA && toolSettings.areaShape !== DRAW_SHAPE.FREE && !draft) startShape(ELEMENT_TYPE.AREA, toolSettings.areaShape, x, y, event);
         else if (tool === TOOL.PATH || tool === TOOL.AREA) addDraftPoint(x, y, event);
     };
@@ -364,6 +370,34 @@ export default function MapCanvas({
         const outline = shapeOutline(shape, start, end, square);
         if (type === ELEMENT_TYPE.AREA) addToLayer(createArea(newId(), outline.points, toolSettings), 'Fläche zeichnen');
         else addToLayer(createStroke(newId(), outline.points, toolSettings.brush, outline.closed), 'Malen');
+    };
+
+    // Rock brush: cave mode changes the one cave of the layer (or creates it), terrain mode adds a rough area.
+    const finishRough = () => {
+        const { points } = draft;
+        setDraft(null);
+        const brush = toolSettings.rough;
+        const seed = randomSeed();
+        // Not selected afterwards: the panel keeps the brush options for the next stroke.
+        const layer = brush.mode === ROUGH_MODE.TERRAIN ? targetLayerFor(document, ELEMENT_TYPE.AREA) : caveLayerFor(document);
+        if (!layer) {
+            onMessage(noLayerMessage(ELEMENT_TYPE.AREA));
+            return;
+        }
+        if (brush.mode === ROUGH_MODE.TERRAIN) {
+            const rings = terrainRings(points, brush, seed);
+            if (rings.length > 0) run(addElements(layer.id, [createRoughArea(newId(), rings, toolSettings)], 'Gelände malen'));
+            return;
+        }
+        const cave = caveOf(layer);
+        const label = brush.erase ? 'Höhle verkleinern' : 'Höhle malen';
+        const rings = caveRings(cave ? elementParts(cave) : [], points, brush, seed);
+        if (cave) {
+            const changed = withCaveRings(cave, rings);
+            run(changed ? changeElements([cave], [changed], label) : deleteElements([cave.id], label));
+        } else if (!brush.erase && rings.length > 0) {
+            run(addElements(layer.id, [createCave(newId(), rings)], label));
+        }
     };
 
     const addDraftPoint = (x, y, event) => {
@@ -404,10 +438,10 @@ export default function MapCanvas({
         if (draft?.shape) {
             const end = snapping(event) ? snapPoint(grid, position.x, position.y) : position;
             setDraft({ ...draft, end, square: event.evt.shiftKey });
-        } else if (draft?.type === ELEMENT_TYPE.STROKE) {
+        } else if (draft?.type === ELEMENT_TYPE.STROKE || draft?.type === ROUGH_DRAFT) {
             const { points } = draft;
             const last = points.length - 2;
-            const step = toolSettings.brush.sizeM * STROKE_POINT_STEP;
+            const step = draft.type === ROUGH_DRAFT ? toolSettings.rough.widthM * ROUGH_POINT_STEP : toolSettings.brush.sizeM * STROKE_POINT_STEP;
             if (Math.hypot(position.x - points[last], position.y - points[last + 1]) >= step) {
                 setDraft({ ...draft, points: [...points, position.x, position.y] });
             }
@@ -423,6 +457,8 @@ export default function MapCanvas({
         }
         if (draft?.shape) {
             finishShape();
+        } else if (draft?.type === ROUGH_DRAFT) {
+            finishRough();
         } else if (draft?.type === ELEMENT_TYPE.STROKE) {
             if (!toolSettings.brush.assetId && toolSettings.brush.mode === 'TIP') {
                 onMessage('Wähle zuerst in der Bibliothek unter «Pinsel» eine Spitze. Bis dahin malt der Pinsel als Linie.');
@@ -657,7 +693,7 @@ export default function MapCanvas({
         return (
             <Group key={layer.id} name="mm-picture-layer" id={pictureGroupId(layer.id)}>
                 <LayerElements layer={layer} opacity={1} editable={false} selectedSet={NO_SELECTION} scale={null}
-                               assetsById={assetsById} imageOf={imageOf} handlers={handlers} />
+                               assetsById={assetsById} imageOf={imageOf} handlers={handlers} mapSize={document.size} />
             </Group>
         );
     };
@@ -681,6 +717,7 @@ export default function MapCanvas({
                 assetsById={assetsById}
                 imageOf={imageOf}
                 handlers={handlers}
+                mapSize={document.size}
             />
         );
     };
@@ -727,7 +764,7 @@ export default function MapCanvas({
                     {tool === TOOL.STAMP_BRUSH && cursor && !readOnly && (
                         <Circle x={cursor.x} y={cursor.y} radius={toolSettings.stampBrush.radiusM} stroke={DRAW_COLOR} strokeWidth={2 / view.scale} dash={[6 / view.scale, 4 / view.scale]} listening={false} />
                     )}
-                    {draft && <DraftLine draft={draft} cursor={cursor} scale={view.scale} brush={toolSettings.brush} />}
+                    {draft && <DraftLine draft={draft} cursor={cursor} scale={view.scale} brush={toolSettings.brush} rough={toolSettings.rough} />}
                     {rotateBox && <RotateHandle box={rotateBox} scale={view.scale} onPreview={previewRotation} onFinish={finishRotation} />}
                     <Transformer
                         ref={transformerRef}
@@ -765,7 +802,7 @@ export default function MapCanvas({
  * Elements of one layer. The element nodes are memoised: zooming and panning re-render only selected elements and
  * notes (they depend on the scale), not the thousands of others.
  */
-const LayerElements = memo(function LayerElements({ layer, opacity, editable, selectedSet, scale, assetsById, imageOf, handlers }) {
+const LayerElements = memo(function LayerElements({ layer, opacity, editable, selectedSet, scale, assetsById, imageOf, handlers, mapSize }) {
     return layer.elements.map((element) => {
         const asset = element.assetId != null ? assetsById.get(element.assetId) : null;
         const selected = selectedSet.has(element.id);
@@ -782,6 +819,7 @@ const LayerElements = memo(function LayerElements({ layer, opacity, editable, se
                 scale={selected || element.type === ELEMENT_TYPE.NOTE ? scale : null}
                 editable={editable}
                 handlers={handlers}
+                mapSize={mapSize}
             />
         );
     });
@@ -856,7 +894,10 @@ function stampGhost(asset, image, cursor, grid, cellGrid) {
     return image ? <KImage {...shared} image={image} /> : <Rect {...shared} stroke={DRAW_COLOR} strokeWidth={0.05} dash={[0.2, 0.2]} />;
 }
 
-function DraftLine({ draft, cursor, scale, brush }) {
+function DraftLine({ draft, cursor, scale, brush, rough }) {
+    if (draft.type === ROUGH_DRAFT) {
+        return <Line points={draft.points} stroke={rough.erase ? '#e5484d' : DRAW_COLOR} strokeWidth={rough.widthM} opacity={0.35} lineCap="round" lineJoin="round" listening={false} />;
+    }
     if (draft.shape) {
         const outline = shapeOutline(draft.shape, draft.start, draft.end, draft.square);
         const paint = brush.mode === BRUSH_MODE.BLEND || brush.mode === BRUSH_MODE.SOFTEN ? DRAW_COLOR : brush.color;

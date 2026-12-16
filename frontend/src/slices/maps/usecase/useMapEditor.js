@@ -9,7 +9,7 @@ import { useAutosave } from './useAutosave.js';
 
 export const TOOL = Object.freeze({
     SELECT: 'SELECT', HAND: 'HAND', STAMP: 'STAMP', PATH: 'PATH', AREA: 'AREA', BRUSH: 'BRUSH', NOTE: 'NOTE',
-    STAMP_BRUSH: 'STAMP_BRUSH',
+    STAMP_BRUSH: 'STAMP_BRUSH', ROUGH: 'ROUGH',
 });
 
 const initialState = { document: null, history: createHistory() };

@@ -20,6 +20,7 @@ Die Werkzeuge stehen in der oberen Leiste. Der Buchstabe in Klammern ist das Tas
 - "Fläche" (F): zeichnet eine Fläche mit Füllung, zum Beispiel Wiese, Wasser oder Pflaster
 - "Pinsel" (B): malt frei mit einer Pinselspitze oder einem Muster
 - "Stempelpinsel (Wald, Steine, Büsche streuen)" (K): streut viele Stempel auf einmal
+- "Felspinsel (Höhlenwände, Gelände)" (W): malt Höhlengänge oder Geländestücke mit rauem Rand
 - "Notiz" (N): setzt eine Notiz auf die Karte
 
 **Beim Pfad und bei der Fläche gilt: Klicken setzt Punkte. Doppelklick oder Enter beendet. Ein Klick auf den ersten Punkt schliesst die Form. Die Rücktaste entfernt den letzten Punkt, Esc bricht ab.**
@@ -34,6 +35,8 @@ Im Eigenschaften-Panel stellst du den Pfad vor dem Zeichnen ein.
 - Auswahlfeld "Art": "Mauer", "Tür", "Fenster", "Strasse", "Fluss" oder "Linie". Die Art setzt Farbe und Breite.
 - "Farbe" und "Breite"
 - "Belag" (nur bei Strassen): zum Beispiel Erde, Kies, Kopfsteinpflaster, Steinplatten oder Holzbohlen
+- "Gestrichelt"
+- "Eckige Enden": die Linie endet genau am Endpunkt, auch die Ecken sind eckig. Gut für lose Mauerstücke. Ohne Haken sind Enden und Ecken rund.
 - "Ecken abrunden": macht aus geraden Ecken Bögen
 
 ### Fläche
@@ -61,6 +64,19 @@ Im Eigenschaften-Panel stellst du den Pfad vor dem Zeichnen ein.
 
 Ein Zug ist ein Schritt für Rückgängig. Ziehst du nochmals darüber, füllt der Pinsel nur Lücken.
 
+### Felspinsel
+Du ziehst eine Linie. Der Felspinsel malt daraus eine Form, die der Linie nur ungefähr folgt.
+
+- "Höhle": Ziehen malt einen Gang mit Wänden. Ausserhalb der Höhle ist alles Fels (schwarz). Neue Gänge verbinden sich mit der Höhle der Ebene; eine Schleife lässt in der Mitte einen Felspfeiler stehen.
+- "Gelände": Ziehen malt ein Geländestück mit rauem Rand, zum Beispiel Felsen oder Gefälle. Füllung und "Mit Umriss" stellst du wie bei der Fläche ein. Hier wird nichts schwarz.
+- "Breite": Breite des Gangs oder des Stücks
+- "Rauheit": 0 gibt einen glatten Rand, ein hoher Wert einen stark unregelmässigen
+- Checkbox "Wegnehmen" (nur Höhle): der Strich füllt Fels auf, statt einen Gang zu öffnen
+
+Die Höhle ist ein Element "Höhle" in der Ebene "Gelände". Wählst du ihre Wand an, änderst du "Wandfarbe", "Wandstärke" und "Fels aussen".
+
+**Elemente in Ebenen über der Höhle bleiben auch auf dem Fels sichtbar, zum Beispiel das Raster. Den Boden der Gänge malst du mit Pinsel oder Fläche über der Höhle.**
+
 ### Notiz
 Ein Klick auf die Karte setzt eine Notiz. Den Text und die Farbe änderst du danach im Eigenschaften-Panel.
 
@@ -76,6 +92,7 @@ Wählst du ein oder mehrere Elemente, zeigt das Eigenschaften-Panel oben eine Re
 - Drehen: dreht um 90° (Taste R)
 - Spiegeln (Taste M, nur Stempel)
 - Mit Feldern füllen (Ähre, nur bei einer Fläche): siehe [[Map Maker Generator]]
+- Füllen (Farbeimer, nur bei einem Pinselstrich oder Pfad): legt eine Fläche in der Form der Linie direkt darunter. Die Linie bleibt als Umriss. Die Füllung kommt vom Werkzeug "Fläche"; danach ist die neue Fläche gewählt, und du änderst sie im Eigenschaften-Panel.
 - Gruppieren / Gruppierung aufheben
 - Verschmelzen: macht aus mehreren Flächen oder Pinselstrichen ein Element
 - Löschen (Entf)
@@ -166,6 +183,7 @@ Der Reiter "Elemente" listet alle Elemente einer Ebene.
 | F | Fläche |
 | B | Pinsel |
 | K | Stempelpinsel |
+| W | Felspinsel |
 | N | Notiz |
 | Ctrl+Z / Ctrl+Y | Rückgängig / Wiederholen |
 | Entf | Löschen |

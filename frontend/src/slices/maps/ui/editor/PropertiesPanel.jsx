@@ -1,15 +1,20 @@
 import {
-    BringToFront, Combine, Copy, FlipHorizontal2, Group, RotateCw, SendToBack, Settings, Trash2, Ungroup, Wheat,
+    BringToFront, Combine, Copy, FlipHorizontal2, Group, PaintBucket, RotateCw, SendToBack, Settings, Trash2, Ungroup, Wheat,
 } from 'lucide-react';
 
 import { canGroup, groupElements, hasGroup, ungroupElements } from '../../usecase/groups.js';
-import { addElements, batch, changeElements, deleteElements, reorderElements } from '../../usecase/history.js';
+import { canFillShape, filledShape, hasSquareEnds, targetLayerFor, withSquareEnds } from '../../usecase/editorTools.js';
+import { CAVE_LABEL } from '../../usecase/elementList.js';
+import { addElements, batch, changeElements, deleteElements, moveElementsTo, reorderElements } from '../../usecase/history.js';
 import { newId } from '../../framework/newId.js';
 import { isEditable } from '../../usecase/levels.js';
 import { formatMeters, PATH_ROLES, pathRole } from '../../usecase/mapLabels.js';
 import { assetImage } from '../../framework/canvas/assetImages.js';
 import { patternPreviewUrl } from '../../framework/canvas/patternCanvas.js';
-import { acceptsElement, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps, PATH_ROLE } from '../../usecase/mapDocument.js';
+import {
+    acceptsElement, BRUSH_MODE, DROP_SIDE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps, PATH_ROLE,
+} from '../../usecase/mapDocument.js';
+import { isCave, MAX_ROUGH_WIDTH, MIN_ROUGH_WIDTH, ROUGH_MODE } from '../../usecase/roughBrush.js';
 import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns.js';
 import { MAX_FEATHER_METERS, REGION_TYPES, regionFill, regionType } from '../../usecase/regions.js';
 import { ROAD_TEXTURES, withRoadTexture } from '../../usecase/patterns/roadTextures.js';
@@ -47,6 +52,7 @@ export default function PropertiesPanel({
                 onDelete={onDelete}
                 onFillFields={onFillFields}
                 onMessage={onMessage}
+                toolSettings={toolSettings}
             />
         );
     }
@@ -56,7 +62,7 @@ export default function PropertiesPanel({
     return <MapOverview editor={editor} onOpenSettings={onOpenSettings} />;
 }
 
-function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelete, onFillFields, onMessage }) {
+function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelete, onFillFields, onMessage, toolSettings }) {
     const { selectedElements: elements, document, run, seal, readOnly } = editor;
     const types = new Set(elements.map((element) => element.type));
     const single = elements.length === 1 ? elements[0] : null;
@@ -83,12 +89,26 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
     };
     const group = () => run(changeElements(elements, groupElements(elements, newId), 'Gruppieren'));
     const ungroup = () => run(changeElements(elements, ungroupElements(elements), 'Gruppierung aufheben'));
+    // "Füllen": an area with the shape of the line, directly below it; the line stays as outline.
+    const fillShape = () => {
+        const fitting = currentLayer && acceptsElement(currentLayer, ELEMENT_TYPE.AREA) && isEditable(currentLayer, document.levels);
+        const layer = fitting ? currentLayer : targetLayerFor(document, ELEMENT_TYPE.AREA);
+        if (!layer) {
+            onMessage('Keine Ebene für Flächen: Lege eine Ebene «Gelände» oder «Objekte» an oder entsperre sie.');
+            return;
+        }
+        const area = filledShape(newId(), single, toolSettings);
+        const commands = [addElements(layer.id, [area])];
+        if (fitting) commands.push(moveElementsTo([area.id], single.id, DROP_SIDE.BACK));
+        run(batch(commands, 'Füllen'));
+        editor.setSelection([area.id]);
+    };
     const roundable = onlyType === ELEMENT_TYPE.PATH || onlyType === ELEMENT_TYPE.AREA || onlyType === ELEMENT_TYPE.STROKE;
 
     return (
         <div className="mm-properties">
             <h3 className="mm-panel-title">
-                {single ? TYPE_LABEL[single.type] : `${elements.length} Elemente`}
+                {single ? (isCave(single) ? CAVE_LABEL : TYPE_LABEL[single.type]) : `${elements.length} Elemente`}
                 {single?.type === ELEMENT_TYPE.STAMP && <span className="mm-muted"> · {assetsById.get(single.assetId)?.name ?? 'Asset fehlt'}</span>}
             </h3>
 
@@ -101,7 +121,10 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
                     {types.has(ELEMENT_TYPE.STAMP) && (
                         <button type="button" className="mm-icon-button" onClick={() => update((element) => mirrorStamps([element])[0], 'Spiegeln')} title="Spiegeln (M)" aria-label="Spiegeln"><FlipHorizontal2 size={16} /></button>
                     )}
-                    {single?.type === ELEMENT_TYPE.AREA && (
+                    {canFillShape(single) && (
+                        <button type="button" className="mm-icon-button" onClick={fillShape} title="Füllen: legt eine Fläche in der Form der Linie darunter (Füllung des Werkzeugs «Fläche»)" aria-label="Füllen"><PaintBucket size={16} /></button>
+                    )}
+                    {single?.type === ELEMENT_TYPE.AREA && !isCave(single) && (
                         <button type="button" className="mm-icon-button" onClick={() => onFillFields(single)} title="Mit Feldern füllen: teilt die Fläche in Felder wie der Generator" aria-label="Mit Feldern füllen"><Wheat size={16} /></button>
                     )}
                     {canGroup(elements) && (
@@ -137,7 +160,8 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
                     <StampFields elements={elements} single={single} assetsById={assetsById} update={update} seal={seal} onMessage={onMessage} />
                 )}
                 {onlyType === ELEMENT_TYPE.PATH && single && <PathFields style={single.style} closed={single.closed} update={update} seal={seal} />}
-                {onlyType === ELEMENT_TYPE.AREA && single && <AreaFields element={single} library={library} update={update} seal={seal} mapSize={document.size} />}
+                {onlyType === ELEMENT_TYPE.AREA && single && isCave(single) && <CaveFields cave={single.cave} update={update} />}
+                {onlyType === ELEMENT_TYPE.AREA && single && !isCave(single) && <AreaFields element={single} library={library} update={update} seal={seal} mapSize={document.size} />}
                 {onlyType === ELEMENT_TYPE.STROKE && single && <StrokeFields brush={single.brush} update={update} seal={seal} />}
                 {onlyType === ELEMENT_TYPE.NOTE && single && <NoteFields note={single} update={update} seal={seal} />}
                 {roundable && (
@@ -235,6 +259,9 @@ function PathFields({ style, closed, update, seal }) {
             <Field label="Farbe"><ColorInput value={style.color} onChange={(color) => setStyle({ color }, 'Farbe')} /></Field>
             <Field label="Breite"><NumberInput value={style.widthM} min={0.01} max={MAX_LINE_METERS} unit="m" onChange={(widthM) => setStyle({ widthM }, 'Breite')} /></Field>
             <label className="mm-check"><input type="checkbox" checked={style.dash} onChange={(event) => setStyle({ dash: event.target.checked }, 'Gestrichelt')} /> Gestrichelt</label>
+            <label className="mm-check" title="Die Linie endet genau am Endpunkt, mit eckigen Ecken (lose Mauerstücke)">
+                <input type="checkbox" checked={hasSquareEnds(style)} onChange={(event) => update((element) => ({ ...element, style: withSquareEnds(element.style, event.target.checked) }), 'Enden')} /> Eckige Enden
+            </label>
             <label className="mm-check"><input type="checkbox" checked={closed} onChange={(event) => update((element) => ({ ...element, closed: event.target.checked }), 'Geschlossen')} onBlur={seal} /> Geschlossen</label>
         </div>
     );
@@ -328,6 +355,58 @@ function AreaFields({ element, library, update, seal, mapSize }) {
     );
 }
 
+/** Look of the cave of the rock brush. Its shape changes only with the rock brush. */
+function CaveFields({ cave, update }) {
+    const setCave = (fields, label) => update((element) => ({ ...element, cave: { ...element.cave, ...fields } }), label);
+    return (
+        <div className="mm-form-grid">
+            <p className="mm-hint">Die Gänge änderst du mit dem Felspinsel: Malen erweitert die Höhle, «Wegnehmen» füllt Fels auf.</p>
+            <Field label="Wandfarbe"><ColorInput value={cave.wallColor} onChange={(wallColor) => setCave({ wallColor }, 'Wandfarbe')} /></Field>
+            <Field label="Wandstärke"><NumberInput value={cave.wallM} min={0.05} max={MAX_LINE_METERS} unit="m" onChange={(wallM) => setCave({ wallM }, 'Wandstärke')} /></Field>
+            <Field label="Fels aussen"><ColorInput value={cave.outsideColor} onChange={(outsideColor) => setCave({ outsideColor }, 'Fels aussen')} /></Field>
+        </div>
+    );
+}
+
+/** Options of the rock brush: cave (walls, rock outside) or a rough terrain piece with the fill of the area tool. */
+function RoughOptions({ settings, set, library, mapSize }) {
+    const rough = settings.rough;
+    const setRough = (fields) => set({ rough: { ...rough, ...fields } });
+    const cave = rough.mode === ROUGH_MODE.CAVE;
+    return (
+        <>
+            <h3 className="mm-panel-title">Felspinsel</h3>
+            <div className="mm-segmented mm-segmented--small" role="radiogroup" aria-label="Felspinsel">
+                {[[ROUGH_MODE.CAVE, 'Höhle'], [ROUGH_MODE.TERRAIN, 'Gelände']].map(([mode, label]) => (
+                    <button key={mode} type="button" role="radio" aria-checked={rough.mode === mode} className={rough.mode === mode ? 'is-selected' : ''} onClick={() => setRough({ mode })}>{label}</button>
+                ))}
+            </div>
+            <p className="mm-hint">
+                {cave
+                    ? 'Ziehen malt einen Gang. Die Wände folgen der Linie ungefähr; ausserhalb der Höhle ist Fels (schwarz). Neue Gänge verbinden sich mit der Höhle der Ebene.'
+                    : 'Ziehen malt ein Geländestück (zum Beispiel Felsen oder Gefälle) mit rauem Rand, in der Füllung unten.'}
+            </p>
+            <div className="mm-form-grid">
+                <Field label="Breite"><NumberInput value={rough.widthM} min={MIN_ROUGH_WIDTH} max={MAX_ROUGH_WIDTH} unit="m" onChange={(widthM) => setRough({ widthM })} /></Field>
+                <Field label="Rauheit" hint="0: glatter Rand. Hoch: der Rand weicht stark von der Linie ab.">
+                    <PercentSlider value={rough.roughness} min={0} max={1} onChange={(roughness) => setRough({ roughness })} />
+                </Field>
+                {cave && (
+                    <label className="mm-check" title="Der Strich füllt Fels auf, statt einen Gang zu öffnen">
+                        <input type="checkbox" checked={rough.erase} onChange={(event) => setRough({ erase: event.target.checked })} /> Wegnehmen
+                    </label>
+                )}
+            </div>
+            {!cave && (
+                <>
+                    <FillEditor fill={settings.areaFill} textures={library.textures} mapSize={mapSize} onChange={(areaFill) => set({ areaFill })} />
+                    <label className="mm-check"><input type="checkbox" checked={settings.areaStroke} onChange={(event) => set({ areaStroke: event.target.checked })} /> Mit Umriss</label>
+                </>
+            )}
+        </>
+    );
+}
+
 function StrokeFields({ brush, update, seal }) {
     const setBrush = (fields, label, mergeKey) => update((element) => ({ ...element, brush: { ...element.brush, ...fields } }), label, mergeKey);
     return (
@@ -369,6 +448,7 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset, mapSize
                         : <p className="mm-muted">Wähle in der Bibliothek ein Asset, oder ziehe es direkt auf die Karte.</p>}
                 </>
             )}
+            {tool === TOOL.ROUGH && <RoughOptions settings={settings} set={set} library={library} mapSize={mapSize} />}
             {tool === TOOL.STAMP_BRUSH && <StampBrushOptions settings={settings.stampBrush} setSettings={setSettings} library={library} />}
             {(tool === TOOL.PATH || tool === TOOL.AREA) && (
                 <>
@@ -389,6 +469,9 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset, mapSize
                             <Field label="Farbe"><ColorInput value={settings.pathColor} onChange={(pathColor) => set({ pathColor })} /></Field>
                             <Field label="Breite"><NumberInput value={settings.pathWidthM} min={0.01} max={MAX_LINE_METERS} unit="m" onChange={(pathWidthM) => set({ pathWidthM })} /></Field>
                             <label className="mm-check"><input type="checkbox" checked={settings.pathDashed} onChange={(event) => set({ pathDashed: event.target.checked })} /> Gestrichelt</label>
+                            <label className="mm-check" title="Die Linie endet genau am Endpunkt, mit eckigen Ecken (lose Mauerstücke)">
+                                <input type="checkbox" checked={settings.pathSquareEnds} onChange={(event) => set({ pathSquareEnds: event.target.checked })} /> Eckige Enden
+                            </label>
                         </div>
                     )}
                     {tool === TOOL.AREA && (
@@ -545,7 +628,7 @@ function ShapePicker({ value, onChange, withLine, freeLabel }) {
 
 const SHORTCUTS = [
     ['V', 'Auswählen'], ['H oder Leertaste', 'Verschieben der Ansicht'], ['S', 'Stempel'], ['L', 'Pfad'], ['F', 'Fläche'],
-    ['B', 'Pinsel'], ['K', 'Stempelpinsel'], ['N', 'Notiz'], ['Ctrl+Z / Ctrl+Y', 'Rückgängig / Wiederholen'], ['Entf', 'Löschen'], ['Ctrl+D', 'Duplizieren'],
+    ['B', 'Pinsel'], ['K', 'Stempelpinsel'], ['W', 'Felspinsel'], ['N', 'Notiz'], ['Ctrl+Z / Ctrl+Y', 'Rückgängig / Wiederholen'], ['Entf', 'Löschen'], ['Ctrl+D', 'Duplizieren'],
     ['Pfeiltasten', 'Bewegen (Shift: weiter)'], ['R', 'Stempel drehen'], ['M', 'Stempel spiegeln'], ['Ctrl+A', 'Alles in der Ebene'], ['0', 'Ganze Karte zeigen'],
     ['Mausrad', 'Zoom'], ['Mittlere Maustaste', 'Ansicht ziehen'], ['Ctrl + Ziehen', 'Pinsel: gerade Linie'],
 ];

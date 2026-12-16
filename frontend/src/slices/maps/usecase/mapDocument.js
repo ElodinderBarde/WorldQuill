@@ -24,6 +24,9 @@ export const ELEMENT_TYPE = Object.freeze({
 /** Role of a line: walls and doors must be lines (not stamps), the later export needs them for line of sight. */
 export const PATH_ROLE = Object.freeze({ WALL: 'WALL', DOOR: 'DOOR', WINDOW: 'WINDOW', ROAD: 'ROAD', RIVER: 'RIVER', LINE: 'LINE' });
 
+/** End of a line: ROUND (also a missing field, older documents) or BUTT: square, exactly at the end point. */
+export const PATH_CAP = Object.freeze({ ROUND: 'ROUND', BUTT: 'BUTT' });
+
 export const FILL_MODE = Object.freeze({ COLOR: 'COLOR', PATTERN: 'PATTERN', TEXTURE: 'TEXTURE' });
 
 /** BLEND: the stroke makes its own layer transparent (soft with a soft tip), so the layer below shows through. */

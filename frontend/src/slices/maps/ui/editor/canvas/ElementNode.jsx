@@ -3,6 +3,7 @@ import { Group, Image as KImage, Label, Line, Rect, Shape, Tag, Text } from 'rea
 
 import { contextPattern, patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
 import { tintedTip } from '../../../framework/canvas/assetImages.js';
+import { hasSquareEnds } from '../../../usecase/editorTools.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE } from '../../../usecase/mapDocument.js';
 import { roadEdgeWidth, roadTexture } from '../../../usecase/patterns/roadTextures.js';
 import { featherBlurPixels } from '../../../usecase/regions.js';
@@ -20,12 +21,15 @@ const MIN_HIT_METERS = 0.4;
 const NOTE_PADDING_PIXELS = 5;
 const DEFAULT_TEXTURE_METERS = 2;
 const QUARTER_TURN_DEGREES = 90;
+/** Soft shadow of the cave walls: wider than the wall, faint. */
+const CAVE_SHADOW_FACTOR = 2.2;
+const CAVE_SHADOW_ALPHA = 0.35;
 
 /**
  * One element of the map document as Konva node. Coordinates are meters (the stage scales).
  * common: Konva props for id, dragging and events, set by the canvas.
  */
-function ElementNode({ element, asset, image, brushImage, textureImage, selected, scale, layerOpacity, editable, handlers }) {
+function ElementNode({ element, asset, image, brushImage, textureImage, selected, scale, layerOpacity, editable, handlers, mapSize }) {
     const common = {
         id: element.id,
         ref: (node) => handlers.register(element.id, node),
@@ -42,6 +46,7 @@ function ElementNode({ element, asset, image, brushImage, textureImage, selected
         case ELEMENT_TYPE.PATH:
             return <PathNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} common={common} />;
         case ELEMENT_TYPE.AREA:
+            if (element.cave) return <CaveNode element={element} mapSize={mapSize} layerOpacity={layerOpacity} selected={selected} scale={scale} common={common} />;
             return <AreaNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} textureImage={textureImage} common={common} />;
         case ELEMENT_TYPE.STROKE:
             return <StrokeNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} brushImage={brushImage} common={common} />;
@@ -100,6 +105,9 @@ function surfacePattern(native, texture, angle) {
     return pattern;
 }
 
+/** Square ends come with square corners; otherwise both are round. */
+const lineEnds = (style) => (hasSquareEnds(style) ? { lineCap: 'butt', lineJoin: 'miter' } : { lineCap: 'round', lineJoin: 'round' });
+
 function segmentsOf(points, closed) {
     const flat = closed ? [...points, points[0], points[1]] : points;
     const segments = [];
@@ -119,8 +127,8 @@ function TexturedPathNode({ element, texture, points, selected, scale, layerOpac
     };
     const draw = (context) => {
         const native = context._context;
-        native.lineCap = 'round';
-        native.lineJoin = 'round';
+        native.lineCap = lineEnds(style).lineCap;
+        native.lineJoin = lineEnds(style).lineJoin;
         if (style.dash) native.setLineDash([style.widthM * 2, style.widthM * 1.5]);
         native.strokeStyle = texture.edge;
         native.lineWidth = style.widthM;
@@ -178,8 +186,7 @@ function PathNode({ element, selected, scale, layerOpacity, common }) {
             stroke={style.color}
             strokeWidth={style.widthM}
             dash={style.dash ? [style.widthM * 2, style.widthM * 1.5] : undefined}
-            lineCap="round"
-            lineJoin="round"
+            {...lineEnds(style)}
             hitStrokeWidth={Math.max(style.widthM, scale ? HIT_PIXELS / scale : MIN_HIT_METERS)}
             shadowColor={SELECTION_COLOR}
             shadowBlur={selected && scale ? SELECTION_GLOW_PIXELS / scale : 0}
@@ -202,8 +209,9 @@ function fillProps(fill, textureImage) {
     return { fill: fill.color };
 }
 
-function traceRings(context, rings) {
-    context.beginPath();
+/** Path of the rings; begin false adds them to the open path. */
+function traceRings(context, rings, begin = true) {
+    if (begin) context.beginPath();
     rings.forEach((ring) => {
         context.moveTo(ring[0], ring[1]);
         for (let i = 2; i < ring.length; i += 2) context.lineTo(ring[i], ring[i + 1]);
@@ -241,6 +249,61 @@ function AreaNode({ element, selected, scale, textureImage, layerOpacity, common
             strokeEnabled={selected || Boolean(stroke)}
             dash={selected ? [6 / scale, 4 / scale] : undefined}
             lineJoin="round"
+            perfectDrawEnabled={false}
+        />
+    );
+}
+
+/**
+ * Cave of the rock brush: the rings are the open passages. Outside them the map is rock (outsideColor); inside, a wall
+ * band and a soft shadow run along the rings. Only the walls react to the mouse, so the floor stays free for the
+ * elements below.
+ */
+function CaveNode({ element, mapSize, selected, scale, layerOpacity, common }) {
+    const { cave } = element;
+    const rings = useRoundedParts(element, true);
+    const draw = (context) => {
+        const native = context._context;
+        native.save();
+        native.beginPath();
+        native.rect(0, 0, mapSize.widthM, mapSize.heightM);
+        traceRings(native, rings, false);
+        native.fillStyle = cave.outsideColor;
+        native.fill('evenodd');
+        traceRings(native, rings);
+        native.clip('evenodd');
+        native.lineJoin = 'round';
+        native.strokeStyle = cave.wallColor;
+        // Konva has set the layer opacity as globalAlpha.
+        const opacity = native.globalAlpha;
+        native.globalAlpha = opacity * CAVE_SHADOW_ALPHA;
+        native.lineWidth = cave.wallM * 2 * CAVE_SHADOW_FACTOR;
+        native.stroke();
+        native.globalAlpha = opacity;
+        native.lineWidth = cave.wallM * 2;
+        native.stroke();
+        native.restore();
+        if (selected && scale) {
+            traceRings(native, rings);
+            native.setLineDash([6 / scale, 4 / scale]);
+            native.lineWidth = 2 / scale;
+            native.strokeStyle = SELECTION_COLOR;
+            native.stroke();
+            native.setLineDash([]);
+        }
+    };
+    return (
+        <Shape
+            {...common}
+            sceneFunc={draw}
+            hitFunc={(context, shape) => {
+                traceRings(context, rings);
+                context.strokeShape(shape);
+            }}
+            stroke="#000"
+            strokeWidth={cave.wallM}
+            hitStrokeWidth={Math.max(cave.wallM * 2, scale ? HIT_PIXELS / scale : MIN_HIT_METERS)}
+            opacity={layerOpacity}
             perfectDrawEnabled={false}
         />
     );

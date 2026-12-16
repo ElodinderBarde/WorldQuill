@@ -131,6 +131,20 @@ Hat die Karte eine Ortschaft, holt der Dialog «Ortschaft generieren» vor dem G
 - Ein Schritt für Ctrl+Z (`interiorCommand.js`). Fehlende Stempel nennt die Meldung nach dem Generieren.
 - Offen: nur eine Höhenstufe (keine Treppen, kein Obergeschoss), nur rechteckige Gebäude.
 
+## Felspinsel, eckige Enden, Füllen
+
+- Felspinsel (`TOOL.ROUGH`, `usecase/roughBrush.js`): Die gezogene Linie wird auf ein Raster gelegt (10 Zellen pro
+  Breite); eine Zelle ist innen, wenn ihr Abstand zur Linie unter der halben Breite liegt, verändert durch Value Noise
+  der Position ("Rauheit"). Umrisse wie beim Weltgenerator (`generation/cellOutlines.js`), danach Douglas-Peucker.
+  Modus Höhle: eine Fläche mit Feld `cave` ({ wallColor, wallM, outsideColor }) und `fill: null` pro Ebene. Ringe nahe
+  am Strich kommen ins selbe Raster (gerade-ungerade-Regel), so verbinden sich Gänge oder werden weggenommen; ferne
+  Ringe bleiben unverändert. Darstellung: Kartenrechteck plus Ringe mit `evenodd` schwarz, Wand als Band innerhalb
+  der Gänge (Clip). Nur die Wand reagiert auf die Maus. Modus Gelände: eine normale Fläche pro Strich, Löcher gefüllt.
+- Pfad `style.cap`: `BUTT` gibt eckige Enden und Ecken (miter); fehlt das Feld, bleibt es rund (alte Dokumente).
+- "Füllen" (`editorTools.filledShape`): Fläche aus den Punkten eines Pfads oder Pinselstrichs, direkt darunter.
+
+Offen: Die Höhlenwände zählen noch nicht als Wände für die Sichtlinie eines späteren Exports.
+
 ## Weltkarte generieren
 
 Kartentyp `WORLD` (Backend-Enum, keine Migration: `map_type` ist VARCHAR). Der Assistent schlägt 1600 × 1000 km bei
