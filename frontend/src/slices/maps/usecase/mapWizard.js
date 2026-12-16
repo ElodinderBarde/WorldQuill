@@ -4,6 +4,7 @@
 import { DEFAULT_CELL_METERS, GRID_SHAPE } from './grid.js';
 import { createDocument, MAP_TYPE } from './mapDocument.js';
 import { PATTERN_PRESETS } from './patterns/backgroundPatterns.js';
+import { scaledPattern } from './regions.js';
 
 export const WIZARD_STEP = Object.freeze({ TYPE: 'TYPE', BINDING: 'BINDING', SIZE: 'SIZE', GRID: 'GRID', BACKGROUND: 'BACKGROUND', SUMMARY: 'SUMMARY' });
 
@@ -18,7 +19,8 @@ export const WIZARD_STEPS = [
 
 export const MAX_NAME_LENGTH = 120;
 export const MIN_SIDE_METERS = 3;
-export const MAX_SIDE_METERS = 20000;
+// A world map spans thousands of kilometres; the canvas limit below keeps the pixels in check.
+export const MAX_SIDE_METERS = 5_000_000;
 export const MIN_CELL_METERS = 0.25;
 export const MAX_CELL_METERS = 5000;
 // The canvas of a browser has limits (Safari is the strictest); the export later works in tiles above this.
@@ -34,6 +36,7 @@ export const MAP_TYPES = [
     { id: MAP_TYPE.RUIN, label: 'Ruine', hint: 'Zerfallene Gebäude im Gelände.', widthM: 120, heightM: 90, metersPerPixel: 0.1, grid: { shape: GRID_SHAPE.SQUARE, cellM: DEFAULT_CELL_METERS }, preset: 'moss' },
     { id: MAP_TYPE.BATTLEMAP, label: 'Battlemap', hint: 'Kampfkarte mit Rasterfeldern zu 1.5 m (5 ft).', widthM: 36, heightM: 24, metersPerPixel: 0.02, grid: { shape: GRID_SHAPE.SQUARE, cellM: DEFAULT_CELL_METERS }, preset: 'meadow' },
     { id: MAP_TYPE.INTERIOR, label: 'Interieur', hint: 'Ein Stockwerk eines Gebäudes mit Räumen und Möbeln.', widthM: 24, heightM: 18, metersPerPixel: 0.02, grid: { shape: GRID_SHAPE.SQUARE, cellM: DEFAULT_CELL_METERS }, preset: 'planks' },
+    { id: MAP_TYPE.WORLD, label: 'Weltkarte', hint: 'Kontinente, Meere, Klimazonen und Flüsse. Ohne Raster; «Weltkarte generieren» füllt sie.', widthM: 1_600_000, heightM: 1_000_000, metersPerPixel: 1000, grid: null, preset: 'water', scalePattern: true },
     { id: MAP_TYPE.CAVE, label: 'Höhle', hint: 'Eigene Karte, später über ein Portal mit dem Eingang verbunden.', widthM: 60, heightM: 45, metersPerPixel: 0.03, grid: { shape: GRID_SHAPE.SQUARE, cellM: DEFAULT_CELL_METERS }, preset: 'cave-floor' },
 ];
 
@@ -59,7 +62,9 @@ export function applyTypeDefaults(choices, typeId) {
         metersPerPixel: type.metersPerPixel,
         grid: type.grid ? { ...type.grid, ...DEFAULT_GRID_STYLE } : null,
         backgroundPresetId: type.preset,
-        background: presetStyle(type.preset),
+        background: type.scalePattern
+            ? scaledPattern(presetStyle(type.preset), { widthM: type.widthM, heightM: type.heightM })
+            : presetStyle(type.preset),
     };
 }
 

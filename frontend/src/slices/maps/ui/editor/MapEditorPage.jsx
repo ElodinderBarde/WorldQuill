@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-    ArrowLeft, Armchair, Brush, Hand, Magnet, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
+    ArrowLeft, Armchair, Brush, Globe, Hand, Magnet, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
     Trees, Wand2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
@@ -28,6 +28,8 @@ import AssetDialog from './dialogs/AssetDialog.jsx';
 import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
 import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
 import GenerateInteriorDialog from './dialogs/GenerateInteriorDialog.jsx';
+import GenerateWorldDialog from './dialogs/GenerateWorldDialog.jsx';
+import { worldReportText } from '../../usecase/generation/worldCommand.js';
 import FillFieldsDialog from './dialogs/FillFieldsDialog.jsx';
 import { interiorReportText } from '../../usecase/generation/interiorCommand.js';
 import PublishDialog from './dialogs/PublishDialog.jsx';
@@ -318,7 +320,10 @@ export default function MapEditorPage() {
                 {!readOnly && map?.type === MAP_TYPE.INTERIOR && (
                     <IconButton icon={Armchair} label="Interieur generieren" onClick={() => setDialog({ type: 'interior' })} />
                 )}
-                {!readOnly && map?.type !== MAP_TYPE.INTERIOR && (
+                {!readOnly && map?.type === MAP_TYPE.WORLD && (
+                    <IconButton icon={Globe} label="Weltkarte generieren" onClick={() => setDialog({ type: 'world' })} />
+                )}
+                {!readOnly && map?.type !== MAP_TYPE.INTERIOR && map?.type !== MAP_TYPE.WORLD && (
                     <IconButton icon={Wand2} label="Ortschaft generieren" onClick={() => setDialog({ type: 'generate' })} />
                 )}
                 {!readOnly && <IconButton icon={Settings} label="Karteneinstellungen" onClick={() => setDialog({ type: 'settings' })} />}
@@ -433,6 +438,13 @@ export default function MapEditorPage() {
                     library={library}
                     onClose={() => setDialog(null)}
                     onGenerated={(report) => showMessage(settlementReportText(report))}
+                />
+            )}
+            {dialog?.type === 'world' && (
+                <GenerateWorldDialog
+                    editor={editor}
+                    onClose={() => setDialog(null)}
+                    onGenerated={(report) => showMessage(worldReportText(report))}
                 />
             )}
             {dialog?.type === 'interior' && (

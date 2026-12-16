@@ -5,6 +5,7 @@ import { completeQuest, deleteQuest, getQuests, reopenQuest, setQuestActive } fr
 import { getQuestDisplayName, toQuestFilterOptions } from '../adapter/questConverter.js';
 import { EMPTY_QUEST_FILTERS, filterQuests } from './questFilter.js';
 import { toQuestLineOptions, toQuestLines } from './questLines.js';
+import { useLocations } from '@/slices/world/usecase/useLocations.js';
 
 const EMPTY_LIST = [];
 
@@ -12,9 +13,10 @@ export function useQuestBoard() {
     const { data: quests, reload } = useResource(getQuests, EMPTY_LIST);
     const { filters, setFilter, filtered } = useFilter(quests, filterQuests, EMPTY_QUEST_FILTERS);
     const lines = useMemo(() => toQuestLines(quests ?? EMPTY_LIST), [quests]);
+    const { locations } = useLocations();
     const filterOptions = useMemo(
-        () => ({ ...toQuestFilterOptions(quests ?? EMPTY_LIST), lines: toQuestLineOptions(lines) }),
-        [quests, lines],
+        () => ({ ...toQuestFilterOptions(quests ?? EMPTY_LIST, locations), lines: toQuestLineOptions(lines) }),
+        [quests, lines, locations],
     );
     const [notesQuest, setNotesQuest] = useState(null);
     const [editedQuest, setEditedQuest] = useState(null);

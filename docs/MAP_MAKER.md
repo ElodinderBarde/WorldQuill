@@ -131,6 +131,22 @@ Hat die Karte eine Ortschaft, holt der Dialog «Ortschaft generieren» vor dem G
 - Ein Schritt für Ctrl+Z (`interiorCommand.js`). Fehlende Stempel nennt die Meldung nach dem Generieren.
 - Offen: nur eine Höhenstufe (keine Treppen, kein Obergeschoss), nur rechteckige Gebäude.
 
+## Weltkarte generieren
+
+Kartentyp `WORLD` (Backend-Enum, keine Migration: `map_type` ist VARCHAR). Der Assistent schlägt 1600 × 1000 km bei
+1 km/px vor; das Wasser-Muster wächst mit der Karte (`regions.scaledPattern`). `MAX_SIDE_METERS` ist darum 5000 km;
+die Grenze der Canvas-Pixel bleibt die eigentliche Schranke.
+
+`generation/worldGenerator.js` (reine Funktionen, Startwert): Raster mit 160 Zellen über die längere Seite;
+Höhenfeld aus Kontinentkernen und Value Noise, Meeresspiegel als Quantil für den Landanteil; Temperatur aus Breite,
+Höhe, Klima und Rauschen; Feuchte aus Rauschen und Küstennähe. Daraus der Umgebungstyp der Gebiete (`regions.js`).
+Zusammenhängende Zellen werden ein Gebiet: Löcher gefüllt, Umriss aus Zellkanten, Ecken abgeschnitten und vom
+Renderer gerundet. Grosse Gebiete zuerst, so liegt ein See oder Wald im Inneren obenauf. Weicher Rand: 0.6 Zellen,
+am Kartenrand keiner. Flüsse: Abfluss aus einem Priority Flood vom Meer, also erreicht jeder Fluss das Meer.
+`worldCommand.js` legt alles als einen Schritt in die erste Gelände-Ebene.
+
+Offen: Städte, Strassen und Namen auf der Weltkarte; Verknüpfung mit den Orten der Welt.
+
 ## Bewusst offen
 
 - Sicherung: Die Ebenenbilder live geschalteter Karten (`drawn_map_render_layer`) fehlen in der Sicherung (Grösse);

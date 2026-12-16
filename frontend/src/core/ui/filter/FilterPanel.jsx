@@ -1,5 +1,6 @@
 import { FILTER_FIELD_TYPE } from './filterFieldType.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import { optionGroups } from './optionGroups.js';
 
 function FilterInput({ field, value, onChange }) {
     if (field.type === FILTER_FIELD_TYPE.CHECKBOX) {
@@ -39,16 +40,6 @@ function FilterInput({ field, value, onChange }) {
                 : options.map(toOption)}
         </select>
     );
-}
-
-/** Consecutive options with the same group in one optgroup (the caller orders the options by group). */
-function optionGroups(options) {
-    return options.reduce((groups, option) => {
-        const last = groups[groups.length - 1];
-        if (last && last.group === option.group) last.items.push(option);
-        else groups.push({ group: option.group ?? '', items: [option] });
-        return groups;
-    }, []);
 }
 
 /**

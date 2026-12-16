@@ -159,7 +159,7 @@ export default function ShopCatalogPanel() {
     });
 
     return (
-        <section className="admin-panel admin-panel--wide">
+        <section className="admin-panel">
             <h2>Ladentypen und Positionen</h2>
             <p className="admin-panel__hint">
                 Gilt für alle Benutzer. Der Generator stellt in einem veröffentlichten Laden nur Personal mit den Positionen seines

@@ -39,7 +39,7 @@ Mit dem Filter findest du Quests schnell wieder.
 - Auswahlfeld "Name": nach Questname filtern
 - Auswahlfeld "Questreihe": nur Quests einer Reihe zeigen
 - Eingabefeld "Gruppe": nach Questgruppe suchen
-- Auswahlfeld "Ort": nach Ortschaft filtern
+- Auswahlfeld "Ort": nach Ortschaft filtern (nur Ortschaften mit Quests, gruppiert nach Fraktion und Art)
 - Auswahlfeld "Status": Offen oder Abgeschlossen
 
 ### Questliste

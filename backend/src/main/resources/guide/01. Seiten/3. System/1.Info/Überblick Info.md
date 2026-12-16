@@ -23,7 +23,8 @@ Das ist die Schnittstelle zwischen dem Entwicklerteam und dem Benutzer.
 Hier steht, woran zurzeit gearbeitet wird. Unter dem Titel steht der Stand (Datum der letzten Änderung).
 
 **Nur der Betreiber kann diesen Text bearbeiten.** Er hat dafür zusätzlich:
-- Button "Nach Seite sortieren": ordnet die Punkte jedes Abschnitts nach ihrer Seite; Punkte ohne Seite stehen am Ende
+- Auswahlfelder "Priorität" und "Seite", Feld "Neuer Punkt", Button "Eintragen": trägt den Punkt unter "High/Mid/Low Priority" und darunter unter der Überschrift der Seite ein. Fehlt eine Überschrift, legt RealmQuill sie an. Ohne Seite gilt "Übergreifend".
+- Button "Einsortieren": verschiebt die Punkte der älteren Abschnitte "Bug" (nach High Priority), "Erweiterung" und "System" (nach Mid Priority) unter ihre Seite. "**Seite**:" am Anfang eines Punktes wird zur Überschrift. Leere Abschnitte verschwinden.
 - Button "Erledigte entfernen": löscht alle abgehakten Punkte mit ihren Unterpunkten (nach einer Rückfrage)
 
 ### Patchnotes

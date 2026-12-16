@@ -5,6 +5,7 @@ import { useNpcFilterOptions } from '../../usecase/useNpcFilterOptions.js';
 import { NPC_SORT_OPTIONS } from '../../usecase/npcFilterRules.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
 import { NPC_SYMBOLS, symbolOptions } from '../../usecase/npcSymbols.js';
+import { toGroupedLocationOptions } from '@/slices/world/adapter/locationConverter.js';
 
 // "__NONE__" asks the backend for NPCs without class.
 const NO_CLASS_OPTION = { value: '__NONE__', label: 'Keine Klasse' };
@@ -50,8 +51,9 @@ export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
         { name: 'sort', emptyLabel: 'Älteste zuerst', options: NPC_SORT_OPTIONS, keepOrder: true },
         {
             name: 'locationId',
-            emptyLabel: 'Alle Städte',
-            options: options.cities.map((city) => ({ value: city.id, label: city.city_name })),
+            emptyLabel: 'Alle Ortschaften',
+            options: toGroupedLocationOptions(options.locations),
+            keepOrder: true,
         },
     ];
 

@@ -13,7 +13,7 @@ export default function QuestFilterPanel({ options, values, onChange }) {
         { name: 'name', label: 'Name:', options: toOptions(options.names) },
         { name: 'questreihe', label: 'Questreihe:', options: options.lines },
         { name: 'gruppe', label: 'Gruppe:', type: FILTER_FIELD_TYPE.TEXT },
-        { name: 'ort', label: 'Ort:', options: toOptions(options.locations) },
+        { name: 'ort', label: 'Ort:', emptyLabel: 'Alle Ortschaften', options: options.locations, keepOrder: true },
         { name: 'status', label: 'Status:', options: STATUS_OPTIONS, keepOrder: true },
     ];
 

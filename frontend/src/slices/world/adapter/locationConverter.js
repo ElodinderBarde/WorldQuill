@@ -1,5 +1,7 @@
 // Maps location responses of /api/locations to view data.
 
+import { groupPlaces, placeLabel } from '../../maps/adapter/placeGroups.js';
+
 export function splitLocations(locations) {
     const safeLocations = Array.isArray(locations) ? locations : [];
     return {
@@ -52,3 +54,14 @@ export const toGroupablePlace = (location) => ({
     factionName: location.factionName ?? null,
     parentName: location.battlemapName ? location.parentName ?? null : null,
 });
+
+const byId = (place) => place.id;
+
+/**
+ * Select options { value, label, group } of the locations, grouped by faction and kind like LocationOptions (for the
+ * FilterPanel with keepOrder). valueOf: value of a place (default its location id).
+ */
+export function toGroupedLocationOptions(locations, valueOf = byId) {
+    return groupPlaces((locations ?? []).map(toGroupablePlace)).flatMap((group) => group.places
+        .map((place) => ({ value: valueOf(place), label: placeLabel(place), group: group.label })));
+}

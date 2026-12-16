@@ -7,6 +7,8 @@ Normale Benutzer sehen den Link "Admin" in der Navigationsleiste nicht.
 
 **Nur Benutzer mit der Rolle ADMIN sehen und öffnen diese Seite.**
 
+Die Bereiche sind Grid-Elemente wie auf den anderen Seiten. Ihre Anordnung legt die Funktion "Seite anordnen (Entwurf)" fest.
+
 ---
 
 ## Elemente

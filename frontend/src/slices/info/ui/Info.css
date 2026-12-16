@@ -42,7 +42,8 @@
 
 .info-form__row {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
 }
 
 .info-form__row label {

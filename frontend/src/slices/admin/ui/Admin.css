@@ -1,8 +1,8 @@
-.admin-page {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: var(--rq-panel-gap);
-    padding: var(--rq-page-padding);
+/* In the grid the grid element draws frame and background; the panel only arranges its content. */
+.admin-page .grid-stack-item-content > .admin-panel {
+    padding: 0;
+    background: none;
+    border: none;
 }
 
 .admin-panel {
@@ -14,10 +14,6 @@
     color: var(--rq-grid-item-text-color);
     border: var(--rq-grid-item-outline-width) solid var(--rq-grid-item-outline-color);
     border-radius: var(--rq-radius);
-}
-
-.admin-panel--wide {
-    grid-column: 1 / -1;
 }
 
 .admin-panel h2 {

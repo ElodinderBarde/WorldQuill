@@ -1,14 +1,14 @@
-import { groupPlaces, placeLabel } from '@/slices/maps/adapter/placeGroups.js';
-import { toGroupablePlace } from '../adapter/locationConverter.js';
+import { toGroupedLocationOptions } from '../adapter/locationConverter.js';
+import { optionGroups } from '@/core/ui/filter/optionGroups.js';
 
 /**
  * Options of a place select, grouped by faction and kind (cities, villages, places, battlemaps) like the place list of
  * "Shop erstellen". locations: LocationDTO list; the caller renders the select and its empty option.
  */
 export default function LocationOptions({ locations }) {
-    return groupPlaces((locations ?? []).map(toGroupablePlace)).map((group) => (
-        <optgroup key={group.label} label={group.label}>
-            {group.places.map((place) => <option key={place.id} value={place.id}>{placeLabel(place)}</option>)}
+    return optionGroups(toGroupedLocationOptions(locations)).map(({ group, items }) => (
+        <optgroup key={group} label={group}>
+            {items.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </optgroup>
     ));
 }

@@ -7,5 +7,7 @@ public enum MapType {
     RUIN,
     BATTLEMAP,
     INTERIOR,
-    CAVE
+    CAVE,
+    /** Continents, seas and climate zones; filled by the world generator of the editor. */
+    WORLD
 }

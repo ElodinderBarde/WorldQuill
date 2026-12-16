@@ -2,7 +2,7 @@
 
 # ***Karten***
 
-Auf der Kartenseite zeichnest du eigene Karten: Dörfer, Städte, Ruinen, Battlemaps, Interieurs und Höhlen. Das Werkzeug dafür heisst Map Maker. Du setzt Stempel (Häuser, Bäume, Möbel), zeichnest Mauern, Strassen und Flüsse und malst mit Pinseln. Der Zauberstab generiert dir auf Knopfdruck eine ganze Ortschaft.
+Auf der Kartenseite zeichnest du eigene Karten: Dörfer, Städte, Ruinen, Battlemaps, Interieurs, Höhlen und Weltkarten. Das Werkzeug dafür heisst Map Maker. Du setzt Stempel (Häuser, Bäume, Möbel), zeichnest Mauern, Strassen und Flüsse und malst mit Pinseln. Der Zauberstab generiert dir auf Knopfdruck eine ganze Ortschaft.
 
 Eine Karte beginnt als Entwurf. Erst wenn du sie veröffentlichst, ist sie live. Eine live Karte mit Ortschaft erscheint auf der Ortskarte der Startseite und der Weltseite. Wie du dort Markierungen, Gebiete und Ebenen setzt, beschreibt [[Überblick Karte]].
 
@@ -47,7 +47,7 @@ Jede Karte ist eine Kachel mit Vorschaubild, Name, Kartentyp, Ortschaft und Datu
 ## Neue Karte
 Der Assistent führt in sechs kurzen Schritten zur neuen Karte. Alles lässt sich später im Editor ändern. Links siehst du die Schritte, rechts eine Vorschau.
 
-1. "Kartentyp": "Dorf", "Stadt", "Ruine", "Battlemap", "Interieur" oder "Höhle". Der Typ setzt passende Startwerte für Grösse, Massstab, Raster und Untergrund.
+1. "Kartentyp": "Dorf", "Stadt", "Ruine", "Battlemap", "Interieur", "Weltkarte" oder "Höhle". Eine Weltkarte ist 1600 × 1000 km gross (1 km pro Pixel). Der Typ setzt passende Startwerte für Grösse, Massstab, Raster und Untergrund.
 2. "Name und Ort": Eingabefeld "Name der Karte", Auswahlfeld "Welt" und Auswahlfeld "Ortschaft". Welt und Ortschaft sind freiwillig.
 3. "Grösse und Massstab": Breite, Höhe und Massstab (zum Beispiel "25 cm pro Pixel" für Dörfer)
 4. "Raster": Quadrate, Sechsecke oder kein Raster, dazu "Feldgrösse", "Linienfarbe" und "Deckkraft"

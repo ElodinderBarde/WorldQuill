@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { sortedText } from '@/core/usecase/sorting.js';
-import { getLocationCities } from '@/slices/world/framework/api/locationGateway.js';
+import { getLocations } from '@/slices/world/framework/api/locationGateway.js';
 import {
     getClanPositionNames,
     getClassNames,
@@ -15,13 +15,13 @@ const EMPTY_LIST = [];
 /** Select options of the NPC filter. Subclasses depend on the selected class. */
 export function useNpcFilterOptions(npcClass) {
     const [options, setOptions] = useState(EMPTY_OPTIONS);
-    const [cities, setCities] = useState(EMPTY_LIST);
+    const [locations, setLocations] = useState(EMPTY_LIST);
     const [subclasses, setSubclasses] = useState(EMPTY_LIST);
 
     useEffect(() => {
-        getLocationCities()
-            .then(setCities)
-            .catch((err) => console.error('Fehler beim Laden der Städte:', err));
+        getLocations()
+            .then(setLocations)
+            .catch((err) => console.error('Fehler beim Laden der Ortschaften:', err));
 
         Promise.all([getRaceNames(), getClassNames(), getClanNames(), getClanPositionNames()])
             .then(([races, classes, clans, clanPositions]) => setOptions({
@@ -47,5 +47,5 @@ export function useNpcFilterOptions(npcClass) {
             });
     }, [npcClass]);
 
-    return { ...options, subclasses, cities };
+    return { ...options, subclasses, locations };
 }

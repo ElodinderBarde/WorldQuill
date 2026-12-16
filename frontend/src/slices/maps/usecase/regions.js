@@ -27,6 +27,12 @@ export const MAX_FEATHER_METERS = 50000;
 
 export const regionType = (id) => REGION_TYPES.find((region) => region.id === id) ?? null;
 
+/** The pattern with a tile that grows with the map: on a world map a tile of 2 m would only be noise. */
+export function scaledPattern(style, mapSize) {
+    const sideM = Math.max(mapSize.widthM, mapSize.heightM);
+    return { ...style, tileSize: Math.max(style.tileSize, sideM * TILE_SHARE) };
+}
+
 /**
  * Fill of a new region of the type on a map of the given size: the pattern grows with the map, so it stays visible
  * on a world map; the soft edge also grows with the map. opacity: the current opacity of the tool.
@@ -36,7 +42,7 @@ export function regionFill(region, mapSize, opacity = 1) {
     return {
         mode: FILL_MODE.PATTERN,
         color: region.style.base,
-        pattern: { ...region.style, tileSize: Math.max(region.style.tileSize, sideM * TILE_SHARE) },
+        pattern: scaledPattern(region.style, mapSize),
         textureAssetId: null,
         tileM: 2,
         opacity,

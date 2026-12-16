@@ -1,4 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import GridItem from '@/core/ui/layout/GridItem.jsx';
+import { useGridStack } from '@/core/ui/layout/useGridStack.js';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
 import {
     copyTemplateTo, deleteSharedListEntry, getAdminUsers, getFeatureFlags, getSharedListAdminEntries, getUpdateStatus, getUserStatistics,
@@ -157,7 +159,7 @@ function SharedListPanel() {
     };
 
     return (
-        <section className="admin-panel admin-panel--wide">
+        <section className="admin-panel">
             <h2>Gemeinsame Listen</h2>
             <p className="admin-panel__hint">
                 „Ausblenden“ entfernt einen Eintrag für alle Benutzer ausser seinem Ersteller. NPCs, die ihn verwenden, behalten ihn.
@@ -210,7 +212,7 @@ function StatisticsPanel() {
     const total = statisticsTotal(shown);
 
     return (
-        <section className="admin-panel admin-panel--wide">
+        <section className="admin-panel">
             <h2>Statistik der Tester</h2>
             <p className="admin-panel__hint">
                 Anzahl der vorhandenen Einträge pro Benutzer (gelöschte zählen nicht). „davon generiert“ und „Listen-Einträge“ zählen erst ab dem 10.12.2026.
@@ -282,16 +284,22 @@ function UpdatePanel() {
  * Admin tools: feature flags, roles and blocks of the users, login log, statistics of the testers, shared lists, shop
  * types with their job positions, update check.
  */
+const SCROLLING = { overflowY: 'auto' };
+
+/** Grid of the admin page like the other pages (layout of the page draft, see usePageDraft). */
 export default function AdminPage() {
+    const gridRef = useRef(null);
+    useGridStack(gridRef);
+
     return (
-        <div className="admin-page">
-            <FeatureFlagPanel />
-            <UserPanel />
-            <UpdatePanel />
-            <LoginLogPanel />
-            <StatisticsPanel />
-            <SharedListPanel />
-            <ShopCatalogPanel />
+        <div className="grid-stack admin-page" ref={gridRef}>
+            <GridItem id="adminFeatureFlags" x="0" y="0" w="4" h="4" contentStyle={SCROLLING}><FeatureFlagPanel /></GridItem>
+            <GridItem id="adminUpdate" x="4" y="0" w="4" h="4" contentStyle={SCROLLING}><UpdatePanel /></GridItem>
+            <GridItem id="adminLoginLog" x="8" y="0" w="4" h="4" contentStyle={SCROLLING}><LoginLogPanel /></GridItem>
+            <GridItem id="adminUsers" x="0" y="4" w="12" h="5" contentStyle={SCROLLING}><UserPanel /></GridItem>
+            <GridItem id="adminStatistics" x="0" y="9" w="12" h="5" contentStyle={SCROLLING}><StatisticsPanel /></GridItem>
+            <GridItem id="adminSharedLists" x="0" y="14" w="6" h="7" contentStyle={SCROLLING}><SharedListPanel /></GridItem>
+            <GridItem id="adminShopCatalog" x="6" y="14" w="6" h="7" contentStyle={SCROLLING}><ShopCatalogPanel /></GridItem>
         </div>
     );
 }

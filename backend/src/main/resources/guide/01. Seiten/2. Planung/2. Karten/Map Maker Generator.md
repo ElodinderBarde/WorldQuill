@@ -2,7 +2,7 @@
 
 # ***Map Maker Generator***
 
-Der Map Maker kann Karten für dich erzeugen: eine ganze Ortschaft mit Strassen, Häusern und Läden, ein Interieur mit Räumen und Möbeln oder eine Fläche voller Felder. Danach änderst du alles von Hand weiter. Beim Veröffentlichen erzeugt der Map Maker auf Wunsch auch Markierungen, Shops und NPCs für die Ortskarte.
+Der Map Maker kann Karten für dich erzeugen: eine ganze Ortschaft mit Strassen, Häusern und Läden, ein Interieur mit Räumen und Möbeln, eine Weltkarte mit Kontinenten und Klimazonen oder eine Fläche voller Felder. Danach änderst du alles von Hand weiter. Beim Veröffentlichen erzeugt der Map Maker auf Wunsch auch Markierungen, Shops und NPCs für die Ortskarte.
 
 Den Aufbau des Editors findest du unter [[Überblick Karten]], die Zeichenwerkzeuge unter [[Map Maker Werkzeuge]].
 
@@ -32,6 +32,23 @@ Der Zauberstab in der oberen Leiste öffnet den Dialog. Jedes leere Feld wählt 
 Nach dem Generieren zeigt eine Meldung, was der Generator gebaut hat, zum Beispiel die Form und den Startwert.
 
 **Hat die Karte eine Ortschaft, gelten die Siedlungsregeln (siehe unten). Geforderte Shops baut der Generator zuerst, verbotene Ladentypen lässt er weg.**
+
+---
+
+## Weltkarte generieren
+Bei einer Karte vom Typ "Weltkarte" steht statt des Zauberstabs eine Weltkugel in der oberen Leiste. Sie füllt die Karte mit Meer, Kontinenten, Gebirgen und Klimazonen. Jede Zone ist ein Gebiet mit Umgebungstyp und weichem Rand (zum Beispiel "Wald", "Wüste", "Eis und Schnee"), dazu kommen Flüsse. Oben und unten ist es kalt, in der Mitte warm; Gebirge sind kühler.
+
+- Auswahlfeld "Land": "Wenig Land (Inseln)", "Ausgewogen" oder "Viel Land"
+- Auswahlfeld "Kontinente": 1 bis 6 Kerne der Landmassen. Nahe Kerne wachsen zu einem Kontinent zusammen.
+- Auswahlfeld "Klima": "Kalt", "Gemässigt" oder "Warm"
+- Auswahlfeld "Flüsse": "Keine", "Wenige" oder "Viele". Jeder Fluss fliesst bis ins Meer.
+- Eingabefeld "Startwert": gleicher Startwert und gleiche Angaben geben dieselbe Welt
+- Button "Generieren"
+- Button "Abbrechen"
+
+Danach änderst du die Gebiete wie gemalte Gebiete: Umgebungstyp, weicher Rand und Form in den Eigenschaften.
+
+**Die Weltkarte hat noch keine Städte, Strassen und Namen. Diese setzt du von Hand.**
 
 ---
 

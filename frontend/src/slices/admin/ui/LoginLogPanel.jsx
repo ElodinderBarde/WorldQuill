@@ -18,7 +18,7 @@ export default function LoginLogPanel() {
     };
 
     return (
-        <section className="admin-panel admin-panel--wide">
+        <section className="admin-panel">
             <h2>Anmeldungen</h2>
             <p className="admin-panel__hint">
                 Erfolgreiche und fehlgeschlagene Anmeldungen der letzten 90 Tage. Nach 5 falschen Passwörtern in 15 Minuten ist ein
