@@ -9,6 +9,8 @@ Dies dient dazu die Spieler und Gruppen zu überblicken und die Welt Mehrfachver
 
 ---
 
+![Spielerseite mit Spielerkacheln](/guide/players-uebersicht.webp)
+
 
 ## Elemente
 

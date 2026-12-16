@@ -29,9 +29,9 @@ public class GuideConfig {
     @Bean
     public ApplicationRunner guideStartup(GuideInteractor guide) {
         return arguments -> {
-            final int created = guide.fillIfEmpty();
-            if (created > 0) {
-                LOG.info("Guide: {} Seiten aus der Vorlage angelegt", created);
+            final GuideInteractor.TemplateSync sync = guide.syncTemplate();
+            if (sync.created() > 0 || sync.updated() > 0) {
+                LOG.info("Guide: {} Seiten aus der Vorlage angelegt, {} aktualisiert", sync.created(), sync.updated());
             }
         };
     }

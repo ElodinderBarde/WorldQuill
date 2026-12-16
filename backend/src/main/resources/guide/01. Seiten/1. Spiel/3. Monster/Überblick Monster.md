@@ -5,6 +5,8 @@
 Der Zweck dieser Seite ist es einen Überblick über die Monster zu erhalten und die Vielzahl vorhandener Monster zu sichten, filtern, anzupassen und neue zu erstellen. 
 
 
+![Monsterliste mit Filter und Formular für neue Monster](/guide/monster-uebersicht.webp)
+
 ## Gridelemente
 ### Monsterliste
 

@@ -7,19 +7,19 @@ Nebst den detaillierten Erklärungen in den einzelnen Ordnern gibt es hier eine 
 # Home
 | Link | Frage |
 | --- | --- |
-| | Was wenn ich Elemente auf der Rollenspielseite nicht benötige?|
-| | Ich möchte die Elemente auf der Rollenspielseite neu andordnen, geht das? 
+| [[Überblick Startseite Anordnen]] / [[Rollenspielseite neu anordnen]] | Was wenn ich Elemente auf der Rollenspielseite nicht benötige?|
+| [[Rollenspielseite neu anordnen]] | Ich möchte die Elemente auf der Rollenspielseite neu andordnen, geht das? 
 
 # Players
 | Link | Frage |
 | --- | --- |
-| Link | Wert |
+| [[Wie importiere ich einen Charakter aus D&D Beyond]] | Wie importiere ich einen Charakter aus D&D Beyond? |
 
  
 # Monster
 | Link | Frage |
 | --- | --- |
-| Link | Wert |
+| [[Wie öffne ich die Seiten meines Quellbuchs]] | Wie öffne ich die Seiten meines Quellbuchs? |
 
 # Ruf
 | Link | Frage |
@@ -39,7 +39,7 @@ Nebst den detaillierten Erklärungen in den einzelnen Ordnern gibt es hier eine 
 # Chat
 | Link | Frage |
 | --- | --- |
-| Link | Wert |
+| [[Wie treten Spieler dem Chat bei]] | Wie treten Spieler dem Chat bei? |
 
 # Planung
 | Link | Frage |
@@ -54,7 +54,7 @@ Nebst den detaillierten Erklärungen in den einzelnen Ordnern gibt es hier eine 
 # Karten
 | Link | Frage |
 | --- | --- |
-| Link | Wert |
+| [[Wie lade ich eine eigene Karte hoch]] | Wie lade ich eine eigene Karte hoch? |
 
 # NPC's
 | Link | Frage |
@@ -98,4 +98,5 @@ Nebst den detaillierten Erklärungen in den einzelnen Ordnern gibt es hier eine 
 # Einstellungen
 | Link | Frage |
 | --- | --- |
-| Link | Wert |
+| [[Wie sichere ich meine Daten]] | Wie sichere ich meine Daten? |
+| [[Wie setze ich ein eigenes Hintergrundbild]] | Wie setze ich ein eigenes Hintergrundbild? |

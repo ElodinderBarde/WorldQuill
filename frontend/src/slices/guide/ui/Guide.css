@@ -15,6 +15,16 @@
     overflow-y: auto;
 }
 
+/* Screenshots of the guide (![Text](/guide/bild.webp)): never wider than the text, framed against the page. */
+.guide-page .md-view img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.5rem 0;
+    border: 1px solid var(--rq-border-color);
+    border-radius: var(--rq-radius);
+}
+
 .guide-page__header {
     display: flex;
     flex-wrap: wrap;

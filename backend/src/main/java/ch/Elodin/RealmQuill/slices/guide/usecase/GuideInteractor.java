@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Guide of the application: one text for all users. Every user reads it and may hide it in his notes tree;
@@ -95,15 +98,36 @@ public class GuideInteractor {
         }
     }
 
-    /** Fills an empty guide with the pages of the application; returns the number of new pages. */
+    /** Result of syncTemplate: new pages and pages with a new text. */
+    public record TemplateSync(int created, int updated) {
+    }
+
+    /**
+     * Brings the guide to the template of the application: a missing page is added, a page nobody changed in the
+     * application takes the new text. Pages changed or written in the application stay as they are.
+     */
     @Transactional
-    public int fillIfEmpty() {
-        if (pages.count() > 0) {
-            return 0;
+    public TemplateSync syncTemplate() {
+        final Map<String, GuidePage> existing = pages.findAll().stream()
+                .collect(Collectors.toMap(page -> keyOf(page.getFolderPath(), page.getTitle()), Function.identity()));
+        int created = 0;
+        int updated = 0;
+        for (final GuideTemplate.Page entry : template.pages()) {
+            final GuidePage page = existing.get(keyOf(GuidePage.normalizedPath(entry.folderPath()), entry.title().trim()));
+            if (page == null) {
+                pages.save(GuidePage.fromTemplate(entry.folderPath(), entry.title(), entry.content(), clock.instant()));
+                ++created;
+            } else if (page.isUnchangedTemplate() && page.isOlderThan(entry.content())) {
+                page.takeTemplate(entry.content(), clock.instant());
+                pages.save(page);
+                ++updated;
+            }
         }
-        final List<GuideTemplate.Page> start = template.pages();
-        start.forEach(page -> pages.save(new GuidePage(page.folderPath(), page.title(), page.content(), clock.instant())));
-        return start.size();
+        return new TemplateSync(created, updated);
+    }
+
+    private static String keyOf(String folderPath, String title) {
+        return folderPath + GuidePage.SEPARATOR + title;
     }
 
     private void requireEditor() {

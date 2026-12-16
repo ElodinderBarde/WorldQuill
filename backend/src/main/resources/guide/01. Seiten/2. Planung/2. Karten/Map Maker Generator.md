@@ -1,0 +1,125 @@
+# Map Maker Generator
+
+# ***Map Maker Generator***
+
+Der Map Maker kann Karten für dich erzeugen: eine ganze Ortschaft mit Strassen, Häusern und Läden, ein Interieur mit Räumen und Möbeln oder eine Fläche voller Felder. Danach änderst du alles von Hand weiter. Beim Veröffentlichen erzeugt der Map Maker auf Wunsch auch Markierungen, Shops und NPCs für die Ortskarte.
+
+Den Aufbau des Editors findest du unter [[Überblick Karten]], die Zeichenwerkzeuge unter [[Map Maker Werkzeuge]].
+
+**Jede Generierung ist ein einziger Schritt. Ctrl+Z entfernt die ganze Generierung wieder.**
+
+---
+
+![Dialog Ortschaft generieren](/guide/mapmaker-generieren.webp)
+
+## Ortschaft generieren
+Der Zauberstab in der oberen Leiste öffnet den Dialog. Jedes leere Feld wählt der Generator zufällig. Hat die Karte schon Elemente, kommen die generierten Elemente dazu.
+
+- Auswahlfeld "Ortschaft": "Dorf", "Stadt" oder "Ruine"
+- Auswahlfeld "Stil der Stempel": zum Beispiel "Standard"
+- Eingabefeld "Einwohner"
+- Eingabefeld "Einwohner je Zweckgebäude": Zweckgebäude sind Taverne, Schmiede, Rathaus usw.
+- Auswahlfeld "Dichte": "Locker", "Mittel" oder "Dicht"
+- Auswahlfeld "Stadtmauer": "Zufällig", "Ja" oder "Nein"
+- Auswahlfeld "Form": "Rund um den Platz", "Lang entlang Strasse oder Fluss", "Raster (Planstadt)" oder "Haufendorf"
+- Eingabefeld "Tore": 1 bis 6, nur mit Stadtmauer. Jede Hauptstrasse führt durch ein Tor.
+- "Gelände": "Zufällig" oder eine Auswahl aus "Wald", "Fluss", "Küste mit Hafen", "Felsen und Hügel" und "Felder"
+- Auswahlfeld "Flusslauf": "Durch den Ort" oder "Am Ortsrand", nur mit Fluss
+- Eingabefeld "Startwert": gleicher Startwert und gleiche Angaben geben die gleiche Ortschaft
+- Button "Generieren"
+- Button "Abbrechen"
+
+Nach dem Generieren zeigt eine Meldung, was der Generator gebaut hat, zum Beispiel die Form und den Startwert.
+
+**Hat die Karte eine Ortschaft, gelten die Siedlungsregeln (siehe unten). Geforderte Shops baut der Generator zuerst, verbotene Ladentypen lässt er weg.**
+
+---
+
+## Interieur generieren
+Bei einer Karte vom Typ "Interieur" steht statt des Zauberstabs ein Sessel in der oberen Leiste. Er erzeugt einen Grundriss mit Wänden, Türen, Fenstern, Böden, Raumnamen und Möbeln.
+
+- Auswahlfeld "Gebäudetyp": ein Wohnhaus oder ein Ladentyp, oder "Zufällig"
+- Auswahlfeld "Räume": Anzahl Räume oder "Nach Grösse"
+- Eingabefeld "Startwert": gleicher Startwert gibt denselben Grundriss
+- Button "Generieren"
+- Button "Abbrechen"
+
+**Alle Räume sind über Türen erreichbar. Treppen und Obergeschosse erzeugt der Generator noch nicht.**
+
+---
+
+## Mit Feldern füllen
+Wähle eine Fläche und klicke im Eigenschaften-Panel auf die Ähre. Der Dialog teilt die Fläche in Äcker und Weiden, wie der Generator bei einem Dorf.
+
+- "Feldgrösse": Seitenlänge eines Feldes
+- "Richtung": Vorschlag ist die längste Kante der Fläche
+- "Abstand zwischen Feldern"
+- "Startwert": gleicher Startwert, gleiche Felder
+- "Feldarten": "Kornfeld", "Gepflügter Acker", "Grünes Feld", "Weide"
+- Checkbox "Hecken um die Felder"
+- Checkbox "Gezeichnete Fläche als Untergrund behalten"
+- Button "Füllen"
+- Button "Abbrechen"
+
+Die Felder liegen direkt über der Fläche und bilden eine Gruppe.
+
+---
+
+## Veröffentlichen
+Der Button "Veröffentlichen" macht den Entwurf zur live Karte. Ist die Karte schon live, ersetzen die Änderungen die live Karte.
+
+Hat die Karte eine Ortschaft, fragt der Dialog, was der Map Maker auf der Ortskarte erzeugen soll:
+
+- Checkbox "Markierungen auf der Ortskarte setzen oder verschieben (Gebäude mit Flag)": eine Markierung pro Gebäude, zum Beispiel Taverne oder Kirche
+- Checkbox "Shops für Gebäude mit Shop-Typ erstellen (nur fehlende)": legt für jedes Ladengebäude einen Shop an
+- Checkbox "Sortiment für neue Shops aus den Vorlagen des Shop-Typs anlegen": füllt die neuen Shops mit Waren
+- Checkbox "NPCs erstellen: Personal neuer Shops, Tagesablauf nach den Siedlungsregeln"
+- Eingabefeld "Einwohner für die Wohnhäuser (leer: keine Familien)": verteilt Familien auf die leeren Wohnhäuser
+- Button "Veröffentlichen"
+- Button "Abbrechen"
+
+Die Karte ist sofort live. Markierungen, Shops und NPCs entstehen danach im Hintergrund. Über der Karte zeigt ein Balken den Stand, zum Beispiel "20 von 45 Gebäude erledigt". Danach erscheint ein Bericht.
+
+- Button "Erneut versuchen": nach einem Fehler
+- Button "Ausblenden": schliesst die Meldung
+
+**Erneutes Veröffentlichen erzeugt nichts doppelt. Verschiebst du einen Stempel, wandert seine Markierung mit. Entfernst du einen Stempel, verschwindet seine Markierung; der Shop bleibt, weil er Waren und Notizen haben kann.**
+
+**Bewohnte Häuser bekommen eine Markierung "Wohnhaus Familie ..." auf der Ebene "Wohnhäuser". Diese Ebene ist auf der Ortskarte anfangs ausgeblendet.**
+
+Die neuen Shops findest du unter [[Überblick Shops]], die neuen NPCs unter [[Überblick NPCs]]. Die Markierungen siehst du auf der Ortskarte (siehe [[Überblick Karte]]).
+
+---
+
+## Siedlungsregeln
+Der Button "Siedlungsregeln" auf der Kartenseite öffnet die Regeln für generierte Ortschaften. Ein Beispiel: "Jede konföderierte Stadt hat eine Pontisbank." Ohne Regel erzeugt der Generator nur zufällige Läden.
+
+Die Seite hat vier Reiter.
+
+### Regeln
+- Reiter "Regeln (n)": alle Regeln
+- Auswahlfeld "Alle Welten": filtert die Regeln nach Welt
+- Button "Neue Regel" (ohne Regeln: "Erste Regel anlegen"): öffnet den Dialog "Neue Regel"
+- Schalter: schaltet eine Regel ein oder aus
+- Buttons Bearbeiten, Kopieren und Löschen
+
+Im Dialog "Neue Regel" / "Regel bearbeiten":
+
+- Eingabefeld "Name"
+- Auswahlfeld "Gilt in": eine Welt oder "Alle Welten"
+- Eingabefeld "Priorität": höher gewinnt
+- "Bedingungen": wann die Regel gilt, nach "Ortsart", "Fraktion" oder "Kartentyp"
+- "Läden": Ladentyp mit "Mindestens" und Anzahl oder als verboten, dazu optional feste Namen
+- "Spezialregel": freier Text für alles, was die Auswahlfelder nicht abbilden
+
+### Testlauf
+- Auswahlfeld "Ortschaft" und "Kartentyp"
+- Das Ergebnis erscheint, sobald eine Ortschaft gewählt ist. Es zeigt, welche Läden die Regeln für diese Ortschaft verlangen.
+- Button "Neu würfeln": würfelt den Testlauf neu
+- Ergebnis: Tabelle mit Ladentyp, Name, Herkunft und Personal. Ein Button würfelt einen anderen Namen.
+
+### Ladentypen und Positionen
+Zeigt, welche Positionen (zum Beispiel Wirt, Schankmagd) zu welchem Ladentyp gehören. Diese Positionen bekommt das Personal beim Veröffentlichen.
+
+### Tagesablauf
+Zeigt pro Ladentyp die Arbeitszeit und wann der Laden Gäste hat. Nach diesen Regeln bekommt jeder NPC beim Veröffentlichen einen Tagesablauf. Den Tagesablauf eines einzelnen NPC siehst du auf seiner Detailseite (siehe [[Überblick NPCs]]).

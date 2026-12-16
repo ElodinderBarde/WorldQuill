@@ -49,7 +49,10 @@ class GuideInteractorTest {
         when(pages.findByTitle(anyString())).thenAnswer(call -> stored.stream()
                 .filter(page -> page.getTitle().equals(call.getArgument(0))).toList());
         when(pages.save(any())).thenAnswer(call -> {
-            stored.add(call.getArgument(0));
+            // Like JPA: saving a stored page changes it, it does not add it a second time.
+            if (!stored.contains(call.<GuidePage>getArgument(0))) {
+                stored.add(call.getArgument(0));
+            }
             return call.getArgument(0);
         });
         when(hidden.findAll()).thenAnswer(call -> List.copyOf(marks));
@@ -67,14 +70,35 @@ class GuideInteractorTest {
 
     @Test
     void anEmptyGuideGetsTheTemplate_onlyOnce() {
-        assertEquals(3, interactor.fillIfEmpty());
-        assertEquals(0, interactor.fillIfEmpty());
+        assertEquals(new GuideInteractor.TemplateSync(3, 0), interactor.syncTemplate());
+        assertEquals(new GuideInteractor.TemplateSync(0, 0), interactor.syncTemplate());
         assertEquals(3, interactor.overview().pages().size());
     }
 
     @Test
+    void aNewTemplateChangesOnlyPagesNobodyChanged_andAddsMissingPages() {
+        final GuidePage unchanged = GuidePage.fromTemplate("01. Seiten/1. Spiel/1. Home", "Überblick Home", "alt", NOW);
+        final GuidePage changedInApp = GuidePage.fromTemplate("00. FAQ", "Übersicht", "alt", NOW);
+        changedInApp.change("00. FAQ", "Übersicht", "Text des Admins", NOW);
+        final GuidePage writtenInApp = new GuidePage("", "Übersicht", "eigene Seite", NOW);
+        stored.addAll(List.of(unchanged, changedInApp, writtenInApp));
+
+        assertEquals(new GuideInteractor.TemplateSync(0, 1), interactor.syncTemplate());
+        assertEquals("Home", unchanged.getContent());
+        assertEquals("Text des Admins", changedInApp.getContent());
+        assertEquals("eigene Seite", writtenInApp.getContent());
+        assertTrue(unchanged.isUnchangedTemplate());
+        assertEquals(new GuideInteractor.TemplateSync(0, 0), interactor.syncTemplate());
+    }
+
+    @Test
+    void lineEndsOfAWindowsCheckoutAreNoChange() {
+        assertEquals(GuidePage.hashOf("a\nb\n"), GuidePage.hashOf("a\r\nb\r\n"));
+    }
+
+    @Test
     void aWikiLinkFindsThePageNearestToTheTop() {
-        interactor.fillIfEmpty();
+        interactor.syncTemplate();
         assertEquals("", interactor.pageByTitle("Übersicht").folderPath());
         assertEquals("Home", interactor.pageByTitle(" Überblick Home ").content());
     }
