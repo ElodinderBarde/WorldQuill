@@ -9,9 +9,18 @@ export const EMPTY_NPC_FILTERS = {
     hasShop: '',
     symbol: '',
     locationId: '',
+    fromGenerator: '',
+    hasFamily: '',
+    sort: '',
 };
 
-const BOOLEAN_FILTERS = ['hasPicture', 'hasShop'];
+const BOOLEAN_FILTERS = ['hasPicture', 'hasShop', 'fromGenerator', 'hasFamily'];
+
+/** Order of the list (backend NpcSortOrder); empty = oldest first. */
+export const NPC_SORT_OPTIONS = [
+    { value: 'NEWEST', label: 'Neueste zuerst' },
+    { value: 'FAMILY', label: 'Nach Familie' },
+];
 
 /** Converts the select value of yes/no filters to a boolean; all other values stay text. */
 export function parseNpcFilterValue(name, value) {

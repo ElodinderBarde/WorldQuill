@@ -51,13 +51,13 @@ const distanceToRoads = (roads, x, y) => Math.min(...roads.map((road) => distanc
 test('the same seed gives the same city, another seed another one', () => {
     const first = generate(21, CITY);
     const second = generate(21, CITY);
-    assert.deepEqual([first.terrain, first.objects, first.report], [second.terrain, second.objects, second.report]);
+    assert.deepEqual([first.terrain, first.streets, first.objects, first.report], [second.terrain, second.streets, second.objects, second.report]);
     assert.notDeepEqual(generate(21, CITY).objects, generate(22, CITY).objects);
 });
 
 test('buildings of a city do not overlap and keep off the roads', () => {
-    const { objects, terrain } = generate(4, CITY);
-    const roads = roadsOf(terrain);
+    const { objects, streets } = generate(4, CITY);
+    const roads = roadsOf(streets);
     const buildings = objects.filter(isBuilding).map(boxOf);
     assert.ok(buildings.length > 100);
     buildings.forEach((box, i) => {
@@ -74,8 +74,8 @@ test('buildings of a city do not overlap and keep off the roads', () => {
 
 test('houses of a series turn their bottom edge (street side) to the nearest street', () => {
     [VILLAGE, CITY].forEach((setup) => {
-        const { objects, terrain, catalog } = generate(8, setup);
-        const roads = roadsOf(terrain);
+        const { objects, streets, catalog } = generate(8, setup);
+        const roads = roadsOf(streets);
         const series = objects.filter((stamp) => catalog.facesStreet(byId.get(stamp.assetId)));
         const facing = series.filter((stamp) => {
             const angle = (stamp.rotation * Math.PI) / 180;
@@ -94,8 +94,9 @@ test('houses of a series turn their bottom edge (street side) to the nearest str
 test('element counts stay within the limits of the canvas', () => {
     const village = generate(8, VILLAGE);
     const city = generate(8, CITY);
-    assert.ok(village.objects.length + village.terrain.length < 600, `village ${village.objects.length + village.terrain.length}`);
-    assert.ok(city.objects.length + city.terrain.length < 2000, `city ${city.objects.length + city.terrain.length}`);
+    const elements = (result) => result.objects.length + result.terrain.length + result.streets.length;
+    assert.ok(elements(village) < 600, `village ${elements(village)}`);
+    assert.ok(elements(city) < 2000, `city ${elements(city)}`);
     assert.equal(city.report.houses.placed, city.report.houses.wanted);
 });
 

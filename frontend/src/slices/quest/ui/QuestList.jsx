@@ -7,8 +7,20 @@ const STATUS_COLUMN_WIDTH = '8.5rem';
 const ACTIVE_COLUMN_WIDTH = '4.5rem';
 const NOTES_COLUMN_WIDTH = '7rem';
 const REMOVE_COLUMN_WIDTH = '3rem';
+const EDIT_COLUMN_WIDTH = '3rem';
 
-export default function QuestList({ quests, onToggleActive, onComplete, onReopen, onOpenNotes, onRemove }) {
+/** Start and end condition below the description, when set. */
+function QuestDescription({ quest }) {
+    return (
+        <>
+            {quest.description}
+            {quest.startCondition && <div className="quest-condition"><strong>Start:</strong> {quest.startCondition}</div>}
+            {quest.endCondition && <div className="quest-condition"><strong>Ende:</strong> {quest.endCondition}</div>}
+        </>
+    );
+}
+
+export default function QuestList({ quests, onToggleActive, onComplete, onReopen, onOpenNotes, onEdit, onRemove }) {
     const columns = [
         {
             key: 'status',
@@ -43,7 +55,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
         { key: 'group', label: 'Gruppe', render: (quest) => quest.group || '-' },
         { key: 'gold', label: 'Gold', render: (quest) => `${questGold(quest)}g` },
         { key: 'item', label: 'Item', render: questItem },
-        { key: 'description', label: 'Beschreibung', render: (quest) => quest.description },
+        { key: 'description', label: 'Beschreibung', render: (quest) => <QuestDescription quest={quest} /> },
         {
             key: 'notes',
             label: 'Notizen',
@@ -54,6 +66,16 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             ),
         },
         { key: 'location', label: 'Ort', render: (quest) => getQuestLocation(quest) || '-' },
+        {
+            key: 'edit',
+            label: '',
+            width: EDIT_COLUMN_WIDTH,
+            className: 'text-center',
+            render: (quest) => (
+                <button type="button" className="quest-edit" title="Quest bearbeiten" aria-label="Quest bearbeiten"
+                    onClick={() => onEdit(quest)}>✎</button>
+            ),
+        },
         {
             key: 'remove',
             label: '',

@@ -31,6 +31,8 @@ Eine live Karte mit Ortschaft erscheint auf der Ortskarte (Home, «Grosse Karte�
 - Die Ortskarte legt die Bilder übereinander. Das Panel «Kartenebenen» blendet jede Ebene einzeln ein und aus, zum
   Beispiel Kanäle oder Geheimgänge. Ebenen, die im Editor ausgeblendet sind oder nicht auf Ebene 0 liegen, sind zu Beginn
   aus. Die Wahl gilt pro Benutzer und Browser (localStorage `map.drawnLayers`).
+- Der Generator legt Strassen und Plätze auf die eigene Geländeebene «Strassen» zwischen «Gelände» und «Objekte».
+  Der Benutzer kann sie allein ausblenden oder sperren; auf der Ortskarte ist sie eine eigene Ebene.
 - Das Raster der Karte ist eine eigene Ebene «Raster» (SVG, zu Beginn aus) mit Form, Feldgrösse und Farbe aus dem Editor.
 - Reihenfolge auf der Ortskarte: live Karte aus dem Map Maker, sonst hochgeladene Karte, sonst alte Datei in `public/Maps`.
   Hat ein Ort mehrere live Karten, gilt die zuletzt veröffentlichte.

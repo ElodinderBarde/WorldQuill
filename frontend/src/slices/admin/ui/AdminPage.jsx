@@ -6,7 +6,8 @@ import {
 } from '../framework/api/adminGateway.js';
 import { ROLES, useAccess } from '../usecase/access.js';
 import {
-    ALL_CREATORS, SHARED_LISTS, creatorOptions, entryText, filterAdminEntries,
+    ALL_CREATORS, ENTRY_ORDER, SHARED_LISTS, creatorOptions, entryText, filterAdminEntries, sortAdminEntries,
+    sortedByUsername,
 } from '../usecase/sharedLists.js';
 import { ACTIVITY_COLUMNS, ALL_USERS, ONLY_TESTERS, filterStatistics, statisticsTotal } from '../usecase/userStatistics.js';
 import ShopCatalogPanel from './ShopCatalogPanel.jsx';
@@ -80,7 +81,7 @@ function UserPanel() {
             <table className="admin-table">
                 <thead><tr><th>Benutzer</th><th>Rolle</th><th>Listen gesperrt</th></tr></thead>
                 <tbody>
-                    {users.map((user) => (
+                    {sortedByUsername(users).map((user) => (
                         <tr key={user.id}>
                             <td>{user.username}</td>
                             <td>
@@ -104,12 +105,13 @@ function SharedListPanel() {
     const [query, setQuery] = useState('');
     const [creator, setCreator] = useState(ALL_CREATORS);
     const [onlyHidden, setOnlyHidden] = useState(false);
+    const [order, setOrder] = useState(ENTRY_ORDER.CREATOR);
     const load = useCallback(() => getSharedListAdminEntries(resource), [resource]);
     const { data: entries, setData, loading } = useResource(load, NO_ENTRIES);
     const { error, run } = useChange();
     const list = Array.isArray(entries) ? entries : NO_ENTRIES;
     const creators = creatorOptions(list);
-    const shown = filterAdminEntries(list, { query, creator, onlyHidden });
+    const shown = sortAdminEntries(filterAdminEntries(list, { query, creator, onlyHidden }), order);
 
     const chooseList = (next) => {
         setResource(next);
@@ -143,6 +145,11 @@ function SharedListPanel() {
                     <option value={ALL_CREATORS}>Alle Ersteller</option>
                     {creators.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
+                <select value={order} aria-label="Sortierung" onChange={(event) => setOrder(event.target.value)}>
+                    <option value={ENTRY_ORDER.CREATOR}>Nach Ersteller</option>
+                    <option value={ENTRY_ORDER.TEXT}>Nach Eintrag</option>
+                    <option value={ENTRY_ORDER.LIST}>Reihenfolge der Liste</option>
+                </select>
                 <input value={query} placeholder="Suchen" aria-label="Einträge suchen" onChange={(event) => setQuery(event.target.value)} />
                 <label className="admin-panel__check">
                     <input type="checkbox" checked={onlyHidden} onChange={(event) => setOnlyHidden(event.target.checked)} />
@@ -173,7 +180,7 @@ function StatisticsPanel() {
     const { data: rows, error } = useResource(getUserStatistics, NO_ENTRIES);
     const [filter, setFilter] = useState(ONLY_TESTERS);
     const all = Array.isArray(rows) ? rows : NO_ENTRIES;
-    const shown = filterStatistics(all, filter);
+    const shown = sortedByUsername(filterStatistics(all, filter));
     const total = statisticsTotal(shown);
 
     return (
@@ -186,7 +193,7 @@ function StatisticsPanel() {
                 <select value={filter} aria-label="Benutzer" onChange={(event) => setFilter(event.target.value)}>
                     <option value={ONLY_TESTERS}>Nur Tester</option>
                     <option value={ALL_USERS}>Alle Benutzer</option>
-                    {all.map((row) => <option key={row.userId} value={String(row.userId)}>{row.username}</option>)}
+                    {sortedByUsername(all).map((row) => <option key={row.userId} value={String(row.userId)}>{row.username}</option>)}
                 </select>
             </div>
             {error && <p className="admin-panel__error">{error.message}</p>}

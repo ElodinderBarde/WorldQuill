@@ -1,12 +1,16 @@
 import MarkdownView from '@/core/ui/markdown/MarkdownView.jsx';
+import { toggleTaskAt } from '@/core/ui/markdown/markdownTasks.js';
 import { useInfoText } from '../usecase/useInfoText.js';
 
 /**
  * Markdown text of the operator (for example "In Arbeit", "Patchnotes"). Only ADMIN sees "Bearbeiten".
  * removable: without a saved text the users do not see the segment; ADMIN sees "Anlegen" and removes the text with
- * "Entfernen".
+ * "Entfernen". ADMIN ticks the checkboxes of a checklist directly. latestFirst: only the first section of the text
+ * starts open (patch notes: the newest version open, the older ones folded).
  */
-export default function InfoTextPanel({ textKey, title, emptyText = 'Zurzeit ist nichts eingetragen.', removable = false }) {
+export default function InfoTextPanel({
+    textKey, title, emptyText = 'Zurzeit ist nichts eingetragen.', removable = false, latestFirst = false,
+}) {
     const info = useInfoText(textKey);
     const { text } = info;
     const exists = text.updatedAt != null;
@@ -40,7 +44,8 @@ export default function InfoTextPanel({ textKey, title, emptyText = 'Zurzeit ist
             ) : (
                 <>
                     {text.content
-                        ? <MarkdownView value={text.content} />
+                        ? <MarkdownView value={text.content} openFirstSectionOnly={latestFirst}
+                                        onToggleTask={text.editable ? (line) => info.saveContent(toggleTaskAt(text.content, line)) : undefined} />
                         : <p className="info-panel__muted">{info.loading ? 'Lädt …' : (removable && !exists ? 'Nicht angezeigt (nur ADMIN sieht diesen Hinweis).' : emptyText)}</p>}
                     {info.error && <p className="info-panel__error">{info.error}</p>}
                     {text.updatedAt && (

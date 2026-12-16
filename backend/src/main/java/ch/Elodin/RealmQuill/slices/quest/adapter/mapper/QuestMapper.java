@@ -26,6 +26,9 @@ public class QuestMapper {
         // A quest without campaign is possible (QuestInteractor.create); 0 = no campaign.
         dto.setCampaignId(quest.getCampaign() != null ? quest.getCampaign().getId() : 0);
         dto.setLocationName(locationName(quest.getQuestlocation()));
+        dto.setLocationId(quest.getQuestlocation() != null ? quest.getQuestlocation().getId() : 0);
+        dto.setStartCondition(quest.getStartCondition());
+        dto.setEndCondition(quest.getEndCondition());
         return dto;
     }
 

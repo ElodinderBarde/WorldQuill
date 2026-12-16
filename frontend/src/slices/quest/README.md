@@ -17,6 +17,8 @@ Der Spielleiter verwaltet alle Quests seiner Welt in einer Tabelle. Er legt Ques
 | QUEST-7 | Als Spielleiter möchte ich nach Name, Reihe, Gruppe, Ort und Status filtern, damit ich bestimmte Quests schnell finde. | umgesetzt |
 | QUEST-8 | Als Spielleiter möchte ich eine Quest als Hauptquest markieren, damit ich die Hauptgeschichte von Nebenquests trenne. | offen |
 | QUEST-9 | Als Spielleiter möchte ich jede Questreihe mit ihren Folgequests als Baum sehen und die Tabelle auf eine Reihe filtern, damit ich den Ablauf einer Reihe überblicke. | umgesetzt |
+| QUEST-10 | Als Spielleiter möchte ich eine Quest nachträglich bearbeiten (Name, Beschreibung, Gruppe, Belohnung, Ort, vorherige Quest), damit ich Fehler korrigiere. | umgesetzt |
+| QUEST-11 | Als Spielleiter möchte ich pro Quest eine Start- und eine Endbedingung erfassen, damit ich weiss, wann die Quest beginnt und wann sie erfüllt ist. | umgesetzt |
 
 Hinweise zu den Stories:
 - QUEST-2 "teilweise": Die neue Quest erscheint erst nach einem Neuladen der Seite in der Tabelle. Das Formular setzt die Kampagne fest auf 1 (`DEFAULT_CAMPAIGN_ID`, auch im Backend).

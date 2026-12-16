@@ -46,6 +46,7 @@ export default function QuestBoardPage() {
                         onRemove={board.remove}
                         onReopen={board.reopen}
                         onOpenNotes={board.openNotes}
+                        onEdit={board.edit}
                     />
                 </GridItem>
 
@@ -54,7 +55,7 @@ export default function QuestBoardPage() {
                 </GridItem>
 
                 <GridItem x="0" y="0" w="1" h="11">
-                    <QuestCreateForm />
+                    <QuestCreateForm editedQuest={board.editedQuest} onSaved={board.editSaved} onCancel={board.endEditing} />
                 </GridItem>
             </div>
 

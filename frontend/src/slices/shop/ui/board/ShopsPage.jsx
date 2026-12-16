@@ -5,6 +5,7 @@ import NotesEditor from '@/core/ui/notes/NotesEditor.jsx';
 import SelectList from '@/core/ui/select-list/SelectList.jsx';
 import { useGridStack } from '@/core/ui/layout/useGridStack.js';
 import { useFilter } from '@/core/adapter/hooks/useFilter.js';
+import { useFiltersKeptOnBack, useKeepFilters } from '@/core/adapter/hooks/useFiltersKeptOnBack.js';
 import { useSelection } from '@/core/adapter/hooks/useSelection.js';
 import { useNavigate } from 'react-router-dom';
 import { useShops } from '../../usecase/useShops.js';
@@ -16,6 +17,8 @@ import { shopPlaceName, toPlaceNames, toShopTypeOptions } from '../../adapter/sh
 import { placeFilterOptions, toWorldNames } from '../../adapter/placeFilterOptions.js';
 import ShopCreateForm from './ShopCreateForm.jsx';
 import '../Shops.css';
+
+const FILTER_STORAGE_KEY = 'rq.shops.filters';
 
 function ShopLabel({ shop, placeNames }) {
     const placeName = shopPlaceName(shop, placeNames);
@@ -42,7 +45,9 @@ export default function ShopsPage() {
     const { shops, reload: reloadShops } = useShops();
     const { worlds, places, shopTypes } = useShopLookups();
     const applyFilters = useCallback((items, values) => filterShops(items, values, places), [places]);
-    const { filters, setFilters, filtered } = useFilter(shops, applyFilters, EMPTY_SHOP_FILTERS);
+    const initialFilters = useFiltersKeptOnBack(FILTER_STORAGE_KEY, EMPTY_SHOP_FILTERS);
+    const { filters, setFilters, filtered } = useFilter(shops, applyFilters, initialFilters);
+    useKeepFilters(FILTER_STORAGE_KEY, filters);
     const chooseFilter = useCallback(
         (name, value) => setFilters((current) => withFilterChoice(current, name, value, places)),
         [setFilters, places],

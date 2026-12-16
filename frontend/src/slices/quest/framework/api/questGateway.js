@@ -8,6 +8,9 @@ export const getActiveQuests = () => apiClient.get(`${QUESTS_PATH}/active`);
 
 export const createQuest = (quest) => apiClient.post(QUESTS_PATH, quest);
 
+/** Changes name, description, group, reward, location, previous quest and conditions; status and note stay. */
+export const updateQuest = (questId, quest) => apiClient.put(`${QUESTS_PATH}/${questId}`, quest);
+
 export const updateQuestNotes = (questId, notes) => apiClient.put(`${QUESTS_PATH}/${questId}/notes`, { notes });
 
 export const setQuestActive = (questId, active) => apiClient.put(`${QUESTS_PATH}/${questId}/active`, { active });

@@ -1,6 +1,6 @@
 import {
     Bold, Code, Heading1, Heading2, Heading3, Info, Italic, Link, Link2, List, ListChecks, ListOrdered, Minus, Quote,
-    SquareCode, Strikethrough, Table,
+    SquareCode, Strikethrough, Table, Underline,
 } from 'lucide-react';
 import { MARKDOWN_ACTIONS, shortcutLabel } from './markdownActions.js';
 
@@ -12,6 +12,7 @@ const ACTION_ICONS = {
     heading3: Heading3,
     bold: Bold,
     italic: Italic,
+    underline: Underline,
     strikethrough: Strikethrough,
     code: Code,
     bulletList: List,

@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.npc.adapter.persistence;
 
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcSortOrder;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -41,7 +42,9 @@ final class NpcSpecifications {
             addSymbol(predicates, root, cb, filter.getSymbol());
             addLocation(predicates, root, cb, filter.getLocationId());
             addCampaign(predicates, root, cb, filter.getCampaignId());
-            orderById(root, query, cb);
+            addEquals(predicates, cb, root.get("fromGenerator"), filter.getFromGenerator());
+            addPresence(predicates, cb, root.get("npc_family_ID"), filter.getHasFamily());
+            order(root, query, cb, NpcSortOrder.of(filter.getSort()));
             return cb.and(predicates.toArray(Predicate[]::new));
         };
     }
@@ -51,9 +54,25 @@ final class NpcSpecifications {
      * Spring Data Sort, because Sort reads the underscore in npc_ID as a property path.
      * The count query of a page has a Long result and needs no order.
      */
-    private static void orderById(Root<Npc> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
-        if (query.getResultType() != Long.class && query.getResultType() != long.class) {
-            query.orderBy(cb.asc(root.get("npc_ID")));
+    private static void order(Root<Npc> root, CriteriaQuery<?> query, CriteriaBuilder cb, NpcSortOrder order) {
+        if (query.getResultType() == Long.class || query.getResultType() == long.class) {
+            return;
+        }
+        final Expression<?> id = root.get("npc_ID");
+        switch (order) {
+            case NEWEST -> query.orderBy(cb.desc(id));
+            case FAMILY -> {
+                final Expression<?> family = root.join("npc_family_ID", JoinType.LEFT).get("id");
+                // NPCs without family last: MySQL sorts NULL first in ascending order.
+                query.orderBy(cb.asc(cb.selectCase().when(cb.isNull(family), 1).otherwise(0)), cb.asc(family), cb.asc(id));
+            }
+            default -> query.orderBy(cb.asc(id));
+        }
+    }
+
+    private static void addEquals(List<Predicate> predicates, CriteriaBuilder cb, Expression<?> value, Object expected) {
+        if (expected != null) {
+            predicates.add(cb.equal(value, expected));
         }
     }
 

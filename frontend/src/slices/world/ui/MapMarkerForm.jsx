@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getNpcPage } from '@/slices/npc/framework/api/npcGateway.js';
 import { useDebouncedValue } from '@/core/adapter/hooks/useDebouncedValue.js';
 import { getClans } from '@/slices/clan/framework/api/clanGateway.js';
 import {
-    BUILDING_FLAGS, CLAN_HOUSE_FLAG, FLAG_KIND, NPC_FLAGS, SPECIAL_FLAGS, flagIcon, flagKind,
+    BUILDING_FLAGS, CLAN_HOUSE_FLAG, FLAG_KIND, NPC_FLAGS, SPECIAL_FLAGS, distinctImageFlags, flagIcon, flagKind,
     flagLabel,
 } from '../adapter/mapMarkerView.js';
 import { toLocationDisplayName } from '../adapter/locationConverter.js';
@@ -13,44 +13,93 @@ import { LayerSelect } from './MapLayerPanel.jsx';
 const MAX_LABEL_LENGTH = 60;
 const NPC_RESULTS = 50;
 
+// Size of the images in the flag picker (px), stored in the browser.
+const FLAG_SIZE_KEY = 'rq.mapFlagPickerSize';
+const FLAG_SIZE = { MIN: 26, DEFAULT: 40, MAX: 96, STEP: 2 };
+const PREVIEW_SIZE = 180;
+const PREVIEW_GAP = 12;
+
+const storedFlagSize = () => {
+    const stored = Number(localStorage.getItem(FLAG_SIZE_KEY));
+    return stored >= FLAG_SIZE.MIN && stored <= FLAG_SIZE.MAX ? stored : FLAG_SIZE.DEFAULT;
+};
+
 const npcName = (npc) => [npc.firstname, npc.lastname].filter(Boolean).join(' ') || `NPC ${npc.npcId}`;
 
 
-function FlagButton({ flag, label, selected, onChange }) {
+function FlagButton({ flag, label, selected, onChange, onPreview }) {
     const icon = flagIcon(flag);
+    const showPreview = (event) => {
+        if (!icon || !onPreview) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        onPreview({ icon, label, left: box.left, top: box.top + box.height / 2 });
+    };
     return (
         <button type="button" role="radio" aria-checked={selected} title={label}
-                className={selected ? 'is-selected' : ''} onClick={() => onChange(flag)}>
+                className={selected ? 'is-selected' : ''} onClick={() => onChange(flag)}
+                onMouseEnter={showPreview} onMouseLeave={() => onPreview?.(null)}>
             {icon ? <img src={icon} alt={label} /> : <span className="map-pin__dot" />}
         </button>
     );
 }
 
 /** Collapsible group of flags; the group of the chosen flag is open at the start. */
-function FlagGroup({ title, flags, value, open, onChange }) {
+function FlagGroup({ title, flags, value, open, onChange, onPreview }) {
     return (
         <details className="map-flag-group" open={open}>
             <summary>{title} ({flags.length})</summary>
             <div className="map-flags" role="radiogroup" aria-label={title}>
                 {flags.map((flag) => (
-                    <FlagButton key={flag.key} flag={flag.key} label={flag.label} selected={value === flag.key} onChange={onChange} />
+                    <FlagButton key={flag.key} flag={flag.key} label={flag.label} selected={value === flag.key}
+                                onChange={onChange} onPreview={onPreview} />
                 ))}
             </div>
         </details>
     );
 }
 
+/** Large image of the flag under the mouse, left of the button (the form is at the right edge of the map). */
+function FlagPreview({ preview }) {
+    if (!preview) return null;
+    const style = {
+        left: Math.max(PREVIEW_GAP, preview.left - PREVIEW_SIZE - PREVIEW_GAP),
+        top: Math.max(PREVIEW_GAP, Math.min(window.innerHeight - PREVIEW_SIZE - PREVIEW_GAP, preview.top - PREVIEW_SIZE / 2)),
+        width: PREVIEW_SIZE,
+    };
+    return (
+        <div className="map-flag-preview" style={style} aria-hidden="true">
+            <img src={preview.icon} alt="" />
+            <span>{preview.label}</span>
+        </div>
+    );
+}
+
 function FlagPicker({ value, onChange }) {
     const kind = flagKind(value);
+    const [size, setSize] = useState(storedFlagSize);
+    const [preview, setPreview] = useState(null);
+    const buildings = useMemo(() => distinctImageFlags(BUILDING_FLAGS, value), [value]);
+    const changeSize = (event) => {
+        const next = Number(event.target.value);
+        setSize(next);
+        localStorage.setItem(FLAG_SIZE_KEY, String(next));
+    };
     return (
-        <div className="map-flag-picker">
+        <div className="map-flag-picker" style={{ '--map-flag-size': `${size}px` }}>
             <div className="map-flag-picker__chosen">
                 <FlagButton flag={null} label="Stecknadel" selected={!value} onChange={onChange} />
                 <span>Gewählt: <strong>{flagLabel(value)}</strong></span>
             </div>
-            <FlagGroup title="Gebäude" flags={BUILDING_FLAGS} value={value} open={kind === FLAG_KIND.BUILDING || kind === FLAG_KIND.NONE} onChange={onChange} />
-            <FlagGroup title="Spezial (nur Spielleiter)" flags={SPECIAL_FLAGS} value={value} open={kind === FLAG_KIND.SPECIAL} onChange={onChange} />
-            <FlagGroup title="NPC-Symbole" flags={NPC_FLAGS} value={value} open={kind === FLAG_KIND.NPC} onChange={onChange} />
+            <label className="map-flag-picker__size">Bildgrösse
+                <input type="range" min={FLAG_SIZE.MIN} max={FLAG_SIZE.MAX} step={FLAG_SIZE.STEP} value={size} onChange={changeSize} />
+            </label>
+            <FlagGroup title="Gebäude" flags={buildings} value={value} open={kind === FLAG_KIND.BUILDING || kind === FLAG_KIND.NONE}
+                       onChange={onChange} onPreview={setPreview} />
+            <FlagGroup title="Spezial (nur Spielleiter)" flags={SPECIAL_FLAGS} value={value} open={kind === FLAG_KIND.SPECIAL}
+                       onChange={onChange} onPreview={setPreview} />
+            <FlagGroup title="NPC-Symbole" flags={NPC_FLAGS} value={value} open={kind === FLAG_KIND.NPC}
+                       onChange={onChange} onPreview={setPreview} />
+            <FlagPreview preview={preview} />
         </div>
     );
 }

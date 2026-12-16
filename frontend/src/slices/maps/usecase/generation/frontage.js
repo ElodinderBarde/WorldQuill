@@ -28,8 +28,11 @@ const LANE_REACH = 1.6;
 /** Back rows exist up to this share of the radius. */
 const BACK_ROW_REACH = 0.8;
 const WALK_STEP_M = 1.5;
-/** Size of a purpose building: random share of the size range of its stamp, so the core does not repeat itself. */
-const PURPOSE_SHARE = [0.1, 0.75];
+/**
+ * Size of a purpose building: random share of the size range of its stamp, so the core does not repeat itself. The
+ * lower half of the range: with up to 0.75 the purpose buildings of the core were too large (user feedback 2026-12).
+ */
+const PURPOSE_SHARE = [0.05, 0.4];
 /** A lane starts up to this far after the start of its street, so the first buildings do not line up on every street. */
 const LANE_START_JITTER_M = 6;
 /** Second row behind the first one in the core of a city, this far back. */

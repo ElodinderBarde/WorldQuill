@@ -28,6 +28,8 @@ final class Settling {
     static final int MIN_TRAVELLERS = 2;
     static final int MAX_TRAVELLERS = 5;
     static final String HOUSEHOLD_LABEL = "Wohnhaus Familie ";
+    /** Flag of the marker of a dwelling: the token "Wohnhaus" (frontend world/usecase/buildingFlagCatalog.js). */
+    static final String HOUSEHOLD_FLAG = "wohnhaus";
 
     private final InhabitantPorts ports;
     private final PlaceMarkers markers;
@@ -161,7 +163,7 @@ final class Settling {
 
     private void placeMarker(PublishedBuilding dwelling, PublicationLink link) {
         final MarkerDraft draft = new MarkerDraft(dwelling.x(), dwelling.y(),
-                MapPublication.label(HOUSEHOLD_LABEL + link.getHouseholdName()), null, null, layer());
+                MapPublication.label(HOUSEHOLD_LABEL + link.getHouseholdName()), HOUSEHOLD_FLAG, null, layer());
         if (link.getMarkerId() != null && markers.move(link.getMarkerId(), draft)) {
             ++markersUpdated;
             return;

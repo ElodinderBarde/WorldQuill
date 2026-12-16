@@ -8,7 +8,7 @@ import { clipRay, crossingSine, lineCrossings } from './geometry.js';
 import { placeBuildings } from './frontage.js';
 import { addFields, addForests, addGround, addRocks, addRubble, addTrees, addWall } from './landscape.js';
 import {
-    SEGMENT_KIND, addTerrain, areaElement, createSite, forceStamp, pathElement, plazaRadiusToward, preset, riverNear, terrainOf,
+    SEGMENT_KIND, addTerrain, areaElement, createSite, forceStamp, pathElement, plazaRadiusToward, preset, riverNear, streetsOf, terrainOf,
 } from './site.js';
 import { STREET_LEVEL, buildStreets } from './streetNetwork.js';
 import { RIVER_COURSE, TERRAIN_FEATURE } from './settlementOptions.js';
@@ -53,8 +53,8 @@ const BENCHES_AT_WELL_CHANCE = 0.5;
 const BENCH_JITTER = 0.3;
 
 /**
- * Result: { terrain, objects, report }. terrain: ground, fields, forest, water, river, wall, streets and plazas
- * (layer "Gelände"); objects: stamps. report: what was wished and what was placed, so the UI can tell the user about gaps.
+ * Result: { terrain, streets, objects, report }. terrain: ground, fields, forest, water, river and wall (layer
+ * "Gelände"); streets: streets and plazas (layer "Strassen"); objects: stamps. report: what was wished and what was placed, so the UI can tell the user about gaps.
  */
 export function generateSettlement({ widthM, heightM, choices, catalog, aspectOf, random, newId }) {
     const site = createSite({ widthM, heightM, choices, catalog, aspectOf, random, newId });
@@ -79,6 +79,7 @@ export function generateSettlement({ widthM, heightM, choices, catalog, aspectOf
     addTrees(site);
     return {
         terrain: terrainOf(site),
+        streets: streetsOf(site),
         objects: site.objects,
         report: { mapType: choices.mapType, population: choices.population, terrain: choices.terrain, ...buildings },
     };

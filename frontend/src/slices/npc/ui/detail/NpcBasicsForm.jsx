@@ -2,7 +2,8 @@ import { useId, useState } from 'react';
 import Flag from '../flag/Flag.jsx';
 import { basicsDraftOf } from '../../adapter/npcEditFields.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
-import { symbolLabel, symbolOptions } from '../../usecase/npcSymbols.js';
+import { symbolLabel } from '../../usecase/npcSymbols.js';
+import SymbolPicker from '../flag/SymbolPicker.jsx';
 
 const toId = (value) => (value === '' ? null : Number(value));
 // Same size as on the home page; the default size of Flag covers the fields of the detail page.
@@ -40,12 +41,9 @@ export default function NpcBasicsForm({ editor, lists }) {
             <label>Alter
                 <input type="number" min="0" value={draft.age} onChange={(event) => change({ age: event.target.value })} />
             </label>
-            <label>Symbol
-                <select value={draft.symbol} onChange={(event) => change({ symbol: event.target.value })}>
-                    <option value="">— ohne —</option>
-                    {symbolOptions(lists.symbols).map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                </select>
-            </label>
+            <div className="npc-basics__symbol">Symbol
+                <SymbolPicker keys={lists.symbols} value={draft.symbol} onChange={(symbol) => change({ symbol })} />
+            </div>
             <label>Clan
                 <select value={draft.clanId ?? ''} onChange={(event) => change({ clanId: toId(event.target.value) })}>
                     <option value="">— ohne Clan —</option>

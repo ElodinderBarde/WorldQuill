@@ -78,6 +78,14 @@ public class Quest implements NoteOwner {
 	@Column(name = "is_active")
 	private boolean active;
 
+	/** When the quest starts (free text, V70). */
+	@Column(name = "start_condition")
+	private String startCondition;
+
+	/** When the quest is done (free text, V70). */
+	@Column(name = "end_condition")
+	private String endCondition;
+
 	@Column(name = "is_main_quest", nullable = false)
 	private boolean mainQuest;
 

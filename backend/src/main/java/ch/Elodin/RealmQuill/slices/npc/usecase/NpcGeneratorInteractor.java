@@ -58,6 +58,9 @@ public class NpcGeneratorInteractor {
 
     private final EntityGatewayCatalog catalog;
     private final NpcGateway npcGateway;
+    /** Share of the townsfolk with a class, in percent: most people of a town are no adventurers. */
+    static final int CLASS_SHARE_OF_TOWNSFOLK = 20;
+
     private final RandomSelector randomSelector;
     private final AbilityScoreRoller abilityScoreRoller;
     private final SharedListVisibility sharedListVisibility;
@@ -80,9 +83,15 @@ public class NpcGeneratorInteractor {
      * from each other and from reservedNames (for example the name of a source NPC that is not saved yet).
      */
     public List<NpcProfile> generateAll(List<NpcWriteDTO> fixedValuesPerNpc, Set<NameKey> reservedNames) {
+        return generateAll(fixedValuesPerNpc, reservedNames, ClassGeneration.RANDOM);
+    }
+
+    /** As generateAll, with the class rule for NPCs without fixed class (SOMETIMES for townsfolk). */
+    public List<NpcProfile> generateAll(List<NpcWriteDTO> fixedValuesPerNpc, Set<NameKey> reservedNames,
+                                        ClassGeneration classGeneration) {
         final LookupCandidates candidates = candidatesWithout(reservedNames);
         return fixedValuesPerNpc.stream()
-                .map(fixedValues -> generate(fixedValues, candidates, null, ClassGeneration.RANDOM))
+                .map(fixedValues -> generate(fixedValues, candidates, null, classGeneration))
                 .toList();
     }
 
@@ -225,7 +234,8 @@ public class NpcGeneratorInteractor {
 
     private void setClass(Npc npc, NpcWriteDTO fixed, LookupCandidates candidates, ClassGeneration classGeneration) {
         final boolean classIsFixed = fixed.getClassId() != null || fixed.getSubclassId() != null;
-        if (classGeneration == ClassGeneration.NONE && !classIsFixed) {
+        if (!classIsFixed && (classGeneration == ClassGeneration.NONE
+                || (classGeneration == ClassGeneration.SOMETIMES && !randomSelector.chance(CLASS_SHARE_OF_TOWNSFOLK)))) {
             return;
         }
         final Optional<Subclass> fixedSubclass = candidates.chosen(Subclass.class, fixed.getSubclassId());

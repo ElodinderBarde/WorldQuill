@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getJob, getRecentJobs, retryJob } from '../framework/api/jobGateway.js';
 import { isActiveJob, JOB_STATUS } from './jobState.js';
+import { announceJobStart } from './useActiveJobs.js';
 
 const POLL_MILLIS = 2000;
 
@@ -69,6 +70,7 @@ export function useJobTracker(kind, subjectId, onDone) {
     const track = useCallback((newJobId) => {
         setError(null);
         setJob({ id: newJobId, status: JOB_STATUS.QUEUED, progressDone: 0, progressTotal: 0, queuePosition: null });
+        announceJobStart();
     }, []);
 
     const retry = useCallback(async () => {

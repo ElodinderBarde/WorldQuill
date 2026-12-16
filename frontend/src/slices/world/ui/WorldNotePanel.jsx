@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import MarkdownEditor from '@/core/ui/markdown/MarkdownEditor.jsx';
-import { APPEARANCE } from '@/core/ui/markdown/markdownAppearance.js';
+import ParchmentSettings from '@/core/ui/markdown/ParchmentSettings.jsx';
+import { useParchmentSetting } from '@/core/ui/markdown/useParchmentSetting.js';
 import { searchNoteTitles } from '../usecase/useNoteSearch.js';
 import { useEntitySummary } from '../usecase/useEntitySummary.js';
 import InventoryPanel from '@/slices/players/ui/InventoryPanel.jsx';
@@ -15,6 +16,7 @@ export default function WorldNotePanel({ note, onWikiLink, campaignId, onEntryCh
     const { selection } = note;
     const [isEditMode, setIsEditMode] = useState(Boolean(selection?.editRequested));
     const summary = useEntitySummary(campaignId, selection?.entity, onEntryChanged);
+    const parchment = useParchmentSetting();
 
     if (!selection) {
         return <p>Wähle links einen Eintrag oder rechts eine Notiz. Links im Text: [[Titel]].</p>;
@@ -42,6 +44,7 @@ export default function WorldNotePanel({ note, onWikiLink, campaignId, onEntryCh
                     {isEditMode ? 'Lesen' : 'Bearbeiten'}
                 </button>
                 <button type="button" onClick={note.save} disabled={!note.isDirty}>Speichern</button>
+                {!isEditMode && <ParchmentSettings setting={parchment} />}
                 {note.message && <span className="world-message">{note.message}</span>}
             </div>
             <EntitySummary summary={summary} />
@@ -58,7 +61,8 @@ export default function WorldNotePanel({ note, onWikiLink, campaignId, onEntryCh
                 onWikiLink={onWikiLink}
                 onSave={note.save}
                 searchWikiTitles={searchNoteTitles}
-                appearance={APPEARANCE.PARCHMENT}
+                appearance={parchment.appearance}
+                parchmentGrain={parchment.grain}
                 rollKey={`${selection.entity?.type ?? 'note'}-${selection.entity?.id ?? selection.noteId}`}
             />}
             {!selection.entity && selection.noteId && <NoteKindSelect noteId={selection.noteId} />}

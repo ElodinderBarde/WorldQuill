@@ -32,6 +32,21 @@ export const BUILDING_FLAGS = [
     })),
 ].sort(byLabel);
 
+const ownsImage = (flag) => flag.src.split('/').pop().split('.')[0] === flag.key;
+
+/**
+ * Flags for a picker: one button per image. Shop types without own image borrow the image of a building; the
+ * picker shows only the building whose file has its key. The chosen flag stays, so the form shows it.
+ */
+export function distinctImageFlags(flags, chosen) {
+    const ownerBySrc = new Map();
+    flags.forEach((flag) => {
+        const owner = ownerBySrc.get(flag.src);
+        if (!owner || (!ownsImage(owner) && ownsImage(flag))) ownerBySrc.set(flag.src, flag);
+    });
+    return flags.filter((flag) => flag.key === chosen || ownerBySrc.get(flag.src) === flag);
+}
+
 /** Special symbols: things only the game master knows (hidden items, quests, hidden places, dangers). */
 export const SPECIAL_FLAGS = SPECIAL_SYMBOLS.map((symbol) => ({ ...symbol, src: MAP_SYMBOL_FOLDER + symbol.file }));
 
@@ -77,8 +92,13 @@ const COLORS_BY_KEY = new Map(MARKER_COLORS.map((color) => [color.key, color]));
 /** CSS color of the key, or null (theme color) for no or an unknown key. */
 export const markerColor = (key) => COLORS_BY_KEY.get(key)?.hex ?? null;
 
-/** Size of the symbols on the map: factor of the base size. Medium is the default (the old size was too small). */
+/**
+ * Size of the symbols on the map: factor of the base size. Medium is the default (the old size was too small).
+ * The values stay the same, because the browser stores the chosen value; smaller sizes come before Klein.
+ */
 export const ICON_SCALES = [
+    { value: 0.5, label: 'Winzig' },
+    { value: 0.7, label: 'Sehr klein' },
     { value: 1, label: 'Klein' },
     { value: 1.4, label: 'Mittel' },
     { value: 1.8, label: 'Gross' },

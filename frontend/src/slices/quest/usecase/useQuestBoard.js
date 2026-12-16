@@ -17,6 +17,7 @@ export function useQuestBoard() {
         [quests, lines],
     );
     const [notesQuest, setNotesQuest] = useState(null);
+    const [editedQuest, setEditedQuest] = useState(null);
 
     const runAndReload = useCallback(async (action, failureMessage) => {
         try {
@@ -55,6 +56,13 @@ export function useQuestBoard() {
         remove,
         notesQuest,
         openNotes: setNotesQuest,
+        editedQuest,
+        edit: setEditedQuest,
+        endEditing: () => setEditedQuest(null),
+        editSaved: () => {
+            setEditedQuest(null);
+            reload();
+        },
         closeNotes,
     };
 }

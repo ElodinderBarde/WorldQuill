@@ -36,7 +36,16 @@ export function createSite({ widthM, heightM, choices, catalog, aspectOf, random
     };
 }
 
-export const terrainOf = (site) => TERRAIN_ORDER.flatMap((part) => site.terrainParts[part]);
+// Streets and plazas get a layer of their own in the map (settlementCommand), above the terrain.
+const STREET_LAYER_PARTS = new Set(['lanes', 'streets', 'roads', 'plazas']);
+
+/** Ground, fields, forest, water, river and wall, in drawing order. */
+export const terrainOf = (site) => TERRAIN_ORDER.filter((part) => !STREET_LAYER_PARTS.has(part))
+    .flatMap((part) => site.terrainParts[part]);
+
+/** Lanes, streets, main roads and plazas, in drawing order (lanes below the main roads, plazas on top). */
+export const streetsOf = (site) => TERRAIN_ORDER.filter((part) => STREET_LAYER_PARTS.has(part))
+    .flatMap((part) => site.terrainParts[part]);
 
 export function addTerrain(site, part, element) {
     site.terrainParts[part].push(element);

@@ -39,10 +39,10 @@ const boxOf = (stamp) => ({ x: stamp.x, y: stamp.y, w: stamp.w, h: stamp.h, angl
 const buildingIds = new Set([1, 2, 3, 4, 8]);
 
 test('empty choices become a complete settlement', () => {
-    const { choices, terrain, objects, report } = generate(7, {});
+    const { choices, streets, objects, report } = generate(7, {});
     assert.ok(['VILLAGE', 'CITY', 'RUIN'].includes(choices.mapType));
     assert.ok(choices.population > 0 && choices.houses > 0);
-    assert.ok(terrain.some((element) => element.style?.role === 'ROAD'));
+    assert.ok(streets.some((element) => element.style?.role === 'ROAD'));
     assert.ok(objects.length > 0);
     assert.ok(report.houses.placed > 0);
 });
@@ -53,9 +53,9 @@ test('the same seed gives the same settlement', () => {
 });
 
 test('buildings stay on the map, off the roads and do not overlap', () => {
-    const { objects, terrain } = generate(3, { mapType: 'VILLAGE', population: 120, terrain: [] });
+    const { objects, streets } = generate(3, { mapType: 'VILLAGE', population: 120, terrain: [] });
     const buildings = objects.filter((stamp) => buildingIds.has(stamp.assetId)).map(boxOf);
-    const roads = terrain.filter((element) => element.style?.role === 'ROAD');
+    const roads = streets.filter((element) => element.style?.role === 'ROAD');
     buildings.forEach((box, i) => {
         assert.ok(boxInsideRect(box, 300, 200, 0), 'inside the map');
         assert.ok(roads.every((road) => distanceToLine(box.x, box.y, road.points) > road.style.widthM / 2), 'off the road');
@@ -117,6 +117,28 @@ test('the command puts terrain and stamps into their layers and creates missing 
     assert.deepEqual(kinds(created), ['TERRAIN:t', 'OBJECTS:o', 'NOTES:']);
 });
 
+test('streets and plazas get the terrain layer "Strassen" between terrain and objects', async () => {
+    const { createDocument } = await import('../mapDocument.js');
+    const { createHistory, execute } = await import('../history.js');
+    const { settlementCommand } = await import('./settlementCommand.js');
+    let next = 0;
+    const newId = () => `s${++next}`;
+    const result = {
+        terrain: [{ id: 't', type: 'AREA', points: [0, 0, 1, 0, 1, 1] }],
+        streets: [{ id: 'r', type: 'PATH', points: [0, 0, 1, 1] }],
+        objects: [{ id: 'o', type: 'STAMP', assetId: 1, x: 1, y: 1, w: 1, h: 1, rotation: 0 }],
+    };
+    const document = createDocument({ widthM: 10, heightM: 10, metersPerPixel: 0.1, background: { pattern: 'grass' }, grid: null }, newId);
+    const bare = { ...document, layers: [] };
+    const layers = (doc) => doc.layers.map((layer) => `${layer.kind}:${layer.name}:${layer.elements.map((element) => element.id).join('')}`);
+
+    const first = execute(createHistory(), bare, settlementCommand(bare, result, newId)).document;
+    assert.deepEqual(layers(first), ['TERRAIN:Gelände:t', 'TERRAIN:Strassen:r', 'OBJECTS:Objekte:o']);
+
+    const again = execute(createHistory(), first, settlementCommand(first, result, newId)).document;
+    assert.deepEqual(layers(again), ['TERRAIN:Gelände:tt', 'TERRAIN:Strassen:rr', 'OBJECTS:Objekte:oo']);
+});
+
 test('the command keeps the population in the document, undo removes it', async () => {
     const { createDocument } = await import('../mapDocument.js');
     const { createHistory, execute, undo } = await import('../history.js');
@@ -133,7 +155,7 @@ test('the command keeps the population in the document, undo removes it', async 
 });
 
 test('generated streets get a surface that fits the map type', () => {
-    const textures = (mapType) => new Set(generate(11, { mapType, terrain: [] }).terrain
+    const textures = (mapType) => new Set(generate(11, { mapType, terrain: [] }).streets
         .filter((element) => element.style?.role === 'ROAD')
         .map((element) => element.style.texture));
     const city = textures('CITY');

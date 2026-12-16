@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import NpcStatsGrid from './NpcStatsGrid.jsx';
+import { rollAbilityScores } from '../../usecase/statsRoller.js';
 import EditableField from './EditableField.jsx';
 import { ABILITIES, FIELD_GROUPS, MAX_ABILITY_SCORE, MIN_ABILITY_SCORE, statsDraftOf, statsError } from '../../adapter/npcEditFields.js';
 
@@ -33,6 +34,8 @@ export default function NpcStatsEditor({ editor, lists }) {
                     ))}
                     {error && <p className="npc-edit__error">{error}</p>}
                     <div className="npc-field__actions">
+                        <button type="button" title="Neue Werte nach den Regeln der NPC-Erstellung; erst Speichern übernimmt sie"
+                                onClick={() => setDraft((current) => ({ ...current, ...rollAbilityScores() }))}>Neu würfeln</button>
                         <button type="submit" disabled={Boolean(error) || status.busy}>Speichern</button>
                         <button type="button" onClick={() => setDraft(null)}>Abbrechen</button>
                     </div>

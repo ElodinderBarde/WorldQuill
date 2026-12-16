@@ -4,16 +4,36 @@ import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import remarkWikiLinks, { WIKI_LINK_ELEMENT } from './remarkWikiLinks.js';
 import remarkCallouts from './remarkCallouts.js';
+import remarkUnderline from './remarkUnderline.js';
+import rehypeHeadingSections from './rehypeHeadingSections.js';
 
-const REMARK_PLUGINS = [remarkGfm, remarkWikiLinks, remarkCallouts];
+const REMARK_PLUGINS = [remarkGfm, remarkWikiLinks, remarkCallouts, remarkUnderline];
 const REHYPE_PLUGINS = [rehypeHighlight];
+const REHYPE_PLUGINS_WITH_SECTIONS = [rehypeHighlight, rehypeHeadingSections];
+const REHYPE_PLUGINS_FIRST_SECTION_OPEN = [rehypeHighlight, [rehypeHeadingSections, { openFirstOnly: true }]];
+
+const TASK_ITEM_CLASS = 'task-list-item';
 
 function ExternalLink({ href, children }) {
     return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }
 
-/** Rendered Markdown with GitHub extensions (tables, checklists), callouts and clickable [[wiki links]]. */
-export default function MarkdownView({ value, onWikiLink, className = '' }) {
+function rehypePluginsOf(collapsibleHeadings, openFirstSectionOnly) {
+    if (!collapsibleHeadings) return REHYPE_PLUGINS;
+    return openFirstSectionOnly ? REHYPE_PLUGINS_FIRST_SECTION_OPEN : REHYPE_PLUGINS_WITH_SECTIONS;
+}
+
+const isTaskItem = (node) => [node?.properties?.className].flat().includes(TASK_ITEM_CLASS);
+
+/**
+ * Rendered Markdown with GitHub extensions (tables, checklists), callouts, ++underline++ and clickable [[wiki links]].
+ * collapsibleHeadings: a click on a heading folds its text (the heading stays visible); openFirstSectionOnly: only
+ * the first section of the top level starts open. onToggleTask(line): the checkboxes can be ticked; line is the line of
+ * the checkbox in value (1 = first line, see markdownTasks.toggleTaskAt). Without it the checkboxes are read only.
+ */
+export default function MarkdownView({
+    value, onWikiLink, className = '', collapsibleHeadings = true, openFirstSectionOnly = false, onToggleTask,
+}) {
     const components = useMemo(() => ({
         a: ExternalLink,
         [WIKI_LINK_ELEMENT]: ({ 'data-title': title, children }) => (
@@ -21,11 +41,26 @@ export default function MarkdownView({ value, onWikiLink, className = '' }) {
                 {children}
             </button>
         ),
-    }), [onWikiLink]);
+        ...(onToggleTask && {
+            // The change of a checkbox bubbles to its list item, which knows its line in the text.
+            li: ({ node, children, ...props }) => (isTaskItem(node) ? (
+                <li {...props} onChange={(event) => {
+                    if (event.target.type !== 'checkbox') return;
+                    event.stopPropagation();
+                    onToggleTask(node.position.start.line);
+                }}>{children}</li>
+            ) : <li {...props}>{children}</li>),
+            // remark-gfm renders the checkboxes disabled; here they can be ticked.
+            input: ({ type, checked }) => (type === 'checkbox'
+                ? <input type="checkbox" checked={Boolean(checked)} onChange={() => {}} className="md-task-checkbox" />
+                : <input type={type} />),
+        }),
+    }), [onWikiLink, onToggleTask]);
 
     return (
         <div className={`md-view ${className}`}>
-            <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={components}>
+            <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={rehypePluginsOf(collapsibleHeadings, openFirstSectionOnly)}
+                           components={components}>
                 {value ?? ''}
             </ReactMarkdown>
         </div>

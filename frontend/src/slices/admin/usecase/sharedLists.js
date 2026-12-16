@@ -66,3 +66,25 @@ export function filterAdminEntries(adminEntries, { query = '', creator = ALL_CRE
         return !needle || entryText(item.entry).toLowerCase().includes(needle);
     });
 }
+
+/** Order of the admin entries: as the backend sends them, by text, or by creator (then by text). */
+export const ENTRY_ORDER = Object.freeze({ LIST: 'list', TEXT: 'text', CREATOR: 'creator' });
+
+const compareText = (left, right) => left.localeCompare(right, 'de', { sensitivity: 'base', numeric: true });
+const creatorName = (item) => item.createdByName ?? '';
+
+/** Sorted copy of the admin entries; entries without creator come last when sorted by creator. */
+export function sortAdminEntries(adminEntries, order) {
+    if (order === ENTRY_ORDER.TEXT) {
+        return adminEntries.toSorted((left, right) => compareText(entryText(left.entry), entryText(right.entry)));
+    }
+    if (order === ENTRY_ORDER.CREATOR) {
+        return adminEntries.toSorted((left, right) => (left.createdBy == null) - (right.createdBy == null)
+            || compareText(creatorName(left), creatorName(right))
+            || compareText(entryText(left.entry), entryText(right.entry)));
+    }
+    return adminEntries;
+}
+
+/** Users sorted by name (user table, statistics). */
+export const sortedByUsername = (users) => users.toSorted((left, right) => compareText(left.username ?? '', right.username ?? ''));

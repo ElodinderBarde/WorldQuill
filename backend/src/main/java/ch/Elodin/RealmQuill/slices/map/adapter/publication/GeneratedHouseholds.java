@@ -94,7 +94,7 @@ public class GeneratedHouseholds implements Households {
         final NpcWriteDTO headDraft = existingHead != null ? sourceOf(existingHead)
                 : newHead(worldId, note, order.relatives().contains(HouseholdRole.CHILD));
         final List<GeneratedRelative> relatives = family.previewRelatives(headDraft,
-                order.relatives().stream().map(GeneratedHouseholds::relationOf).toList(), ClassGeneration.RANDOM);
+                order.relatives().stream().map(GeneratedHouseholds::relationOf).toList(), ClassGeneration.SOMETIMES);
         final List<NpcWriteDTO> drafts = new ArrayList<>();
         if (existingHead == null) {
             drafts.add(headDraft);
@@ -185,7 +185,7 @@ public class GeneratedHouseholds implements Households {
      * old, because RelativeAgeRule allows children up to (age of the head - adult age); else they are all babies.
      */
     private NpcWriteDTO newHead(Long worldId, String note, boolean withChildren) {
-        final NpcProfile profile = generator.generateAll(List.of(new NpcWriteDTO()), Set.of()).get(0);
+        final NpcProfile profile = generator.generateAll(List.of(new NpcWriteDTO()), Set.of(), ClassGeneration.SOMETIMES).get(0);
         final NpcWriteDTO draft = draftOf(profile, worldId, note);
         final RaceAges ages = RaceAges.of(profile.npc().getRace());
         final int minimumAge = withChildren ? Math.min(2 * ages.adultAge(), ages.maxAge()) : ages.adultAge();

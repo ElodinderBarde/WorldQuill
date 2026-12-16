@@ -27,6 +27,8 @@ public class QuestInteractor {
 
     static final String NO_WORLD = "Lege zuerst eine Welt an.";
 
+    static final String OWN_PREVIOUS_QUEST = "Eine Quest kann nicht ihre eigene vorherige Quest sein.";
+
     private final QuestGateway questGateway;
     private final EntityGatewayCatalog gatewayCatalog;
     private final EntityNoteUpdater noteUpdater;
@@ -50,22 +52,42 @@ public class QuestInteractor {
 
     public Quest create(QuestCreateDTO request) {
         final Quest quest = new Quest();
+        applyDetails(quest, request);
+        quest.setActive(request.isActive());
+        quest.setStatus(EnumQuest.fromString(request.getStatus()));
+        quest.setCampaign(campaignOf(request.getCampaignId()));
+        noteUpdater.write(quest, request.getNotes());
+        return questGateway.save(quest);
+    }
+
+    /**
+     * Changes the details of a quest: name, description, group, reward, location, previous quest and the conditions.
+     * Status, "active", world and note have own requests and stay.
+     */
+    @Transactional
+    public Quest update(int id, QuestCreateDTO request) {
+        if (request.getPreviousQuestId() != null && request.getPreviousQuestId() == id) {
+            throw new IllegalArgumentException(OWN_PREVIOUS_QUEST);
+        }
+        return questGateway.modify(id, quest -> applyDetails(quest, request));
+    }
+
+    private void applyDetails(Quest quest, QuestCreateDTO request) {
         quest.setQuestName(request.getQuestname());
         quest.setDescription(request.getDescription());
         quest.setGroup(request.getGroup());
         quest.setPrice_gold(request.getPriceGold());
         quest.setPrice_item(request.getPriceItem());
-        quest.setActive(request.isActive());
-        quest.setStatus(EnumQuest.fromString(request.getStatus()));
-        quest.setCampaign(campaignOf(request.getCampaignId()));
-        if (request.getQuestlocationId() > 0) {
-            quest.setQuestlocation(gatewayCatalog.findById(Location.class, request.getQuestlocationId()).orElse(null));
-        }
-        if (request.getPreviousQuestId() != null) {
-            quest.setPreviousQuest(questGateway.findById(request.getPreviousQuestId()).orElse(null));
-        }
-        noteUpdater.write(quest, request.getNotes());
-        return questGateway.save(quest);
+        quest.setStartCondition(blankToNull(request.getStartCondition()));
+        quest.setEndCondition(blankToNull(request.getEndCondition()));
+        quest.setQuestlocation(request.getQuestlocationId() > 0
+                ? gatewayCatalog.findById(Location.class, request.getQuestlocationId()).orElse(null) : null);
+        quest.setPreviousQuest(request.getPreviousQuestId() != null
+                ? questGateway.findById(request.getPreviousQuestId()).orElse(null) : null);
+    }
+
+    private static String blankToNull(String text) {
+        return text == null || text.isBlank() ? null : text.trim();
     }
 
     /**

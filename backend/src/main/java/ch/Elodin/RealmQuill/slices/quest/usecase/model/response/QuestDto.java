@@ -17,4 +17,8 @@ public class QuestDto {
     private boolean active;
     private int previousQuestId;
     private int campaignId;
+    /** Location of the quest; 0 without location. */
+    private int locationId;
+    private String startCondition;
+    private String endCondition;
 }

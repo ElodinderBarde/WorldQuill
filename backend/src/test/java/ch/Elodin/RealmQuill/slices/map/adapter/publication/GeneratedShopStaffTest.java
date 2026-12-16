@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.map.adapter.publication;
 
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.ClassGeneration;
 import ch.Elodin.RealmQuill.slices.map.usecase.ShopStaff.StaffOrder;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
 import ch.Elodin.RealmQuill.slices.npc.adapter.mapper.NpcDraftMapper;
@@ -18,6 +19,7 @@ import java.util.stream.IntStream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -39,7 +41,7 @@ class GeneratedShopStaffTest {
     @Test
     @SuppressWarnings("unchecked")
     void hiresTheStaffOfAllShopsWithOneGeneratorCallAndOneWrite() {
-        when(generator.generateAll(anyList(), anySet())).thenAnswer(call ->
+        when(generator.generateAll(anyList(), anySet(), eq(ClassGeneration.SOMETIMES))).thenAnswer(call ->
                 IntStream.range(0, ((List<NpcWriteDTO>) call.getArgument(0)).size()).mapToObj(index -> mock(NpcProfile.class)).toList());
         when(draftMapper.toDraft(any())).thenAnswer(call -> new NpcWriteDTO());
         when(writer.createNpcs(anyList())).thenAnswer(call ->
@@ -49,7 +51,7 @@ class GeneratedShopStaffTest {
                 WORLD_ID, "Karte X.");
 
         assertThat(count).isEqualTo(4);
-        verify(generator, times(1)).generateAll(anyList(), anySet());
+        verify(generator, times(1)).generateAll(anyList(), anySet(), eq(ClassGeneration.SOMETIMES));
         final ArgumentCaptor<List<NpcWriteDTO>> written = ArgumentCaptor.forClass(List.class);
         verify(writer, times(1)).createNpcs(written.capture());
         assertThat(written.getValue()).extracting(NpcWriteDTO::getShopId).containsExactly(1, 1, 2, 2);

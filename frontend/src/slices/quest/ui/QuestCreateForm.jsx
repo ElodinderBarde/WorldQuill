@@ -12,13 +12,23 @@ function TextField({ label, name, quest, onChange, type = 'text' }) {
     );
 }
 
-export default function QuestCreateForm() {
-    const { quest, previousQuests, handleChange, save } = useQuestCreate();
+function ConditionField({ label, name, quest, onChange, placeholder }) {
+    return (
+        <div className="form-group">
+            <label>{label}</label>
+            <textarea name={name} rows="2" value={quest[name]} onChange={onChange} placeholder={placeholder} />
+        </div>
+    );
+}
+
+/** Creates a quest, or edits editedQuest (QuestDto) when it is set. */
+export default function QuestCreateForm({ editedQuest = null, onSaved, onCancel }) {
+    const { quest, editing, previousQuests, handleChange, save, cancel } = useQuestCreate({ editedQuest, onSaved, onCancel });
     const { cities, villages } = useLocations();
 
     return (
         <div className="quest-create-container">
-            <h3>Neue Quest erstellen:</h3>
+            <h3>{editing ? 'Quest bearbeiten:' : 'Neue Quest erstellen:'}</h3>
 
             <TextField label="Questname:" name="questname" quest={quest} onChange={handleChange} />
 
@@ -45,6 +55,12 @@ export default function QuestCreateForm() {
                 </select>
             </div>
 
+            <ConditionField label="Startbedingung:" name="startCondition" quest={quest} onChange={handleChange}
+                placeholder="Wann beginnt die Quest?" />
+            <ConditionField label="Endbedingung:" name="endCondition" quest={quest} onChange={handleChange}
+                placeholder="Wann ist die Quest erfüllt?" />
+
+            {!editing && (
             <div className="form-group">
                 <label>Status:</label>
                 <select name="status" value={quest.status} onChange={handleChange}>
@@ -53,21 +69,28 @@ export default function QuestCreateForm() {
                 </select>
             </div>
 
+            )}
+
             <TextField label="Item:" name="priceItem" quest={quest} onChange={handleChange} />
             <TextField label="Gold:" name="priceGold" quest={quest} onChange={handleChange} type="number" />
 
-            <div className="form-group">
-                <label>Aktiv:</label>
-                <input type="checkbox" name="active" checked={quest.active} onChange={handleChange} />
-            </div>
+            {!editing && (
+                <>
+                    <div className="form-group">
+                        <label>Aktiv:</label>
+                        <input type="checkbox" name="active" checked={quest.active} onChange={handleChange} />
+                    </div>
 
-            <div className="form-group">
-                <label>Notizen:</label>
-                <textarea name="notes" rows="6" value={quest.notes} onChange={handleChange}
-                    placeholder="Hier könnten Ihre Questnotes stehen ..." />
-            </div>
+                    <div className="form-group">
+                        <label>Notizen:</label>
+                        <textarea name="notes" rows="6" value={quest.notes} onChange={handleChange}
+                            placeholder="Hier könnten Ihre Questnotes stehen ..." />
+                    </div>
+                </>
+            )}
 
-            <button type="button" className="save-button" onClick={save}>Speichern</button>
+            <button type="button" className="save-button" onClick={save}>{editing ? 'Änderungen speichern' : 'Speichern'}</button>
+            {editing && <button type="button" className="quest-edit-cancel" onClick={cancel}>Abbrechen</button>}
         </div>
     );
 }

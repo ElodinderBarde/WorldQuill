@@ -2,6 +2,7 @@ import FilterPanel from '@/core/ui/filter/FilterPanel.jsx';
 import { FILTER_FIELD_TYPE } from '@/core/ui/filter/filterFieldType.js';
 import { toOptions } from '@/core/usecase/text.js';
 import { useNpcFilterOptions } from '../../usecase/useNpcFilterOptions.js';
+import { NPC_SORT_OPTIONS } from '../../usecase/npcFilterRules.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
 import { NPC_SYMBOLS, symbolOptions } from '../../usecase/npcSymbols.js';
 
@@ -15,6 +16,12 @@ const YES_NO_OPTIONS = [
     { value: 'false', label: 'Nein' },
 ];
 
+
+// fromGenerator: true = only NPCs of the generators; false = only own NPCs (hides the generated ones).
+const ORIGIN_OPTIONS = [
+    { value: 'false', label: 'Nur eigene' },
+    { value: 'true', label: 'Nur generierte' },
+];
 
 const toSelectValue = (value) => (typeof value === 'boolean' ? String(value) : value);
 
@@ -38,6 +45,9 @@ export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
         { name: 'hasShop', emptyLabel: 'Zugeornet?', options: YES_NO_OPTIONS, keepOrder: true },
         { name: 'hasPicture', emptyLabel: 'Bild?', options: YES_NO_OPTIONS, keepOrder: true },
         { name: 'symbol', emptyLabel: 'Symbol wählen', options: SYMBOL_OPTIONS },
+        { name: 'fromGenerator', emptyLabel: 'Eigene und generierte', options: ORIGIN_OPTIONS, keepOrder: true },
+        { name: 'hasFamily', emptyLabel: 'Familie?', options: YES_NO_OPTIONS, keepOrder: true },
+        { name: 'sort', emptyLabel: 'Älteste zuerst', options: NPC_SORT_OPTIONS, keepOrder: true },
         {
             name: 'locationId',
             emptyLabel: 'Alle Städte',
@@ -49,6 +59,8 @@ export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
         ...filters,
         hasShop: toSelectValue(filters.hasShop),
         hasPicture: toSelectValue(filters.hasPicture),
+        fromGenerator: toSelectValue(filters.fromGenerator),
+        hasFamily: toSelectValue(filters.hasFamily),
     };
 
     return (

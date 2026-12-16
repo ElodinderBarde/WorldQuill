@@ -49,7 +49,7 @@ const boxOf = (stamp) => ({ x: stamp.x, y: stamp.y, w: stamp.w, h: stamp.h, angl
 const isBuilding = (stamp) => byId.get(stamp.assetId)?.section === 'BUILDING';
 const flagOf = (stamp) => byId.get(stamp.assetId)?.buildingFlag ?? null;
 const rolePaths = (terrain, role) => terrain.filter((element) => element.style?.role === role);
-/** Plazas lie above the roads in the terrain; the main plaza is the first of them. */
+/** Plazas lie above the roads in the streets; the main plaza is the first of them. */
 function mainPlazaOf(terrain) {
     const lastRoad = terrain.findLastIndex((element) => element.style?.role === 'ROAD');
     return terrain.find((element, index) => index > lastRoad && element.type === 'AREA');
@@ -58,7 +58,7 @@ const closedLine = (path) => (path.closed ? [...path.points, path.points[0], pat
 
 /** Flags of the purpose buildings, nearest to the main plaza first: the look of the town core. */
 function coreFlags(result) {
-    const plaza = polygonCenter(mainPlazaOf(result.terrain).points);
+    const plaza = polygonCenter(mainPlazaOf(result.streets).points);
     return result.objects
         .filter((stamp) => flagOf(stamp))
         .map((stamp) => ({ flag: flagOf(stamp), distance: Math.hypot(stamp.x - plaza.x, stamp.y - plaza.y) }))
@@ -69,7 +69,7 @@ function coreFlags(result) {
 test('the same seed gives the same town core, river and wall', () => {
     const first = generate(31, RIVER_CITY);
     const second = generate(31, RIVER_CITY);
-    assert.deepEqual([first.terrain, first.objects, first.report], [second.terrain, second.objects, second.report]);
+    assert.deepEqual([first.terrain, first.streets, first.objects, first.report], [second.terrain, second.streets, second.objects, second.report]);
 });
 
 test('different seeds give different town cores', () => {
@@ -110,9 +110,9 @@ test('the purpose plan keeps the essential flags and the count, and varies the r
 
 test('a river through the town crosses the core and keeps off the main plaza', () => {
     [RIVER_CITY, RIVER_VILLAGE].forEach((setup) => [1, 2, 3].forEach((seed) => {
-        const { terrain } = generate(seed, setup);
+        const { terrain, streets } = generate(seed, setup);
         const [river] = rolePaths(terrain, 'RIVER');
-        const plazaArea = mainPlazaOf(terrain);
+        const plazaArea = mainPlazaOf(streets);
         const plaza = polygonCenter(plazaArea.points);
         const plazaReach = Math.max(...Array.from({ length: plazaArea.points.length / 2 }, (_, i) =>
             Math.hypot(plazaArea.points[2 * i] - plaza.x, plazaArea.points[2 * i + 1] - plaza.y)));
@@ -128,11 +128,11 @@ test('a river through the town crosses the core and keeps off the main plaza', (
 test('every road over the river has a bridge, streets get bridges too', () => {
     let streetBridges = 0;
     [1, 2, 3, 4].forEach((seed) => {
-        const { terrain, objects } = generate(seed, RIVER_CITY);
+        const { terrain, streets, objects } = generate(seed, RIVER_CITY);
         const [river] = rolePaths(terrain, 'RIVER');
         const bridges = objects.filter((stamp) => stamp.assetId === BRIDGE_ID);
-        const mainWidth = Math.max(...rolePaths(terrain, 'ROAD').map((road) => road.style.widthM));
-        rolePaths(terrain, 'ROAD').forEach((road) => lineCrossings(road.points, river.points).forEach((crossing) => {
+        const mainWidth = Math.max(...rolePaths(streets, 'ROAD').map((road) => road.style.widthM));
+        rolePaths(streets, 'ROAD').forEach((road) => lineCrossings(road.points, river.points).forEach((crossing) => {
             assert.ok(bridges.some((bridge) => Math.hypot(bridge.x - crossing.x, bridge.y - crossing.y) < 0.01), `bridge missing (seed ${seed})`);
             if (road.style.widthM < mainWidth) ++streetBridges;
         }));

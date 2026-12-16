@@ -22,6 +22,16 @@ export function useInfoText(key) {
         }
     };
 
+    /** Saves a changed text without the form (for example a ticked checkbox). */
+    const saveContent = async (content) => {
+        try {
+            setData(await updateInfoText(key, content));
+            setError(null);
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
     const remove = async () => {
         try {
             await removeInfoText(key);
@@ -41,6 +51,7 @@ export function useInfoText(key) {
         startEdit: () => setDraft(text.content),
         cancelEdit: () => { setDraft(null); setError(null); },
         save,
+        saveContent,
         remove,
         error,
     };

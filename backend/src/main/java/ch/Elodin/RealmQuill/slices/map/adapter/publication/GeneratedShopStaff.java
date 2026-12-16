@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.map.adapter.publication;
 
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.ClassGeneration;
 import ch.Elodin.RealmQuill.slices.map.usecase.ShopStaff;
 import ch.Elodin.RealmQuill.slices.map.usecase.ShopStaff.StaffOrder;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.StaffPosition;
@@ -34,7 +35,7 @@ public class GeneratedShopStaff implements ShopStaff {
         final List<NpcWriteDTO> drafts = new ArrayList<>();
         final List<NpcProfile> profiles = generator.generateAll(
                 orders.stream().flatMap(order -> order.positions().stream()).map(position -> new NpcWriteDTO()).toList(),
-                Set.of());
+                Set.of(), ClassGeneration.SOMETIMES);
         int index = 0;
         for (final StaffOrder order : orders) {
             for (final StaffPosition position : order.positions()) {

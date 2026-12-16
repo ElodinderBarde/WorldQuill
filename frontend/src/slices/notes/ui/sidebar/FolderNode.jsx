@@ -18,6 +18,9 @@ export default function FolderNode({
     const hasNotes = node.notes && node.notes.length > 0;
 
     const indentStyle = { paddingLeft: depth * 14 + 8 };
+    const isOpen = open && (hasChildren || hasNotes);
+    // Guide line below the toggle arrow: shows which rows belong to the open folder.
+    const guideStyle = { '--folder-guide-x': `${depth * 14 + 13}px` };
 
     // ----------------- DRAG HANDLER -----------------
     function handleFolderDragStart(e) {
@@ -47,7 +50,7 @@ export default function FolderNode({
     
     
     return (
-        <div className="folder-node">
+        <div className={"folder-node" + (isOpen ? " is-open" : "")}>
             {/* FOLDER-HEADER */}
             <div
                 className={
@@ -80,7 +83,7 @@ export default function FolderNode({
 
             {/* CHILDREN + NOTES */}
             {open && (
-                <div className="folder-children" id={"folder"+node.id}>
+                <div className="folder-children" id={"folder"+node.id} style={guideStyle}>
 
                     {/* NOTES ALS „FILES“ */}
                     {hasNotes && node.notes.map(note => (

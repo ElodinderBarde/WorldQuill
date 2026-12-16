@@ -68,10 +68,11 @@ function WikiLinkSuggestions({ suggestions, onPick }) {
  *
  * searchWikiTitles(query) => Promise<string[]>: optional, gives the title suggestions after "[[".
  * onSave: optional, Ctrl+S calls it.
- * rollKey: changes when another note is shown (the parchment unrolls again).
+ * rollKey: changes when another note is shown (the parchment unrolls again). parchmentGrain: grain of the parchment.
  */
 export default function MarkdownEditor({
     value, onChange, onWikiLink, readOnly, onSave, searchWikiTitles, appearance = APPEARANCE.PLAIN, rollKey,
+    parchmentGrain,
 }) {
     const [toolbarHidden, setToolbarHidden] = usePersistedState(TOOLBAR_STORAGE_KEY);
     const [menuPosition, setMenuPosition] = useState(null);
@@ -117,7 +118,7 @@ export default function MarkdownEditor({
         return (
             <div className="markdown-editor markdown-editor--read">
                 {isEmpty && <p className="md-empty">Die Notiz ist leer.</p>}
-                {!isEmpty && (appearance === APPEARANCE.PARCHMENT ? <Parchment rollKey={rollKey}>{preview}</Parchment> : preview)}
+                {!isEmpty && (appearance === APPEARANCE.PARCHMENT ? <Parchment rollKey={rollKey} grain={parchmentGrain}>{preview}</Parchment> : preview)}
             </div>
         );
     }

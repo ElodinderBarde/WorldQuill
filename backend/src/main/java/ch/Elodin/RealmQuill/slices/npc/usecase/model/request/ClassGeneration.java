@@ -6,5 +6,10 @@ package ch.Elodin.RealmQuill.slices.npc.usecase.model.request;
  */
 public enum ClassGeneration {
     RANDOM,
+    /**
+     * Townsfolk (NPCs of a map publication): most have no class, some have a random one
+     * (NpcGeneratorInteractor.CLASS_SHARE_OF_TOWNSFOLK).
+     */
+    SOMETIMES,
     NONE
 }

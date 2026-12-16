@@ -19,6 +19,8 @@ public class QuestCreateDTO {
     private Integer previousQuestId;
     private Integer campaignId;
     private String notes;
+    private String startCondition;
+    private String endCondition;
     private Campaign campaign;
 
 

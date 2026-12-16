@@ -11,6 +11,7 @@ export const MARKDOWN_ACTIONS = [
     { id: 'heading3', group: 'heading', label: 'Überschrift 3', run: (state) => toggleHeading(state, 3) },
     { id: 'bold', group: 'inline', label: 'Fett', shortcut: { key: 'b' }, run: (state) => toggleWrap(state, '**') },
     { id: 'italic', group: 'inline', label: 'Kursiv', shortcut: { key: 'i' }, run: (state) => toggleWrap(state, '*') },
+    { id: 'underline', group: 'inline', label: 'Unterstrichen', shortcut: { key: 'u' }, run: (state) => toggleWrap(state, '++') },
     { id: 'strikethrough', group: 'inline', label: 'Durchgestrichen', shortcut: { key: 'x', shift: true }, run: (state) => toggleWrap(state, '~~') },
     { id: 'code', group: 'inline', label: 'Code im Text', shortcut: { key: 'e' }, run: (state) => toggleWrap(state, '`', 'Code') },
     { id: 'bulletList', group: 'list', label: 'Aufzählung', shortcut: { key: '8', shift: true }, run: toggleBulletList },

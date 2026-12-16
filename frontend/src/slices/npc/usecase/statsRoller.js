@@ -30,3 +30,12 @@ export function rollStatsWithTotalConstraint(minValue, maxTotal, random = Math.r
     while (sumOf(stats) > maxTotal) stats = rollStats(minValue, random);
     return stats;
 }
+
+// Keys of the rolled stats (create form) for the ability scores of the NPC page.
+const ABILITY_OF_STAT = { ATK: 'strength', DEX: 'dexterity', CON: 'constitution', INT: 'intelligence', WIS: 'wisdom', CHA: 'charisma' };
+
+/** New ability scores for an existing NPC: the same rules as on the create page (without armor class). */
+export function rollAbilityScores(random = Math.random) {
+    const rolled = rollStatsWithTotalConstraint(RANDOM_STATS_MIN_VALUE, RANDOM_STATS_MAX_TOTAL, random);
+    return Object.fromEntries(Object.entries(ABILITY_OF_STAT).map(([stat, ability]) => [ability, rolled[stat]]));
+}

@@ -323,6 +323,7 @@ class MapPublicationTest {
         final MarkerDraft marker = markers.get(house.getMarkerId());
         assertThat(marker.label()).isEqualTo("Wohnhaus Familie " + house.getHouseholdName());
         assertThat(marker.layerId()).isEqualTo(HOUSEHOLD_LAYER);
+        assertThat(marker.flag()).isEqualTo("wohnhaus");
         // The staff heads three households: staff plus the other inhabitants are the population.
         assertThat(report.npcsCreated()).isEqualTo(12 + households.travellerLodgings.size());
     }

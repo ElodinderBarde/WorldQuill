@@ -60,6 +60,11 @@ public class QuestController {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<QuestDto> update(@PathVariable("id") int id, @RequestBody QuestCreateDTO dto) {
+        return ResponseEntity.ok(questMapper.toDto(questInteractor.update(id, dto)));
+    }
+
     @PutMapping("/{id}/notes")
     public ResponseEntity<?> updateNotes(@PathVariable("id") int id, @RequestBody NotesUpdateDTO dto) {
         questInteractor.updateNotes(id, dto.notes());

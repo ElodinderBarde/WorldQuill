@@ -1,0 +1,58 @@
+.npc-symbol-picker {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.npc-symbol-picker__preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 104px;
+    flex-shrink: 0;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.npc-symbol-picker__preview img,
+.npc-symbol-picker__none {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    padding: 6px;
+    border-radius: 8px;
+    background: #f4efe2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+}
+
+.npc-symbol-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 4px;
+    flex: 1;
+}
+
+.npc-symbol-picker__grid button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 3px;
+    background: #f4efe2;
+    color: #333;
+}
+
+.npc-symbol-picker__grid button img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.npc-symbol-picker__grid button.is-selected {
+    outline: 2px solid var(--rq-accent-color);
+    outline-offset: 1px;
+}

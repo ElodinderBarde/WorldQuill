@@ -6,6 +6,8 @@ import java.util.random.RandomGenerator;
 
 public class RandomSelector {
 
+    private static final int PERCENT = 100;
+
     private final RandomGenerator randomGenerator;
 
     public RandomSelector(RandomGenerator randomGenerator) {
@@ -25,5 +27,10 @@ public class RandomSelector {
             throw new IllegalArgumentException("Leerer Bereich: " + min + " bis " + max);
         }
         return min + randomGenerator.nextInt(max - min + 1);
+    }
+
+    /** true with the given chance in percent (0: never, 100: always). */
+    public boolean chance(int percent) {
+        return between(1, PERCENT) <= percent;
     }
 }

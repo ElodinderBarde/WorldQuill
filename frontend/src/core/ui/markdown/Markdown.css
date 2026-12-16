@@ -363,3 +363,75 @@
     font-style: italic;
     color: var(--rq-text-muted-color);
 }
+
+/* Sections of the headings: the heading is the summary of a <details>; a click folds the text below it. */
+.md-view .md-section > .md-section__summary {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.md-view .md-section > .md-section__summary::-webkit-details-marker {
+    display: none;
+}
+
+.md-view .md-section > .md-section__summary::before {
+    content: "BE";
+    font-size: 0.8em;
+    opacity: 0.6;
+    transition: transform 120ms ease;
+}
+
+.md-view .md-section:not([open]) > .md-section__summary::before {
+    transform: rotate(-90deg);
+}
+
+.md-view .md-section > .md-section__summary > :is(h1, h2, h3, h4, h5, h6) {
+    flex: 1;
+}
+
+.md-view u {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+
+.md-view .md-task-checkbox {
+    cursor: pointer;
+}
+
+/* Grain of the parchment: on the scrolling text (background-attachment local), so it moves with the text like a scroll. */
+.md-parchment[class*="md-parchment--grain-"] .md-parchment__sheet > .md-view {
+    background-attachment: local;
+}
+
+.md-parchment--grain-fibres .md-parchment__sheet > .md-view {
+    background-image:
+        repeating-linear-gradient(8deg, color-mix(in srgb, var(--rq-parchment-edge-color) 9%, transparent) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(-5deg, color-mix(in srgb, var(--rq-parchment-edge-color) 7%, transparent) 0 1px, transparent 1px 13px),
+        repeating-linear-gradient(92deg, color-mix(in srgb, var(--rq-parchment-edge-color) 5%, transparent) 0 2px, transparent 2px 23px);
+}
+
+.md-parchment--grain-stains .md-parchment__sheet > .md-view {
+    background-image:
+        radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--rq-parchment-edge-color) 22%, transparent) 0, transparent 14%),
+        radial-gradient(circle at 72% 48%, color-mix(in srgb, var(--rq-parchment-edge-color) 16%, transparent) 0, transparent 19%),
+        radial-gradient(circle at 40% 82%, color-mix(in srgb, var(--rq-parchment-edge-color) 18%, transparent) 0, transparent 11%),
+        radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--rq-parchment-edge-color) 12%, transparent) 0, transparent 8%);
+    background-size: 540px 720px;
+}
+
+.md-parchment--grain-marble .md-parchment__sheet > .md-view {
+    background-image:
+        repeating-linear-gradient(118deg, transparent 0 46px, color-mix(in srgb, var(--rq-parchment-edge-color) 14%, transparent) 47px 49px, transparent 50px 97px),
+        repeating-linear-gradient(32deg, transparent 0 71px, color-mix(in srgb, var(--rq-parchment-edge-color) 10%, transparent) 72px 73px, transparent 74px 139px),
+        radial-gradient(ellipse at 30% 40%, color-mix(in srgb, white 18%, transparent) 0, transparent 45%);
+    background-size: auto, auto, 620px 820px;
+}
+
+.md-parchment-settings {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}

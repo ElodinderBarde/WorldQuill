@@ -82,3 +82,18 @@
 .quest-line__active {
     font-style: italic;
 }
+
+.quest-edit {
+    color: var(--primary, currentColor);
+}
+
+.quest-condition {
+    margin-top: 0.25rem;
+    font-size: 0.85em;
+    opacity: 0.85;
+}
+
+.quest-edit-cancel {
+    margin-top: 0.5rem;
+    text-decoration: underline;
+}
