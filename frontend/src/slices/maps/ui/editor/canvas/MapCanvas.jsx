@@ -43,6 +43,8 @@ function mapAreaPicture(stage, view, size, picture) {
 }
 const PATCH_PIXELS = 64;
 const MIN_SCALE = 0.02;
+/** Zooming out stops when the longer map side is this many screen pixels; large maps (world) go below MIN_SCALE. */
+const MIN_MAP_PIXELS = 200;
 const MAX_SCALE = 400;
 const WHEEL_ZOOM = 1.12;
 const MIDDLE_BUTTON = 1;
@@ -70,7 +72,8 @@ export function fitView(size, width, height) {
     return { scale, x: (width - size.widthM * scale) / 2, y: (height - size.heightM * scale) / 2 };
 }
 
-export const clampScale = (scale) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+/** Zoom inside the limits; the lower limit shrinks with the map size, so a world map can still be seen whole. */
+export const clampScale = (scale, size) => Math.min(MAX_SCALE, Math.max(Math.min(MIN_SCALE, MIN_MAP_PIXELS / Math.max(size.widthM, size.heightM)), scale));
 
 /**
  * The drawing surface: background, layers by level, grid, tools (select, stamp, path, area, brush, note, hand).
@@ -315,7 +318,7 @@ export default function MapCanvas({
         const stage = stageRef.current;
         const screen = stage.getPointerPosition();
         const factor = event.evt.deltaY < 0 ? WHEEL_ZOOM : 1 / WHEEL_ZOOM;
-        const scale = clampScale(view.scale * factor);
+        const scale = clampScale(view.scale * factor, document.size);
         const world = { x: (screen.x - view.x) / view.scale, y: (screen.y - view.y) / view.scale };
         setView({ scale, x: screen.x - world.x * scale, y: screen.y - world.y * scale });
         viewMoved();

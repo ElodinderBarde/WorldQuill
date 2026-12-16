@@ -120,7 +120,7 @@ export default function MapEditorPage() {
     }, [stageSize]);
 
     const zoomBy = (factor) => setView((current) => {
-        const scale = clampScale(current.scale * factor);
+        const scale = clampScale(current.scale * factor, document.size);
         const centre = { x: stageSize.width / 2, y: stageSize.height / 2 };
         const world = { x: (centre.x - current.x) / current.scale, y: (centre.y - current.y) / current.scale };
         return { scale, x: centre.x - world.x * scale, y: centre.y - world.y * scale };
