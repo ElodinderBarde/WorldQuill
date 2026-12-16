@@ -17,7 +17,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -38,7 +39,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -59,7 +61,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -79,7 +82,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "taverne"
+      "buildingFlag": "taverne",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -99,7 +103,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "schmiede"
+      "buildingFlag": "schmiede",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -118,7 +123,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -138,7 +144,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "rathaus"
+      "buildingFlag": "rathaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -159,7 +166,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "kirche"
+      "buildingFlag": "kirche",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -181,7 +189,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "befestigung"
     }
   },
   {
@@ -202,7 +211,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": "marktstand"
+      "buildingFlag": "marktstand",
+      "subcategory": "laeden"
     }
   },
   {
@@ -223,7 +233,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "staende"
     }
   },
   {
@@ -245,7 +256,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "brunnen"
     }
   },
   {
@@ -265,7 +277,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "brunnen"
     }
   },
   {
@@ -286,7 +299,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "brunnen"
     }
   },
   {
@@ -303,7 +317,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bruecken"
     }
   },
   {
@@ -323,7 +338,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tore"
     }
   },
   {
@@ -344,7 +360,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tore"
     }
   },
   {
@@ -361,7 +378,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -378,7 +396,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -395,7 +414,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "straeucher"
     }
   },
   {
@@ -412,7 +432,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -434,7 +455,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "straeucher"
     }
   },
   {
@@ -458,7 +480,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorraete"
     }
   },
   {
@@ -482,7 +505,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorraete"
     }
   },
   {
@@ -503,7 +527,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "fahrzeuge"
     }
   },
   {
@@ -524,7 +549,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "fahrzeuge"
     }
   },
   {
@@ -544,7 +570,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -564,7 +591,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -583,7 +611,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -605,7 +634,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -624,7 +654,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -644,7 +675,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -663,7 +695,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -685,7 +718,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "lagerplatz"
     }
   },
   {
@@ -706,7 +740,8 @@
       "footprintCellsWide": 20,
       "footprintCellsHigh": 16,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "berge"
     }
   },
   {
@@ -728,7 +763,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "berge"
     }
   },
   {
@@ -745,7 +781,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "ufer"
     }
   },
   {
@@ -767,7 +804,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoehlen"
     }
   },
   {
@@ -788,7 +826,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "truemmer"
     }
   },
   {
@@ -807,7 +846,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -824,7 +864,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": 0.15,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": null
     }
   },
   {
@@ -841,7 +882,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": 0.1,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": null
     }
   },
   {
@@ -858,7 +900,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": 0.6,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": null
     }
   },
   {
@@ -875,7 +918,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": 0.5,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": null
     }
   },
   {
@@ -892,7 +936,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": 0.7,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": null
     }
   },
   {
@@ -912,7 +957,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "taverne"
+      "buildingFlag": "taverne",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -932,7 +978,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "taverne"
+      "buildingFlag": "taverne",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -951,7 +998,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "bank"
+      "buildingFlag": "bank",
+      "subcategory": "dienste"
     }
   },
   {
@@ -970,7 +1018,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "bank"
+      "buildingFlag": "bank",
+      "subcategory": "dienste"
     }
   },
   {
@@ -990,7 +1039,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "bogner"
+      "buildingFlag": "bogner",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -1010,7 +1060,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "bogner"
+      "buildingFlag": "bogner",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -1030,7 +1081,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "buecherei"
+      "buildingFlag": "buecherei",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1050,7 +1102,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "buecherei"
+      "buildingFlag": "buecherei",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1070,7 +1123,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "einkauf_diverses"
+      "buildingFlag": "einkauf_diverses",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1090,7 +1144,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "einkauf_diverses"
+      "buildingFlag": "einkauf_diverses",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1110,7 +1165,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "freudenhaus"
+      "buildingFlag": "freudenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1130,7 +1186,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "freudenhaus"
+      "buildingFlag": "freudenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1150,7 +1207,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "kraeuter"
+      "buildingFlag": "kraeuter",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1170,7 +1228,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "kraeuter"
+      "buildingFlag": "kraeuter",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1190,7 +1249,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "magische_gegenstaende"
+      "buildingFlag": "magische_gegenstaende",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1210,7 +1270,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "magische_gegenstaende"
+      "buildingFlag": "magische_gegenstaende",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1230,7 +1291,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "musikgeschaeft"
+      "buildingFlag": "musikgeschaeft",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1250,7 +1312,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "musikgeschaeft"
+      "buildingFlag": "musikgeschaeft",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1270,7 +1333,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "rathaus"
+      "buildingFlag": "rathaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1290,7 +1354,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "rathaus"
+      "buildingFlag": "rathaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1310,7 +1375,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "ruestungen"
+      "buildingFlag": "ruestungen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1330,7 +1396,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "ruestungen"
+      "buildingFlag": "ruestungen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -1350,7 +1417,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "schmiede"
+      "buildingFlag": "schmiede",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -1370,7 +1438,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "schmiede"
+      "buildingFlag": "schmiede",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -1390,7 +1459,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "schneider"
+      "buildingFlag": "schneider",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -1410,7 +1480,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "schneider"
+      "buildingFlag": "schneider",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -1430,7 +1501,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "spielhaus"
+      "buildingFlag": "spielhaus",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -1450,7 +1522,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "spielhaus"
+      "buildingFlag": "spielhaus",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -1470,7 +1543,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "restaurant"
+      "buildingFlag": "restaurant",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -1490,7 +1564,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "restaurant"
+      "buildingFlag": "restaurant",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -1510,7 +1585,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "clanhaus"
+      "buildingFlag": "clanhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1530,7 +1606,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "clanhaus"
+      "buildingFlag": "clanhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1550,7 +1627,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "lagerhaus"
+      "buildingFlag": "lagerhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1570,7 +1648,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "lagerhaus"
+      "buildingFlag": "lagerhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1590,7 +1669,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "stallung"
+      "buildingFlag": "stallung",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1610,7 +1690,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "stallung"
+      "buildingFlag": "stallung",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1631,7 +1712,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "kaserne"
+      "buildingFlag": "kaserne",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1652,7 +1734,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "kaserne"
+      "buildingFlag": "kaserne",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1672,7 +1755,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "krankenhaus"
+      "buildingFlag": "krankenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1692,7 +1776,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "krankenhaus"
+      "buildingFlag": "krankenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1712,7 +1797,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "badehaus"
+      "buildingFlag": "badehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1732,7 +1818,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "badehaus"
+      "buildingFlag": "badehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -1753,7 +1840,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "kirche"
+      "buildingFlag": "kirche",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1774,7 +1862,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "kirche"
+      "buildingFlag": "kirche",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1795,7 +1884,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "friedhof"
+      "buildingFlag": "friedhof",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1816,7 +1906,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "friedhof"
+      "buildingFlag": "friedhof",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1835,7 +1926,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "theater"
+      "buildingFlag": "theater",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -1854,7 +1946,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "theater"
+      "buildingFlag": "theater",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -1875,7 +1968,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "arena"
+      "buildingFlag": "arena",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -1896,7 +1990,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "arena"
+      "buildingFlag": "arena",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -1917,7 +2012,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "hafen"
+      "buildingFlag": "hafen",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1937,7 +2033,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "hafen"
+      "buildingFlag": "hafen",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -1959,7 +2056,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "burg"
+      "buildingFlag": "burg",
+      "subcategory": "befestigung"
     }
   },
   {
@@ -1981,7 +2079,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "burg"
+      "buildingFlag": "burg",
+      "subcategory": "befestigung"
     }
   },
   {
@@ -2003,7 +2102,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "ruine"
+      "buildingFlag": "ruine",
+      "subcategory": "ruinen"
     }
   },
   {
@@ -2025,7 +2125,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": "ruine"
+      "buildingFlag": "ruine",
+      "subcategory": "ruinen"
     }
   },
   {
@@ -2045,7 +2146,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "einkauf_diverses"
+      "buildingFlag": "einkauf_diverses",
+      "subcategory": "laeden"
     }
   },
   {
@@ -2066,7 +2168,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2087,7 +2190,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2108,7 +2212,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "rathaus"
+      "buildingFlag": "rathaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -2129,7 +2234,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "taverne"
+      "buildingFlag": "taverne",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -2150,7 +2256,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schmiede"
+      "buildingFlag": "schmiede",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -2171,7 +2278,8 @@
       "footprintCellsWide": 16,
       "footprintCellsHigh": 16,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2191,7 +2299,8 @@
       "footprintCellsWide": 20,
       "footprintCellsHigh": 20,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2211,7 +2320,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -2232,7 +2342,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "kraeuter"
+      "buildingFlag": "kraeuter",
+      "subcategory": "laeden"
     }
   },
   {
@@ -2254,7 +2365,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felder"
     }
   },
   {
@@ -2276,7 +2388,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -2297,7 +2410,8 @@
       "footprintCellsWide": 16,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -2319,7 +2433,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felder"
     }
   },
   {
@@ -2341,7 +2456,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bruecken"
     }
   },
   {
@@ -2362,7 +2478,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felder"
     }
   },
   {
@@ -2382,7 +2499,8 @@
       "footprintCellsWide": 24,
       "footprintCellsHigh": 14,
       "brushSpacing": null,
-      "buildingFlag": "hafen"
+      "buildingFlag": "hafen",
+      "subcategory": "bruecken"
     }
   },
   {
@@ -2404,7 +2522,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -2426,7 +2545,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "berge"
     }
   },
   {
@@ -2443,7 +2563,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -2460,7 +2581,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -2477,7 +2599,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -2499,7 +2622,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -2521,7 +2645,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -2543,7 +2668,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -2560,7 +2686,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -2577,7 +2704,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -2594,7 +2722,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -2616,7 +2745,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "lagerplatz"
     }
   },
   {
@@ -2638,7 +2768,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "truemmer"
     }
   },
   {
@@ -2659,7 +2790,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2680,7 +2812,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2701,7 +2834,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2722,7 +2856,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2743,7 +2878,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2764,7 +2900,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2785,7 +2922,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2806,7 +2944,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2827,7 +2966,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2848,7 +2988,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2869,7 +3010,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2890,7 +3032,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2911,7 +3054,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2932,7 +3076,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2953,7 +3098,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2974,7 +3120,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -2995,7 +3142,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3016,7 +3164,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3037,7 +3186,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3058,7 +3208,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3079,7 +3230,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3100,7 +3252,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3121,7 +3274,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3142,7 +3296,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3163,7 +3318,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3184,7 +3340,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3205,7 +3362,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3226,7 +3384,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3247,7 +3406,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3268,7 +3428,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3289,7 +3450,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3310,7 +3472,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3331,7 +3494,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3352,7 +3516,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3373,7 +3538,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3394,7 +3560,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3415,7 +3582,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3436,7 +3604,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3457,7 +3626,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3478,7 +3648,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3499,7 +3670,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3520,7 +3692,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3541,7 +3714,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3562,7 +3736,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3583,7 +3758,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3604,7 +3780,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3625,7 +3802,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3646,7 +3824,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3667,7 +3846,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3688,7 +3868,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3709,7 +3890,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3730,7 +3912,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3751,7 +3934,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3772,7 +3956,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3793,7 +3978,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3814,7 +4000,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3835,7 +4022,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3856,7 +4044,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3877,7 +4066,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3898,7 +4088,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3919,7 +4110,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3940,7 +4132,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3961,7 +4154,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -3982,7 +4176,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4003,7 +4198,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4024,7 +4220,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4045,7 +4242,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4066,7 +4264,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4087,7 +4286,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4108,7 +4308,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4129,7 +4330,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4150,7 +4352,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4171,7 +4374,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4192,7 +4396,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4213,7 +4418,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4234,7 +4440,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4255,7 +4462,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4276,7 +4484,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4297,7 +4506,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4318,7 +4528,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4338,7 +4549,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4358,7 +4570,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4378,7 +4591,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4398,7 +4612,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4418,7 +4633,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4438,7 +4654,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4458,7 +4675,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4478,7 +4696,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4498,7 +4717,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4518,7 +4738,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4538,7 +4759,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4558,7 +4780,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4578,7 +4801,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4598,7 +4822,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4618,7 +4843,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4638,7 +4864,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4658,7 +4885,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4678,7 +4906,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4698,7 +4927,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4718,7 +4948,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4738,7 +4969,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4758,7 +4990,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4778,7 +5011,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4798,7 +5032,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4818,7 +5053,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4838,7 +5074,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4858,7 +5095,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4878,7 +5116,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4898,7 +5137,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4918,7 +5158,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4938,7 +5179,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4958,7 +5200,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4978,7 +5221,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -4998,7 +5242,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5018,7 +5263,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5038,7 +5284,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5058,7 +5305,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5078,7 +5326,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5098,7 +5347,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5118,7 +5368,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5138,7 +5389,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5158,7 +5410,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5178,7 +5431,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5198,7 +5452,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5218,7 +5473,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5239,7 +5495,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5260,7 +5517,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5281,7 +5539,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5302,7 +5561,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5323,7 +5583,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5344,7 +5605,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5365,7 +5627,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5386,7 +5649,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5407,7 +5671,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5428,7 +5693,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5449,7 +5715,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5470,7 +5737,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5491,7 +5759,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5512,7 +5781,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5533,7 +5803,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5554,7 +5825,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5575,7 +5847,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5596,7 +5869,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5617,7 +5891,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5638,7 +5913,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5659,7 +5935,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5680,7 +5957,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5701,7 +5979,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5722,7 +6001,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5743,7 +6023,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5764,7 +6045,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5785,7 +6067,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5806,7 +6089,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5827,7 +6111,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5848,7 +6133,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5869,7 +6155,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5890,7 +6177,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5911,7 +6199,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5932,7 +6221,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5953,7 +6243,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5974,7 +6265,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -5995,7 +6287,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6016,7 +6309,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6037,7 +6331,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6058,7 +6353,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6079,7 +6375,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6100,7 +6397,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6121,7 +6419,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6142,7 +6441,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6163,7 +6463,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "wohnhaeuser"
     }
   },
   {
@@ -6184,7 +6485,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6204,7 +6506,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6224,7 +6527,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6244,7 +6548,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6264,7 +6569,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6284,7 +6590,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6304,7 +6611,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6324,7 +6632,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6344,7 +6653,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6364,7 +6674,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6384,7 +6695,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6404,7 +6716,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6424,7 +6737,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6444,7 +6758,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6465,7 +6780,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6486,7 +6802,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6507,7 +6824,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6528,7 +6846,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6549,7 +6868,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6569,7 +6889,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6589,7 +6910,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6609,7 +6931,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6629,7 +6952,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6649,7 +6973,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6669,7 +6994,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6689,7 +7015,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6709,7 +7036,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6729,7 +7057,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6749,7 +7078,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6769,7 +7099,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hoefe"
     }
   },
   {
@@ -6789,7 +7120,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "taverne"
+      "buildingFlag": "taverne",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -6809,7 +7141,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "taverne"
+      "buildingFlag": "taverne",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -6829,7 +7162,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "taverne"
+      "buildingFlag": "taverne",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -6849,7 +7183,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "restaurant"
+      "buildingFlag": "restaurant",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -6869,7 +7204,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "restaurant"
+      "buildingFlag": "restaurant",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -6889,7 +7225,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "restaurant"
+      "buildingFlag": "restaurant",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -6909,7 +7246,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "freudenhaus"
+      "buildingFlag": "freudenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -6929,7 +7267,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "freudenhaus"
+      "buildingFlag": "freudenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -6949,7 +7288,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "freudenhaus"
+      "buildingFlag": "freudenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -6969,7 +7309,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "badehaus"
+      "buildingFlag": "badehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -6989,7 +7330,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "badehaus"
+      "buildingFlag": "badehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -7009,7 +7351,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "badehaus"
+      "buildingFlag": "badehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -7029,7 +7372,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "bogner"
+      "buildingFlag": "bogner",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7049,7 +7393,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "bogner"
+      "buildingFlag": "bogner",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7069,7 +7414,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "bogner"
+      "buildingFlag": "bogner",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7089,7 +7435,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "ruestungsschmied"
+      "buildingFlag": "ruestungsschmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7109,7 +7456,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "ruestungsschmied"
+      "buildingFlag": "ruestungsschmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7129,7 +7477,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "ruestungsschmied"
+      "buildingFlag": "ruestungsschmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7149,7 +7498,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "waffenschmied"
+      "buildingFlag": "waffenschmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7169,7 +7519,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "waffenschmied"
+      "buildingFlag": "waffenschmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7189,7 +7540,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "waffenschmied"
+      "buildingFlag": "waffenschmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7209,7 +7561,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "bibliothek"
+      "buildingFlag": "bibliothek",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -7229,7 +7582,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "bibliothek"
+      "buildingFlag": "bibliothek",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -7249,7 +7603,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "bibliothek"
+      "buildingFlag": "bibliothek",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -7269,7 +7624,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "pfandleihe"
+      "buildingFlag": "pfandleihe",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7289,7 +7645,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "pfandleihe"
+      "buildingFlag": "pfandleihe",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7309,7 +7666,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "pfandleihe"
+      "buildingFlag": "pfandleihe",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7329,7 +7687,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "ruestungshaendler"
+      "buildingFlag": "ruestungshaendler",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7349,7 +7708,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "ruestungshaendler"
+      "buildingFlag": "ruestungshaendler",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7369,7 +7729,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "ruestungshaendler"
+      "buildingFlag": "ruestungshaendler",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7389,7 +7750,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "schneider"
+      "buildingFlag": "schneider",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7409,7 +7771,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schneider"
+      "buildingFlag": "schneider",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7429,7 +7792,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "schneider"
+      "buildingFlag": "schneider",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7449,7 +7813,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "gemischwarenladen"
+      "buildingFlag": "gemischwarenladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7469,7 +7834,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "gemischwarenladen"
+      "buildingFlag": "gemischwarenladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7489,7 +7855,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "gemischwarenladen"
+      "buildingFlag": "gemischwarenladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7509,7 +7876,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "kraeuterhaus"
+      "buildingFlag": "kraeuterhaus",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7529,7 +7897,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "kraeuterhaus"
+      "buildingFlag": "kraeuterhaus",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7549,7 +7918,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "kraeuterhaus"
+      "buildingFlag": "kraeuterhaus",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7569,7 +7939,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "lebensmittel"
+      "buildingFlag": "lebensmittel",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7589,7 +7960,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "lebensmittel"
+      "buildingFlag": "lebensmittel",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7609,7 +7981,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "lebensmittel"
+      "buildingFlag": "lebensmittel",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7629,7 +8002,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "baeckerei"
+      "buildingFlag": "baeckerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7649,7 +8023,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "baeckerei"
+      "buildingFlag": "baeckerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7669,7 +8044,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "baeckerei"
+      "buildingFlag": "baeckerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7689,7 +8065,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "tischler"
+      "buildingFlag": "tischler",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7709,7 +8086,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "tischler"
+      "buildingFlag": "tischler",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7729,7 +8107,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "tischler"
+      "buildingFlag": "tischler",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7749,7 +8128,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "magische_gegenstaende"
+      "buildingFlag": "magische_gegenstaende",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7769,7 +8149,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "magische_gegenstaende"
+      "buildingFlag": "magische_gegenstaende",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7789,7 +8170,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "magische_gegenstaende"
+      "buildingFlag": "magische_gegenstaende",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7809,7 +8191,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "kutscher"
+      "buildingFlag": "kutscher",
+      "subcategory": "dienste"
     }
   },
   {
@@ -7829,7 +8212,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "kutscher"
+      "buildingFlag": "kutscher",
+      "subcategory": "dienste"
     }
   },
   {
@@ -7849,7 +8233,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "kutscher"
+      "buildingFlag": "kutscher",
+      "subcategory": "dienste"
     }
   },
   {
@@ -7869,7 +8254,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "zimmermann"
+      "buildingFlag": "zimmermann",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7889,7 +8275,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "zimmermann"
+      "buildingFlag": "zimmermann",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7909,7 +8296,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "zimmermann"
+      "buildingFlag": "zimmermann",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -7929,7 +8317,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "instrumente"
+      "buildingFlag": "instrumente",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7949,7 +8338,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "instrumente"
+      "buildingFlag": "instrumente",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7969,7 +8359,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "instrumente"
+      "buildingFlag": "instrumente",
+      "subcategory": "laeden"
     }
   },
   {
@@ -7989,7 +8380,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "truhe"
+      "buildingFlag": "truhe",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8009,7 +8401,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "truhe"
+      "buildingFlag": "truhe",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8029,7 +8422,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "truhe"
+      "buildingFlag": "truhe",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8049,7 +8443,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "bank"
+      "buildingFlag": "bank",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8069,7 +8464,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "bank"
+      "buildingFlag": "bank",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8089,7 +8485,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "bank"
+      "buildingFlag": "bank",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8110,7 +8507,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "friedhof"
+      "buildingFlag": "friedhof",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8131,7 +8529,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "friedhof"
+      "buildingFlag": "friedhof",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8152,7 +8551,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "friedhof"
+      "buildingFlag": "friedhof",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8172,7 +8572,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "rathaus"
+      "buildingFlag": "rathaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8192,7 +8593,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "rathaus"
+      "buildingFlag": "rathaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8212,7 +8614,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "rathaus"
+      "buildingFlag": "rathaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8232,7 +8635,8 @@
       "footprintCellsWide": 15,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "stallung"
+      "buildingFlag": "stallung",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8252,7 +8656,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "stallung"
+      "buildingFlag": "stallung",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8272,7 +8677,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "stallung"
+      "buildingFlag": "stallung",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8293,7 +8699,8 @@
       "footprintCellsWide": 16,
       "footprintCellsHigh": 13,
       "brushSpacing": null,
-      "buildingFlag": "kaserne"
+      "buildingFlag": "kaserne",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8314,7 +8721,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "kaserne"
+      "buildingFlag": "kaserne",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8335,7 +8743,8 @@
       "footprintCellsWide": 17,
       "footprintCellsHigh": 15,
       "brushSpacing": null,
-      "buildingFlag": "kaserne"
+      "buildingFlag": "kaserne",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8355,7 +8764,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "lazarett"
+      "buildingFlag": "lazarett",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8375,7 +8785,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "lazarett"
+      "buildingFlag": "lazarett",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8395,7 +8806,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "lazarett"
+      "buildingFlag": "lazarett",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8416,7 +8828,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 14,
       "brushSpacing": null,
-      "buildingFlag": "kirche"
+      "buildingFlag": "kirche",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8437,7 +8850,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 14,
       "brushSpacing": null,
-      "buildingFlag": "kirche"
+      "buildingFlag": "kirche",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8458,7 +8872,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "kirche"
+      "buildingFlag": "kirche",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -8478,7 +8893,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "taetowierer"
+      "buildingFlag": "taetowierer",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8498,7 +8914,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "taetowierer"
+      "buildingFlag": "taetowierer",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8518,7 +8935,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "taetowierer"
+      "buildingFlag": "taetowierer",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8538,7 +8956,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "chauffeure"
+      "buildingFlag": "chauffeure",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8558,7 +8977,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "chauffeure"
+      "buildingFlag": "chauffeure",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8578,7 +8998,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "chauffeure"
+      "buildingFlag": "chauffeure",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8598,7 +9019,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "barbier"
+      "buildingFlag": "barbier",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8618,7 +9040,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "barbier"
+      "buildingFlag": "barbier",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8638,7 +9061,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "barbier"
+      "buildingFlag": "barbier",
+      "subcategory": "dienste"
     }
   },
   {
@@ -8658,7 +9082,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schuster"
+      "buildingFlag": "schuster",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -8678,7 +9103,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "schuster"
+      "buildingFlag": "schuster",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -8698,7 +9124,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "schuster"
+      "buildingFlag": "schuster",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -8718,7 +9145,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "juwelier"
+      "buildingFlag": "juwelier",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8738,7 +9166,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "juwelier"
+      "buildingFlag": "juwelier",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8758,7 +9187,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "juwelier"
+      "buildingFlag": "juwelier",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8778,7 +9208,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "spielhalle"
+      "buildingFlag": "spielhalle",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -8798,7 +9229,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "spielhalle"
+      "buildingFlag": "spielhalle",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -8818,7 +9250,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "spielhalle"
+      "buildingFlag": "spielhalle",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -8838,7 +9271,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "theater"
+      "buildingFlag": "theater",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -8858,7 +9292,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "theater"
+      "buildingFlag": "theater",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -8878,7 +9313,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "theater"
+      "buildingFlag": "theater",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -8898,7 +9334,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "toepferei"
+      "buildingFlag": "toepferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -8918,7 +9355,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "toepferei"
+      "buildingFlag": "toepferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -8938,7 +9376,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "toepferei"
+      "buildingFlag": "toepferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -8958,7 +9397,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "parfuemerie"
+      "buildingFlag": "parfuemerie",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8978,7 +9418,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "parfuemerie"
+      "buildingFlag": "parfuemerie",
+      "subcategory": "laeden"
     }
   },
   {
@@ -8998,7 +9439,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "parfuemerie"
+      "buildingFlag": "parfuemerie",
+      "subcategory": "laeden"
     }
   },
   {
@@ -9018,7 +9460,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "botenhaus"
+      "buildingFlag": "botenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -9038,7 +9481,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "botenhaus"
+      "buildingFlag": "botenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -9058,7 +9502,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "botenhaus"
+      "buildingFlag": "botenhaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -9078,7 +9523,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "buerstenbinder"
+      "buildingFlag": "buerstenbinder",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9098,7 +9544,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "buerstenbinder"
+      "buildingFlag": "buerstenbinder",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9118,7 +9565,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "buerstenbinder"
+      "buildingFlag": "buerstenbinder",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9138,7 +9586,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "tinteei"
+      "buildingFlag": "tinteei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9158,7 +9607,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "tinteei"
+      "buildingFlag": "tinteei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9178,7 +9628,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "tinteei"
+      "buildingFlag": "tinteei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9198,7 +9649,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "seifensieder"
+      "buildingFlag": "seifensieder",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9218,7 +9670,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "seifensieder"
+      "buildingFlag": "seifensieder",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9238,7 +9691,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "seifensieder"
+      "buildingFlag": "seifensieder",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9258,7 +9712,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "knoepferei"
+      "buildingFlag": "knoepferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9278,7 +9733,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "knoepferei"
+      "buildingFlag": "knoepferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9298,7 +9754,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "knoepferei"
+      "buildingFlag": "knoepferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9318,7 +9775,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "stofferei"
+      "buildingFlag": "stofferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9338,7 +9796,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "stofferei"
+      "buildingFlag": "stofferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9358,7 +9817,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "stofferei"
+      "buildingFlag": "stofferei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9378,7 +9838,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "filzerei"
+      "buildingFlag": "filzerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9398,7 +9859,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "filzerei"
+      "buildingFlag": "filzerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9418,7 +9880,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "filzerei"
+      "buildingFlag": "filzerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9438,7 +9901,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "apotheke"
+      "buildingFlag": "apotheke",
+      "subcategory": "laeden"
     }
   },
   {
@@ -9458,7 +9922,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "apotheke"
+      "buildingFlag": "apotheke",
+      "subcategory": "laeden"
     }
   },
   {
@@ -9478,7 +9943,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "apotheke"
+      "buildingFlag": "apotheke",
+      "subcategory": "laeden"
     }
   },
   {
@@ -9498,7 +9964,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "haustierbedarf"
+      "buildingFlag": "haustierbedarf",
+      "subcategory": "laeden"
     }
   },
   {
@@ -9518,7 +9985,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "haustierbedarf"
+      "buildingFlag": "haustierbedarf",
+      "subcategory": "laeden"
     }
   },
   {
@@ -9538,7 +10006,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "haustierbedarf"
+      "buildingFlag": "haustierbedarf",
+      "subcategory": "laeden"
     }
   },
   {
@@ -9558,7 +10027,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "metzgerei"
+      "buildingFlag": "metzgerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9578,7 +10048,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "metzgerei"
+      "buildingFlag": "metzgerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9598,7 +10069,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "metzgerei"
+      "buildingFlag": "metzgerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9618,7 +10090,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "wilderei"
+      "buildingFlag": "wilderei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9638,7 +10111,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "wilderei"
+      "buildingFlag": "wilderei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9658,7 +10132,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "wilderei"
+      "buildingFlag": "wilderei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9678,7 +10153,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "mensa"
+      "buildingFlag": "mensa",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -9698,7 +10174,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "mensa"
+      "buildingFlag": "mensa",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -9718,7 +10195,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "mensa"
+      "buildingFlag": "mensa",
+      "subcategory": "gasthaeuser"
     }
   },
   {
@@ -9737,7 +10215,8 @@
       "footprintCellsWide": 16,
       "footprintCellsHigh": 15,
       "brushSpacing": null,
-      "buildingFlag": "universitaetstrakt"
+      "buildingFlag": "universitaetstrakt",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -9756,7 +10235,8 @@
       "footprintCellsWide": 15,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "universitaetstrakt"
+      "buildingFlag": "universitaetstrakt",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -9775,7 +10255,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "universitaetstrakt"
+      "buildingFlag": "universitaetstrakt",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -9795,7 +10276,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "massagehaus"
+      "buildingFlag": "massagehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -9815,7 +10297,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "massagehaus"
+      "buildingFlag": "massagehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -9835,7 +10318,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "massagehaus"
+      "buildingFlag": "massagehaus",
+      "subcategory": "dienste"
     }
   },
   {
@@ -9855,7 +10339,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "schulhaus"
+      "buildingFlag": "schulhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -9875,7 +10360,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schulhaus"
+      "buildingFlag": "schulhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -9895,7 +10381,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "schulhaus"
+      "buildingFlag": "schulhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -9915,7 +10402,8 @@
       "footprintCellsWide": 14,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "werft"
+      "buildingFlag": "werft",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9935,7 +10423,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "werft"
+      "buildingFlag": "werft",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9955,7 +10444,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "werft"
+      "buildingFlag": "werft",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9975,7 +10465,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "brauerei"
+      "buildingFlag": "brauerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -9995,7 +10486,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "brauerei"
+      "buildingFlag": "brauerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10015,7 +10507,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "brauerei"
+      "buildingFlag": "brauerei",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10035,7 +10528,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "trankbrauer"
+      "buildingFlag": "trankbrauer",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10055,7 +10549,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "trankbrauer"
+      "buildingFlag": "trankbrauer",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10075,7 +10570,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "trankbrauer"
+      "buildingFlag": "trankbrauer",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10096,7 +10592,8 @@
       "footprintCellsWide": 22,
       "footprintCellsHigh": 17,
       "brushSpacing": null,
-      "buildingFlag": "arena"
+      "buildingFlag": "arena",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -10117,7 +10614,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "arena"
+      "buildingFlag": "arena",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -10138,7 +10636,8 @@
       "footprintCellsWide": 16,
       "footprintCellsHigh": 17,
       "brushSpacing": null,
-      "buildingFlag": "arena"
+      "buildingFlag": "arena",
+      "subcategory": "unterhaltung"
     }
   },
   {
@@ -10158,7 +10657,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "clanhaus"
+      "buildingFlag": "clanhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10178,7 +10678,8 @@
       "footprintCellsWide": 15,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": "clanhaus"
+      "buildingFlag": "clanhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10198,7 +10699,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "clanhaus"
+      "buildingFlag": "clanhaus",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10218,7 +10720,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "tierhandel"
+      "buildingFlag": "tierhandel",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10238,7 +10741,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "tierhandel"
+      "buildingFlag": "tierhandel",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10258,7 +10762,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "tierhandel"
+      "buildingFlag": "tierhandel",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10278,7 +10783,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "schatzladen"
+      "buildingFlag": "schatzladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10298,7 +10804,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "schatzladen"
+      "buildingFlag": "schatzladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10318,7 +10825,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schatzladen"
+      "buildingFlag": "schatzladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10338,7 +10846,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "weinladen"
+      "buildingFlag": "weinladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10358,7 +10867,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "weinladen"
+      "buildingFlag": "weinladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10378,7 +10888,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "weinladen"
+      "buildingFlag": "weinladen",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10398,7 +10909,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schmied"
+      "buildingFlag": "schmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10418,7 +10930,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schmied"
+      "buildingFlag": "schmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10438,7 +10951,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "schmied"
+      "buildingFlag": "schmied",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10458,7 +10972,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "infrastruktur"
+      "buildingFlag": "infrastruktur",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10478,7 +10993,8 @@
       "footprintCellsWide": 10,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "infrastruktur"
+      "buildingFlag": "infrastruktur",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10498,7 +11014,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "infrastruktur"
+      "buildingFlag": "infrastruktur",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10518,7 +11035,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "schiffahrt"
+      "buildingFlag": "schiffahrt",
+      "subcategory": "dienste"
     }
   },
   {
@@ -10538,7 +11056,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "schiffahrt"
+      "buildingFlag": "schiffahrt",
+      "subcategory": "dienste"
     }
   },
   {
@@ -10558,7 +11077,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "schiffahrt"
+      "buildingFlag": "schiffahrt",
+      "subcategory": "dienste"
     }
   },
   {
@@ -10578,7 +11098,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schwarzmarkt"
+      "buildingFlag": "schwarzmarkt",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10598,7 +11119,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "schwarzmarkt"
+      "buildingFlag": "schwarzmarkt",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10618,7 +11140,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "schwarzmarkt"
+      "buildingFlag": "schwarzmarkt",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10638,7 +11161,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "lederer"
+      "buildingFlag": "lederer",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10658,7 +11182,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": "lederer"
+      "buildingFlag": "lederer",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10678,7 +11203,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": "lederer"
+      "buildingFlag": "lederer",
+      "subcategory": "werkstaetten"
     }
   },
   {
@@ -10697,7 +11223,8 @@
       "footprintCellsWide": 13,
       "footprintCellsHigh": 7,
       "brushSpacing": null,
-      "buildingFlag": "lehrtrakt"
+      "buildingFlag": "lehrtrakt",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10716,7 +11243,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "lehrtrakt"
+      "buildingFlag": "lehrtrakt",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10735,7 +11263,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 10,
       "brushSpacing": null,
-      "buildingFlag": "lehrtrakt"
+      "buildingFlag": "lehrtrakt",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10755,7 +11284,8 @@
       "footprintCellsWide": 9,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": "schule"
+      "buildingFlag": "schule",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10775,7 +11305,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 11,
       "brushSpacing": null,
-      "buildingFlag": "schule"
+      "buildingFlag": "schule",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10795,7 +11326,8 @@
       "footprintCellsWide": 11,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": "schule"
+      "buildingFlag": "schule",
+      "subcategory": "oeffentlich"
     }
   },
   {
@@ -10816,7 +11348,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": "marktstand"
+      "buildingFlag": "marktstand",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10837,7 +11370,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": "marktstand"
+      "buildingFlag": "marktstand",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10858,7 +11392,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": "marktstand"
+      "buildingFlag": "marktstand",
+      "subcategory": "laeden"
     }
   },
   {
@@ -10880,7 +11415,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -10902,7 +11438,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -10924,7 +11461,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -10946,7 +11484,8 @@
       "footprintCellsWide": 12,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -10968,7 +11507,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -10990,7 +11530,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11012,7 +11553,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11034,7 +11576,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11056,7 +11599,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11078,7 +11622,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11100,7 +11645,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11122,7 +11668,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 8,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11144,7 +11691,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11166,7 +11714,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11188,7 +11737,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11210,7 +11760,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11232,7 +11783,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11254,7 +11806,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "klippen"
     }
   },
   {
@@ -11271,7 +11824,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11288,7 +11842,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11305,7 +11860,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11322,7 +11878,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11339,7 +11896,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11356,7 +11914,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11373,7 +11932,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11390,7 +11950,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11412,7 +11973,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "totholz"
     }
   },
   {
@@ -11434,7 +11996,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "totholz"
     }
   },
   {
@@ -11456,7 +12019,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorraete"
     }
   },
   {
@@ -11478,7 +12042,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "felsen"
     }
   },
   {
@@ -11500,7 +12065,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorraete"
     }
   },
   {
@@ -11522,7 +12088,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "lagerplatz"
     }
   },
   {
@@ -11544,7 +12111,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "fahrzeuge"
     }
   },
   {
@@ -11566,7 +12134,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11588,7 +12157,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11610,7 +12180,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11632,7 +12203,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11654,7 +12226,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11676,7 +12249,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11698,7 +12272,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11720,7 +12295,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11742,7 +12318,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11764,7 +12341,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11786,7 +12364,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11808,7 +12387,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11830,7 +12410,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11852,7 +12433,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11874,7 +12456,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11896,7 +12479,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11918,7 +12502,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11940,7 +12525,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11962,7 +12548,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -11984,7 +12571,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -12006,7 +12594,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "hecken"
     }
   },
   {
@@ -12028,7 +12617,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12050,7 +12640,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12072,7 +12663,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12094,7 +12686,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12116,7 +12709,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12138,7 +12732,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12160,7 +12755,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tore"
     }
   },
   {
@@ -12181,7 +12777,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12202,7 +12799,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12223,7 +12821,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12244,7 +12843,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12265,7 +12865,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12286,7 +12887,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12307,7 +12909,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tore"
     }
   },
   {
@@ -12328,7 +12931,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12349,7 +12953,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12370,7 +12975,8 @@
       "footprintCellsWide": 8,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12391,7 +12997,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12412,7 +13019,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12433,7 +13041,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12454,7 +13063,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tore"
     }
   },
   {
@@ -12475,7 +13085,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12496,7 +13107,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12517,7 +13129,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12538,7 +13151,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12559,7 +13173,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "mauern"
     }
   },
   {
@@ -12576,7 +13191,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 6,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12593,7 +13209,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12610,7 +13227,8 @@
       "footprintCellsWide": 7,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12627,7 +13245,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12644,7 +13263,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12661,7 +13281,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12678,7 +13299,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12695,7 +13317,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12712,7 +13335,8 @@
       "footprintCellsWide": 4,
       "footprintCellsHigh": 4,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12729,7 +13353,8 @@
       "footprintCellsWide": 5,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12746,7 +13371,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12763,7 +13389,8 @@
       "footprintCellsWide": 6,
       "footprintCellsHigh": 5,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12780,7 +13407,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12797,7 +13425,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12814,7 +13443,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 3,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12836,7 +13466,8 @@
       "footprintCellsWide": 20,
       "footprintCellsHigh": 15,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12858,7 +13489,8 @@
       "footprintCellsWide": 20,
       "footprintCellsHigh": 15,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12880,7 +13512,8 @@
       "footprintCellsWide": 20,
       "footprintCellsHigh": 15,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12902,7 +13535,8 @@
       "footprintCellsWide": 28,
       "footprintCellsHigh": 20,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12924,7 +13558,8 @@
       "footprintCellsWide": 20,
       "footprintCellsHigh": 15,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12946,7 +13581,8 @@
       "footprintCellsWide": 16,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12968,7 +13604,8 @@
       "footprintCellsWide": 28,
       "footprintCellsHigh": 9,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -12990,7 +13627,8 @@
       "footprintCellsWide": 18,
       "footprintCellsHigh": 14,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -13012,7 +13650,8 @@
       "footprintCellsWide": 16,
       "footprintCellsHigh": 12,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "baeume"
     }
   },
   {
@@ -13032,7 +13671,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13052,7 +13692,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13072,7 +13713,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13092,7 +13734,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13112,7 +13755,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13132,7 +13776,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13152,7 +13797,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13172,7 +13818,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13192,7 +13839,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13212,7 +13860,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13232,7 +13881,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13252,7 +13902,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13272,7 +13923,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13292,7 +13944,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13312,7 +13965,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13332,7 +13986,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13352,7 +14007,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13372,7 +14028,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13392,7 +14049,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -13412,7 +14070,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13432,7 +14091,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13452,7 +14112,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13472,7 +14133,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13492,7 +14154,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13512,7 +14175,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13532,7 +14196,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13552,7 +14217,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13572,7 +14238,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13592,7 +14259,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13612,7 +14280,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13632,7 +14301,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13652,7 +14322,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13672,7 +14343,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13692,7 +14364,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -13712,7 +14385,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -13732,7 +14406,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -13752,7 +14427,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -13772,7 +14448,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -13792,7 +14469,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -13812,7 +14490,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -13832,7 +14511,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13852,7 +14532,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13872,7 +14553,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13892,7 +14574,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13912,7 +14595,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13932,7 +14616,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13952,7 +14637,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13972,7 +14658,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -13992,7 +14679,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -14012,7 +14700,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -14032,7 +14721,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -14052,7 +14742,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -14072,7 +14763,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -14092,7 +14784,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -14112,7 +14805,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -14132,7 +14826,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14152,7 +14847,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14172,7 +14868,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14192,7 +14889,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14212,7 +14910,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14232,7 +14931,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14252,7 +14952,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14272,7 +14973,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14292,7 +14994,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14312,7 +15015,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14332,7 +15036,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14352,7 +15057,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14372,7 +15078,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14392,7 +15099,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14412,7 +15120,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "schraenke"
     }
   },
   {
@@ -14432,7 +15141,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -14452,7 +15162,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "waffen"
     }
   },
   {
@@ -14472,7 +15183,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "waffen"
     }
   },
   {
@@ -14492,7 +15204,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "waffen"
     }
   },
   {
@@ -14512,7 +15225,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "waffen"
     }
   },
   {
@@ -14532,7 +15246,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14552,7 +15267,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14572,7 +15288,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14592,7 +15309,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14612,7 +15330,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14632,7 +15351,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14652,7 +15372,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14672,7 +15393,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "feuerstellen"
     }
   },
   {
@@ -14692,7 +15414,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bad"
     }
   },
   {
@@ -14712,7 +15435,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bad"
     }
   },
   {
@@ -14732,7 +15456,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorrat"
     }
   },
   {
@@ -14752,7 +15477,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14772,7 +15498,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14792,7 +15519,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14812,7 +15540,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14832,7 +15561,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14852,7 +15582,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14872,7 +15603,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14892,7 +15624,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14912,7 +15645,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kerzen"
     }
   },
   {
@@ -14932,7 +15666,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -14952,7 +15687,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -14972,7 +15708,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -14992,7 +15729,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15012,7 +15750,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15032,7 +15771,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15052,7 +15792,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15072,7 +15813,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15092,7 +15834,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15112,7 +15855,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15132,7 +15876,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15152,7 +15897,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "teppiche"
     }
   },
   {
@@ -15172,7 +15918,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15192,7 +15939,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15212,7 +15960,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15232,7 +15981,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15252,7 +16002,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15272,7 +16023,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15292,7 +16044,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15312,7 +16065,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15332,7 +16086,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "betten"
     }
   },
   {
@@ -15352,7 +16107,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -15372,7 +16128,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -15392,7 +16149,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -15412,7 +16170,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -15432,7 +16191,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -15452,7 +16212,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -15472,7 +16233,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "textil"
     }
   },
   {
@@ -15492,7 +16254,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "textil"
     }
   },
   {
@@ -15512,7 +16275,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "alchemie"
     }
   },
   {
@@ -15532,7 +16296,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "alchemie"
     }
   },
   {
@@ -15552,7 +16317,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "buecher"
     }
   },
   {
@@ -15572,7 +16338,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kult"
     }
   },
   {
@@ -15592,7 +16359,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kult"
     }
   },
   {
@@ -15612,7 +16380,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "stuehle"
     }
   },
   {
@@ -15632,7 +16401,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bad"
     }
   },
   {
@@ -15652,7 +16422,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bad"
     }
   },
   {
@@ -15672,7 +16443,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bad"
     }
   },
   {
@@ -15692,7 +16464,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "bad"
     }
   },
   {
@@ -15712,7 +16485,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -15732,7 +16506,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -15752,7 +16527,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "theken"
     }
   },
   {
@@ -15772,7 +16548,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorrat"
     }
   },
   {
@@ -15792,7 +16569,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -15812,7 +16590,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -15832,7 +16611,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kult"
     }
   },
   {
@@ -15852,7 +16632,8 @@
       "footprintCellsWide": 3,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "kult"
     }
   },
   {
@@ -15872,7 +16653,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -15892,7 +16674,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -15912,7 +16695,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorrat"
     }
   },
   {
@@ -15932,7 +16716,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorrat"
     }
   },
   {
@@ -15952,7 +16737,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vorrat"
     }
   },
   {
@@ -15972,7 +16758,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -15992,7 +16779,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "textil"
     }
   },
   {
@@ -16012,7 +16800,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -16032,7 +16821,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -16052,7 +16842,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -16072,7 +16863,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "werkstatt"
     }
   },
   {
@@ -16092,7 +16884,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "waffen"
     }
   },
   {
@@ -16112,7 +16905,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "tische"
     }
   },
   {
@@ -16132,7 +16926,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16152,7 +16947,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16172,7 +16968,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16192,7 +16989,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16212,7 +17010,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16232,7 +17031,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16252,7 +17052,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16272,7 +17073,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16292,7 +17094,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16312,7 +17115,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "buecher"
     }
   },
   {
@@ -16332,7 +17136,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "buecher"
     }
   },
   {
@@ -16352,7 +17157,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "buecher"
     }
   },
   {
@@ -16372,7 +17178,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "spiele"
     }
   },
   {
@@ -16392,7 +17199,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "spiele"
     }
   },
   {
@@ -16412,7 +17220,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "lebensmittel"
     }
   },
   {
@@ -16432,7 +17241,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "lebensmittel"
     }
   },
   {
@@ -16452,7 +17262,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "lebensmittel"
     }
   },
   {
@@ -16472,7 +17283,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "lebensmittel"
     }
   },
   {
@@ -16492,7 +17304,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "spiele"
     }
   },
   {
@@ -16512,7 +17325,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "spiele"
     }
   },
   {
@@ -16532,7 +17346,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "alchemie"
     }
   },
   {
@@ -16552,7 +17367,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "geschirr"
     }
   },
   {
@@ -16572,7 +17388,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "faesser"
     }
   },
   {
@@ -16592,7 +17409,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "vasen"
     }
   },
   {
@@ -16612,7 +17430,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "treppen"
     }
   },
   {
@@ -16632,7 +17451,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 2,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "treppen"
     }
   },
   {
@@ -16652,7 +17472,8 @@
       "footprintCellsWide": 1,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "treppen"
     }
   },
   {
@@ -16672,7 +17493,8 @@
       "footprintCellsWide": 2,
       "footprintCellsHigh": 1,
       "brushSpacing": null,
-      "buildingFlag": null
+      "buildingFlag": null,
+      "subcategory": "treppen"
     }
   }
 ]

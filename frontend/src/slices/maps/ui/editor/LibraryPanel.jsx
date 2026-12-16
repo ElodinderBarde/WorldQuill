@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { ArrowDownUp, Brush, Pencil, Search, Upload } from 'lucide-react';
 
 import { assetThumbnailUrl } from '../../framework/canvas/assetImages.js';
+import { ALL_CATEGORIES, categoryGroupsOf, groupFilter, NO_CATEGORY, subcategoryPath } from '../../usecase/assetCategories.js';
 import { buildingFlagLabel } from '../../usecase/buildingFlags.js';
 import { ALL_SHOP_TYPES, INTERIOR_SHOP_TYPES, orderByShopType, shopTypeLabel } from '../../usecase/interiorSets.js';
 import { ALL_STYLES } from '../../usecase/useAssetLibrary.js';
@@ -20,6 +21,7 @@ export default function LibraryPanel({ library, mapTypeLabel, armedId, onArm, on
     const [shopType, setShopType] = useState(ALL_SHOP_TYPES);
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
     const withShopType = library.section !== 'BRUSH' && library.section !== 'TEXTURE';
+    const categoryGroups = categoryGroupsOf(library.section);
     // While sorting, the grid shows the plain library order: drag and drop works on that order.
     const shopOrder = withShopType && !sorting && shopType !== ALL_SHOP_TYPES ? orderByShopType(library.visible, shopType) : null;
 
@@ -61,6 +63,21 @@ export default function LibraryPanel({ library, mapTypeLabel, armedId, onArm, on
                 <Search size={14} aria-hidden="true" />
                 <input type="search" placeholder="Suchen" value={library.search} onChange={(event) => library.setSearch(event.target.value)} />
             </label>
+            {categoryGroups.length > 0 && (
+                <label className="mm-library__style">
+                    Kategorie
+                    <select value={library.category} onChange={(event) => library.setCategory(event.target.value)}>
+                        <option value={ALL_CATEGORIES}>Alle</option>
+                        {categoryGroups.map((entry) => (
+                            <optgroup key={entry.key} label={entry.label}>
+                                <option value={groupFilter(entry.key)}>{entry.label}: alle</option>
+                                {entry.subcategories.map((sub) => <option key={sub.key} value={sub.key}>{sub.label}</option>)}
+                            </optgroup>
+                        ))}
+                        <option value={NO_CATEGORY}>Ohne Kategorie</option>
+                    </select>
+                </label>
+            )}
             {library.styles.length > 1 && (
                 <label className="mm-library__style">
                     Stil
@@ -136,6 +153,7 @@ function AssetTile({ asset, armed, sorting, readOnly, onArm, onEdit }) {
 
     const title = [
         asset.name,
+        subcategoryPath(asset.subcategory) ? `Kategorie: ${subcategoryPath(asset.subcategory)}` : null,
         asset.buildingFlag ? `Gebäudetyp: ${buildingFlagLabel(asset.buildingFlag)}` : null,
         asset.section === 'BRUSH' ? null : `Grösse ${formatMeters(asset.sizeMinMeters)} bis ${formatMeters(asset.sizeMaxMeters)}`,
         `Stil: ${asset.style}`,

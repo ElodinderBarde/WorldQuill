@@ -62,7 +62,7 @@ class MapAssetInteractorTest {
     @Test
     void uploadRefusesInvalidSizes() {
         final AssetDataRequest wrong = new AssetDataRequest("Palast", AssetSection.BUILDING, null, Set.of(), Set.of(),
-                30, 10, 4, 4, null, null);
+                30, 10, 4, 4, null, null, null);
 
         assertThatThrownBy(() -> interactor.upload(wrong, SVG)).isInstanceOf(IllegalArgumentException.class);
     }
@@ -173,16 +173,30 @@ class MapAssetInteractorTest {
     @Test
     void buildingFlagIsKeptAndChecked() {
         final AssetDataRequest tavern = new AssetDataRequest("Taverne", AssetSection.BUILDING, "Standard", Set.of(),
-                Set.of(), 8, 20, 6, 4, null, " taverne ");
+                Set.of(), 8, 20, 6, 4, null, " taverne ", null);
         final AssetDataRequest wrong = new AssetDataRequest("Taverne", AssetSection.BUILDING, "Standard", Set.of(),
-                Set.of(), 8, 20, 6, 4, null, "Taverne!");
+                Set.of(), 8, 20, 6, 4, null, "Taverne!", null);
 
         assertThat(interactor.upload(tavern, SVG).buildingFlag()).isEqualTo("taverne");
         assertThatThrownBy(() -> interactor.upload(wrong, SVG)).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void subcategoryIsKeptAndChecked() {
+        final AssetDataRequest chair = new AssetDataRequest("Stuhl", AssetSection.INTERIOR, "Standard", Set.of(),
+                Set.of(), 0.4, 0.6, 1, 1, null, null, " stuehle ");
+        final AssetDataRequest none = new AssetDataRequest("Stuhl", AssetSection.INTERIOR, "Standard", Set.of(),
+                Set.of(), 0.4, 0.6, 1, 1, null, null, " ");
+        final AssetDataRequest wrong = new AssetDataRequest("Stuhl", AssetSection.INTERIOR, "Standard", Set.of(),
+                Set.of(), 0.4, 0.6, 1, 1, null, null, "Stühle");
+
+        assertThat(interactor.upload(chair, SVG).subcategory()).isEqualTo("stuehle");
+        assertThat(interactor.upload(none, SVG).subcategory()).isNull();
+        assertThatThrownBy(() -> interactor.upload(wrong, SVG)).isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static AssetDataRequest data(String name, AssetSection section, Set<MapType> mapTypes) {
-        return new AssetDataRequest(name, section, "Standard", mapTypes, Set.of(), 1, 10, 2, 2, null, null);
+        return new AssetDataRequest(name, section, "Standard", mapTypes, Set.of(), 1, 10, 2, 2, null, null, null);
     }
 
     private static byte[] svg(String colour) {

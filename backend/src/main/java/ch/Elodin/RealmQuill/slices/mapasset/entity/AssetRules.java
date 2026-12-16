@@ -7,6 +7,8 @@ public final class AssetRules {
 
     /** Same rule as the flag column of the map markers in RealmQuill (VARCHAR(40)). */
     private static final Pattern BUILDING_FLAG = Pattern.compile("[a-z0-9_]{1,40}");
+    /** Key of a subcategory of the catalog in the frontend (maps/usecase/assetCategories.js). */
+    private static final Pattern SUBCATEGORY = Pattern.compile("[a-z0-9_]{1,40}");
 
     public static final double MAX_SIZE_METERS = 10_000;
     public static final int MAX_FOOTPRINT_CELLS = 400;
@@ -60,6 +62,18 @@ public final class AssetRules {
         final String trimmed = flag.trim();
         if (!BUILDING_FLAG.matcher(trimmed).matches()) {
             throw new IllegalArgumentException("Der Gebäudetyp ist ungültig: " + trimmed);
+        }
+        return trimmed;
+    }
+
+    /** Key of a subcategory (lower case letters, digits, underscores), or null. */
+    public static String validSubcategory(String subcategory) {
+        if (subcategory == null || subcategory.isBlank()) {
+            return null;
+        }
+        final String trimmed = subcategory.trim();
+        if (!SUBCATEGORY.matcher(trimmed).matches()) {
+            throw new IllegalArgumentException("Die Unterkategorie ist ungültig: " + trimmed);
         }
         return trimmed;
     }

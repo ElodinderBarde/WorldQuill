@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     deleteMapAsset, getMapAssets, replaceMapAssetFile, saveMapAssetOrder, updateMapAsset, uploadMapAsset,
 } from '../framework/api/mapAssetGateway.js';
+import { ALL_CATEGORIES, matchesCategory } from './assetCategories.js';
 
 /** Filter value: assets of every style. */
 export const ALL_STYLES = '';
@@ -15,7 +16,8 @@ export const DEFAULT_STYLE = 'Standard';
  */
 export function useAssetLibrary(mapType) {
     const [assets, setAssets] = useState([]);
-    const [section, setSection] = useState('BUILDING');
+    const [section, setSectionState] = useState('BUILDING');
+    const [category, setCategory] = useState(ALL_CATEGORIES);
     const [search, setSearch] = useState('');
     const [onlyFitting, setOnlyFitting] = useState(true);
     const [style, setStyle] = useState(ALL_STYLES);
@@ -37,6 +39,12 @@ export function useAssetLibrary(mapType) {
         reload();
     }, [reload]);
 
+    // The subcategories belong to one section: a new section shows all of its assets again.
+    const setSection = useCallback((next) => {
+        setSectionState(next);
+        setCategory(ALL_CATEGORIES);
+    }, []);
+
     const byId = useMemo(() => new Map(assets.map((asset) => [asset.id, asset])), [assets]);
 
     /** Styles of the section, the default style first. */
@@ -49,8 +57,9 @@ export function useAssetLibrary(mapType) {
             .filter((asset) => asset.section === section)
             .filter((asset) => !onlyFitting || !mapType || asset.mapTypes.length === 0 || asset.mapTypes.includes(mapType))
             .filter((asset) => style === ALL_STYLES || asset.style === style)
+            .filter((asset) => matchesCategory(asset, category))
             .filter((asset) => !needle || asset.name.toLowerCase().includes(needle) || asset.style.toLowerCase().includes(needle));
-    }, [assets, section, search, onlyFitting, mapType, style]);
+    }, [assets, section, search, onlyFitting, mapType, style, category]);
 
     const brushes = useMemo(() => assets.filter((asset) => asset.section === 'BRUSH'), [assets]);
     const textures = useMemo(() => assets.filter((asset) => asset.section === 'TEXTURE'), [assets]);
@@ -91,7 +100,8 @@ export function useAssetLibrary(mapType) {
     }, []);
 
     return {
-        assets, byId, loaded, visible, brushes, textures, section, setSection, search, setSearch, onlyFitting, setOnlyFitting, style, setStyle, styles,
+        assets, byId, loaded, visible, brushes, textures, section, setSection, category, setCategory, search, setSearch, onlyFitting, setOnlyFitting,
+        style, setStyle, styles,
         error, setError, reload, reorder, upload, update, replaceFile, remove,
     };
 }

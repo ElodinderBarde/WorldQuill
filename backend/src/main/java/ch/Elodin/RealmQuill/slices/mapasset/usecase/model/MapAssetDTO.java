@@ -13,6 +13,6 @@ import java.util.Set;
  */
 public record MapAssetDTO(long id, String key, String name, AssetSection section, String style, Set<MapType> mapTypes,
                           Set<Biome> biomes, double sizeMinMeters, double sizeMaxMeters, int footprintCellsWide,
-                          int footprintCellsHigh, Double brushSpacing, String buildingFlag, AssetFileType fileType, int revision,
+                          int footprintCellsHigh, Double brushSpacing, String buildingFlag, String subcategory, AssetFileType fileType, int revision,
                           boolean hasThumbnail, boolean own) {
 }

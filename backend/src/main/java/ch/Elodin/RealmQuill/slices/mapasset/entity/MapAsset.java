@@ -68,13 +68,17 @@ public class MapAsset {
     @Column(name = "brush_spacing")
     private Double brushSpacing;
 
-    /** Building flag of RealmQuill (shop type of the map markers, e.g. "taverne"); the generation picks stamps by it. */
     /** Only system assets: no longer in the manifest. Hidden in the library, still loadable for existing maps. */
     @Column(name = "retired", nullable = false)
     private boolean retired;
 
+    /** Building flag of RealmQuill (shop type of the map markers, e.g. "taverne"); the generation picks stamps by it. */
     @Column(name = "building_flag", length = 40)
     private String buildingFlag;
+
+    /** Subcategory inside the section (e.g. "stuehle"); the library filters by it. */
+    @Column(name = "subcategory", length = 40)
+    private String subcategory;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "current_revision_id")
@@ -206,6 +210,14 @@ public class MapAsset {
 
     public void setBuildingFlag(String buildingFlag) {
         this.buildingFlag = buildingFlag;
+    }
+
+    public String getSubcategory() {
+        return subcategory;
+    }
+
+    public void setSubcategory(String subcategory) {
+        this.subcategory = subcategory;
     }
 
     public MapAssetRevision getCurrentRevision() {

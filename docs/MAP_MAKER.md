@@ -244,3 +244,8 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
 - Admin-Seite: Ladentypen, Positionen und ihre Zuordnung (siehe `frontend/src/slices/admin/README.md`, ADM-8, ADM-9).
 - Bibliothek: Auswahl «Ladentyp» sortiert passende Interieur-Stempel nach vorne (`usecase/interiorSets.js`), der Rest
   bleibt sichtbar.
+- Bibliothek: Auswahl «Kategorie» filtert nach Gruppe (zum Beispiel «Möbel: alle») oder Unterkategorie («Stühle und
+  Bänke»), dazu «Ohne Kategorie». Katalog in `usecase/assetCategories.js` (Gebäude, Strukturen, Deko, Gelände,
+  Interieur; Texturen und Pinsel ohne). Das Asset speichert nur den Schlüssel (`map_asset.subcategory`, V80); der
+  Server prüft nur die Form. Die mitgelieferten Assets tragen ihn im Manifest (`data.subcategory`); ein Test prüft,
+  dass jedes passt. Eigene Assets: Auswahl «Kategorie» im Asset-Dialog. Neue Unterkategorie: im Katalog ergänzen.

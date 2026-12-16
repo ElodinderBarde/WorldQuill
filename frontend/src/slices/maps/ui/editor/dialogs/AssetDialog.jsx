@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { categoryGroupsOf, isSubcategoryOf } from '../../../usecase/assetCategories.js';
 import { BUILDING_FLAGS } from '../../../usecase/buildingFlags.js';
 import { BIOMES, SECTIONS } from '../../../usecase/mapLabels.js';
 import { MAP_TYPES } from '../../../usecase/mapWizard.js';
@@ -11,12 +12,14 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const emptyData = (section) => ({
     name: '', section, style: 'Standard', mapTypes: [], biomes: [], sizeMinMeters: 1, sizeMaxMeters: 10,
     footprintCellsWide: 1, footprintCellsHigh: 1, brushSpacing: section === 'BRUSH' ? 0.25 : null, buildingFlag: null,
+    subcategory: null,
 });
 
 const toData = (asset) => ({
     name: asset.name, section: asset.section, style: asset.style, mapTypes: [...asset.mapTypes], biomes: [...asset.biomes],
     sizeMinMeters: asset.sizeMinMeters, sizeMaxMeters: asset.sizeMaxMeters, footprintCellsWide: asset.footprintCellsWide,
     footprintCellsHigh: asset.footprintCellsHigh, brushSpacing: asset.brushSpacing, buildingFlag: asset.buildingFlag ?? null,
+    subcategory: isSubcategoryOf(asset.subcategory, asset.section) ? asset.subcategory : null,
 });
 
 const toggle = (list, value) => (list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value]);
@@ -105,10 +108,27 @@ export default function AssetDialog({ asset, section, library, onClose }) {
                     <input type="text" value={data.name} maxLength={80} onChange={(event) => set({ name: event.target.value })} />
                 </Field>
                 <Field label="Bereich">
-                    <select value={data.section} onChange={(event) => set({ section: event.target.value, brushSpacing: event.target.value === 'BRUSH' ? (data.brushSpacing ?? 0.25) : null })}>
+                    <select value={data.section} onChange={(event) => set({
+                        section: event.target.value,
+                        brushSpacing: event.target.value === 'BRUSH' ? (data.brushSpacing ?? 0.25) : null,
+                        // A subcategory belongs to one section.
+                        subcategory: isSubcategoryOf(data.subcategory, event.target.value) ? data.subcategory : null,
+                    })}>
                         {SECTIONS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
                     </select>
                 </Field>
+                {categoryGroupsOf(data.section).length > 0 && (
+                    <Field label="Kategorie" hint="Filter in der Bibliothek.">
+                        <select value={data.subcategory ?? ''} onChange={(event) => set({ subcategory: event.target.value || null })}>
+                            <option value="">Keine</option>
+                            {categoryGroupsOf(data.section).map((entry) => (
+                                <optgroup key={entry.key} label={entry.label}>
+                                    {entry.subcategories.map((sub) => <option key={sub.key} value={sub.key}>{sub.label}</option>)}
+                                </optgroup>
+                            ))}
+                        </select>
+                    </Field>
+                )}
                 <Field label="Stil" hint="Zum Beispiel «Standard», «Handgezeichnet», «Nordisch».">
                     <input type="text" value={data.style} maxLength={40} onChange={(event) => set({ style: event.target.value })} />
                 </Field>

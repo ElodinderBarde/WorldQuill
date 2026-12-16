@@ -212,6 +212,7 @@ public class MapAssetInteractor {
         asset.setFootprintCellsHigh(data.footprintCellsHigh());
         asset.setBrushSpacing(AssetRules.brushSpacing(data.section(), data.brushSpacing()));
         asset.setBuildingFlag(AssetRules.validBuildingFlag(data.buildingFlag()));
+        asset.setSubcategory(AssetRules.validSubcategory(data.subcategory()));
         asset.setMapTypes(copyOf(data.mapTypes(), MapType.class));
         asset.setBiomes(copyOf(data.biomes(), Biome.class));
     }
@@ -286,7 +287,7 @@ public class MapAssetInteractor {
         return new MapAssetDTO(asset.getId(), asset.getLogicalKey(), asset.getName(), asset.getSection(),
                 asset.getStyle(), Set.copyOf(asset.getMapTypes()), Set.copyOf(asset.getBiomes()),
                 asset.getSizeMinMeters(), asset.getSizeMaxMeters(), asset.getFootprintCellsWide(),
-                asset.getFootprintCellsHigh(), asset.getBrushSpacing(), asset.getBuildingFlag(),
+                asset.getFootprintCellsHigh(), asset.getBrushSpacing(), asset.getBuildingFlag(), asset.getSubcategory(),
                 revision == null ? null : revision.getFileType(), revision == null ? 0 : revision.getNumber(),
                 revision != null && revision.getThumbnailKey() != null,
                 !asset.isSystemAsset() && Objects.equals(asset.getOwnerId(), userId));
