@@ -65,6 +65,7 @@ public class NpcMapper {
         dto.setSubclass(valueOf(npc.getSubclass(), Subclass::getSubclassname));
         dto.setClan(valueOf(npc.getClan(), Clan::getClan));
         dto.setClanPosition(npc.getClan_position());
+        dto.setMet(npc.isMet());
         dto.setAge(npc.getNpc_age());
         dto.setLevel(valueOf(npc.getLevel(), Level::getLvl));
         dto.setHaircolor(valueOf(npc.getHaircolor(), Haircolor::getName));

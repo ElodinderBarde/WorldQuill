@@ -1,0 +1,11 @@
+# Starts worldquill-auto-update@<user>.service every 10 minutes. Enable: sudo systemctl enable --now worldquill-auto-update@$USER.timer
+[Unit]
+Description=WorldQuill automatisches Update alle 10 Minuten (Benutzer %i)
+
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=10min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

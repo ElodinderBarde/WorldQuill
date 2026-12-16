@@ -1,0 +1,102 @@
+/* Info part of the landing page: same fixed colors as the login card (.auth-scope in AuthHomePage.css). */
+.landing {
+    width: min(60rem, 100%);
+    margin: 2rem auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.landing-section {
+    padding: 1.5rem 2rem;
+    background: color-mix(in srgb, var(--rq-surface-color) 92%, transparent);
+    border: 1px solid var(--rq-border-color);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.landing-section h2 {
+    margin-top: 0;
+}
+
+.landing-lead {
+    color: var(--rq-text-muted-color);
+}
+
+.landing-features {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.25rem;
+}
+
+.landing-feature {
+    padding: 1rem;
+    border: 1px solid var(--rq-border-color);
+    border-radius: 8px;
+}
+
+.landing-feature h3 {
+    margin: 0.5rem 0;
+}
+
+.landing-feature p {
+    margin: 0;
+    color: var(--rq-text-muted-color);
+}
+
+.landing-feature__icon {
+    display: block;
+}
+
+.landing-feature__screenshot {
+    display: block;
+    width: 100%;
+    margin-top: 0.75rem;
+    border-radius: 6px;
+    border: 1px solid var(--rq-border-color);
+}
+
+.landing-section--contact {
+    width: min(32rem, 100%);
+    box-sizing: border-box;
+    align-self: center;
+}
+
+.landing-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.landing-contact button[type="submit"] {
+    margin-top: 0.5rem;
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+    border-color: var(--rq-accent-color);
+}
+
+/* Not "display: none": some bots skip invisible fields. Off screen, it is still out of sight for people. */
+.landing-contact__trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+/* Banner in the app for the demo account (ReadOnlyBanner). */
+.read-only-banner {
+    margin: 0;
+    padding: 0.4rem 1rem;
+    text-align: center;
+    background: #5a4a12;
+    color: #fff6d6;
+}
+
+.read-only-banner a {
+    color: inherit;
+    font-weight: bold;
+}

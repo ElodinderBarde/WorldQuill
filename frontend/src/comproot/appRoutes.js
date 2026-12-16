@@ -14,6 +14,7 @@ import { chatRoutes } from '@/slices/chat/comproot/routes.jsx';
 import { infoRoutes } from '@/slices/info/comproot/routes.jsx';
 import { adminRoutes } from '@/slices/admin/comproot/routes.jsx';
 import { gameLogRoutes } from '@/slices/gamelog/comproot/routes.jsx';
+import { dashboardRoutes } from '@/slices/dashboard/comproot/routes.jsx';
 import { errorRoutes } from '@/slices/error/comproot/routes.jsx';
 import { mapRoutes } from '@/slices/maps/comproot/routes.jsx';
 import { settlementRoutes } from '@/slices/settlement/comproot/routes.jsx';
@@ -37,6 +38,7 @@ export const APP_ROUTES = [
     ...chatRoutes,
     ...infoRoutes,
     ...gameLogRoutes,
+    ...dashboardRoutes,
     ...adminRoutes,
     ...errorRoutes,
 ];

@@ -2,12 +2,17 @@ import { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
-import remarkWikiLinks, { WIKI_LINK_ELEMENT } from './remarkWikiLinks.js';
+import remarkWikiLinks, { NOTE_IMAGE_ELEMENT, WIKI_LINK_ELEMENT } from './remarkWikiLinks.js';
+import NoteImage from './NoteImage.jsx';
 import remarkCallouts from './remarkCallouts.js';
 import remarkUnderline from './remarkUnderline.js';
+import remarkFonts, { FONT_ELEMENT } from './remarkFonts.js';
+import { fontStyleOf } from './markdownFonts.js';
+import { oldStyleClassNames } from './markdownAppearance.js';
+import { useParchmentSetting } from './useParchmentSetting.js';
 import rehypeHeadingSections from './rehypeHeadingSections.js';
 
-const REMARK_PLUGINS = [remarkGfm, remarkWikiLinks, remarkCallouts, remarkUnderline];
+const REMARK_PLUGINS = [remarkGfm, remarkWikiLinks, remarkCallouts, remarkUnderline, remarkFonts];
 const REHYPE_PLUGINS = [rehypeHighlight];
 const REHYPE_PLUGINS_WITH_SECTIONS = [rehypeHighlight, rehypeHeadingSections];
 const REHYPE_PLUGINS_FIRST_SECTION_OPEN = [rehypeHighlight, [rehypeHeadingSections, { openFirstOnly: true }]];
@@ -26,20 +31,29 @@ function rehypePluginsOf(collapsibleHeadings, openFirstSectionOnly) {
 const isTaskItem = (node) => [node?.properties?.className].flat().includes(TASK_ITEM_CLASS);
 
 /**
- * Rendered Markdown with GitHub extensions (tables, checklists), callouts, ++underline++ and clickable [[wiki links]].
+ * Rendered Markdown with GitHub extensions (tables, checklists), callouts, ++underline++, clickable [[wiki links]]
+ * embedded images ![[bild.webp]] (see NoteImageManager) and fonts {Text}(font=fraktur; size=1.5; color=red).
  * collapsibleHeadings: a click on a heading folds its text (the heading stays visible); openFirstSectionOnly: only
- * the first section of the top level starts open. onToggleTask(line): the checkboxes can be ticked; line is the line of
+ * the first section of the top level starts open. inParchment: the text lies in a parchment (old fonts, see
+ * markdownAppearance.oldStyleClassNames). onToggleTask(line): the checkboxes can be ticked; line is the line of
  * the checkbox in value (1 = first line, see markdownTasks.toggleTaskAt). Without it the checkboxes are read only.
  */
 export default function MarkdownView({
-    value, onWikiLink, className = '', collapsibleHeadings = true, openFirstSectionOnly = false, onToggleTask,
+    value, onWikiLink, className = '', collapsibleHeadings = true, openFirstSectionOnly = false, onToggleTask, inParchment = false,
 }) {
+    const oldStyle = oldStyleClassNames(useParchmentSetting(), inParchment);
     const components = useMemo(() => ({
         a: ExternalLink,
         [WIKI_LINK_ELEMENT]: ({ 'data-title': title, children }) => (
             <button type="button" className="md-wiki-link" title={`Notiz "${title}" öffnen`} onClick={() => onWikiLink?.(title)}>
                 {children}
             </button>
+        ),
+        [FONT_ELEMENT]: ({ 'data-font': font, 'data-size': size, 'data-color': color, children }) => (
+            <span className="md-font" style={fontStyleOf({ font, size, color })}>{children}</span>
+        ),
+        [NOTE_IMAGE_ELEMENT]: ({ 'data-name': name, 'data-width': width }) => (
+            <NoteImage key={name} name={name} width={width ? Number(width) : null} />
         ),
         ...(onToggleTask && {
             // The change of a checkbox bubbles to its list item, which knows its line in the text.
@@ -58,7 +72,7 @@ export default function MarkdownView({
     }), [onWikiLink, onToggleTask]);
 
     return (
-        <div className={`md-view ${className}`}>
+        <div className={`md-view ${className} ${oldStyle}`}>
             <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={rehypePluginsOf(collapsibleHeadings, openFirstSectionOnly)}
                            components={components}>
                 {value ?? ''}

@@ -13,6 +13,15 @@ export async function loginUser(usernameOrEmail, password) {
     return data;
 }
 
+/** Logs into the demo account (read only) and stores the token. */
+export async function loginDemoUser() {
+    const data = await authGateway.demoLogin();
+    if (!data?.token) throw new Error('No token received from backend');
+
+    setAuthToken(data.token);
+    return data;
+}
+
 export function logoutUser() {
     clearAuthToken();
 }

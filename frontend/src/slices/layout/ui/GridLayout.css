@@ -18,6 +18,15 @@
     color: var(--rq-danger-color);
 }
 
+.grid-layout-toolbar__panels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--rq-hint-size);
+}
+
 /* TEMPORARY (layout draft on every page): shows that the panels are movable. The class comes from gridDraft.js. */
 .grid-stack--draft > .grid-stack-item > .grid-stack-item-content {
     outline: 2px dashed var(--rq-accent-color);

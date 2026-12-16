@@ -40,7 +40,7 @@ public class FeatureFlagInteractor {
                 .filter(flag -> flag.isEnabledFor(role))
                 .map(FeatureFlag::getFeature)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(Feature.class)));
-        return new AccessDTO(role, adminAccess.isAdmin(user), features);
+        return new AccessDTO(role, adminAccess.isAdmin(user), features, user.isReadOnly());
     }
 
     public List<FeatureFlagDTO> list() {

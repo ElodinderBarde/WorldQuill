@@ -19,6 +19,10 @@ Der Spielleiter durchsucht den gemeinsamen Item-Katalog. Er filtert nach Buch, T
 | ITEM-9 | Als Spielleiter möchte ich für ein Item einen eigenen Preis setzen, damit meine Shops meine Preise zeigen. Der Katalogpreis bleibt für alle anderen. | umgesetzt |
 | ITEM-10 | Als Spielleiter möchte ich pro Welt wählen, ob Preise in Münzen („2 GM 5 SM“) oder nur in Gold („2,5 GM“) erscheinen, damit sie zu meiner Kampagne passen. | umgesetzt |
 | ITEM-11 | Als Spielleiter möchte ich die Items der offiziellen Grundregeln (SRD 5.2.1) mit Werten, Gewicht und Preis im Katalog haben, damit ich sie ohne eigene Bücher nutze. | umgesetzt |
+| ITEM-12 | Als Spielleiter möchte ich Name und Seltenheit eines Items für mich ändern und zurücksetzen, damit der Katalog zu meiner Welt passt. Der Katalog bleibt für alle anderen. | umgesetzt |
+| ITEM-13 | Als Spielleiter möchte ich zu einem Item eine Notiz schreiben, die nur ich sehe. | umgesetzt |
+| ITEM-14 | Als Spielleiter möchte ich nach Herkunft filtern (Grundregeln, Bücher, eigene, Homebrew anderer Benutzer). | umgesetzt |
+| ITEM-15 | Als Spielleiter möchte ich den Fundort eines Items auf der Karte markieren und für Spieler aufdecken. | offen (keine Spieleransicht der Karte) |
 
 Hinweise zu den Stories:
 - ITEM-5 "teilweise": Das Formular hat nur "Buchseite" (`page1`); `page2` und `page3` fehlen. Das neue Item erscheint erst nach einem Neuladen der Seite in der Liste.
@@ -73,6 +77,9 @@ Tastenkürzel, Drag and Drop und Kontextmenü: keine.
 | `ui/ItemPriceEditor.jsx` | UI | Eigener Preis im Detail |
 | `usecase/useItemPriceEditor.js` | UseCase | Eigenen Preis speichern oder entfernen, Liste nachführen |
 | `usecase/itemPrices.js` | UseCase | Rein: Preise eines gespeicherten Items in die Liste übernehmen |
+| `usecase/itemCustoms.js` | UseCase | Rein: Herkunft (Filter) und eigene Werte eines gespeicherten Items in die Liste übernehmen |
+| `usecase/useItemCustomEditor.js` | UseCase | Eigenen Namen, eigene Seltenheit und Notiz speichern oder zurücksetzen |
+| `ui/ItemCustomEditor.jsx` | UI | Eigener Name, eigene Seltenheit und Notiz im Detail |
 | `core/usecase/coins.js` | Kern | Rein: Preis formatieren, Eingabe lesen, Preise vergleichen |
 | `world/usecase/useCurrency.js` | UseCase (Welt) | Währung der aktiven Welt: `format`, `parse`, `example` |
 | `usecase/itemPicker.js` | UseCase | Reine Funktionen der Auswahl (Item-Id und Menge) |

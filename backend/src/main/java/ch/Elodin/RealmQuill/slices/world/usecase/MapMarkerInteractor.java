@@ -26,8 +26,9 @@ public class MapMarkerInteractor {
     /**
      * Flag of a marker: an NPC symbol (key such as "katze"; before V69 one letter a ... z) or a building (key such as
      * "taverne"). The frontend knows the images; the backend only checks the form, so a new building image needs no backend change.
+     * Own symbols of the user: "eigen:" and the key of the symbol (OwnMapSymbol).
      */
-    private static final Pattern FLAG = Pattern.compile("[a-z]|[a-z][a-z_]{1,39}");
+    private static final Pattern FLAG = Pattern.compile("[a-z]|[a-z][a-z_]{1,39}|eigen:[0-9a-f]{4,20}");
     /** Color: key of the palette of the frontend (for example "red"); the backend checks only the form. */
     private static final Pattern COLOR = Pattern.compile("[a-z]{1,20}");
 

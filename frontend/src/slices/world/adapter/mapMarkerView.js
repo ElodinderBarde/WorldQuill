@@ -1,12 +1,14 @@
 // Flags of the map markers and the request body of a marker.
 // Three kinds of flags: the NPC symbols (key such as "katze", npc/usecase/npcSymbols.js), the buildings (key such as
 // "taverne", image in public/Flags/Shops or public/Flags/Map) and the special symbols (hidden things, quests;
-// public/Flags/Map). The marker stores only the key.
+// public/Flags/Map). The marker stores only the key. A fourth kind: own symbols of the user ("eigen:<key>",
+// ownMapSymbols.js).
 import { SYMBOL_ICON } from '@/slices/npc/ui/flag/symbols.js';
 import { NPC_SYMBOLS, symbolKey, symbolLabel } from '@/slices/npc/usecase/npcSymbols.js';
 import {
     GENERIC_SHOP_FILE, MAP_BUILDINGS, SHOP_BUILDINGS, SHOP_TYPE_BUILDINGS, SPECIAL_SYMBOLS,
 } from '../usecase/buildingFlagCatalog.js';
+import { isOwnFlag, ownSymbolFlags, ownSymbolLabel, ownSymbolOf } from './ownMapSymbols.js';
 
 /** NPC symbols for a select: key and name. */
 export const NPC_FLAGS = NPC_SYMBOLS.map(({ key, label }) => ({ key, label }));
@@ -53,10 +55,11 @@ export const SPECIAL_FLAGS = SPECIAL_SYMBOLS.map((symbol) => ({ ...symbol, src: 
 const BUILDINGS_BY_KEY = new Map(BUILDING_FLAGS.map((building) => [building.key, building]));
 const SPECIALS_BY_KEY = new Map(SPECIAL_FLAGS.map((symbol) => [symbol.key, symbol]));
 
-export const FLAG_KIND = { NONE: 'none', NPC: 'npc', BUILDING: 'building', SPECIAL: 'special' };
+export const FLAG_KIND = { NONE: 'none', NPC: 'npc', BUILDING: 'building', SPECIAL: 'special', OWN: 'own' };
 
 export function flagKind(flag) {
     if (!flag) return FLAG_KIND.NONE;
+    if (isOwnFlag(flag)) return FLAG_KIND.OWN;
     if (BUILDINGS_BY_KEY.has(flag)) return FLAG_KIND.BUILDING;
     return SPECIALS_BY_KEY.has(flag) ? FLAG_KIND.SPECIAL : FLAG_KIND.NPC;
 }
@@ -64,11 +67,13 @@ export function flagKind(flag) {
 /** Image of the flag, or null for a plain pin (also for an unknown key). */
 export function flagIcon(flag) {
     if (!flag) return null;
+    if (isOwnFlag(flag)) return ownSymbolOf(flag)?.src ?? null;
     return BUILDINGS_BY_KEY.get(flag)?.src ?? SPECIALS_BY_KEY.get(flag)?.src ?? SYMBOL_ICON[symbolKey(flag)] ?? null;
 }
 
 export function flagLabel(flag) {
     if (!flag) return 'Stecknadel';
+    if (isOwnFlag(flag)) return ownSymbolLabel(flag);
     return BUILDINGS_BY_KEY.get(flag)?.label ?? SPECIALS_BY_KEY.get(flag)?.label ?? symbolLabel(flag) ?? flag;
 }
 
@@ -133,7 +138,7 @@ export function linkText(marker) {
 
 // Order, groups and filter of the marker list (large map): buildings, special symbols, NPC symbols, plain pins.
 
-const KIND_ORDER = [FLAG_KIND.BUILDING, FLAG_KIND.SPECIAL, FLAG_KIND.NPC, FLAG_KIND.NONE];
+const KIND_ORDER = [FLAG_KIND.BUILDING, FLAG_KIND.SPECIAL, FLAG_KIND.OWN, FLAG_KIND.NPC, FLAG_KIND.NONE];
 const byText = (left, right) => left.localeCompare(right, 'de', { sensitivity: 'base' });
 
 /** Filter value: kind (all, building, npc) and optional single symbol. */
@@ -156,12 +161,17 @@ export function withFilterGroup(filter, groups) {
 
 export const isFiltered = (filter) => filter.kind !== MARKER_FILTER_ALL.kind || filter.flag !== '' || filter.groupId != null;
 
-/** All symbols for the editor of the filter groups, in the groups of the flag picker. */
-export const SYMBOL_GROUPS = [
+const FIXED_SYMBOL_GROUPS = [
     { title: 'Gebäude', flags: BUILDING_FLAGS.map(({ key, label }) => ({ key, label })) },
     { title: 'Spezial', flags: SPECIAL_FLAGS.map(({ key, label }) => ({ key, label })) },
     { title: 'NPC-Symbole', flags: NPC_FLAGS },
 ];
+
+/** All symbols for the editor of the filter groups, in the groups of the flag picker (own symbols when loaded). */
+export function symbolGroups() {
+    const own = ownSymbolFlags().map(({ key, label }) => ({ key, label }));
+    return own.length === 0 ? FIXED_SYMBOL_GROUPS : [...FIXED_SYMBOL_GROUPS, { title: 'Eigene Symbole', flags: own }];
+}
 
 /** Markers grouped by symbol: [{ flag, label, kind, markers }] in the order of the list. */
 export function groupMarkersBySymbol(markers) {

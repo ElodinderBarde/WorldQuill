@@ -89,6 +89,13 @@ public class QuestController {
         return ResponseEntity.ok().build();
     }
 
+    /** Body {"posted": true}: posts the quest on the notice board of its place. */
+    @PutMapping("/{id}/posted")
+    public ResponseEntity<Void> setPosted(@PathVariable("id") int id, @RequestBody Map<String, Boolean> body) {
+        questInteractor.setPosted(id, Boolean.TRUE.equals(body.get("posted")));
+        return ResponseEntity.ok().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         questInteractor.delete(id);

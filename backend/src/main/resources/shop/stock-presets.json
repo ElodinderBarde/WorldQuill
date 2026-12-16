@@ -1,0 +1,997 @@
+{
+  "comment": "Stock presets of the shops: item type (Item.itemType) and rarity (null: any) with a quantity. shopTypes: name keys of the shop types (ShopTypeMatch.key) that get this preset when a published map creates a shop.",
+  "presets": [
+    {
+      "key": "taverne",
+      "label": "Taverne",
+      "shopTypes": [
+        "taverne",
+        "restaurant",
+        "gasthaus",
+        "herberge",
+        "mensa"
+      ],
+      "items": [
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Ungewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Other",
+          "rarity": "Gewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": null,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "cityshopbig",
+      "label": "Shop Stadt gross",
+      "shopTypes": [
+        "einkauf_diverses"
+      ],
+      "items": [
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": null,
+          "quantity": 5
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": null,
+          "quantity": 3
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Tränke",
+          "rarity": null,
+          "quantity": 5
+        },
+        {
+          "itemType": "Edelsteine",
+          "rarity": null,
+          "quantity": 3
+        },
+        {
+          "itemType": "Gift",
+          "rarity": null,
+          "quantity": 2
+        },
+        {
+          "itemType": "Ring",
+          "rarity": null,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "cityshopsmall",
+      "label": "Shop Stadt klein",
+      "shopTypes": [],
+      "items": [
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Ungewöhnlich",
+          "quantity": 3
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Tränke",
+          "rarity": null,
+          "quantity": 5
+        },
+        {
+          "itemType": "Edelsteine",
+          "rarity": null,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "alchemist",
+      "label": "Alchemist",
+      "shopTypes": [
+        "trankbrauer",
+        "apotheke"
+      ],
+      "items": [
+        {
+          "itemType": "Trank",
+          "rarity": "Selten",
+          "quantity": 2
+        },
+        {
+          "itemType": "Trank",
+          "rarity": "Ungewöhnlich",
+          "quantity": 5
+        },
+        {
+          "itemType": "Trank",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Zutaten",
+          "rarity": null,
+          "quantity": 15
+        }
+      ]
+    },
+    {
+      "key": "waffenladen",
+      "label": "Waffenladen",
+      "shopTypes": [
+        "waffenschmied"
+      ],
+      "items": [
+        {
+          "itemType": "Waffe",
+          "rarity": null,
+          "quantity": 1
+        },
+        {
+          "itemType": "Waffe",
+          "rarity": null,
+          "quantity": 3
+        },
+        {
+          "itemType": "Waffe",
+          "rarity": null,
+          "quantity": 5
+        },
+        {
+          "itemType": "Rüstung",
+          "rarity": null,
+          "quantity": 5
+        }
+      ]
+    },
+    {
+      "key": "schmied",
+      "label": "Schmied",
+      "shopTypes": [
+        "schmiede",
+        "schmied"
+      ],
+      "items": [
+        {
+          "itemType": "Rüstung",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Rüstung",
+          "rarity": "Ungewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 5
+        },
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 10
+        },
+        {
+          "itemType": "Waffe",
+          "rarity": null,
+          "quantity": 8
+        }
+      ]
+    },
+    {
+      "key": "circus",
+      "label": "Zirkus",
+      "shopTypes": [],
+      "items": [
+        {
+          "itemType": "Tiere",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Sattelzeug",
+          "rarity": null,
+          "quantity": 5
+        },
+        {
+          "itemType": "Transportmittel",
+          "rarity": null,
+          "quantity": 5
+        }
+      ]
+    },
+    {
+      "key": "magierladen",
+      "label": "Magierladen",
+      "shopTypes": [
+        "magische_gegenstaende"
+      ],
+      "items": [
+        {
+          "itemType": "Zauberstab",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Zauberstab",
+          "rarity": "Ungewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Selten",
+          "quantity": 2
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Ungewöhnlich",
+          "quantity": 5
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Ungewöhnlich",
+          "quantity": 3
+        },
+        {
+          "itemType": "Zutaten",
+          "rarity": null,
+          "quantity": 8
+        }
+      ]
+    },
+    {
+      "key": "tempel",
+      "label": "Tempel / Heiler",
+      "shopTypes": [
+        "kirche",
+        "krankenhaus",
+        "lazarett"
+      ],
+      "items": [
+        {
+          "itemType": "Trank",
+          "rarity": "Ungewöhnlich",
+          "quantity": 3
+        },
+        {
+          "itemType": "Trank",
+          "rarity": "Gewöhnlich",
+          "quantity": 8
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Gewöhnlich",
+          "quantity": 5
+        },
+        {
+          "itemType": "Heiliges Symbol",
+          "rarity": "Ungewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Zutaten",
+          "rarity": null,
+          "quantity": 10
+        }
+      ]
+    },
+    {
+      "key": "hafen",
+      "label": "Hafenladen",
+      "shopTypes": [
+        "hafen"
+      ],
+      "items": [
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 8
+        },
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 15
+        },
+        {
+          "itemType": "Transportmittel",
+          "rarity": null,
+          "quantity": 2
+        },
+        {
+          "itemType": "Waffe",
+          "rarity": null,
+          "quantity": 4
+        },
+        {
+          "itemType": "Lebensmittel",
+          "rarity": null,
+          "quantity": 20
+        },
+        {
+          "itemType": "Karte",
+          "rarity": "Ungewöhnlich",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "key": "diebesgilde",
+      "label": "Diebesgilde",
+      "shopTypes": [],
+      "items": [
+        {
+          "itemType": "Gift",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Gift",
+          "rarity": "Ungewöhnlich",
+          "quantity": 3
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": "Ungewöhnlich",
+          "quantity": 4
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Ungewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Edelsteine",
+          "rarity": null,
+          "quantity": 5
+        }
+      ]
+    },
+    {
+      "key": "bibliothek",
+      "label": "Bibliothek / Skriptorium",
+      "shopTypes": [
+        "buecherei",
+        "bibliothek"
+      ],
+      "items": [
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Ungewöhnlich",
+          "quantity": 4
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Karte",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Karte",
+          "rarity": "Ungewöhnlich",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "key": "stall",
+      "label": "Stall / Tierhändler",
+      "shopTypes": [
+        "stallung",
+        "tierhandel",
+        "haustierbedarf"
+      ],
+      "items": [
+        {
+          "itemType": "Tiere",
+          "rarity": "Ungewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Tiere",
+          "rarity": "Gewöhnlich",
+          "quantity": 5
+        },
+        {
+          "itemType": "Sattelzeug",
+          "rarity": null,
+          "quantity": 6
+        },
+        {
+          "itemType": "Lebensmittel",
+          "rarity": null,
+          "quantity": 10
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "key": "schwarzmarkt",
+      "label": "Schwarzmarkt",
+      "shopTypes": [
+        "schwarzmarkt"
+      ],
+      "items": [
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Sehr selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Selten",
+          "quantity": 2
+        },
+        {
+          "itemType": "Gift",
+          "rarity": "Selten",
+          "quantity": 2
+        },
+        {
+          "itemType": "Edelsteine",
+          "rarity": "Selten",
+          "quantity": 3
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Selten",
+          "quantity": 2
+        },
+        {
+          "itemType": "Ring",
+          "rarity": "Selten",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "gemischtwaren",
+      "label": "Gemischtwarenladen",
+      "shopTypes": [
+        "gemischwarenladen"
+      ],
+      "items": [
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Gewöhnlich",
+          "quantity": 10
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": "Gewöhnlich",
+          "quantity": 6
+        },
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 6
+        },
+        {
+          "itemType": "Other",
+          "rarity": "Gewöhnlich",
+          "quantity": 8
+        },
+        {
+          "itemType": "Trank",
+          "rarity": "Gewöhnlich",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "abenteuerbedarf",
+      "label": "Abenteuerbedarf",
+      "shopTypes": [],
+      "items": [
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 6
+        },
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Gewöhnlich",
+          "quantity": 8
+        },
+        {
+          "itemType": "Trank",
+          "rarity": "Gewöhnlich",
+          "quantity": 4
+        },
+        {
+          "itemType": "Karte",
+          "rarity": "Gewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Waffe",
+          "rarity": "Gewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Rüstung",
+          "rarity": "Gewöhnlich",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "juwelier",
+      "label": "Juwelier",
+      "shopTypes": [
+        "juwelier",
+        "schatzladen"
+      ],
+      "items": [
+        {
+          "itemType": "Edelsteine",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Edelsteine",
+          "rarity": null,
+          "quantity": 6
+        },
+        {
+          "itemType": "Ring",
+          "rarity": "Ungewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Ring",
+          "rarity": null,
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "key": "kartograf",
+      "label": "Kartograf",
+      "shopTypes": [],
+      "items": [
+        {
+          "itemType": "Karte",
+          "rarity": "Selten",
+          "quantity": 1
+        },
+        {
+          "itemType": "Karte",
+          "rarity": "Ungewöhnlich",
+          "quantity": 4
+        },
+        {
+          "itemType": "Karte",
+          "rarity": "Gewöhnlich",
+          "quantity": 8
+        },
+        {
+          "itemType": "Schriftrolle",
+          "rarity": "Gewöhnlich",
+          "quantity": 3
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "kraeuterhandel",
+      "label": "Kräuterhändler",
+      "shopTypes": [
+        "kraeuterladen",
+        "kraeuterhaus",
+        "kraeuter"
+      ],
+      "items": [
+        {
+          "itemType": "Zutaten",
+          "rarity": "Ungewöhnlich",
+          "quantity": 5
+        },
+        {
+          "itemType": "Zutaten",
+          "rarity": null,
+          "quantity": 15
+        },
+        {
+          "itemType": "Trank",
+          "rarity": "Gewöhnlich",
+          "quantity": 5
+        },
+        {
+          "itemType": "Gift",
+          "rarity": "Gewöhnlich",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "bogner",
+      "label": "Bogner / Jagdbedarf",
+      "shopTypes": [
+        "bogner",
+        "wilderei"
+      ],
+      "items": [
+        {
+          "itemType": "Waffe",
+          "rarity": "Ungewöhnlich",
+          "quantity": 1
+        },
+        {
+          "itemType": "Waffe",
+          "rarity": null,
+          "quantity": 6
+        },
+        {
+          "itemType": "Rüstung",
+          "rarity": "Gewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 3
+        },
+        {
+          "itemType": "Sattelzeug",
+          "rarity": null,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "lebensmittelladen",
+      "label": "Lebensmittel / Markt",
+      "shopTypes": [
+        "baeckerei",
+        "metzgerei",
+        "lebensmittel",
+        "marktstand"
+      ],
+      "items": [
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Gewöhnlich",
+          "quantity": 15
+        },
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Ungewöhnlich",
+          "quantity": 3
+        },
+        {
+          "itemType": "Zutaten",
+          "rarity": null,
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "key": "ruestungsladen",
+      "label": "Rüstungsladen",
+      "shopTypes": [
+        "ruestungen",
+        "ruestungshaendler",
+        "ruestungsschmied"
+      ],
+      "items": [
+        {
+          "itemType": "Rüstung",
+          "rarity": "Ungewöhnlich",
+          "quantity": 2
+        },
+        {
+          "itemType": "Rüstung",
+          "rarity": null,
+          "quantity": 8
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 2
+        },
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "key": "lederwaren",
+      "label": "Lederwaren / Schuster",
+      "shopTypes": [
+        "gerber",
+        "lederer",
+        "schuster"
+      ],
+      "items": [
+        {
+          "itemType": "Rüstung",
+          "rarity": "Gewöhnlich",
+          "quantity": 3
+        },
+        {
+          "itemType": "Sattelzeug",
+          "rarity": null,
+          "quantity": 4
+        },
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 8
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "schneiderei",
+      "label": "Schneiderei / Stoffe",
+      "shopTypes": [
+        "schneider",
+        "stofferei",
+        "filzerei",
+        "knoepferei"
+      ],
+      "items": [
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 10
+        },
+        {
+          "itemType": "Other",
+          "rarity": "Gewöhnlich",
+          "quantity": 6
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "handwerk_holz_ton",
+      "label": "Tischler / Töpfer",
+      "shopTypes": [
+        "tischler",
+        "zimmermann",
+        "toepferei",
+        "buerstenbinder"
+      ],
+      "items": [
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 6
+        },
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 10
+        },
+        {
+          "itemType": "Other",
+          "rarity": "Gewöhnlich",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "key": "getraenke",
+      "label": "Brauerei / Weinladen",
+      "shopTypes": [
+        "brauerei",
+        "weinladen"
+      ],
+      "items": [
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Gewöhnlich",
+          "quantity": 12
+        },
+        {
+          "itemType": "Lebensmittel",
+          "rarity": "Ungewöhnlich",
+          "quantity": 4
+        },
+        {
+          "itemType": "Zutaten",
+          "rarity": null,
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "key": "musikalien",
+      "label": "Musikalien",
+      "shopTypes": [
+        "musikgeschaeft",
+        "instrumente"
+      ],
+      "items": [
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 5
+        },
+        {
+          "itemType": "Other",
+          "rarity": "Gewöhnlich",
+          "quantity": 4
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Ungewöhnlich",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "pfandhaus",
+      "label": "Pfandleihe",
+      "shopTypes": [
+        "pfandleihe"
+      ],
+      "items": [
+        {
+          "itemType": "Other",
+          "rarity": "Gewöhnlich",
+          "quantity": 8
+        },
+        {
+          "itemType": "Edelsteine",
+          "rarity": null,
+          "quantity": 3
+        },
+        {
+          "itemType": "Ring",
+          "rarity": null,
+          "quantity": 2
+        },
+        {
+          "itemType": "Waffe",
+          "rarity": null,
+          "quantity": 2
+        },
+        {
+          "itemType": "Wundersamer Gegenstand",
+          "rarity": "Ungewöhnlich",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "seifen_duefte",
+      "label": "Seifen / Düfte",
+      "shopTypes": [
+        "seifensieder",
+        "parfuemerie"
+      ],
+      "items": [
+        {
+          "itemType": "Zutaten",
+          "rarity": null,
+          "quantity": 10
+        },
+        {
+          "itemType": "Other",
+          "rarity": "Gewöhnlich",
+          "quantity": 6
+        },
+        {
+          "itemType": "Trank",
+          "rarity": "Gewöhnlich",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "werft",
+      "label": "Werft / Schifffahrt",
+      "shopTypes": [
+        "werft",
+        "schiffahrt"
+      ],
+      "items": [
+        {
+          "itemType": "Transportmittel",
+          "rarity": null,
+          "quantity": 3
+        },
+        {
+          "itemType": "Werkzeug",
+          "rarity": null,
+          "quantity": 6
+        },
+        {
+          "itemType": "Rohstoff",
+          "rarity": null,
+          "quantity": 12
+        },
+        {
+          "itemType": "Karte",
+          "rarity": "Gewöhnlich",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "key": "fuhrwerk",
+      "label": "Kutscher / Fuhrwerk",
+      "shopTypes": [
+        "kutscher",
+        "chauffeure"
+      ],
+      "items": [
+        {
+          "itemType": "Transportmittel",
+          "rarity": null,
+          "quantity": 4
+        },
+        {
+          "itemType": "Sattelzeug",
+          "rarity": null,
+          "quantity": 4
+        },
+        {
+          "itemType": "Tiere",
+          "rarity": "Gewöhnlich",
+          "quantity": 3
+        }
+      ]
+    }
+  ]
+}

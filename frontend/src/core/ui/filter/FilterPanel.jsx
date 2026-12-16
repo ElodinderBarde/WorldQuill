@@ -25,24 +25,39 @@ function FilterInput({ field, value, onChange }) {
         );
     }
 
+    const options = field.keepOrder ? field.options || [] : sortedByLabel(field.options, (option) => option.label);
+    const toOption = (option) => (
+        <option key={option.value} value={option.value} disabled={option.disabled}>
+            {option.label}
+        </option>
+    );
     return (
         <select name={field.name} value={value ?? ''} onChange={(event) => onChange(field.name, event.target.value)}>
             {field.emptyLabel !== null && <option value="">{field.emptyLabel ?? 'Alle'}</option>}
-            {(field.keepOrder ? field.options || [] : sortedByLabel(field.options, (option) => option.label)).map((option) => (
-                <option key={option.value} value={option.value} disabled={option.disabled}>
-                    {option.label}
-                </option>
-            ))}
+            {options.some((option) => option.group)
+                ? optionGroups(options).map(({ group, items }) => <optgroup key={group} label={group}>{items.map(toOption)}</optgroup>)
+                : options.map(toOption)}
         </select>
     );
+}
+
+/** Consecutive options with the same group in one optgroup (the caller orders the options by group). */
+function optionGroups(options) {
+    return options.reduce((groups, option) => {
+        const last = groups[groups.length - 1];
+        if (last && last.group === option.group) last.items.push(option);
+        else groups.push({ group: option.group ?? '', items: [option] });
+        return groups;
+    }, []);
 }
 
 /**
  * Filter form driven by a field configuration. The values live in the caller (see useFilter).
  *
- * field: { name, label?, type?: 'select'|'text'|'checkbox', options?: [{ value, label }],
+ * field: { name, label?, type?: 'select'|'text'|'checkbox', options?: [{ value, label, group? }],
  *          emptyLabel?: string|null, placeholder?, visible?: boolean, keepOrder?: boolean }
  * The options are alphabetical; keepOrder keeps a meaningful order (sort modes, rarity, status).
+ * Options with group are shown in optgroups; such options need keepOrder and come ordered by group.
  */
 export default function FilterPanel({
     title,

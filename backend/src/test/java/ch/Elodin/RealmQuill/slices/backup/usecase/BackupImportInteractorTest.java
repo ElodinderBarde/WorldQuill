@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.backup.usecase;
 
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupPart;
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupPreview;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import ch.Elodin.RealmQuill.core.usecase.image.ImageStorage;
 import ch.Elodin.RealmQuill.core.usecase.image.ImageType;
 import ch.Elodin.RealmQuill.core.usecase.image.StoredImage;
@@ -120,10 +123,51 @@ class BackupImportInteractorTest {
     }
 
     @Test
-    void accountWithWorlds_andNewerFormat_areRefused() {
+    void anAccountWithWorldsGetsTheWorldsOfTheFileInAddition() {
         store.add("world", row("id", 1, "owner_id", TARGET_USER));
-        assertThrows(BackupNotPossibleException.class, () -> interactor.importInto(archive(Map.of()), TARGET_USER));
 
+        interactor.importInto(archive(Map.of("world", List.of(row("id", 5)))), TARGET_USER);
+
+        assertEquals(2, store.rows("world").size());
+    }
+
+    @Test
+    void onlyTheChosenParts_referencesToOtherPartsStayEmpty_requiredOnesSkipTheRow() {
+        final BackupImportInteractor parted = new BackupImportInteractor(new BackupSchema(schema.tables(),
+                Map.of("note", BackupPart.NOTES, "world", BackupPart.WORLDS, "clan", BackupPart.WORLDS)),
+                store, imageStorage, new InMemoryBackupFiles(), "world");
+
+        final BackupImportResult result = parted.importInto(archive(Map.of(
+                "note", List.of(row("id", 1, "name", "Notiz")),
+                "world", List.of(row("id", 5, "note_id", 1)))), TARGET_USER, Set.of(BackupPart.WORLDS));
+
+        assertTrue(store.rows("note").isEmpty());
+        assertNull(store.rows("world").getFirst().get("note_id"));
+        assertEquals(Map.of("world", 1), result.rowsPerTable());
+        assertThrows(IllegalArgumentException.class, () -> parted.importInto(archive(Map.of()), TARGET_USER, Set.of()));
+    }
+
+    @Test
+    void thePreviewCountsPerPart_namesTheUsedParts_andWorldsWithTheSameName() {
+        store.add("world", row("id", 1, "owner_id", TARGET_USER, "name", "Elodin"));
+        final BackupImportInteractor parted = new BackupImportInteractor(new BackupSchema(schema.tables(),
+                Map.of("note", BackupPart.NOTES, "world", BackupPart.WORLDS, "clan", BackupPart.NPCS)),
+                store, imageStorage, new InMemoryBackupFiles(), "world", "name");
+
+        final BackupPreview preview = parted.preview(archive(Map.of(
+                "world", List.of(row("id", 5, "name", "elodin"), row("id", 6, "name", "Neu")),
+                "clan", List.of(row("id", 3, "parent_id", 5)))), TARGET_USER);
+
+        assertEquals(List.of(BackupPart.WORLDS, BackupPart.NPCS), preview.parts().stream().map(BackupPreview.Part::part).toList());
+        assertEquals(2, preview.parts().getFirst().rows());
+        assertEquals(List.of(BackupPart.NOTES), preview.parts().getFirst().uses());
+        assertEquals(1, preview.existingWorlds());
+        assertEquals(List.of("elodin"), preview.sameNameWorlds());
+        assertTrue(store.rows("clan").isEmpty());
+    }
+
+    @Test
+    void newerFormat_isRefused() {
         final BackupArchive future = new BackupArchive(BackupArchive.FORMAT_VERSION + 1, "now", Map.of(), Map.of(), Map.of());
         assertThrows(IllegalArgumentException.class, () -> interactor.importInto(future, OTHER_USER));
     }

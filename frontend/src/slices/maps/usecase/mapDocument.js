@@ -27,7 +27,8 @@ export const PATH_ROLE = Object.freeze({ WALL: 'WALL', DOOR: 'DOOR', ROAD: 'ROAD
 export const FILL_MODE = Object.freeze({ COLOR: 'COLOR', PATTERN: 'PATTERN', TEXTURE: 'TEXTURE' });
 
 /** BLEND: the stroke makes its own layer transparent (soft with a soft tip), so the layer below shows through. */
-export const BRUSH_MODE = Object.freeze({ TIP: 'TIP', PATTERN: 'PATTERN', BLEND: 'BLEND' });
+/** SOFTEN: blurs what lies below the stroke on the same canvas (soft transitions between areas). */
+export const BRUSH_MODE = Object.freeze({ TIP: 'TIP', PATTERN: 'PATTERN', BLEND: 'BLEND', SOFTEN: 'SOFTEN' });
 
 export const isBlendStroke = (element) => element.type === ELEMENT_TYPE.STROKE && element.brush?.mode === BRUSH_MODE.BLEND;
 

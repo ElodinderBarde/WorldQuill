@@ -35,3 +35,36 @@
     width: 100%;
     text-align: left;
 }
+
+/* Dialog "Alle Einstellungen": one tab per panel. */
+.settings-dialog {
+    width: min(960px, 95vw);
+    height: min(85vh, 900px);
+    display: flex;
+    flex-direction: column;
+}
+
+.settings-dialog__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--rq-border-color);
+    padding-bottom: 0.5rem;
+}
+
+.settings-dialog__tabs .is-selected {
+    outline: 2px solid var(--rq-accent-color);
+}
+
+.settings-dialog__body {
+    flex: 1;
+    overflow-y: auto;
+    padding-top: 0.75rem;
+}
+
+/* A panel inside a tab: no width or height of its own modal. */
+.settings-dialog .settings-tab-panel {
+    width: auto;
+    max-width: none;
+    max-height: none;
+}

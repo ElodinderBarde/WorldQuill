@@ -43,4 +43,18 @@ public class Item {
     /** One line of rule values: category of a magic item, damage, armor class, cost ... */
     @Column(name = "details", length = 300)
     private String details;
+    /** User who created the item in the item board (app_users.id); null for official, book and older items. */
+    @Column(name = "created_by")
+    private Long createdBy;
+
+    /** Origin of the item for the user with the id viewerId. */
+    public ItemOrigin originFor(Long viewerId) {
+        if (srdKey != null || ch.Elodin.RealmQuill.core.entity.OfficialRules.isOfficial(sourceBook)) {
+            return ItemOrigin.OFFICIAL;
+        }
+        if (createdBy == null) {
+            return ItemOrigin.BOOK;
+        }
+        return createdBy.equals(viewerId) ? ItemOrigin.OWN : ItemOrigin.OTHERS;
+    }
 }

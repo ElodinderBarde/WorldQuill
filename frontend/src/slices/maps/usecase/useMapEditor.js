@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 
 import { getMap, publishMap, saveMapRender, startEditingMap, updateMap } from '../framework/api/mapGateway.js';
 import { canRedo, canUndo, createHistory, execute, redo, redoLabel, sealLast, undo, undoLabel } from './history.js';
@@ -37,6 +38,8 @@ function reducer(state, action) {
  * State of the map editor: document with undo/redo, selection, tool, autosave, publishing.
  * A live map opens read only; editing it goes through its draft.
  */
+const SNAP_OFF_KEY = 'mapMaker.snapOff';
+
 export function useMapEditor(mapId) {
     const [{ document, history }, dispatch] = useReducer(reducer, initialState);
     const [map, setMap] = useState(null);
@@ -44,6 +47,8 @@ export function useMapEditor(mapId) {
     const [error, setError] = useState(null);
     const [selection, setSelection] = useState([]);
     const [tool, setTool] = useState(TOOL.SELECT);
+    // Switch "Am Raster einrasten" for all maps of this browser; without a stored value the grid snaps (the old behaviour).
+    const [snapOff, setSnapOff] = usePersistedState(SNAP_OFF_KEY);
     const previewProvider = useRef(null);
     const layerPictureProvider = useRef(null);
     // All stamp pictures of the map are loaded (set by the canvas): only then the render shows every stamp.
@@ -148,7 +153,12 @@ export function useMapEditor(mapId) {
         selection, setSelection, selectedElements, elementsById, isSelectable,
         tool, setTool,
         activeLayer: document ? activeLayer(document) : null,
-        snapGrid: document ? snapGrid(document) : null,
+        snapGrid: document && !snapOff ? snapGrid(document) : null,
+        // The grid with snap also without the switch: stamp sizes and the cell display follow it.
+        cellGrid: document ? snapGrid(document) : null,
+        hasSnapGrid: document ? snapGrid(document) !== null : false,
+        snapEnabled: !snapOff,
+        toggleSnap: () => setSnapOff((current) => !current),
         autosave, previewProvider, layerPictureProvider, picturesLoaded,
         saveBasicData, publish, startEditing, saveRender, setPicturesLoaded,
     };

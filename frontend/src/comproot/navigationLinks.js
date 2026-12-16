@@ -19,6 +19,7 @@ export const NAVIGATION_LINKS = [
     { to: '/reputation', label: 'Ruf', group: 'play' },
     { to: '/quests', label: 'Questboard', group: 'play' },
     { to: '/log', label: 'Log', group: 'play' },
+    { to: '/dashboard', label: 'Dashboard', group: 'play' },
     { to: '/chat-manager', label: 'Chat', group: 'play' },
     { to: '/World', label: 'Welt', group: 'planning' },
     { to: '/maps', label: 'Karten', group: 'planning' },

@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.item.usecase;
 import ch.Elodin.RealmQuill.core.entity.OfficialRules;
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
 import ch.Elodin.RealmQuill.core.usecase.official.OfficialTwinFilter;
+import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
 import ch.Elodin.RealmQuill.slices.catalog.entity.CatalogKind;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.HiddenCatalogInteractor;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.model.CatalogListing;
@@ -20,13 +21,15 @@ public class ItemInteractor {
     private final ItemGateway itemGateway;
     private final SourceAccessInteractor sourceAccess;
     private final HiddenCatalogInteractor hiddenCatalog;
+    private final CurrentUserGateway currentUser;
     private final OfficialTwinFilter twins = new OfficialTwinFilter();
 
     public ItemInteractor(ItemGateway itemGateway, SourceAccessInteractor sourceAccess,
-                          HiddenCatalogInteractor hiddenCatalog) {
+                          HiddenCatalogInteractor hiddenCatalog, CurrentUserGateway currentUser) {
         this.itemGateway = itemGateway;
         this.sourceAccess = sourceAccess;
         this.hiddenCatalog = hiddenCatalog;
+        this.currentUser = currentUser;
     }
 
     /** Source books of the catalog that the current user may see. */
@@ -82,6 +85,8 @@ public class ItemInteractor {
         item.setPage3(request.getPage3());
         item.setAttunement(request.getAttunement());
         item.setDescription(request.getDescription());
+        // The creator decides the origin in the board: own item for him, homebrew for the others.
+        item.setCreatedBy(currentUser.currentUser().getId());
         return itemGateway.save(item);
     }
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../usecase/authContext.js';
-import { isAuthenticated, loginUser, logoutUser } from '../usecase/authService.js';
+import { isAuthenticated, loginDemoUser, loginUser, logoutUser } from '../usecase/authService.js';
 import { useAuthConfig } from '../usecase/useAuthConfig.js';
 import { getAuthToken } from '../framework/authTokenStore.js';
 import { onUnauthorized } from '../framework/authEvents.js';
@@ -22,6 +22,10 @@ export default function AuthProvider({ children }) {
         passwordResetAvailable,
         login: async (usernameOrEmail, password) => {
             const data = await loginUser(usernameOrEmail, password);
+            setUser({ username: data.username, token: data.token });
+        },
+        loginDemo: async () => {
+            const data = await loginDemoUser();
             setUser({ username: data.username, token: data.token });
         },
         logout: () => {

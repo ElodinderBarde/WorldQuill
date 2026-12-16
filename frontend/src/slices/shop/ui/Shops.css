@@ -198,3 +198,13 @@
     margin: 0;
     color: var(--rq-danger-color);
 }
+
+.household-residents {
+    padding: 1rem;
+    width: 100%;
+}
+
+.household-residents ul {
+    list-style: none;
+    padding: 0;
+}

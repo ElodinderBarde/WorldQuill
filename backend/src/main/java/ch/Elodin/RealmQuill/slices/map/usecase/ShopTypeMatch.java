@@ -1,10 +1,10 @@
 package ch.Elodin.RealmQuill.slices.map.usecase;
 
+import ch.Elodin.RealmQuill.slices.shop.entity.ShopTypeKey;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -32,12 +32,6 @@ public final class ShopTypeMatch {
 
     /** Key of a name: lower case, umlauts as ae/oe/ue, every other sign as one underscore. */
     static String key(String name) {
-        if (name == null) {
-            return "";
-        }
-        return name.toLowerCase(Locale.ROOT)
-                .replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
-                .replaceAll("[^a-z0-9]+", "_")
-                .replaceAll("^_+|_+$", "");
+        return ShopTypeKey.of(name);
     }
 }

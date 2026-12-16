@@ -34,20 +34,20 @@ const HOME_GRID_OPTIONS = {
 };
 // Default layout (grid units). The user can arrange the panels; the layout is stored per user (slice layout).
 const HOME_LAYOUT = [
-    { id: 'npcPicture', x: 80, y: 1, w: 20, h: 7 },
-    { id: 'npcSummary', x: 60, y: 1, w: 20, h: 10 },
-    { id: 'npcStats', x: 60, y: 0, w: 40, h: 1 },
-    { id: 'partyOverview', x: 80, y: 8, w: 20, h: 3 },
-    { id: 'shopNpcs', x: 35, y: 0, w: 25, h: 2 },
-    { id: 'shops', x: 25, y: 0, w: 10, h: 4 },
-    { id: 'shopTypes', x: 15, y: 0, w: 10, h: 4 },
-    { id: 'shopItem', x: 35, y: 4, w: 25, h: 2 },
-    { id: 'shopInventory', x: 35, y: 2, w: 25, h: 2 },
-    { id: 'locationMap', x: 35, y: 6, w: 25, h: 5 },
-    { id: 'activeQuestNotes', x: 15, y: 4, w: 20, h: 7 },
-    { id: 'activeQuests', x: 0, y: 4, w: 15, h: 7 },
-    { id: 'citySelector', x: 0, y: 0, w: 15, h: 1 },
-    { id: 'reputation', x: 0, y: 1, w: 15, h: 3 },
+    { id: 'npcPicture', x: 80, y: 1, w: 20, h: 7, label: 'NPC-Bild' },
+    { id: 'npcSummary', x: 60, y: 1, w: 20, h: 10, label: 'NPC-Steckbrief' },
+    { id: 'npcStats', x: 60, y: 0, w: 40, h: 1, label: 'NPC-Werte' },
+    { id: 'partyOverview', x: 80, y: 8, w: 20, h: 3, label: 'Party' },
+    { id: 'shopNpcs', x: 35, y: 0, w: 25, h: 2, label: 'NPCs im Shop' },
+    { id: 'shops', x: 25, y: 0, w: 10, h: 4, label: 'Shops' },
+    { id: 'shopTypes', x: 15, y: 0, w: 10, h: 4, label: 'Shop-Typen' },
+    { id: 'shopItem', x: 35, y: 4, w: 25, h: 2, label: 'Gewähltes Item' },
+    { id: 'shopInventory', x: 35, y: 2, w: 25, h: 2, label: 'Sortiment' },
+    { id: 'locationMap', x: 35, y: 6, w: 25, h: 5, label: 'Karte' },
+    { id: 'activeQuestNotes', x: 15, y: 4, w: 20, h: 7, label: 'Questnotizen' },
+    { id: 'activeQuests', x: 0, y: 4, w: 15, h: 7, label: 'Aktive Quests' },
+    { id: 'citySelector', x: 0, y: 0, w: 15, h: 1, label: 'Ortswahl' },
+    { id: 'reputation', x: 0, y: 1, w: 15, h: 3, label: 'Ruf' },
 ];
 const FLAG_SIZE = 80;
 
@@ -97,7 +97,17 @@ function RoleplayGrid({ gridRef, at }) {
             </GridItem>
 
             <GridItem {...at('npcSummary')}>
-                <NpcSummaryCard npc={home.npc} media={<Flag symbol={home.npc?.symbol} size={FLAG_SIZE} />} />
+                <NpcSummaryCard npc={home.npc} media={(
+                    <>
+                        <Flag symbol={home.npc?.symbol} size={FLAG_SIZE} />
+                        {home.npc?.npcId != null && (
+                            <label className="home-npc-met" title="Die Gruppe hat diesen NPC getroffen (Dashboard: NPCs getroffen)">
+                                <input type="checkbox" checked={Boolean(home.npc.met)} onChange={(event) => home.markNpcMet(event.target.checked)} />
+                                Getroffen
+                            </label>
+                        )}
+                    </>
+                )} />
             </GridItem>
 
             <GridItem {...at('npcStats')}>
@@ -212,7 +222,7 @@ function RoleplayBoard() {
     return (
         <>
             {(layout.arranging || layout.status.error) && <GridLayoutToolbar layout={layout} />}
-            {layout.ready && <RoleplayGrid gridRef={gridRef} at={layout.positionOf} />}
+            {layout.ready && <RoleplayGrid key={layout.gridKey} gridRef={gridRef} at={layout.positionOf} />}
         </>
     );
 }

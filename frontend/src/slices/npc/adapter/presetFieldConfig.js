@@ -3,7 +3,8 @@ import { PRESET_RESOURCE } from '../framework/api/npcLookupGateway.js';
 /**
  * Preset fields of the NPC create form, in the order in which their ids are resolved.
  *
- * resource: backend lookup table; columns/filterKeys: preset modal configuration;
+ * resource: backend lookup table; columns: column titles of the preset modal; filterKeys: properties of an entry that
+ * the search reads (and race/gender for the filters);
  * entryValueKey: text of a selected entry; idKey: id property of an entry (all lookup entities serialise it as "id");
  * matchField: property for name match and for new entries; payloadIdKey: property in the create payload.
  */
@@ -17,67 +18,67 @@ export const PRESET_FIELDS = {
         entryValueKey: 'lastname', idKey: 'id', matchField: 'lastname', payloadIdKey: 'lastnameId',
     },
     background: {
-        resource: PRESET_RESOURCE.BACKGROUND, columns: ['background'], filterKeys: ['Name'],
+        resource: PRESET_RESOURCE.BACKGROUND, columns: ['background'], filterKeys: ['name'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'backgroundId',
     },
     personality: {
-        resource: PRESET_RESOURCE.PERSONALITY, columns: ['personality'], filterKeys: ['personality'],
+        resource: PRESET_RESOURCE.PERSONALITY, columns: ['personality'], filterKeys: ['description'],
         entryValueKey: 'description', idKey: 'id', matchField: 'description', payloadIdKey: 'personalityId',
     },
     otherDescription: {
-        resource: PRESET_RESOURCE.OTHER_DESCRIPTION, columns: ['otherDescription'], filterKeys: ['otherDescription'],
+        resource: PRESET_RESOURCE.OTHER_DESCRIPTION, columns: ['otherDescription'], filterKeys: ['description'],
         entryValueKey: 'description', idKey: 'id', matchField: 'description', payloadIdKey: 'otherDescriptionId',
     },
     likes: {
-        resource: PRESET_RESOURCE.LIKES, columns: ['likes'], filterKeys: ['likes'],
+        resource: PRESET_RESOURCE.LIKES, columns: ['likes'], filterKeys: ['description'],
         entryValueKey: 'description', idKey: 'id', matchField: 'description', payloadIdKey: 'likesId',
     },
     flaw: {
-        resource: PRESET_RESOURCE.FLAW, columns: ['flaw'], filterKeys: ['flaw'],
+        resource: PRESET_RESOURCE.FLAW, columns: ['flaw'], filterKeys: ['name'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'flawId',
     },
     dislikes: {
-        resource: PRESET_RESOURCE.DISLIKES, columns: ['dislikes'], filterKeys: ['dislikes'],
+        resource: PRESET_RESOURCE.DISLIKES, columns: ['dislikes'], filterKeys: ['description'],
         entryValueKey: 'description', idKey: 'id', matchField: 'description', payloadIdKey: 'dislikesId',
     },
     ideals: {
-        resource: PRESET_RESOURCE.IDEALS, columns: ['ideals'], filterKeys: ['ideals'],
+        resource: PRESET_RESOURCE.IDEALS, columns: ['ideals'], filterKeys: ['description'],
         entryValueKey: 'description', idKey: 'id', matchField: 'description', payloadIdKey: 'idealsId',
     },
     kleidungsQuali: {
-        resource: PRESET_RESOURCE.KLEIDUNG_QUALI, columns: ['kleidungsQuali'], filterKeys: ['kleidungsQuali'],
+        resource: PRESET_RESOURCE.KLEIDUNG_QUALI, columns: ['kleidungsQuali'], filterKeys: ['description'],
         entryValueKey: 'description', idKey: 'id', matchField: 'description', payloadIdKey: 'kleidungQualiId',
     },
     jackets: {
-        resource: PRESET_RESOURCE.JACKETS, columns: ['jackets', 'gender'], filterKeys: ['jackets', 'gender'],
+        resource: PRESET_RESOURCE.JACKETS, columns: ['jackets', 'gender'], filterKeys: ['name', 'gender'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'jacketsId',
     },
     trousers: {
-        resource: PRESET_RESOURCE.TROUSERS, columns: ['trousers', 'gender'], filterKeys: ['trousers', 'gender'],
+        resource: PRESET_RESOURCE.TROUSERS, columns: ['trousers', 'gender'], filterKeys: ['name', 'gender'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'trousersId',
     },
     jewellery: {
-        resource: PRESET_RESOURCE.JEWELLERY, columns: ['jewellery'], filterKeys: ['jewellery'],
+        resource: PRESET_RESOURCE.JEWELLERY, columns: ['jewellery'], filterKeys: ['name'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'jewelleryId',
     },
     hairstyle: {
-        resource: PRESET_RESOURCE.HAIRSTYLE, columns: ['hairstyle', 'gender'], filterKeys: ['hairstyle', 'gender'],
+        resource: PRESET_RESOURCE.HAIRSTYLE, columns: ['hairstyle', 'gender'], filterKeys: ['name', 'gender'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'hairstyleId',
     },
     hairColor: {
-        resource: PRESET_RESOURCE.HAIRCOLOR, columns: ['hairColor'], filterKeys: ['hairColor'],
+        resource: PRESET_RESOURCE.HAIRCOLOR, columns: ['hairColor'], filterKeys: ['name'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'haircolorId',
     },
     beardstyle: {
-        resource: PRESET_RESOURCE.BEARDSTYLE, columns: ['beardstyle', 'race', 'gender'], filterKeys: ['beardstyle', 'race', 'gender'],
+        resource: PRESET_RESOURCE.BEARDSTYLE, columns: ['beardstyle', 'race', 'gender'], filterKeys: ['name', 'race', 'gender'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'beardstyleId',
     },
     betonung: {
-        resource: PRESET_RESOURCE.BETONUNG, columns: ['betonung'], filterKeys: ['betonung'],
+        resource: PRESET_RESOURCE.BETONUNG, columns: ['betonung'], filterKeys: ['name'],
         entryValueKey: 'name', idKey: 'id', matchField: 'name', payloadIdKey: 'betonungId',
     },
     talkingstyle: {
-        resource: PRESET_RESOURCE.TALKING_STYLE, columns: ['talkingstyle'], filterKeys: ['talkingstyle'],
+        resource: PRESET_RESOURCE.TALKING_STYLE, columns: ['talkingstyle'], filterKeys: ['description'],
         entryValueKey: 'description', idKey: 'id', matchField: 'description', payloadIdKey: 'talkingstyleId',
     },
 };

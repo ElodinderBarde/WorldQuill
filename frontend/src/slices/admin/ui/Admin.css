@@ -186,3 +186,19 @@
     font-size: var(--rq-hint-size);
     color: var(--rq-danger-color);
 }
+
+.admin-table__row--failed td {
+    color: var(--rq-danger-color);
+}
+
+.admin-badge {
+    margin-left: 0.4rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--rq-border-color);
+    border-radius: 4px;
+    font-size: var(--rq-hint-size);
+}
+
+.admin-table__row--template td {
+    font-style: italic;
+}

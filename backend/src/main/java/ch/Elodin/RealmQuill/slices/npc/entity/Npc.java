@@ -68,6 +68,10 @@ public class Npc implements NoteOwner {
     @Column(name = "from_generator", nullable = false)
     private boolean fromGenerator;
 
+    // The party has met the NPC (V74, button on the home page); the dashboard counts these NPCs.
+    @Column(name = "met", nullable = false)
+    private boolean met;
+
     @ManyToOne @JoinColumn(name = "first_name_id")
     private Firstname firstname;
     @ManyToOne @JoinColumn(name = "last_name_id")

@@ -2,6 +2,7 @@ import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js'
 import { useGalleryImages } from '@/slices/gallery/usecase/useGalleryImages.js';
 import { useGalleryImageUrl } from '@/slices/gallery/usecase/useGalleryImageUrl.js';
 import { CLAN_HOUSE_FLAG, FLAG_KIND, flagIcon, flagKind, markerColor } from '../adapter/mapMarkerView.js';
+import { useOwnMapSymbols } from '../usecase/useOwnMapSymbols.js';
 
 const ROUND_KINDS = new Set([FLAG_KIND.BUILDING, FLAG_KIND.SPECIAL]);
 
@@ -17,6 +18,8 @@ function ClanCrest({ clanId, fallback }) {
  * The color of the marker is the dot color or a colored outline around the image (--pin-color).
  */
 export default function MarkerIcon({ marker }) {
+    // Renders again when the images of the own symbols arrive.
+    useOwnMapSymbols();
     const flag = marker.flag ?? null;
     const icon = flagIcon(flag);
     const color = markerColor(marker.color);

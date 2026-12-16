@@ -11,6 +11,9 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.NpcQueryInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.NpcWriteInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcAttributeRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcBasicsRequest;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcBulkInteractor;
+import ch.Elodin.RealmQuill.slices.npc.usecase.NpcHouseholdQuery;
+import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.HouseholdDTO;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcHomeRequest;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcPlaceRequest;
@@ -37,13 +40,49 @@ public class NpcController {
     private final NpcWriteInteractor npcWriteInteractor;
     private final NpcEditInteractor npcEditInteractor;
     private final NpcMapper npcMapper;
+    private final NpcBulkInteractor npcBulkInteractor;
+    private final NpcHouseholdQuery householdQuery;
 
     public NpcController(NpcQueryInteractor npcQueryInteractor, NpcWriteInteractor npcWriteInteractor,
-                         NpcEditInteractor npcEditInteractor, NpcMapper npcMapper) {
+                         NpcEditInteractor npcEditInteractor, NpcMapper npcMapper, NpcBulkInteractor npcBulkInteractor,
+                         NpcHouseholdQuery householdQuery) {
         this.npcQueryInteractor = npcQueryInteractor;
         this.npcWriteInteractor = npcWriteInteractor;
         this.npcEditInteractor = npcEditInteractor;
         this.npcMapper = npcMapper;
+        this.npcBulkInteractor = npcBulkInteractor;
+        this.householdQuery = householdQuery;
+    }
+
+    /** Inhabited dwellings with their residents (shops page, group "Wohnen"). */
+    @GetMapping("/households")
+    public List<HouseholdDTO> households() {
+        return householdQuery.households();
+    }
+
+    /** Ids of chosen NPCs (bulk delete of the NPC list). */
+    public record NpcIdsRequest(List<Integer> npcIds) {
+    }
+
+    /** Number of NPCs that an action on many NPCs changed. */
+    public record BulkResult(int count) {
+    }
+
+    @PostMapping("/bulk-delete")
+    public BulkResult deleteChosen(@RequestBody NpcIdsRequest request) {
+        return new BulkResult(npcBulkInteractor.remove(request.npcIds() == null ? List.of() : request.npcIds()));
+    }
+
+    /** Deletes every NPC that matches the filter (query parameters as in GET /api/npcs). */
+    @PostMapping("/bulk-delete-matching")
+    public BulkResult deleteMatching(NpcFilterRequest filter) {
+        return new BulkResult(npcBulkInteractor.removeMatching(filter));
+    }
+
+    /** NPCs without place among the filtered ones get a random place of their world. */
+    @PostMapping("/place-unplaced")
+    public BulkResult placeUnplaced(NpcFilterRequest filter) {
+        return new BulkResult(npcBulkInteractor.placeUnplaced(filter));
     }
 
     /**
@@ -120,6 +159,16 @@ public class NpcController {
     public ResponseEntity<?> updateNpcNotes(@PathVariable int id, @RequestBody NotesUpdateDTO dto) {
         npcWriteInteractor.updateNotes(id, dto.notes());
         return ResponseEntity.ok().build();
+    }
+
+    /** Body {"met": true}: the party has met the NPC. Answers with the changed NPC. */
+    @PutMapping("/{id}/met")
+    public NpcReadDTO updateMet(@PathVariable int id, @RequestBody MetRequest request) {
+        npcWriteInteractor.updateMet(id, request.met());
+        return getNpcById(id);
+    }
+
+    public record MetRequest(boolean met) {
     }
 
     /** One lookup value of the NPC page (attribute: name of NpcAttribute). Answers with the changed NPC. */

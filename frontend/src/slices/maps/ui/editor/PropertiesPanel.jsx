@@ -9,6 +9,7 @@ import { assetImage } from '../../framework/canvas/assetImages.js';
 import { patternPreviewUrl } from '../../framework/canvas/patternCanvas.js';
 import { acceptsElement, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps, PATH_ROLE } from '../../usecase/mapDocument.js';
 import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns.js';
+import { MAX_FEATHER_METERS, REGION_TYPES, regionFill, regionType } from '../../usecase/regions.js';
 import { ROAD_TEXTURES, withRoadTexture } from '../../usecase/patterns/roadTextures.js';
 import { MAX_DENSITY, MIN_DENSITY, presetAssets, STAMP_BRUSH_PRESETS, stampBrushPreset } from '../../usecase/stampBrush.js';
 import { canMerge, DRAW_SHAPE, DRAW_SHAPES, mergeElements } from '../../usecase/shapes.js';
@@ -47,7 +48,7 @@ export default function PropertiesPanel({
         );
     }
     if (!readOnly && tool !== TOOL.SELECT && tool !== TOOL.HAND) {
-        return <ToolOptions tool={tool} settings={toolSettings} setSettings={setToolSettings} library={library} armedAsset={armedAsset} />;
+        return <ToolOptions tool={tool} settings={toolSettings} setSettings={setToolSettings} library={library} armedAsset={armedAsset} mapSize={editor.document.size} />;
     }
     return <MapOverview editor={editor} onOpenSettings={onOpenSettings} />;
 }
@@ -121,7 +122,7 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
                     <StampFields elements={elements} single={single} assetsById={assetsById} update={update} seal={seal} onMessage={onMessage} />
                 )}
                 {onlyType === ELEMENT_TYPE.PATH && single && <PathFields style={single.style} closed={single.closed} update={update} seal={seal} />}
-                {onlyType === ELEMENT_TYPE.AREA && single && <AreaFields element={single} library={library} update={update} seal={seal} />}
+                {onlyType === ELEMENT_TYPE.AREA && single && <AreaFields element={single} library={library} update={update} seal={seal} mapSize={document.size} />}
                 {onlyType === ELEMENT_TYPE.STROKE && single && <StrokeFields brush={single.brush} update={update} seal={seal} />}
                 {onlyType === ELEMENT_TYPE.NOTE && single && <NoteFields note={single} update={update} seal={seal} />}
                 {roundable && (
@@ -225,23 +226,43 @@ function PathFields({ style, closed, update, seal }) {
 }
 
 /** Fill of an area: colour, procedural pattern or texture asset. Used for selected areas and the area tool. */
-export function FillEditor({ fill, onChange, onRelease, textures }) {
+/** mapSize: size of the map ({ widthM, heightM }); a region type scales its pattern and soft edge to it. */
+export function FillEditor({ fill, onChange, onRelease, textures, mapSize }) {
     const set = (fields, final = true) => {
         onChange({ ...fill, ...fields });
         if (final) onRelease?.();
     };
+    // A changed look no longer is the chosen environment type.
+    const setLook = (fields, final = true) => set({ ...fields, region: null }, final);
+    const chooseRegion = (id) => {
+        const region = regionType(id);
+        if (region) {
+            onChange(regionFill(region, mapSize, fill.opacity ?? 1));
+            onRelease?.();
+        } else {
+            set({ region: null });
+        }
+    };
     return (
         <div className="mm-form-grid">
+            {mapSize && (
+                <Field label="Umgebungstyp" hint="Gebiet für Welt- und Regionskarten: Muster und weicher Rand passen sich der Kartengrösse an.">
+                    <select value={fill.region ?? ''} onChange={(event) => chooseRegion(event.target.value)}>
+                        <option value="">Kein Gebiet</option>
+                        {REGION_TYPES.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}
+                    </select>
+                </Field>
+            )}
             <div className="mm-segmented mm-segmented--small" role="radiogroup" aria-label="Füllung">
                 {[[FILL_MODE.COLOR, 'Farbe'], [FILL_MODE.PATTERN, 'Muster'], [FILL_MODE.TEXTURE, 'Textur']].map(([mode, label]) => (
-                    <button key={mode} type="button" role="radio" aria-checked={fill.mode === mode} className={fill.mode === mode ? 'is-selected' : ''} onClick={() => set({ mode, pattern: fill.pattern ?? { ...DEFAULT_PATTERN_STYLE } })}>
+                    <button key={mode} type="button" role="radio" aria-checked={fill.mode === mode} className={fill.mode === mode ? 'is-selected' : ''} onClick={() => setLook({ mode, pattern: fill.pattern ?? { ...DEFAULT_PATTERN_STYLE } })}>
                         {label}
                     </button>
                 ))}
             </div>
-            {fill.mode === FILL_MODE.COLOR && <Field label="Farbe"><ColorInput value={fill.color} onChange={(color) => set({ color })} /></Field>}
+            {fill.mode === FILL_MODE.COLOR && <Field label="Farbe"><ColorInput value={fill.color} onChange={(color) => setLook({ color })} /></Field>}
             {fill.mode === FILL_MODE.PATTERN && (
-                <PatternStyleEditor compact value={fill.pattern ?? DEFAULT_PATTERN_STYLE} onChange={(pattern) => set({ pattern }, false)} onRelease={onRelease} />
+                <PatternStyleEditor compact value={fill.pattern ?? DEFAULT_PATTERN_STYLE} onChange={(pattern) => setLook({ pattern }, false)} onRelease={onRelease} />
             )}
             {fill.mode === FILL_MODE.TEXTURE && (
                 <>
@@ -257,15 +278,19 @@ export function FillEditor({ fill, onChange, onRelease, textures }) {
             <Field label="Deckkraft">
                 <PercentSlider value={fill.opacity ?? 1} min={0.05} onChange={(opacity) => set({ opacity }, false)} onRelease={onRelease} />
             </Field>
+            <Field label="Weicher Rand" hint="Breite des Übergangs zur Umgebung. 0: harte Kante.">
+                <NumberInput value={fill.featherM ?? 0} min={0} max={MAX_FEATHER_METERS} unit="m" onChange={(featherM) => set({ featherM })} />
+            </Field>
         </div>
     );
 }
 
-function AreaFields({ element, library, update, seal }) {
+function AreaFields({ element, library, update, seal, mapSize }) {
     return (
         <>
             <FillEditor
                 fill={element.fill}
+                mapSize={mapSize}
                 textures={library.textures}
                 onChange={(fill) => update((current) => ({ ...current, fill }), 'Füllung', 'fill')}
                 onRelease={seal}
@@ -295,8 +320,9 @@ function StrokeFields({ brush, update, seal }) {
             {brush.mode === BRUSH_MODE.TIP && <Field label="Farbe"><ColorInput value={brush.color} onChange={(color) => setBrush({ color }, 'Farbe')} /></Field>}
             {brush.mode === BRUSH_MODE.PATTERN && <PatternStyleEditor compact value={brush.pattern ?? DEFAULT_PATTERN_STYLE} onChange={(pattern) => setBrush({ pattern }, 'Muster', 'pattern')} onRelease={seal} />}
             {brush.mode === BRUSH_MODE.BLEND && <p className="mm-hint">Verblendet die Ebene: Die Ebene darunter scheint hier durch.</p>}
+            {brush.mode === BRUSH_MODE.SOFTEN && <p className="mm-hint">Zeichnet weich, was unter dem Strich liegt.</p>}
             <Field label="Pinselgrösse"><NumberInput value={brush.sizeM} min={MIN_BRUSH_METERS} max={MAX_BRUSH_METERS} unit="m" onChange={(sizeM) => setBrush({ sizeM }, 'Pinselgrösse')} /></Field>
-            <Field label={brush.mode === BRUSH_MODE.BLEND ? 'Stärke' : 'Deckkraft'}><PercentSlider value={brush.opacity} min={0.05} onChange={(opacity) => setBrush({ opacity }, 'Deckkraft', 'opacity')} onRelease={seal} /></Field>
+            <Field label={brush.mode === BRUSH_MODE.BLEND || brush.mode === BRUSH_MODE.SOFTEN ? 'Stärke' : 'Deckkraft'}><PercentSlider value={brush.opacity} min={0.05} onChange={(opacity) => setBrush({ opacity }, 'Deckkraft', 'opacity')} onRelease={seal} /></Field>
         </div>
     );
 }
@@ -312,11 +338,12 @@ function NoteFields({ note, update, seal }) {
     );
 }
 
-function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
+function ToolOptions({ tool, settings, setSettings, library, armedAsset, mapSize }) {
     const set = (fields) => setSettings((current) => ({ ...current, ...fields }));
     const setBrush = (fields) => setSettings((current) => ({ ...current, brush: { ...current.brush, ...fields } }));
     const brushAsset = library.byId.get(settings.brush.assetId);
     const blend = settings.brush.mode === BRUSH_MODE.BLEND;
+    const soften = settings.brush.mode === BRUSH_MODE.SOFTEN;
     return (
         <div className="mm-properties">
             {tool === TOOL.STAMP && (
@@ -352,7 +379,7 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
                     {tool === TOOL.AREA && (
                         <>
                             <ShapePicker value={settings.areaShape} onChange={(areaShape) => set({ areaShape })} withLine={false} freeLabel="Punkte" />
-                            <FillEditor fill={settings.areaFill} textures={library.textures} onChange={(areaFill) => set({ areaFill })} />
+                            <FillEditor fill={settings.areaFill} textures={library.textures} mapSize={mapSize} onChange={(areaFill) => set({ areaFill })} />
                             <label className="mm-check"><input type="checkbox" checked={settings.areaStroke} onChange={(event) => set({ areaStroke: event.target.checked })} /> Mit Umriss</label>
                         </>
                     )}
@@ -376,7 +403,14 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
                         <button type="button" role="radio" aria-checked={settings.brush.mode === BRUSH_MODE.TIP} className={settings.brush.mode === BRUSH_MODE.TIP ? 'is-selected' : ''} onClick={() => setBrush({ mode: BRUSH_MODE.TIP })}>Spitze</button>
                         <button type="button" role="radio" aria-checked={settings.brush.mode === BRUSH_MODE.PATTERN} className={settings.brush.mode === BRUSH_MODE.PATTERN ? 'is-selected' : ''} onClick={() => setBrush({ mode: BRUSH_MODE.PATTERN })}>Muster</button>
                         <button type="button" role="radio" aria-checked={blend} className={blend ? 'is-selected' : ''} onClick={() => setBrush({ mode: BRUSH_MODE.BLEND })} title="Macht die aktive Ebene durchsichtig, wo du malst">Verblenden</button>
+                        <button type="button" role="radio" aria-checked={soften} className={soften ? 'is-selected' : ''} onClick={() => setBrush({ mode: BRUSH_MODE.SOFTEN })} title="Zeichnet Übergänge weich">Weichzeichnen</button>
                     </div>
+                    {soften && (
+                        <p className="mm-hint">
+                            Weichzeichnen verwischt, was unter dem Strich liegt: Übergänge zwischen Flächen werden weich. Der Strich wirkt auf
+                            die Ebenen darunter und auf Elemente, die vor ihm in der Ebene liegen. «Stärke» bestimmt, wie stark er verwischt.
+                        </p>
+                    )}
                     {blend && (
                         <p className="mm-hint">
                             Verblenden macht die aktive Ebene dort durchsichtig, wo du malst. Die Ebene darunter scheint durch.
@@ -384,7 +418,7 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
                         </p>
                     )}
                     <div className="mm-form-grid">
-                        {settings.brush.mode !== BRUSH_MODE.PATTERN ? (
+                        {settings.brush.mode !== BRUSH_MODE.PATTERN && !soften ? (
                             <>
                                 <Field label="Spitze" hint="Weitere Spitzen: Bibliothek, Bereich «Pinsel».">
                                     <select value={settings.brush.assetId ?? ''} onChange={(event) => {
@@ -398,11 +432,11 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset }) {
                                 {!blend && <Field label="Farbe"><ColorInput value={settings.brush.color} onChange={(color) => setBrush({ color })} /></Field>}
                                 {brushAsset && <Field label="Abstand der Abdrücke" hint="Teil der Pinselgrösse"><PercentSlider value={settings.brush.spacing} min={0.02} max={2} onChange={(spacing) => setBrush({ spacing })} /></Field>}
                             </>
-                        ) : (
+                        ) : !soften && (
                             <PatternStyleEditor compact value={settings.brush.pattern} onChange={(pattern) => setBrush({ pattern })} />
                         )}
                         <Field label="Pinselgrösse"><NumberInput value={settings.brush.sizeM} min={MIN_BRUSH_METERS} max={MAX_BRUSH_METERS} unit="m" onChange={(sizeM) => setBrush({ sizeM })} /></Field>
-                        <Field label={blend ? 'Stärke' : 'Deckkraft'}><PercentSlider value={settings.brush.opacity} min={0.05} onChange={(opacity) => setBrush({ opacity })} /></Field>
+                        <Field label={blend || soften ? 'Stärke' : 'Deckkraft'}><PercentSlider value={settings.brush.opacity} min={0.05} onChange={(opacity) => setBrush({ opacity })} /></Field>
                     </div>
                 </>
             )}

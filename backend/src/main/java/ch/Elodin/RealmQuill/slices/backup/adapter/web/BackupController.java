@@ -1,18 +1,20 @@
 package ch.Elodin.RealmQuill.slices.backup.adapter.web;
 
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupPart;
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupPreview;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 import ch.Elodin.RealmQuill.slices.backup.adapter.archive.ZipBackupCodec;
 import ch.Elodin.RealmQuill.slices.backup.usecase.BackupExportInteractor;
 import ch.Elodin.RealmQuill.slices.backup.usecase.BackupImportInteractor;
-import ch.Elodin.RealmQuill.slices.backup.usecase.BackupNotPossibleException;
 import ch.Elodin.RealmQuill.slices.backup.usecase.BackupOwner;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupImportResult;
 
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,9 +26,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
-import java.util.Map;
 
-/** Backup of the own account as a ZIP file: download, and upload into an account without worlds. */
+/** Backup of the own account as a ZIP file: download, preview of a file, and import of chosen parts (merge). */
 @RestController
 @RequestMapping("/api/backup")
 public class BackupController {
@@ -58,17 +59,20 @@ public class BackupController {
                 .body(file.toByteArray());
     }
 
-    @PostMapping("/import")
-    public BackupImportResult importBackup(@RequestParam("file") MultipartFile file) throws IOException {
+    @PostMapping("/preview")
+    public BackupPreview preview(@RequestParam("file") MultipartFile file) throws IOException {
         try (InputStream content = file.getInputStream()) {
-            return importInteractor.importInto(codec.read(content), owner.currentOwnerId());
+            return importInteractor.preview(codec.read(content), owner.currentOwnerId());
         }
     }
 
-    @ExceptionHandler(BackupNotPossibleException.class)
-    public ResponseEntity<Map<String, Object>> notPossible(BackupNotPossibleException ex) {
-        final HttpStatus status = HttpStatus.CONFLICT;
-        return ResponseEntity.status(status).body(Map.of("code", "BACKUP_NOT_POSSIBLE", "message", ex.getMessage(),
-                "status", status.value()));
+    /** parts: the chosen parts; without the parameter (older clients) all parts. */
+    @PostMapping("/import")
+    public BackupImportResult importBackup(@RequestParam("file") MultipartFile file,
+                                           @RequestParam(name = "parts", required = false) List<BackupPart> parts) throws IOException {
+        final Set<BackupPart> chosen = parts == null ? EnumSet.allOf(BackupPart.class) : (parts.isEmpty() ? EnumSet.noneOf(BackupPart.class) : EnumSet.copyOf(parts));
+        try (InputStream content = file.getInputStream()) {
+            return importInteractor.importInto(codec.read(content), owner.currentOwnerId(), chosen);
+        }
     }
 }

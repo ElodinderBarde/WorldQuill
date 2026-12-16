@@ -1,5 +1,7 @@
 import { CONTEXT_ACTION, ENTRY_TYPE, useFolderTree } from '../../usecase/useFolderTree.js';
 import FolderNode from './FolderNode.jsx';
+import OperatorTextEntries from './OperatorTextEntries.jsx';
+import GuideTreeEntries from '@/slices/guide/ui/GuideTreeEntries.jsx';
 import './FolderTree.css';
 
 function ContextMenu({ menu, onAction, onClose }) {
@@ -13,7 +15,11 @@ function ContextMenu({ menu, onAction, onClose }) {
     );
 }
 
-export default function FolderTree({ onSelectFolder, onSelectNote, selectedNoteId }) {
+/**
+ * operatorTexts: null, or { selectedKey, onSelect } for the fixed entries of the operator texts (ADMIN).
+ * guide: null, or { guide (useGuide), selectedPage, onSelectPage } for the fixed folder of the guide.
+ */
+export default function FolderTree({ onSelectFolder, onSelectNote, selectedNoteId, operatorTexts = null, guide = null }) {
     const folderTree = useFolderTree(onSelectFolder);
 
     return (
@@ -22,6 +28,10 @@ export default function FolderTree({ onSelectFolder, onSelectNote, selectedNoteI
             <button type="button" onClick={folderTree.collapseAll}>Alles einklappen</button>
 
             <div className="folder-tree-scroll">
+                {operatorTexts && <OperatorTextEntries selectedKey={operatorTexts.selectedKey} onSelect={operatorTexts.onSelect} />}
+                {guide && !guide.guide.hidden && (
+                    <GuideTreeEntries guide={guide.guide} selectedPage={guide.selectedPage} onSelectPage={guide.onSelectPage} />
+                )}
                 {folderTree.tree.map((root) => root.children?.map((child) => (
                     <FolderNode
                         key={child.id}
@@ -38,6 +48,10 @@ export default function FolderTree({ onSelectFolder, onSelectNote, selectedNoteI
                     />
                 )))}
             </div>
+
+            {guide?.guide.hidden && (
+                <button type="button" className="guide-tree__show" onClick={() => guide.guide.setHidden(false)}>Guide einblenden</button>
+            )}
 
             {folderTree.contextMenu && (
                 <ContextMenu menu={folderTree.contextMenu} onAction={folderTree.runContextAction} onClose={folderTree.closeContextMenu} />

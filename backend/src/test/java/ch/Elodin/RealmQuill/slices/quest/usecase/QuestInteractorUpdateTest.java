@@ -50,6 +50,18 @@ class QuestInteractorUpdateTest {
     }
 
     @Test
+    void aQuestWithoutPlaceCannotBePosted_withPlaceItCan() {
+        assertThrows(IllegalArgumentException.class, () -> interactor.setPosted(QUEST_ID, true));
+        stored.setQuestlocation(new ch.Elodin.RealmQuill.slices.world.entity.Location());
+
+        interactor.setPosted(QUEST_ID, true);
+
+        assertTrue(stored.isPosted());
+        interactor.setPosted(QUEST_ID, false);
+        assertEquals(false, stored.isPosted());
+    }
+
+    @Test
     void updateChangesDetailsAndKeepsStatus() {
         final QuestCreateDTO request = new QuestCreateDTO();
         request.setQuestname("Die verlorene Glocke");

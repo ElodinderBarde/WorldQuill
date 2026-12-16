@@ -18,6 +18,8 @@ Der Reiter "Info" zeigt, woran der Betreiber zurzeit arbeitet. Alle Benutzer mel
 | INFO-8 | Als Benutzer möchte ich Meldungen anderer Benutzer mit einer Stimme unterstützen, damit der Betreiber sieht, was vielen wichtig ist. | umgesetzt |
 | INFO-9 | Als Benutzer möchte ich bei einer Meldung die betroffene Seite angeben, damit der Betreiber den Fehler schneller findet. | umgesetzt |
 | INFO-10 | Als Betreiber (ADMIN) möchte ich unter "In Arbeit" Patchnotes zeigen und wieder entfernen, damit die Benutzer sehen, was das letzte Update gebracht hat. | umgesetzt |
+| INFO-11 | Als Betreiber (ADMIN) möchte ich einen TODO-Punkt mit Art (Bug, Erweiterung, System) und Seite eintragen, damit er ohne Bearbeiten des ganzen Texts unter der richtigen Überschrift steht. | umgesetzt |
+| INFO-12 | Als Betreiber (ADMIN) möchte ich TODO und Patchnotes als feste Einträge im Ordnerbaum der Weltnotizen öffnen, damit ich sie neben meinen Notizen pflege. | umgesetzt |
 
 ## Bedienung
 
@@ -53,6 +55,8 @@ Der Reiter "Info" zeigt, woran der Betreiber zurzeit arbeitet. Alle Benutzer mel
 | `comproot/routes.jsx` | Comproot | Route `/info` |
 | `framework/api/infoGateway.js` | Framework | HTTP-Aufrufe |
 | `usecase/feedbackRules.js` | UseCase | Reine Regeln: Arten, Seiten, Länge, Filter und Reihenfolge |
+| `usecase/todoLine.js` | UseCase | TODO-Zeile unter der Überschrift ihrer Art einfügen (fehlende Überschrift am Ende anlegen) |
+| `ui/TodoLineForm.jsx` | UI | Formular Art, Seite, Text (nur ADMIN) |
 | `usecase/useFeedback.js` | UseCase | Liste, Formular, Löschen, Stimme, gesehen, Kommentare |
 | `usecase/useInfoText.js` | UseCase | Text lesen, bearbeiten und entfernen |
 | `ui/InfoPage.jsx` | UI | Seite mit zwei Panels (GridStack) |

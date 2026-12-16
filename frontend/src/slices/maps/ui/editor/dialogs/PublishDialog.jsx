@@ -47,6 +47,11 @@ export default function PublishDialog({ map, document, busy, onCancel, onConfirm
                             {choice.label}
                         </label>
                     ))}
+                    <label className="mm-check">
+                        <input type="checkbox" checked={Boolean(publication.stock)} disabled={busy || !publication.shops}
+                               onChange={(event) => set('stock', event.target.checked)} />
+                        Sortiment für neue Shops aus den Vorlagen des Shop-Typs anlegen
+                    </label>
                     <label className="mm-field">
                         <span>Einwohner für die Wohnhäuser (leer: keine Familien)</span>
                         <input type="number" min="0" step="1" inputMode="numeric" value={publication.population ?? ''}

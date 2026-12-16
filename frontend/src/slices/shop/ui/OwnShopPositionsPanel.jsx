@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Modal from '@/core/ui/modal/Modal.jsx';
-import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
+import SettingsFrame from '@/core/ui/settings/SettingsFrame.jsx';
 import { MAX_POSITION_NAME_LENGTH } from '../usecase/shopPositions.js';
 import { useOwnShopPositions } from '../usecase/useOwnShopPositions.js';
 import './OwnShopPositionsPanel.css';
@@ -62,7 +61,7 @@ export default function OwnShopPositionsPanel({ onClose }) {
     const { own, loading, status, create, rename, remove } = useOwnShopPositions();
 
     return (
-        <Modal onClose={onClose} closeOn={CLOSE_ON.OVERLAY} contentClassName="own-positions" showCloseButton>
+        <SettingsFrame onClose={onClose} className="own-positions">
             <h2>Eigene Positionen</h2>
             <p>Positionen für Mitarbeiter in Shops, die nur du siehst. Die allgemeinen Positionen legt ein Admin fest.</p>
             {own.length === 0
@@ -78,6 +77,6 @@ export default function OwnShopPositionsPanel({ onClose }) {
             <h3>Neue Position</h3>
             <CreateForm busy={status.busy || loading} onCreate={create} />
             {status.error && <p className="own-positions__error" role="alert">{status.error}</p>}
-        </Modal>
+        </SettingsFrame>
     );
 }

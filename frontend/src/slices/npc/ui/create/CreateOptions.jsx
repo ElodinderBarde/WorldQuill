@@ -7,6 +7,8 @@ import OwnPositionQuickAdd from '@/slices/shop/ui/OwnPositionQuickAdd.jsx';
 import { positionLabel } from '@/slices/shop/usecase/shopPositions.js';
 import { useAddedPositions } from '@/slices/shop/usecase/useAddedPositions.js';
 import SymbolPicker from '../flag/SymbolPicker.jsx';
+import ShopTypeOptions from '@/slices/shop/ui/ShopTypeOptions.jsx';
+import EmptyFieldsDialog from './EmptyFieldsDialog.jsx';
 import './CreateNpc.css';
 
 const PERSONALITY_FIELDS = [
@@ -32,6 +34,11 @@ const APPEARANCE_FIELDS = [
     ['hairColor', 'Haarfarbe:'],
     ['beardstyle', 'Bartstil:'],
 ];
+
+const FIELD_LABELS = Object.fromEntries([
+    ['vorname', 'Vorname'], ['nachname', 'Nachname'], ['background', 'Background'],
+    ...PERSONALITY_FIELDS, ...SPEECH_FIELDS, ...APPEARANCE_FIELDS,
+]);
 
 const toOptions = (entries, valueKey, labelKey) =>
     entries.map((entry) => ({ value: entry[valueKey], label: entry[labelKey] }));
@@ -138,7 +145,7 @@ function RoleRadio({ label, value, form, onChange }) {
 }
 
 function AppearanceAndPlaceColumn({ npcCreate }) {
-    const { form, lookups, availableShopTypes, availableShops, handleChange, submit, preset } = npcCreate;
+    const { form, lookups, availableShopTypes, availableShops, handleChange, submit, preset, emptyCheck } = npcCreate;
     const employeeRoles = useAddedPositions(lookups.employeeRoles);
     const selectNewEmployeeRole = (position) => {
         employeeRoles.add(position);
@@ -160,7 +167,9 @@ function AppearanceAndPlaceColumn({ npcCreate }) {
                 <SelectRow label="Aufenthaltsort:" name="location" value={form.location} onChange={handleChange}
                     emptyLabel="Wähle eine Ortschaft" options={locationOptions} />
                 <SelectRow label="Gebäudetyp:" name="shopType" value={form.shopType} onChange={handleChange}
-                    emptyLabel="Wähle einen Shoptyp" options={toOptions(availableShopTypes, 'id', 'name')} disabled={!form.location} />
+                    emptyLabel="Wähle einen Shoptyp" disabled={!form.location}>
+                    <ShopTypeOptions shopTypes={availableShopTypes} />
+                </SelectRow>
 
                 <div className="field-row">
                     <label>Gebäude:</label>
@@ -214,6 +223,10 @@ function AppearanceAndPlaceColumn({ npcCreate }) {
                     onSelect={preset.select}
                     onClose={preset.close}
                 />
+            )}
+            {emptyCheck && (
+                <EmptyFieldsDialog fields={emptyCheck.fields} labels={FIELD_LABELS} onFill={emptyCheck.fill}
+                    onKeepEmpty={emptyCheck.keepEmpty} onCancel={emptyCheck.cancel} />
             )}
         </div>
     );

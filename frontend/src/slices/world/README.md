@@ -161,3 +161,12 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md), Architektur: [ARC
 - Bestätigungen und Eingaben verwenden `window.confirm` und `window.prompt` ([REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 4).
 - Verschieben mehrerer eigener Elemente sendet je Element einen eigenen Aufruf. Bei einem Fehler ist ein Teil verschoben (Annahme aus `useOwnNotes.js`, nicht getestet).
 - Die Karte liegt im Slice `world`, erscheint aber nur auf der Startseite. Unklar, ob das so bleiben soll.
+
+## Eigene Kartensymbole
+
+- Im Markerformular unter den Symbolen: «Eigene Symbole verwalten» (Hochladen, Umbenennen, Löschen). PNG oder WebP bis 1 MB; ein SVG wandelt der Browser in ein PNG von 256 Pixeln um (der Server speichert kein SVG, weil ein SVG Skripte tragen kann).
+- Die Gruppe «Eigene Symbole» erscheint in der Symbolauswahl, im Filter (Art «Eigene») und im Editor der Filtergruppen. Nur der Besitzer sieht seine Symbole.
+- Ein Marker speichert die Flagge `eigen:<schlüssel>`. Der Schlüssel bleibt nach einem Import der Sicherung gleich. Ein gelöschtes Symbol zeigt eine Stecknadel.
+- Backend: Tabelle `own_map_symbol` (V78), `/api/own-map-symbols`. Sicherung im Teil «Welten» mit Bilddatei.
+- Dateien: `adapter/ownMapSymbols.js` (Register, Tests), `usecase/useOwnMapSymbols.js` (ein Speicher pro Seite), `framework/canvas/rasterizeSvg.js`, `ui/OwnSymbolManager.jsx`.
+

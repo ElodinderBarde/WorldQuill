@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.admin.adapter.web;
 
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.TemplateCopyDTO;
+import org.springframework.web.bind.annotation.PostMapping;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UserStatisticsInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.model.UserStatisticsDTO;
 import ch.Elodin.RealmQuill.slices.admin.entity.Feature;
@@ -65,6 +67,12 @@ public class AdminController {
     @PutMapping("/api/admin/users/{id}")
     public AdminUserDTO changeUser(@PathVariable long id, @RequestBody AdminUserRequest request) {
         return users.change(id, request);
+    }
+
+    /** Adds the data of the template account to the account of the user (merge). */
+    @PostMapping("/api/admin/users/{id}/template-copy")
+    public TemplateCopyDTO copyTemplate(@PathVariable long id) {
+        return users.copyTemplate(id);
     }
 
     @GetMapping("/api/admin/update")

@@ -33,6 +33,8 @@ import OwnShopPositionsPanel from '@/slices/shop/ui/OwnShopPositionsPanel.jsx';
 import AppDownloadsPanel from '@/slices/apps/ui/AppDownloadsPanel.jsx';
 import { NAVIGATION_GROUPS, NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
+import ReadOnlyBanner from '@/slices/landing/ui/ReadOnlyBanner.jsx';
+import UpdateNotice from '@/core/ui/update/UpdateNotice.jsx';
 import { TOUR_STOPS } from './tourStops.js';
 import { ROUTE_ACCESS } from './routeAccess.js';
 
@@ -47,10 +49,10 @@ function TourPanel({ onClose }) {
 }
 
 const SETTINGS_PANELS = [
-    { id: 'backup', label: 'Sicherung', Panel: BackupPanel },
-    { id: 'sourceBooks', label: 'Quellbücher', Panel: OwnSourceBooksPanel },
-    { id: 'shopPositions', label: 'Positionen', Panel: OwnShopPositionsPanel },
-    { id: 'apps', label: 'Android-Apps(BETA)', Panel: AppDownloadsPanel },
+    { id: 'backup', label: 'Sicherung', Panel: BackupPanel, tab: true },
+    { id: 'sourceBooks', label: 'Quellbücher', Panel: OwnSourceBooksPanel, tab: true },
+    { id: 'shopPositions', label: 'Positionen', Panel: OwnShopPositionsPanel, tab: true },
+    { id: 'apps', label: 'Android-Apps (BETA)', Panel: AppDownloadsPanel, tab: true },
     { id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel },
 ];
 
@@ -90,6 +92,7 @@ function AppShell() {
                     </>
                 )}
             />
+            {access.readOnly && <ReadOnlyBanner />}
             {pageDraftAllowed && <PageDraftBar />}
             <div className="app-page">
                 <Outlet />
@@ -128,6 +131,8 @@ export default function App() {
         <ThemeProvider>
             <AuthProvider>
                 <RouterProvider router={router} />
+                {/* Outside the router: also on the login page and the public chat of the players. */}
+                <UpdateNotice />
             </AuthProvider>
         </ThemeProvider>
     );

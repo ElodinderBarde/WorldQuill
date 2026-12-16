@@ -19,6 +19,9 @@ Der Spielleiter verwaltet alle Quests seiner Welt in einer Tabelle. Er legt Ques
 | QUEST-9 | Als Spielleiter möchte ich jede Questreihe mit ihren Folgequests als Baum sehen und die Tabelle auf eine Reihe filtern, damit ich den Ablauf einer Reihe überblicke. | umgesetzt |
 | QUEST-10 | Als Spielleiter möchte ich eine Quest nachträglich bearbeiten (Name, Beschreibung, Gruppe, Belohnung, Ort, vorherige Quest), damit ich Fehler korrigiere. | umgesetzt |
 | QUEST-11 | Als Spielleiter möchte ich pro Quest eine Start- und eine Endbedingung erfassen, damit ich weiss, wann die Quest beginnt und wann sie erfüllt ist. | umgesetzt |
+| QUEST-12 | Als Spielleiter möchte ich eine Detailseite pro Quest (alle Felder, Bedingungen, Questreihe, NPCs, Notiz), damit ich eine Quest vollständig sehe. | umgesetzt (`/quests/:id`) |
+| QUEST-13 | Als Spielleiter möchte ich Quests am Anschlagsbrett einer Ortschaft aushängen und das Brett den Spielern zeigen. | umgesetzt |
+| QUEST-14 | Als Spielleiter möchte ich Nonsense-Aufträge pro Ortschaftstyp pflegen, die das Brett zufällig zeigt. | umgesetzt |
 
 Hinweise zu den Stories:
 - QUEST-2 "teilweise": Die neue Quest erscheint erst nach einem Neuladen der Seite in der Tabelle. Das Formular setzt die Kampagne fest auf 1 (`DEFAULT_CAMPAIGN_ID`, auch im Backend).
@@ -125,3 +128,13 @@ Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 - `QuestCreateDTO` enthält ungenutzte Felder (`questLocation`, `campaign` als Entity). Ein leerer Ort kommt als `""` an das Feld `int questlocationId`; das Verhalten hängt von der Jackson-Konfiguration ab und ist ungeprüft.
 - Altnamen im Modell (`QuestName`, `price_gold`), siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 5.
 - Meldungen verwenden `alert` und `confirm` (REFACTORING.md, Punkt 4).
+
+## Anschlagsbrett
+
+- Knopf «Anschlagsbrett» in der Leiste der Ortskarte (Startseite, Welt), nur bei Stadt, Dorf und Ort; eine Battlemap hat kein Brett.
+- Reiter «Brett»: ausgehängte, offene Quests der Ortschaft als Pergamente, dazu zufällig drei Nonsense-Aufträge für die Art der Ortschaft (bei jedem Öffnen neu). Für einen zweiten Bildschirm der Spieler gedacht.
+- Reiter «Verwaltung»: Checkbox «ausgehängt» pro Quest der Ortschaft; Liste der Nonsense-Aufträge (ändern, löschen, neu). Ohne eigene Aufträge gelten die Vorlagen der Anwendung (`backend/src/main/resources/quest/notice-jobs.json`); «Vorlagen übernehmen» oder der erste eigene Auftrag kopiert sie in die eigene Liste.
+- Die Detailseite zeigt «Am Anschlagsbrett» auch als Checkbox. Eine Quest ohne Ortschaft lässt sich nicht aushängen.
+- API: `PUT /api/quests/{id}/posted` (Body `{ posted }`), `GET/POST /api/notice-jobs`, `PUT/DELETE /api/notice-jobs/{id}`, `POST /api/notice-jobs/adopt`. Migration V75 (`quest.posted`, `notice_job_template`).
+- Dateien: `usecase/noticeBoard.js` (rein, Tests), `usecase/useNoticeBoard.js`, `ui/NoticeBoardModal.jsx`, `usecase/useQuestDetail.js`, `ui/QuestDetailPage.jsx`.
+

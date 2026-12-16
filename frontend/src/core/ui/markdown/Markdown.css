@@ -435,3 +435,142 @@
     align-items: center;
     gap: 6px;
 }
+
+/* Images of the texts: ![[bild.webp]]. */
+.md-note-image {
+    max-width: 100%;
+    height: auto;
+}
+
+.md-image-missing,
+.md-image-loading {
+    color: var(--rq-text-muted-color);
+    font-style: italic;
+}
+
+.md-upload-message {
+    align-self: center;
+    font-size: var(--rq-hint-size);
+}
+
+.md-image-manager {
+    width: min(800px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.md-image-manager__hint {
+    color: var(--rq-text-muted-color);
+    font-size: var(--rq-hint-size);
+}
+
+.md-image-manager__actions,
+.md-image-manager__buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.md-image-manager__upload input {
+    margin-left: 0.5rem;
+}
+
+.md-image-manager__unused {
+    margin: 0.75rem 0;
+    padding: 0.5rem;
+    border: 1px solid var(--rq-border-color);
+}
+
+.md-image-manager__list {
+    list-style: none;
+    padding: 0;
+}
+
+.md-image-manager__list li {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+/* Font dialog: {Text}(font=...; size=...; color=...). */
+.md-font-dialog {
+    width: min(560px, 95vw);
+}
+
+.md-font-dialog__fonts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.md-font-dialog__fonts label {
+    display: grid;
+    grid-template-columns: auto 8rem 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+}
+
+.md-font-dialog__fonts label:first-of-type {
+    grid-template-columns: auto 1fr;
+}
+
+.md-font-dialog__row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin: 0.75rem 0;
+}
+
+.md-font-dialog__preview {
+    padding: 0.75rem;
+    border: 1px solid var(--rq-border-color);
+    min-height: 3rem;
+}
+
+.md-font-dialog__syntax {
+    font-size: var(--rq-hint-size);
+    color: var(--rq-text-muted-color);
+}
+
+/* Old fonts (settings "Texte"), each part on its own. */
+.md-old-headings :is(h1, h2, h3, h4) {
+    font-family: 'Old English Text MT', UnifrakturMaguntia, 'Goudy Text MT', fantasy;
+    font-weight: normal;
+    letter-spacing: 0.02em;
+}
+
+.md-old-body {
+    font-family: Constantia, Garamond, 'EB Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    line-height: 1.6;
+}
+
+/* The first letter of the first paragraph, also when the text starts with a heading. */
+.md-old-initial > p:first-child::first-letter,
+.md-old-initial > :is(h1, h2, h3, h4):first-child + p::first-letter,
+.md-old-initial > details:first-child > summary + p::first-letter {
+    float: left;
+    font-size: 3.4em;
+    line-height: 0.85;
+    padding: 0.05em 0.08em 0 0;
+    font-family: 'Old English Text MT', UnifrakturMaguntia, 'Goudy Text MT', fantasy;
+    color: var(--rq-initial-color, #8b1a1a);
+}
+
+.md-settings__hint {
+    color: var(--rq-text-muted-color);
+    font-size: var(--rq-hint-size);
+}
+
+.md-settings__old {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.75rem 0;
+}
+
+.md-settings__sample {
+    max-width: 640px;
+}

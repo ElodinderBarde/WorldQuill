@@ -121,6 +121,7 @@ public class MapPublication {
         private int markersUpdated;
         private int markersRemoved;
         private int shopsCreated;
+        private int itemsStocked;
         private int npcsCreated;
         private int shopsKept;
         private int shopsAlreadyStaffed;
@@ -179,6 +180,9 @@ public class MapPublication {
         /** Removes the markers of removed stamps and returns the report. Call it after the last publishNext. */
         public PublicationReportDTO finish() {
             settling.finish(notes);
+            if (itemsStocked > 0) {
+                notes.add(itemsStocked + " Waren aus den Sortiment-Vorlagen in die neuen Shops gelegt.");
+            }
             if (options.markers()) {
                 linkByElement.values().forEach(this::removeStale);
                 linkByElement.clear();
@@ -224,6 +228,9 @@ public class MapPublication {
                 link.setShopId(shops.create(map.getPlaceId(), worldId, type.id(), name));
                 link.setShopTypeId(type.id());
                 ++shopsCreated;
+                if (options.stock()) {
+                    itemsStocked += shops.stock(link.getShopId(), type.name());
+                }
             });
         }
 

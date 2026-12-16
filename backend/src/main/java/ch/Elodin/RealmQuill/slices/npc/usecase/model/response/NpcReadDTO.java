@@ -14,6 +14,8 @@ public class NpcReadDTO {
     private String lastname;
     private String clan;
     private String clanPosition;
+    // The party has met the NPC (dashboard figure "NPCs getroffen").
+    private boolean met;
     private Integer age;
     private String race;
     private String gender;

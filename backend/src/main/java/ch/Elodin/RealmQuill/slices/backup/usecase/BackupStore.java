@@ -27,6 +27,9 @@ public interface BackupStore {
 
     long countOwned(BackupTable table, long ownerId);
 
+    /** Values of one column of the rows of the owner, as text (null stays null). */
+    List<String> ownedValues(BackupTable table, long ownerId, String column);
+
     /** Inserts the row; returns the generated key, or null for a table without generated key. */
     Object insert(BackupTable table, Map<String, Object> row);
 

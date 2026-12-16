@@ -28,4 +28,14 @@ public class ItemDTO {
     private Integer officialRefId;
     // Read only: the current user has hidden the item (only in the list of the board).
     private boolean hidden;
+    // Read only: name and rarity of the catalog, and whether name and rarity above are own values of the current
+    // user. A shop list shows the catalog values (no own values there).
+    private String catalogName;
+    private String catalogRarity;
+    private boolean ownName;
+    private boolean ownRarity;
+    // Read only: private note of the current user; null = none.
+    private String note;
+    // Read only: OFFICIAL, BOOK, OWN or OTHERS (ItemOrigin); null in shop lists.
+    private String origin;
 }

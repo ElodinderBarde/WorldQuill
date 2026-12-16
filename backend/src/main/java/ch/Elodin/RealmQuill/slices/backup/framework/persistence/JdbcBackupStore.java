@@ -87,6 +87,12 @@ public class JdbcBackupStore implements BackupStore {
     }
 
     @Override
+    public List<String> ownedValues(BackupTable table, long ownerId, String column) {
+        return jdbc.queryForList("SELECT " + column(table, column) + " FROM " + quoted(table.name()) + " WHERE "
+                + column(table, table.ownerColumn()) + " = ?", String.class, ownerId);
+    }
+
+    @Override
     public Object insert(BackupTable table, Map<String, Object> row) {
         final List<String> names = List.copyOf(row.keySet());
         final String sql = "INSERT INTO " + quoted(table.name()) + " ("

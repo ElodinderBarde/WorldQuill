@@ -4,8 +4,8 @@
  * Default of the publish dialog: markers yes; shops and NPCs create data, so the user chooses them.
  * population: inhabitants for the dwellings (only with NPCs); null: no households.
  */
-export const DEFAULT_PUBLICATION = Object.freeze({ markers: true, shops: false, npcs: false, population: null });
-export const NO_PUBLICATION = Object.freeze({ markers: false, shops: false, npcs: false, population: null });
+export const DEFAULT_PUBLICATION = Object.freeze({ markers: true, shops: false, npcs: false, population: null, stock: false });
+export const NO_PUBLICATION = Object.freeze({ markers: false, shops: false, npcs: false, population: null, stock: false });
 
 /** Key of the map document where the settlement generator keeps the population (prefill of the publish dialog). */
 export const POPULATION_KEY = 'population';
@@ -25,7 +25,8 @@ export function initialPublication(document) {
 export function publicationRequest(publication) {
     const population = Number(publication.population);
     const withInhabitants = publication.npcs && Number.isInteger(population) && population > 0;
-    return { ...publication, population: withInhabitants ? population : null };
+    // The stock goes only into new shops: without the shop choice there is none.
+    return { ...publication, population: withInhabitants ? population : null, stock: Boolean(publication.shops && publication.stock) };
 }
 
 /** Short German summary for the message bar; empty when nothing happened and there is no note. */

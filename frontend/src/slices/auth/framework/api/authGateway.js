@@ -36,3 +36,6 @@ export const requestPasswordReset = (email) =>
 
 export const resetPassword = (token, newPassword) =>
     apiClient.post(`${AUTH_PATH}/password-reset`, { token, newPassword }, publicOptions);
+
+/** Token of the read-only demo account of the landing page (like login). */
+export const demoLogin = () => apiClient.post(`${AUTH_PATH}/demo`, {}, publicOptions);

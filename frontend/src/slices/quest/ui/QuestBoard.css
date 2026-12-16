@@ -97,3 +97,24 @@
     margin-top: 0.5rem;
     text-decoration: underline;
 }
+
+/* Detail page of one quest (/quests/:id). */
+.quest-detail {
+    padding: 1rem;
+}
+
+.quest-detail__columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+@media (max-width: 800px) {
+    .quest-detail__columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.quest-detail__error {
+    color: var(--rq-danger-color);
+}

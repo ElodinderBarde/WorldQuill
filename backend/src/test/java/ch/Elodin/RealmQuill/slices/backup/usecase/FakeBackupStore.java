@@ -58,6 +58,11 @@ class FakeBackupStore implements BackupStore {
     }
 
     @Override
+    public List<String> ownedValues(BackupTable table, long ownerId, String column) {
+        return ownedRows(table, ownerId).stream().map(row -> row.get(column)).map(value -> value == null ? null : String.valueOf(value)).toList();
+    }
+
+    @Override
     public Object insert(BackupTable table, Map<String, Object> row) {
         final Map<String, Object> stored = new LinkedHashMap<>(row);
         if (table.hasKey()) {

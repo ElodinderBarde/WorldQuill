@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.admin.usecase;
 
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.TemplateCopyDTO;
 import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.security.AuthenticationMode;
 import ch.Elodin.RealmQuill.slices.admin.entity.Feature;
@@ -45,7 +46,8 @@ class AdminInteractorsTest {
     private final FeatureFlagGateway flagGateway = mock(FeatureFlagGateway.class);
     private final AppUserGateway userGateway = mock(AppUserGateway.class);
     private final FeatureFlagInteractor featureFlags = new FeatureFlagInteractor(flagGateway, adminAccess, Clock.fixed(NOW, ZoneOffset.UTC));
-    private final UserAdminInteractor users = new UserAdminInteractor(userGateway, adminAccess);
+    private final TemplateAccount templateAccount = mock(TemplateAccount.class);
+    private final UserAdminInteractor users = new UserAdminInteractor(userGateway, adminAccess, templateAccount);
     private final SharedListAccess sharedLists = new SharedListAccess(adminAccess);
 
     private final AppUser admin = user(1L, "admin", RoleEnum.ADMIN);
@@ -78,7 +80,7 @@ class AdminInteractorsTest {
     @Test
     void access_showsTheFunctionsOfTheRole() {
         when(currentUser.currentUser()).thenReturn(tester);
-        assertEquals(new AccessDTO(RoleEnum.TESTER, false, Set.of(Feature.ITEM_BOARD)), featureFlags.accessOfCurrentUser());
+        assertEquals(new AccessDTO(RoleEnum.TESTER, false, Set.of(Feature.ITEM_BOARD), false), featureFlags.accessOfCurrentUser());
 
         when(currentUser.currentUser()).thenReturn(player);
         assertEquals(Set.of(), featureFlags.accessOfCurrentUser().features());
@@ -132,19 +134,46 @@ class AdminInteractorsTest {
         when(currentUser.currentUser()).thenReturn(admin);
         when(userGateway.getById(3L)).thenReturn(player);
 
-        final AdminUserDTO changed = users.change(3L, new AdminUserRequest(RoleEnum.TESTER, true));
+        final AdminUserDTO changed = users.change(3L, new AdminUserRequest(RoleEnum.TESTER, true, true));
 
         assertEquals(RoleEnum.TESTER, changed.role());
         assertTrue(changed.sharedListsBlocked());
+        assertTrue(changed.readOnly());
     }
 
     @Test
     void changeUser_adminKeepsOwnRole_andRoleIsRequired() {
         when(currentUser.currentUser()).thenReturn(admin);
 
-        assertThrows(ForbiddenException.class, () -> users.change(1L, new AdminUserRequest(RoleEnum.USER, false)));
-        assertThrows(IllegalArgumentException.class, () -> users.change(3L, new AdminUserRequest(null, false)));
+        assertThrows(ForbiddenException.class, () -> users.change(1L, new AdminUserRequest(RoleEnum.USER, false, false)));
+        assertThrows(ForbiddenException.class, () -> users.change(1L, new AdminUserRequest(RoleEnum.ADMIN, false, true)));
+        assertThrows(IllegalArgumentException.class, () -> users.change(3L, new AdminUserRequest(null, false, false)));
         verify(userGateway, never()).save(any());
+    }
+
+    @Test
+    void theTemplateIsMarked_andItsCopyGoesOnlyIntoOtherAccounts() {
+        final AppUser template = user(4L, "Vorlage", RoleEnum.USER);
+        when(currentUser.currentUser()).thenReturn(admin);
+        when(templateAccount.username()).thenReturn(Optional.of("vorlage"));
+        when(userGateway.findAll()).thenReturn(List.of(template, player));
+        when(userGateway.getById(3L)).thenReturn(player);
+        when(userGateway.getById(4L)).thenReturn(template);
+        when(templateAccount.copyTo(3L)).thenReturn(Optional.of(new TemplateCopyDTO(12, 2, 0)));
+
+        assertEquals(List.of(false, true), users.list().stream().map(AdminUserDTO::template).toList());
+        assertEquals(12, users.copyTemplate(3L).rows());
+        assertThrows(IllegalArgumentException.class, () -> users.copyTemplate(4L));
+    }
+
+    @Test
+    void templateCopy_needsATemplate_andAnAdmin() {
+        when(currentUser.currentUser()).thenReturn(admin);
+        when(templateAccount.username()).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> users.copyTemplate(3L));
+
+        when(currentUser.currentUser()).thenReturn(player);
+        assertThrows(ForbiddenException.class, () -> users.copyTemplate(3L));
     }
 
     @Test

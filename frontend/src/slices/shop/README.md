@@ -141,7 +141,9 @@ Interieur: Das Panel "Interieur" der Detailseite zeigt die Stockwerke des Shops 
 | `usecase/useShopItems.js` | UseCase | Bestand laden, Filter "an Lager" |
 | `usecase/useShopInventory.js` | UseCase | Auswahl und Mengenänderung |
 | `usecase/useAddPresetItems.js` | UseCase | Items per Preset hinzufügen (die manuelle Auswahl ist `item/ui/ItemPickerModal.jsx`) |
-| `usecase/itemPresets.js` | UseCase | Presets je Shopart (Typ, Seltenheit, Anzahl) |
+| `usecase/shopTypeGroups.js` | UseCase | Feste Gruppe pro Shop-Typ (Läden, Handwerk, Verpflegung ...), gruppierte Auswahllisten |
+| `usecase/householdEntries.js` | UseCase | Bewohnte Wohnhäuser als Einträge der Shop-Liste (Gruppe «Wohnen») |
+| Backend `resources/shop/stock-presets.json` | Ressource | Sortiment-Vorlagen je Shopart (Typ, Seltenheit, Anzahl) mit zugeordneten Shop-Typen; `GET /api/shop-stock-presets` |
 | `usecase/presetItemPicker.js` | UseCase | Reine Zufallsauswahl und Request-Body |
 | `ui/board/ShopsPage.jsx` | UI | Seite Shop-Übersicht |
 | `ui/board/ShopCreateForm.jsx` | UI | Formular "Shop erstellen" |
@@ -204,7 +206,7 @@ Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 - Nach "Erstellen" lädt die Shopliste nicht neu.
 - Gleiches Item zweimal hinzufügen erzeugt zwei Zeilen in `shop_items`. `ShopItemInteractor.addItemToShop` fasst Mengen nicht zusammen.
 - Mengenänderung ist optimistisch. Ein Fehler beim Speichern erscheint nur in der Konsole; die Anzeige bleibt geändert.
-- Die Presets liegen fest im Frontend (`itemPresets.js`) und sind nicht mit `shop_type` verknüpft. Sie hängen von den Texten der Item-Typen und Seltenheiten im Katalog ab.
+- Die Sortiment-Vorlagen liegen im Backend (`shop/stock-presets.json`). Jede Vorlage nennt die Schlüssel der Shop-Typen (`ShopTypeKey`), die sie beim Veröffentlichen einer Karte bekommen (Option «Sortiment»). Sie hängen von den Texten der Item-Typen und Seltenheiten im Katalog ab.
 - `ShopController.createShop` und `ShopItemController.addItemsToShop` fangen `Exception` selbst ab (siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 2).
 - Meldungen verwenden `alert` (REFACTORING.md, Punkt 4).
 - `special_price` und `discount` sind ungenutzt.

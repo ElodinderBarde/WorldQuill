@@ -3,9 +3,10 @@
 // with a slowly turning heading, so it curves a little and never zigzags. Main roads and some streets cross a river
 // (bridges, see settlementGenerator.js); lanes stop at the bank.
 
-import { crossingSine, pointAlong, lineLengths, pointInPolygon } from './geometry.js';
+import { crossingSine, lineCrossings, pointAlong, lineLengths, pointInPolygon } from './geometry.js';
+import { SETTLEMENT_SHAPE, SHAPE_RULES } from './settlementOptions.js';
 import {
-    SEGMENT_KIND, addTerrain, clampToMap, inPlaza, insideMap, pathElement, plazaRadiusToward, riverNear,
+    SEGMENT_KIND, addTerrain, blobRing, clampToMap, inPlaza, inWater, insideMap, pathElement, plazaRadiusToward, riverNear,
 } from './site.js';
 
 export const STREET_LEVEL = Object.freeze({ MAIN: 'MAIN', STREET: 'STREET', LANE: 'LANE' });
@@ -30,7 +31,10 @@ const MAX_MAIN_BEND = 0.0025;
 /** Main roads start inside the main plaza (share of its radius toward the road), a little to the side. */
 const MAIN_START_SHARE = 0.5;
 const MAIN_START_SIDE = 0.25;
-const BRANCH_TURN = 0.4;
+/** Ring road: share of the radius, corners and noise of its ring. */
+const RING_ROAD_SHARE = 0.42;
+const RING_ROAD_CORNERS = 24;
+const RING_ROAD_NOISE = 0.06;
 /** Free space between the bank of a river and a street that does not cross it. */
 const RIVER_STREET_GAP_M = 1;
 /** Streets cross a river only about at a right angle (sine of the smallest angle) and not every street does. */
@@ -41,27 +45,35 @@ const MAX_CROSSING_STEPS = 6;
 const ROAD_COLOR = { VILLAGE: '#a89276', CITY: '#8d8578', RUIN: '#9a8a70' };
 const TERRAIN_PART = { MAIN: 'roads', STREET: 'streets', LANE: 'lanes' };
 
-/** Builds all streets into site.streets ({ id, points, half, level, angle }) and their paths into the terrain. */
+/** Street rules of the shape of the settlement (see settlementOptions.js); round without a shape. */
+export const shapeOf = (site) => SHAPE_RULES[site.choices.shape ?? SETTLEMENT_SHAPE.ROUND];
+
+/**
+ * Builds all streets into site.streets ({ id, points, half, level, angle }) and their paths into the terrain.
+ * With a wall (site.wallRing) every main road leaves through a gate; the other streets end at the wall.
+ */
 export function buildStreets(site) {
     const { random, choices } = site;
     const { rules } = choices;
-    const count = random.int(...rules.mainRoads);
-    const base = random.range(0, 2 * Math.PI);
+    const shape = shapeOf(site);
+    const count = choices.gates > 0 ? choices.gates : random.int(...(shape.mainRoads ?? rules.mainRoads));
+    const base = mainDirection(site);
     const mains = [];
     for (let i = 0; i < count; ++i) {
         // Two roads: one road through the settlement, a little bent. More roads: spread around, with jitter.
         const spread = count === 2 ? Math.PI : (2 * Math.PI) / count;
-        const jitter = count === 2 ? THROUGH_ROAD_JITTER : spread * MAIN_ANGLE_JITTER;
+        const jitter = (count === 2 ? THROUGH_ROAD_JITTER : spread * MAIN_ANGLE_JITTER) * shape.mainJitter;
         const angle = base + i * spread + random.range(-jitter, jitter);
         const street = grow(site, {
             start: mainStart(site, angle), heading: angle, level: STREET_LEVEL.MAIN, owner: `m${i}`, maxLength: Infinity,
-            bend: random.range(-MAX_MAIN_BEND, MAX_MAIN_BEND),
+            bend: shape.straight ? 0 : random.range(-MAX_MAIN_BEND, MAX_MAIN_BEND),
         });
         if (street) mains.push(street);
     }
-    const streets = branchFrom(site, mains, {
+    const ring = choices.ringRoad ? addRingRoad(site) : null;
+    const streets = branchFrom(site, ring ? [...mains, ring] : mains, {
         level: STREET_LEVEL.STREET, spacing: rules.streetSpacingM, chance: rules.branchChance,
-        reach: site.radius * 1.1, length: [0.35, 0.85], limit: 1.25,
+        reach: site.radius * shape.reach, length: shape.branchLength, limit: Math.max(1.25, shape.reach + 0.15),
     });
     if (rules.lanes) {
         branchFrom(site, streets, {
@@ -70,6 +82,36 @@ export function buildStreets(site) {
         });
     }
     return mains;
+}
+
+/** Direction of the first main road: along the river for a long settlement, else random. */
+function mainDirection(site) {
+    const river = site.rivers?.[0];
+    if (site.choices.shape !== SETTLEMENT_SHAPE.LINEAR || !river) return site.random.range(0, 2 * Math.PI);
+    const { points } = river;
+    return Math.atan2(points[points.length - 1] - points[1], points[points.length - 2] - points[0]);
+}
+
+/**
+ * Ring road around the core at a share of the radius; none when it would touch water, a river or leave the map.
+ * Side streets branch off it like off a main road.
+ */
+function addRingRoad(site) {
+    const half = streetHalf(site, STREET_LEVEL.STREET);
+    const ring = blobRing(site, site.center.x, site.center.y, site.radius * RING_ROAD_SHARE, RING_ROAD_CORNERS, RING_ROAD_NOISE);
+    const corners = [];
+    for (let i = 0; i < ring.length; i += 2) corners.push([ring[i], ring[i + 1]]);
+    const blocked = corners.some(([x, y]) => !insideMap(site, x, y, half) || inWater(site, x, y) || riverNear(site, x, y, half + RIVER_STREET_GAP_M)
+        || site.plazas.some((plaza) => inPlaza(plaza, x, y, half)));
+    if (blocked) return null;
+    const points = [...ring, ring[0], ring[1]];
+    const street = { id: 'ring', points, half, level: STREET_LEVEL.STREET, angle: 0 };
+    site.ringRoad = street;
+    site.streets.push(street);
+    site.index.addLine(points, half, SEGMENT_KIND.ROAD, street.id);
+    const color = ROAD_COLOR[site.choices.mapType] ?? ROAD_COLOR.VILLAGE;
+    addTerrain(site, TERRAIN_PART[STREET_LEVEL.STREET], pathElement(site, ring, { color, widthM: half * 2, dash: false, role: 'ROAD' }, 0.6, true));
+    return street;
 }
 
 /** Start of a main road: inside the main plaza, so the roads do not all meet in one point; the center without plaza. */
@@ -88,6 +130,7 @@ function branchFrom(site, parents, { level, spacing, chance, reach, length, limi
     const { random, center } = site;
     const created = [];
     const half = streetHalf(site, level);
+    const turn = shapeOf(site).branchTurn;
     parents.forEach((parent) => {
         const lengths = lineLengths(parent.points);
         const startAt = parent.level === STREET_LEVEL.MAIN ? (site.mainPlaza?.outer ?? 0) + spacing[0] * 0.6 : spacing[0] * 0.5;
@@ -98,7 +141,7 @@ function branchFrom(site, parents, { level, spacing, chance, reach, length, limi
             if (riverNear(site, spot.x, spot.y, half + RIVER_STREET_GAP_M)) continue;
             [1, -1].forEach((side) => {
                 if (!random.chance(chance)) return;
-                const heading = spot.angle + side * (Math.PI / 2 + random.range(-BRANCH_TURN, BRANCH_TURN));
+                const heading = spot.angle + side * (Math.PI / 2 + random.range(-turn, turn));
                 const street = grow(site, {
                     start: spot, heading, level, owner: `${level[0]}${site.streets.length}`, parent: parent.id,
                     maxLength: site.radius * random.range(...length) + MIN_STREET_M, limitRadius: site.radius * limit,
@@ -118,6 +161,7 @@ function grow(site, { start, heading, level, owner, parent = null, maxLength, li
     const { random, center, index } = site;
     const half = streetHalf(site, level);
     const step = STEP_M[level];
+    const curl = CURL[level] * shapeOf(site).curl;
     const main = level === STREET_LEVEL.MAIN;
     const otherStreet = (segment) => segment.kind === SEGMENT_KIND.ROAD && segment.owner !== owner;
     if (!main) {
@@ -136,7 +180,7 @@ function grow(site, { start, heading, level, owner, parent = null, maxLength, li
     };
     // A street on a bridge goes on to the far bank, even beyond its planned length.
     while (length < maxLength || walk.crossing) {
-        if (!walk.crossing) walk.direction += random.range(-CURL[level], CURL[level]) + (main ? (heading + bend * length - walk.direction) * MAIN_PULL : 0);
+        if (!walk.crossing) walk.direction += random.range(-curl, curl) + (main ? (heading + bend * length - walk.direction) * MAIN_PULL : 0);
         let next = stepFrom(walk, step);
         const river = main ? RIVER_STEP.GO : riverStep(site, walk, next, { level, half, bank: points.length });
         if (river === RIVER_STEP.STOP) {
@@ -153,14 +197,16 @@ function grow(site, { start, heading, level, owner, parent = null, maxLength, li
             giveUp();
             break;
         }
+        // Only main roads pass the wall (through their gates); every other street ends before it.
+        if (!main && crossesWall(site, walk, next)) break;
         // The first point on the far bank is always set, so the bridge does not end in the water.
         if (!main && !walk.crossing && river !== RIVER_STEP.LANDED) {
             if (Math.hypot(next.x - center.x, next.y - center.y) > limitRadius) break;
             const hit = index.nearestSegment(next.x, next.y, JOIN_M, (segment) => otherStreet(segment) && !(segment.owner === parent && length < 2 * step));
             if (hit) {
                 const end = closestPoint(next.x, next.y, hit.segment);
-                // No junction on a bridge: the street ends before it.
-                if (riverNear(site, end[0], end[1], half)) break;
+                // No junction on a bridge or behind the wall: the street ends before it.
+                if (riverNear(site, end[0], end[1], half) || crossesWall(site, walk, { x: end[0], y: end[1] })) break;
                 points.push(...end);
                 joined = true;
                 break;
@@ -186,6 +232,10 @@ function grow(site, { start, heading, level, owner, parent = null, maxLength, li
     addTerrain(site, TERRAIN_PART[level], pathElement(site, points, { color, widthM: half * 2, dash: false, role: 'ROAD' }, 0.6));
     return street;
 }
+
+/** True when the stretch from a to b touches the line of the planned wall (also twice, in and out again). */
+const crossesWall = (site, a, b) => Boolean(site.wallRing)
+    && lineCrossings([a.x, a.y, b.x, b.y], [...site.wallRing, site.wallRing[0], site.wallRing[1]]).length > 0;
 
 const stepFrom = (walk, step) => ({ x: walk.x + Math.cos(walk.direction) * step, y: walk.y + Math.sin(walk.direction) * step });
 

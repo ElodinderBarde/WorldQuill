@@ -115,6 +115,9 @@ export function insertBlock(state, block, selectInBlock = null) {
     return replaceRange(state, start, end, leading + block + trailing, selectFrom, selectTo);
 }
 
+/** Embeds uploaded images (one line each) at the cursor: ![[name]]. */
+export const insertImageEmbeds = (state, names) => insertBlock(state, names.map((name) => `![[${name}]]`).join('\n'));
+
 export function insertCodeBlock(state) {
     const content = state.start === state.end ? 'Code' : selectedText(state);
     const block = `${CODE_BLOCK_FENCE}\n${content}\n${CODE_BLOCK_FENCE}`;

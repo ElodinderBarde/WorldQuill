@@ -9,8 +9,8 @@ import { settlementCommand } from '../../../usecase/generation/settlementCommand
 import { generateSettlement } from '../../../usecase/generation/settlementGenerator.js';
 import { NO_SETTLEMENT_RULES, settlementRulesOf } from '../../../usecase/generation/settlementRules.js';
 import {
-    DENSITIES, emptySettlementChoices, resolveSettlementChoices, RIVER_COURSES, settlementChoiceErrors, SETTLEMENT_TYPES, TERRAIN_FEATURE,
-    TERRAIN_FEATURES,
+    DENSITIES, emptySettlementChoices, MAX_GATES, MIN_GATES, resolveSettlementChoices, RIVER_COURSES, settlementChoiceErrors, SETTLEMENT_SHAPES,
+    SETTLEMENT_TYPES, TERRAIN_FEATURE, TERRAIN_FEATURES,
 } from '../../../usecase/generation/settlementOptions.js';
 import { elementCount } from '../../../usecase/mapDocument.js';
 import { formatMeters } from '../../../usecase/mapLabels.js';
@@ -129,6 +129,17 @@ export default function GenerateSettlementDialog({ editor, library, onClose, onG
                         {Object.entries(WALL_OPTIONS).map(([id, option]) => <option key={id} value={id}>{option.label}</option>)}
                     </select>
                 </Field>
+                <Field label="Form" hint="Grundform des Strassennetzes. Eine Ringstrasse entsteht nur bei runder Form und nur mit einer Wahrscheinlichkeit.">
+                    <select value={choices.shape ?? ''} onChange={(event) => set({ shape: event.target.value || null })}>
+                        <option value="">Zufällig</option>
+                        {SETTLEMENT_SHAPES.map((shape) => <option key={shape.id} value={shape.id}>{shape.label}</option>)}
+                    </select>
+                </Field>
+                {choices.walled !== false && (
+                    <Field label="Tore" hint={`${MIN_GATES} bis ${MAX_GATES}. Jede Hauptstrasse führt durch ein Tor; andere Strassen enden an der Mauer.`}>
+                        <OptionalNumber value={choices.gates} onChange={(gates) => set({ gates })} />
+                    </Field>
+                )}
             </div>
             <Field label="Gelände">
                 <label className="mm-check">

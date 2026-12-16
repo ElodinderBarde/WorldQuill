@@ -1,0 +1,121 @@
+.notice-board {
+    width: min(1100px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.notice-board__tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.notice-board__tabs .is-selected {
+    outline: 2px solid var(--rq-accent-color);
+}
+
+.notice-board__hint {
+    color: var(--rq-text-muted-color);
+    font-size: var(--rq-hint-size);
+}
+
+.notice-board__error {
+    color: var(--rq-danger-color);
+}
+
+/* The board: a wooden wall with pinned parchments. */
+.notice-board__wall {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background: #6b4a2b;
+    border: 6px solid #3e2a18;
+    border-radius: 4px;
+}
+
+.notice-parchment {
+    position: relative;
+    width: 220px;
+    padding: 1.25rem 0.9rem 0.9rem;
+    background: #f1e2b8;
+    color: #3b2a16;
+    box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+    font-family: Georgia, 'Times New Roman', serif;
+    transform: rotate(-1.5deg);
+}
+
+.notice-parchment:nth-child(even) {
+    transform: rotate(1.5deg);
+}
+
+/* The pin. */
+.notice-parchment::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: #8b1a1a;
+}
+
+.notice-parchment--quest {
+    background: #f6e7bf;
+    border: 2px solid #8b6b2e;
+}
+
+.notice-parchment h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+}
+
+.notice-parchment p {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+}
+
+.notice-parchment__reward {
+    font-weight: bold;
+}
+
+.notice-board__manage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 800px) {
+    .notice-board__manage {
+        grid-template-columns: 1fr;
+    }
+}
+
+.notice-board__list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+}
+
+.notice-board__list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--rq-border-color, #ccc);
+}
+
+.notice-board__kind {
+    color: var(--rq-text-muted-color);
+    font-size: var(--rq-hint-size);
+}
+
+.notice-board__actions {
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+.notice-board__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}

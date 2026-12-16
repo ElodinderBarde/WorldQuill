@@ -1,6 +1,8 @@
 package ch.Elodin.RealmQuill.slices.item.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
+import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
+import ch.Elodin.RealmQuill.slices.auth.usecase.CurrentUserGateway;
 import ch.Elodin.RealmQuill.slices.catalog.entity.CatalogKind;
 import ch.Elodin.RealmQuill.slices.catalog.usecase.HiddenCatalogInteractor;
 import ch.Elodin.RealmQuill.slices.item.entity.Item;
@@ -30,6 +32,9 @@ class ItemInteractorTest {
     private ItemGateway itemGateway;
     private SourceAccessInteractor sourceAccess;
     private HiddenCatalogInteractor hiddenCatalog;
+    private static final Long CREATOR_ID = 42L;
+
+    private CurrentUserGateway currentUser;
     private ItemInteractor itemInteractor;
 
     @BeforeEach
@@ -42,7 +47,8 @@ class ItemInteractorTest {
         hiddenCatalog = mock(HiddenCatalogInteractor.class);
         when(hiddenCatalog.shown(eq(CatalogKind.ITEM), org.mockito.ArgumentMatchers.<List<Item>>any(), org.mockito.ArgumentMatchers.any()))
                 .thenAnswer(call -> call.getArgument(1));
-        itemInteractor = new ItemInteractor(itemGateway, sourceAccess, hiddenCatalog);
+        currentUser = mock(CurrentUserGateway.class);
+        itemInteractor = new ItemInteractor(itemGateway, sourceAccess, hiddenCatalog, currentUser);
     }
 
     @Test
@@ -113,6 +119,9 @@ class ItemInteractorTest {
         saved.setId(1);
         final ArgumentCaptor<Item> captor = ArgumentCaptor.forClass(Item.class);
         when(itemGateway.save(captor.capture())).thenReturn(saved);
+        final AppUser creator = new AppUser();
+        creator.setId(CREATOR_ID);
+        when(currentUser.currentUser()).thenReturn(creator);
 
         final Item result = itemInteractor.create(request);
 
@@ -123,6 +132,7 @@ class ItemInteractorTest {
         assertEquals("Buch X", item.getSourceBook());
         assertEquals(12, item.getPage3());
         assertEquals("Ein Test-Gegenstand", item.getDescription());
+        assertEquals(CREATOR_ID, item.getCreatedBy(), "the creator decides the origin in the board");
     }
 
     @Test

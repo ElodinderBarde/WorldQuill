@@ -14,13 +14,14 @@ export function PresetInputRow({ label, name, form, onChange, onOpenPreset, disa
 }
 
 /** Label and select of the NPC create form. options: [{ value, label }]. */
-export function SelectRow({ label, name, value, onChange, emptyLabel, options, disabled = false }) {
+/** children (optional) replace the options, for example optgroups. */
+export function SelectRow({ label, name, value, onChange, emptyLabel, options = [], disabled = false, children }) {
     return (
         <div className="field-row">
             <label>{label}</label>
             <select name={name} value={value ?? ''} onChange={onChange} disabled={disabled}>
                 <option value="">{emptyLabel}</option>
-                {sortedByLabel(options, (option) => option.label).map((option) => <option key={option.key ?? option.value} value={option.value}>{option.label}</option>)}
+                {children ?? sortedByLabel(options, (option) => option.label).map((option) => <option key={option.key ?? option.value} value={option.value}>{option.label}</option>)}
             </select>
         </div>
     );

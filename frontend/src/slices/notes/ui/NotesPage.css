@@ -2,3 +2,7 @@
     flex: 1;
     padding: 20px;
 }
+
+.operator-text {
+    overflow-y: auto;
+}

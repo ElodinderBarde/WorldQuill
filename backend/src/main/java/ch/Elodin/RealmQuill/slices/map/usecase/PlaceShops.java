@@ -21,6 +21,9 @@ public interface PlaceShops {
     /** Returns the id of the new shop. */
     int create(long placeId, Long worldId, long shopTypeId, String name);
 
+    /** Puts items of the stock preset of the shop type into the shop; returns the number of pieces (0 without preset). */
+    int stock(int shopId, String shopTypeName);
+
     /** True when at least one NPC works in the shop (an NPC with a position in this shop). */
     boolean hasStaff(int shopId);
 

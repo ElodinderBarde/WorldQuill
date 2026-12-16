@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SYMBOL_GROUPS, flagIcon } from '../adapter/mapMarkerView.js';
+import { symbolGroups, flagIcon } from '../adapter/mapMarkerView.js';
 
 const MAX_NAME_LENGTH = 40;
 
@@ -25,7 +25,7 @@ export default function MapFilterGroupEditor({ group, busy, onSave, onRemove, on
                 <input value={name} maxLength={MAX_NAME_LENGTH} autoFocus placeholder="z. B. Einkaufen"
                        onChange={(event) => setName(event.target.value)} />
             </label>
-            {SYMBOL_GROUPS.map((symbolGroup) => {
+            {symbolGroups().map((symbolGroup) => {
                 const chosen = symbolGroup.flags.filter((flag) => flags.has(flag.key)).length;
                 return (
                     <details key={symbolGroup.title} className="map-flag-group" open={chosen > 0}>

@@ -51,6 +51,10 @@ public class AppUser implements UserDetails {
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified;
 
+    // Demo account of the landing page: the server refuses every change (ReadOnlyAccountInterceptor). Set by an admin.
+    @Column(name = "read_only", nullable = false)
+    private boolean readOnly;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
                 // Spring Security benötigt ROLE_ prefix

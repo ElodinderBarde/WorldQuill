@@ -12,6 +12,7 @@ import org.springframework.data.domain.Sort;
 
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -34,6 +35,16 @@ public class JpaNpcGateway extends JpaEntityGateway<Npc, Integer> implements Npc
     @Override
     public List<Npc> findCustomersByShopId(Integer shopId) {
         return repository.findCustomersByShopId(shopId);
+    }
+
+    @Override
+    public List<Npc> findWithHome() {
+        return repository.findWithHome();
+    }
+
+    @Override
+    public List<Integer> findOwnIds(Collection<Integer> npcIds) {
+        return repository.findOwnIds(npcIds);
     }
 
     @Override

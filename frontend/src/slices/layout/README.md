@@ -2,7 +2,7 @@
 
 ## Zweck
 
-Der Benutzer ordnet die Panels einer Seite selbst an. Das Layout liegt je Benutzer in der Datenbank (Tabelle `grid_layout`), nicht in einem Cookie und nicht im Browser. Darum gilt es auf jedem Gerät und braucht keinen Cookie-Hinweis. Zurzeit nutzt nur die Startseite (Modus Rollenspiel) den Slice.
+Der Benutzer ordnet die Panels einer Seite selbst an. Das Layout liegt je Benutzer in der Datenbank (Tabelle `grid_layout`), nicht in einem Cookie und nicht im Browser. Darum gilt es auf jedem Gerät und braucht keinen Cookie-Hinweis. Den Slice nutzen die Startseite (Modus Rollenspiel) und das Dashboard.
 
 ## User Stories
 
@@ -11,12 +11,14 @@ Der Benutzer ordnet die Panels einer Seite selbst an. Das Layout liegt je Benutz
 | LAYOUT-1 | Als Spielleiter möchte ich die Panels der Startseite verschieben und in der Grösse ändern, damit die Seite zu meinem Bildschirm passt. | umgesetzt |
 | LAYOUT-2 | Als Spielleiter möchte ich, dass mein Layout auf jedem Gerät gilt, damit ich es nur einmal einrichte. | umgesetzt |
 | LAYOUT-3 | Als Spielleiter möchte ich zur Standard-Anordnung zurückkehren, damit ein misslungenes Layout keine Folgen hat. | umgesetzt |
-| LAYOUT-4 | Als Spielleiter möchte ich auch andere Seiten anordnen. | offen |
+| LAYOUT-4 | Als Spielleiter möchte ich auch andere Seiten anordnen. | teilweise (Dashboard) |
+| LAYOUT-5 | Als Spielleiter möchte ich Panels ausblenden und wieder einblenden. | umgesetzt |
 
 ## Bedienung
 
 - Das Raster ist gesperrt. Zahnrad-Menü, "Startseite anordnen" öffnet die Startseite und entsperrt das Raster. Erst dann erscheint die Leiste über dem Raster.
 - Die Panels lassen sich ziehen und an der Ecke in der Grösse ändern.
+- «Sichtbar» (in der Leiste beim Anordnen): Checkbox pro Panel (Feld `label` im Standardlayout). Ein Wechsel speichert sofort die aktuellen Positionen und baut das Raster neu auf (`gridKey`). Ein ausgeblendetes Panel behält seine letzte Position (`hidden` in der Position, `GridItem hidden`).
 - Ohne gespeichertes Layout zeigt die Seite das ursprüngliche Layout (`HOME_LAYOUT`).
 - "Speichern" schreibt das Layout in die Datenbank. "Abbrechen" stellt das gespeicherte Layout wieder her. "Standard" löscht das gespeicherte Layout (mit Rückfrage).
 - Unter 700 px Breite (Handy) steht jedes Panel in einer Spalte. Dort ist Anordnen nicht möglich, denn die eine Spalte ist nicht das Layout der Seite.
@@ -54,7 +56,7 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/layout/`. Inte
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/layouts/HOME` | `{ page, positions: [{ id, x, y, w, h }] }`; leer = Standardlayout |
+| GET | `/api/layouts/HOME` | `{ page, positions: [{ id, x, y, w, h, hidden }] }`; leer = Standardlayout. Seiten: `HOME` (100 Spalten), `DASHBOARD` (12 Spalten) |
 | PUT | `/api/layouts/HOME` | Body `[{ id, x, y, w, h }]`; 1 bis 50 Positionen, Id `[A-Za-z0-9_-]{1,40}`, innerhalb von 100 Spalten, Ids eindeutig |
 | DELETE | `/api/layouts/HOME` | Standardlayout (204) |
 

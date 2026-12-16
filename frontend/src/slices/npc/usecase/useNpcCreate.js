@@ -18,6 +18,7 @@ import { resolveOrCreateId } from './resolveOrCreateId.js';
 import { newEntryFieldsFor, presetText } from './presetText.js';
 import { useNpcCreateLookups } from './useNpcCreateLookups.js';
 import { withRelative, withoutRelative } from './relativeDraft.js';
+import { emptyPresetFields, randomIndex, randomPresetEntries } from './emptyFieldFill.js';
 
 const PRESET_GATEWAY = { getEntries: getPresetEntries, createEntry: createPresetEntry };
 const EMPTY_LIST = [];
@@ -65,6 +66,7 @@ export function useNpcCreate(prefill = null) {
     const [subclasses, setSubclasses] = useState(EMPTY_LIST);
     const [presetField, setPresetField] = useState(null);
     const [relatives, setRelatives] = useState(EMPTY_LIST);
+    const [emptyFields, setEmptyFields] = useState(null);
     const lookups = useNpcCreateLookups();
 
     useEffect(() => {
@@ -98,17 +100,11 @@ export function useNpcCreate(prefill = null) {
         setPresetField(null);
     }, [presetField]);
 
-    const submit = useCallback(async () => {
-        const missingSelection = findMissingSelection(form);
-        if (missingSelection) {
-            alert(missingSelection);
-            return;
-        }
-
+    const save = useCallback(async (formToSave) => {
         let created;
         try {
-            const presetIds = await resolvePresetIds(form);
-            created = await createNpc(toCreateNpcPayload(form, stats, presetIds));
+            const presetIds = await resolvePresetIds(formToSave);
+            created = await createNpc(toCreateNpcPayload(formToSave, stats, presetIds));
         } catch (err) {
             console.error(err);
             alert('Fehler beim Erstellen des NPCs.');
@@ -124,7 +120,38 @@ export function useNpcCreate(prefill = null) {
             console.error(err);
             alert('NPC erstellt. Die Verwandtschaft ist nicht vollständig gespeichert: bitte auf der NPC-Seite prüfen.');
         }
-    }, [form, stats, relatives, startForm]);
+    }, [stats, relatives, startForm]);
+
+    /** Checks the selection; with empty fields the dialog asks first (emptyFields), otherwise it saves. */
+    const submit = useCallback(() => {
+        const missingSelection = findMissingSelection(form);
+        if (missingSelection) {
+            alert(missingSelection);
+            return;
+        }
+        const empty = emptyPresetFields(form, PRESET_FIELDS);
+        if (empty.length > 0) {
+            setEmptyFields(empty);
+            return;
+        }
+        save(form);
+    }, [form, save]);
+
+    const fillEmptyAndSave = useCallback((fields) => {
+        const chosen = randomPresetEntries(fields, lookups.presetEntries, form, PRESET_FIELDS, randomIndex);
+        const filled = Object.entries(chosen).reduce((current, [field, entry]) => {
+            const { value, id } = toPresetSelection(field, entry);
+            return applyPresetSelection(current, field, value, id);
+        }, form);
+        setEmptyFields(null);
+        setForm(filled);
+        save(filled);
+    }, [form, lookups.presetEntries, save]);
+
+    const keepEmptyAndSave = useCallback(() => {
+        setEmptyFields(null);
+        save(form);
+    }, [form, save]);
 
     const addRelative = useCallback((entry) => setRelatives((current) => withRelative(current, entry)), []);
     const removeRelative = useCallback((npcId) => setRelatives((current) => withoutRelative(current, npcId)), []);
@@ -151,6 +178,12 @@ export function useNpcCreate(prefill = null) {
         changeStat,
         rollStats,
         submit,
+        emptyCheck: emptyFields && {
+            fields: emptyFields,
+            fill: fillEmptyAndSave,
+            keepEmpty: keepEmptyAndSave,
+            cancel: () => setEmptyFields(null),
+        },
         relatives: { entries: relatives, add: addRelative, remove: removeRelative },
         preset: {
             field: presetField,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-    ArrowLeft, Brush, Hand, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
+    ArrowLeft, Armchair, Brush, Hand, Magnet, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
     Trees, Wand2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
@@ -11,7 +11,7 @@ import { cellLabel } from '../../usecase/grid.js';
 import { addElements, batch, changeElements, deleteElements } from '../../usecase/history.js';
 import { isEditable } from '../../usecase/levels.js';
 import { formatDateTime, formatMeters } from '../../usecase/mapLabels.js';
-import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps } from '../../usecase/mapDocument.js';
+import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, MAP_TYPE, mirrorStamps } from '../../usecase/mapDocument.js';
 import { mapTypeInfo } from '../../usecase/mapWizard.js';
 import { elementCenter } from '../../usecase/elementList.js';
 import { normalizeRotation } from '../../usecase/stamps.js';
@@ -27,6 +27,8 @@ import { useJobTracker } from '@/slices/jobs/usecase/useJobTracker.js';
 import AssetDialog from './dialogs/AssetDialog.jsx';
 import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
 import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
+import GenerateInteriorDialog from './dialogs/GenerateInteriorDialog.jsx';
+import { interiorReportText } from '../../usecase/generation/interiorCommand.js';
 import PublishDialog from './dialogs/PublishDialog.jsx';
 import MapSettingsDialog from './dialogs/MapSettingsDialog.jsx';
 import ElementListPanel from './ElementListPanel.jsx';
@@ -182,6 +184,7 @@ export default function MapEditorPage() {
             } else if (key === 'r' && !ctrl) rotateSelection();
             else if (key === 'm' && !ctrl) mirrorSelection();
             else if (key === '0' && !ctrl) fit();
+            else if (key === 'g' && !ctrl) editor.toggleSnap();
             else if (!ctrl && !event.altKey) {
                 const match = TOOLS.find((entry) => entry.key === key);
                 if (!match || (readOnly && DRAWING_TOOLS.has(match.id))) return;
@@ -273,7 +276,7 @@ export default function MapEditorPage() {
     if (!document || !map) return <p className="mm-page mm-muted">Karte wird geladen …</p>;
 
     const { status } = editor.autosave;
-    const grid = editor.snapGrid;
+    const grid = editor.cellGrid;
 
     return (
         <div className="mm-editor">
@@ -298,13 +301,26 @@ export default function MapEditorPage() {
                     <IconButton icon={ZoomIn} label="Vergrössern" onClick={() => zoomBy(BUTTON_ZOOM)} />
                     <IconButton icon={Maximize} label="Ganze Karte" shortcut="0" onClick={fit} />
                 </div>
+                {!readOnly && (
+                    <div className="mm-toolbar">
+                        <IconButton icon={Magnet} shortcut="G" active={editor.snapEnabled} onClick={editor.toggleSnap}
+                                    label={editor.hasSnapGrid
+                                        ? `Am Raster einrasten: ${editor.snapEnabled ? 'an' : 'aus'} (Alt beim Ziehen hebt es auf)`
+                                        : 'Am Raster einrasten (keine Raster-Ebene mit Einrasten)'} />
+                    </div>
+                )}
                 <span className="mm-spacer" />
                 {!readOnly && (
                     <span className={`mm-save mm-save--${status.toLowerCase()}`} title={editor.autosave.message ?? (editor.autosave.lastSavedAt ? `Zuletzt ${formatDateTime(editor.autosave.lastSavedAt)}` : '')}>
                         {SAVE_LABEL[status]}
                     </span>
                 )}
-                {!readOnly && <IconButton icon={Wand2} label="Ortschaft generieren" onClick={() => setDialog({ type: 'generate' })} />}
+                {!readOnly && map?.type === MAP_TYPE.INTERIOR && (
+                    <IconButton icon={Armchair} label="Interieur generieren" onClick={() => setDialog({ type: 'interior' })} />
+                )}
+                {!readOnly && map?.type !== MAP_TYPE.INTERIOR && (
+                    <IconButton icon={Wand2} label="Ortschaft generieren" onClick={() => setDialog({ type: 'generate' })} />
+                )}
                 {!readOnly && <IconButton icon={Settings} label="Karteneinstellungen" onClick={() => setDialog({ type: 'settings' })} />}
                 {readOnly
                     ? <button type="button" className="mm-button mm-button--primary" onClick={startEditing} disabled={busy}>{map.openDraftId ? 'Entwurf öffnen' : 'Bearbeiten'}</button>
@@ -416,6 +432,14 @@ export default function MapEditorPage() {
                     library={library}
                     onClose={() => setDialog(null)}
                     onGenerated={(report) => showMessage(settlementReportText(report))}
+                />
+            )}
+            {dialog?.type === 'interior' && (
+                <GenerateInteriorDialog
+                    editor={editor}
+                    library={library}
+                    onClose={() => setDialog(null)}
+                    onGenerated={(report) => showMessage(interiorReportText(report))}
                 />
             )}
             {dialog?.type === 'asset' && <AssetDialog asset={dialog.asset} section={library.section} library={library} onClose={() => setDialog(null)} />}

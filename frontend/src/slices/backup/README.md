@@ -18,7 +18,8 @@ Der Benutzer lädt alle eigenen Daten als ZIP herunter und liest sie bei Bedarf 
 ## Bedienung (Zahnrad, Eintrag "Sicherung")
 
 - "Sicherung herunterladen": ZIP `realmquill-sicherung-<Datum>.zip`.
-- "Sicherung einlesen …": Datei wählen, Rückfrage, dann Import. Nur in einem Konto ohne Welten (sonst gesperrt; das Backend antwortet mit 409). Danach lädt die Seite die Welten neu.
+- "Sicherung wählen …": Datei wählen, dann zeigt die Vorschau (`POST /api/backup/preview`) die Teile der Datei mit Anzahl Einträgen (`BackupPart`: Weltnotizen, Welten, NPCs, Shops, Quests, Spieler, Map Maker, Einstellungen). Alle Teile sind gewählt; der Benutzer wählt ab. Die Vorschau nennt verwendete, aber nicht gewählte Teile (deren Verweise bleiben leer), die vorhandenen Welten und Welten mit gleichem Namen.
+- "Gewählte Teile importieren": Die Daten kommen zu den vorhandenen dazu (Zusammenführen); die frühere Sperre "nur ohne Welten" gibt es nicht mehr. Tabellen mit Abgleichsspalten (Notizen gleichen Titels im gleichen Ordner, Kategorien, Ebenen, Einstellungen) überschreibt der Import. Danach lädt die Seite die Welten neu.
 - Die Meldung zeigt die Zahl der Einträge und Bilder. Fehlte ein Pflichtverweis oder ein Bild, nennt sie die übersprungenen Einträge.
 
 ## Inhalt
@@ -42,8 +43,9 @@ Der Benutzer lädt alle eigenen Daten als ZIP herunter und liest sie bei Bedarf 
 
 | Datei | Schicht | Aufgabe |
 |---|---|---|
-| `framework/api/backupGateway.js` | Framework | `/api/backup/export`, `/api/backup/import` |
-| `usecase/backupResult.js` | Use Case | Dateiname, Text der Import-Meldung (rein) |
+| `framework/api/backupGateway.js` | Framework | `/api/backup/export`, `/api/backup/preview`, `/api/backup/import` (Parameter `parts`) |
+| `ui/BackupImportPreview.jsx` | UI | Teile mit Haken, Hinweise, Import-Knopf |
+| `usecase/backupResult.js` | Use Case | Dateiname, Text der Import-Meldung, fehlende verwendete Teile, Hinweise der Vorschau (rein) |
 | `usecase/useBackup.js` | Use Case | Export und Import mit Status |
 | `ui/BackupPanel.jsx`, `ui/BackupPanel.css` | UI | Dialog im Einstellungsmenü |
 

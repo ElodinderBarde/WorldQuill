@@ -69,7 +69,7 @@ export const clampScale = (scale) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, sca
 export default function MapCanvas({
     editor, assetsById, libraryLoaded, toolSettings, armedAsset, view, setView, onCursor, onMessage, spaceDown, onStageSize,
 }) {
-    const { document, readOnly, tool, selection, setSelection, run, snapGrid: grid } = editor;
+    const { document, readOnly, tool, selection, setSelection, run, snapGrid: grid, cellGrid } = editor;
     const containerRef = useRef(null);
     const stageRef = useRef(null);
     const overlayLayerRef = useRef(null);
@@ -213,8 +213,8 @@ export default function MapCanvas({
         const image = imageOf(asset);
         const aspect = image ? (image.naturalWidth || image.width) / (image.naturalHeight || image.height) : null;
         const position = snapping(event) ? snapStampCenter(grid, asset, x, y) : { x, y };
-        addToLayer(createStamp({ id: newId(), asset, ...position, cellMeters: grid?.cellM, aspect }), `${asset.name} setzen`);
-    }, [imageOf, grid, addToLayer]);
+        addToLayer(createStamp({ id: newId(), asset, ...position, cellMeters: cellGrid?.cellM, aspect }), `${asset.name} setzen`);
+    }, [imageOf, grid, cellGrid, addToLayer]);
 
     // Stamp brush: one drag scatters stamps into a draft (drawn in the overlay); releasing adds them as one undo step.
     const [scattered, setScattered] = useState(null);
@@ -588,7 +588,7 @@ export default function MapCanvas({
     const selectedSet = useMemo(() => new Set(selection), [selection]);
     const cursorStyle = panRef.current ? 'grabbing' : panActive ? 'grab' : tool === TOOL.SELECT ? 'default' : 'crosshair';
 
-    const ghost = tool === TOOL.STAMP && armedAsset && cursor && !readOnly ? stampGhost(armedAsset, imageOf(armedAsset), cursor, grid) : null;
+    const ghost = tool === TOOL.STAMP && armedAsset && cursor && !readOnly ? stampGhost(armedAsset, imageOf(armedAsset), cursor, grid, cellGrid) : null;
 
     const mapBackground = (
         <Group name="mm-picture-layer" id={pictureGroupId(BACKGROUND_KEY)}>
@@ -756,9 +756,9 @@ function ScatterDraft({ stamps, assetsById, imageOf }) {
     });
 }
 
-function stampGhost(asset, image, cursor, grid) {
+function stampGhost(asset, image, cursor, grid, cellGrid) {
     const aspect = image ? (image.naturalWidth || image.width) / (image.naturalHeight || image.height) : null;
-    const stamp = createStamp({ id: 'ghost', asset, x: cursor.x, y: cursor.y, cellMeters: grid?.cellM, aspect });
+    const stamp = createStamp({ id: 'ghost', asset, x: cursor.x, y: cursor.y, cellMeters: cellGrid?.cellM, aspect });
     const position = snapStampCenter(grid, asset, cursor.x, cursor.y);
     const shared = { x: position.x, y: position.y, width: stamp.w, height: stamp.h, offsetX: stamp.w / 2, offsetY: stamp.h / 2, opacity: 0.6, listening: false };
     return image ? <KImage {...shared} image={image} /> : <Rect {...shared} stroke={DRAW_COLOR} strokeWidth={0.05} dash={[0.2, 0.2]} />;
@@ -767,12 +767,12 @@ function stampGhost(asset, image, cursor, grid) {
 function DraftLine({ draft, cursor, scale, brush }) {
     if (draft.shape) {
         const outline = shapeOutline(draft.shape, draft.start, draft.end, draft.square);
-        const paint = brush.mode === BRUSH_MODE.BLEND ? DRAW_COLOR : brush.color;
+        const paint = brush.mode === BRUSH_MODE.BLEND || brush.mode === BRUSH_MODE.SOFTEN ? DRAW_COLOR : brush.color;
         return draft.type === ELEMENT_TYPE.STROKE
             ? <Line points={outline.points} closed={outline.closed} stroke={paint} strokeWidth={brush.sizeM} opacity={brush.opacity * 0.8} lineCap="round" lineJoin="round" listening={false} />
             : <Line points={outline.points} closed fill="rgba(77,163,255,0.2)" stroke={DRAW_COLOR} strokeWidth={2 / scale} dash={[6 / scale, 4 / scale]} listening={false} />;
     }
-    if (draft.type === ELEMENT_TYPE.STROKE && brush.mode === BRUSH_MODE.BLEND) {
+    if (draft.type === ELEMENT_TYPE.STROKE && (brush.mode === BRUSH_MODE.BLEND || brush.mode === BRUSH_MODE.SOFTEN)) {
         return <Line points={draft.points} stroke={DRAW_COLOR} strokeWidth={brush.sizeM} opacity={0.35} lineCap="round" lineJoin="round" listening={false} />;
     }
     if (draft.type === ELEMENT_TYPE.STROKE) {

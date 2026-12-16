@@ -99,3 +99,19 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md).
 - Fehler erscheinen nur in der Browser-Konsole.
 - `FolderNode.jsx` weicht vom Stil der übrigen Dateien ab (doppelte Anführungszeichen, Kommentare in Grossbuchstaben).
 - Dialoge mit `prompt` und `confirm` ([REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 4).
+
+## Bilder in Texten
+
+- Einbindung: `![[name.webp]]`, mit Breite in Pixeln `![[name.webp|300]]`. Gilt in jedem Markdown-Text (MarkdownView).
+- Hochladen: Bild in das Textfeld ziehen oder einfügen (Strg+V), oder Knopf «Bilder» (Bildsymbol) neben der Formatierungsleiste. Der Name der Datei bleibt; ein belegter Name bekommt eine Nummer (`karte-2.png`).
+- «Bilder»: Liste, Einfügen am Cursor, Löschen, «Unbenutzte suchen» und löschen. Unbenutzt heisst: keine Notiz (auch Notizen von NPCs, Quests ...) und kein Eintrag im Papierkorb bindet das Bild ein.
+- Backend: Tabelle `note_image` (V76), `/api/note-images` (GET, POST, `GET /content?name=`, `DELETE /{id}`, `GET/DELETE /unused`). Die Sicherung nimmt die Bilder im Teil «Notizen» mit.
+- Dateien: `core/ui/markdown/noteImageStore.js`, `NoteImage.jsx`, `NoteImageManager.jsx`, `remarkWikiLinks.js`.
+
+## Schrift im Text
+
+- Syntax: `{Text}(font=fraktur; size=1.5; color=#8b0000)`. Jeder Teil ist freiwillig. size: Zahl = Faktor der Textgrösse, oder mit px, em, rem, %. color: Hex-Farbe oder CSS-Farbname.
+- Schriften: klar, buch, antiqua, fraktur, kalligrafie, handschrift, papyrus, schreibmaschine (`core/ui/markdown/markdownFonts.js`). Es sind Systemschriften mit Ersatzschriften; fehlt die erste Schrift auf dem Rechner, erscheint die nächste.
+- Knopf «T» neben der Formatierungsleiste: Dialog mit Vorschau jeder Schrift, Grösse und Farbe; er umschliesst den markierten Text.
+- Grenze: Der Text in den geschweiften Klammern ist reiner Text; Fett, Links und Bilder darin wirken nicht. Ungültige Werte bleiben als Text stehen.
+

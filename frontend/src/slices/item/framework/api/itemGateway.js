@@ -17,6 +17,15 @@ export const setOwnItemPrice = (id, priceCopper) => apiClient.put(`${ITEMS_PATH}
 /** Removes the own price: the catalog price applies again. Answer: the item. */
 export const resetOwnItemPrice = (id) => apiClient.delete(`${ITEMS_PATH}/${id}/price`);
 
+/** Own name and rarity of the current user ({ name, rarity }; empty: catalog value). Answer: the item. */
+export const setItemCustom = (id, custom) => apiClient.put(`${ITEMS_PATH}/${id}/custom`, custom);
+
+/** Removes own name and rarity: the catalog values apply again; the note stays. Answer: the item. */
+export const resetItemCustom = (id) => apiClient.delete(`${ITEMS_PATH}/${id}/custom`);
+
+/** Private note of the current user; empty removes it. Answer: the item. */
+export const setItemNote = (id, note) => apiClient.put(`${ITEMS_PATH}/${id}/note`, { note });
+
 /** item.priceCopper is the catalog price of the new item. */
 export const createItem = (item) => apiClient.post(ITEMS_PATH, item);
 

@@ -205,6 +205,12 @@ export function combatSummary(combat) {
     return `Kampf beendet nach ${combat.round} ${combat.round === 1 ? 'Runde' : 'Runden'}. Monster: ${monsterText}.`;
 }
 
+/** Figures of the dashboard: monsters of the combat and the defeated ones among them. */
+export function combatTally(combat) {
+    const monsters = combat.combatants.filter((combatant) => combatant.kind !== COMBATANT_KIND.PLAYER);
+    return { monsters: monsters.length, defeated: monsters.filter(isDefeated).length };
+}
+
 /** Ends the combat: monsters leave, players stay without initiative for the next combat. */
 export function endCombat(combat) {
     return {

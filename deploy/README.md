@@ -81,7 +81,7 @@ Flyway legt dann das Schema an. In `/etc/worldquill/backend.env` vorher `DEFAULT
 bash ~/WorldQuill/deploy/scripts/deploy.sh
 ```
 
-Es gibt absichtlich keine automatische Aktualisierung: Eine Migration soll nicht unbeaufsichtigt auf echten Daten laufen.
+Das automatische Update ist ausgeschaltet, bis der Timer aktiv ist (Abschnitt Automatisches Update).
 
 Ablauf (Blue/Green auf einem Host). Das bisherige Backend bedient bis zum Umschalten alle Anfragen:
 
@@ -98,6 +98,32 @@ Ein Stopp würde das wartende `ALTER TABLE` in MySQL zurücklassen; es liefe sp�
 Dann: `db-status.sh --kill-blockers`, danach `deploy.sh` erneut starten (siehe Prüfen und Fehlersuche).
 
 Während eines Updates laufen zwei Java-Prozesse (je `-Xmx1g` aus `JAVA_OPTS`). Der Server braucht dafür freien Arbeitsspeicher.
+
+### Automatisches Update
+
+Der Timer `worldquill-auto-update@<benutzer>.timer` startet alle 10 Minuten `scripts/auto-update.sh`:
+
+1. `git fetch`. Ohne neuen Commit auf `origin/main` endet das Skript.
+2. Es fragt das aktive Backend nach den aktiven Benutzern (Anfrage in den letzten 15 Minuten), direkt über den Slot-Port: `/api/internal/update-status`. Nginx sperrt diesen Pfad von aussen (404).
+3. 0 aktive Benutzer: `deploy.sh` läuft (Blue/Green wie oben). Sonst wartet das Skript bis zum nächsten Lauf, höchstens `WQ_AUTO_UPDATE_MAX_WAIT_MINUTES` (Standard 120). Danach läuft das Update trotzdem; es unterbricht niemanden.
+4. Offene Seiten prüfen alle 5 Minuten, ob `index.html` ein neues Skript nennt. Dann erscheint oben «Neue Version» mit dem Knopf «Neu laden». Ohne Neuladen kann eine alte Seite Fehler zeigen, weil das Update alte Dateien löscht.
+5. Schlägt `deploy.sh` fehl, versucht das Skript diesen Commit nicht erneut. Ein neuer Commit oder `deploy.sh` von Hand setzt das zurück.
+
+Einschalten (einmalig, auf dem Server):
+
+```bash
+sudo install -m 644 ~/WorldQuill/deploy/systemd/worldquill-auto-update@.service ~/WorldQuill/deploy/systemd/worldquill-auto-update@.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now "worldquill-auto-update@$USER.timer"
+```
+
+Prüfen: `systemctl list-timers 'worldquill-auto-update@*'`, Log: `journalctl -u "worldquill-auto-update@$USER" -n 50`.
+Ausschalten: `sudo systemctl disable --now "worldquill-auto-update@$USER.timer"`.
+Der Admin-Bereich zeigt unter «Update» die Zahl der aktiven Benutzer.
+
+Wichtig: Jede Migration muss rückwärtskompatibel sein (Abschnitt Migrationen), denn das Update läuft unbeaufsichtigt. Eine Migration, die das nicht erfüllt: Timer vorher ausschalten und von Hand aktualisieren.
+
+Abweichung vom ursprünglichen Plan (mehrere Container, neue Benutzer nur auf einen Container): Das Backend läuft als zwei systemd-Slots, nicht als Container. Chat-Kanäle, Anmeldesperren und Zähler liegen im Speicher einer Instanz; zwei gleichzeitig aktive Instanzen mit verteilten Benutzern würden den Chat einer Runde trennen. Darum bleibt es bei einem aktiven Slot, und das Update wartet auf eine ruhige Zeit.
 
 ### Migrationen
 

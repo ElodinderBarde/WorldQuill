@@ -1,6 +1,6 @@
 import { useShopCreate } from '../../usecase/useShopCreate.js';
-import { sortedByLabel } from '@/core/usecase/sorting.js';
 import { groupPlaces } from '@/slices/maps/adapter/placeGroups.js';
+import ShopTypeOptions from '../ShopTypeOptions.jsx';
 
 /** Compact form: fits a panel of two grid rows; the notes take the remaining height. */
 export default function ShopCreateForm({ places, worldNames, shopTypes, onCreated }) {
@@ -32,7 +32,7 @@ export default function ShopCreateForm({ places, worldNames, shopTypes, onCreate
                     Typ
                     <select className="form-select" value={form.shopTypeId} onChange={(event) => setField('shopTypeId', event.target.value)}>
                         <option value="">Typ wählen</option>
-                        {sortedByLabel(shopTypes, (type) => type.name).map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+                        <ShopTypeOptions shopTypes={shopTypes} />
                     </select>
                 </label>
 

@@ -12,8 +12,11 @@ import ch.Elodin.RealmQuill.slices.admin.usecase.FeatureFlagGateway;
 import ch.Elodin.RealmQuill.slices.admin.usecase.FeatureFlagInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.ReleaseSource;
 import ch.Elodin.RealmQuill.slices.admin.usecase.SharedListAccess;
+import ch.Elodin.RealmQuill.slices.admin.usecase.ActiveUserTracker;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UpdateCheckInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UserAdminInteractor;
+import ch.Elodin.RealmQuill.slices.admin.adapter.template.BackupTemplateAccount;
+import ch.Elodin.RealmQuill.slices.backup.usecase.TemplateAccountCopy;
 import ch.Elodin.RealmQuill.slices.auth.usecase.AdminAccess;
 import ch.Elodin.RealmQuill.slices.auth.usecase.AppUserGateway;
 import org.springframework.context.annotation.Bean;
@@ -35,8 +38,9 @@ public class AdminConfig {
     }
 
     @Bean
-    public UserAdminInteractor userAdminInteractor(AppUserGateway userGateway, AdminAccess adminAccess) {
-        return new UserAdminInteractor(userGateway, adminAccess);
+    public UserAdminInteractor userAdminInteractor(AppUserGateway userGateway, AdminAccess adminAccess,
+                                                   TemplateAccountCopy templateCopy) {
+        return new UserAdminInteractor(userGateway, adminAccess, new BackupTemplateAccount(templateCopy));
     }
 
     @Bean
@@ -61,9 +65,15 @@ public class AdminConfig {
     }
 
     @Bean
-    public UpdateCheckInteractor updateCheckInteractor(AdminAccess adminAccess, ReleaseSource releaseSource) {
+    public ActiveUserTracker activeUserTracker() {
+        return new ActiveUserTracker(Clock.systemUTC());
+    }
+
+    @Bean
+    public UpdateCheckInteractor updateCheckInteractor(AdminAccess adminAccess, ReleaseSource releaseSource,
+                                                       ActiveUserTracker activeUserTracker) {
         final String version = Optional.ofNullable(AdminConfig.class.getPackage().getImplementationVersion())
                 .orElse(DEVELOPMENT_VERSION);
-        return new UpdateCheckInteractor(adminAccess, releaseSource, version);
+        return new UpdateCheckInteractor(adminAccess, releaseSource, version, activeUserTracker);
     }
 }

@@ -897,3 +897,36 @@
 .map-zone-groups .map-marker-list {
     margin-left: 8px;
 }
+
+/* Own map symbols: upload, rename, delete (flag picker of the marker form). */
+.own-symbol-manager__upload {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--rq-hint-size);
+}
+
+.own-symbol-manager__error {
+    color: var(--rq-danger-color);
+}
+
+.own-symbol-manager__list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+}
+
+.own-symbol-manager__list li {
+    display: grid;
+    grid-template-columns: 28px 1fr auto auto;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.15rem 0;
+}
+
+.own-symbol-manager__list img,
+.own-symbol-manager__loading {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}

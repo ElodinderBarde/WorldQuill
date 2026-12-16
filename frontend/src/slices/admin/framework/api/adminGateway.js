@@ -11,14 +11,29 @@ export const getFeatureFlags = () => apiClient.get(`${ADMIN_PATH}/features`);
 export const updateFeatureFlag = (feature, { active, everyone, roleGroup }) =>
     apiClient.put(`${ADMIN_PATH}/features/${feature}`, { active, everyone, roleGroup });
 
-/** Only ADMIN: [{ id, username, role, sharedListsBlocked }]. */
+/** Only ADMIN: [{ id, username, role, sharedListsBlocked, template, readOnly }]. */
 export const getAdminUsers = () => apiClient.get(`${ADMIN_PATH}/users`);
 
-export const updateAdminUser = (id, { role, sharedListsBlocked }) =>
-    apiClient.put(`${ADMIN_PATH}/users/${id}`, { role, sharedListsBlocked });
+export const updateAdminUser = (id, { role, sharedListsBlocked, readOnly }) =>
+    apiClient.put(`${ADMIN_PATH}/users/${id}`, { role, sharedListsBlocked, readOnly });
 
 /** Only ADMIN: { currentVersion, latestVersion, sourceConfigured, updateAvailable }. */
 export const getUpdateStatus = () => apiClient.get(`${ADMIN_PATH}/update`);
+
+// The copy exports the template and imports it: it can take a while.
+const TEMPLATE_COPY_TIMEOUT_MS = 120_000;
+
+/** Adds the data of the template account to the account (merge). Answer: { rows, images, skippedRows }. */
+export const copyTemplateTo = (userId) =>
+    apiClient.post(`${ADMIN_PATH}/users/${userId}/template-copy`, null, { timeoutMs: TEMPLATE_COPY_TIMEOUT_MS });
+
+/**
+ * Login log: { attempts: [{ id, attemptedAt, username, outcome, failed, ip, browser }], failuresLastDay, lockedNames }.
+ */
+export const getLoginOverview = (failedOnly) => apiClient.get(`${ADMIN_PATH}/logins?failedOnly=${failedOnly}`);
+
+/** Lifts the lock of a name after failed logins. */
+export const unlockLogin = (username) => apiClient.post(`${ADMIN_PATH}/logins/unlock`, { username });
 
 /** Entries of a shared list: GET /api/{resource}. */
 export const getSharedListEntries = (resource) => apiClient.get(`/api/${resource}`);

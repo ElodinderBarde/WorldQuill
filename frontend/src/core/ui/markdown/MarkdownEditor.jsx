@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { PanelTopClose, PanelTopOpen } from 'lucide-react';
+import { Image, PanelTopClose, PanelTopOpen, Type } from 'lucide-react';
 import ContextMenu from '@/core/ui/menu/ContextMenu.jsx';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { MARKDOWN_ACTIONS, shortcutLabel } from './markdownActions.js';
@@ -9,6 +9,11 @@ import MarkdownToolbar from './MarkdownToolbar.jsx';
 import MarkdownView from './MarkdownView.jsx';
 import Parchment from './Parchment.jsx';
 import { APPEARANCE } from './markdownAppearance.js';
+import { insertImageEmbeds } from './markdownCommands.js';
+import { imageFilesOf, uploadNoteImage } from './noteImageStore.js';
+import NoteImageManager from './NoteImageManager.jsx';
+import FontDialog from './FontDialog.jsx';
+import { wrapWithFont } from './markdownFonts.js';
 import './Markdown.css';
 
 const TOOLBAR_STORAGE_KEY = 'markdown.toolbarHidden';
@@ -76,6 +81,10 @@ export default function MarkdownEditor({
 }) {
     const [toolbarHidden, setToolbarHidden] = usePersistedState(TOOLBAR_STORAGE_KEY);
     const [menuPosition, setMenuPosition] = useState(null);
+    const [imagesOpen, setImagesOpen] = useState(false);
+    // Selected text when the font dialog opened; null: dialog closed.
+    const [fontSelection, setFontSelection] = useState(null);
+    const [uploadMessage, setUploadMessage] = useState(null);
     const editor = useMarkdownTextarea({ onChange, onSave });
     const suggestions = useWikiTitleSuggestions(editor.openWikiLink, searchWikiTitles);
     const { textareaRef } = editor;
@@ -111,6 +120,37 @@ export default function MarkdownEditor({
         setMenuPosition({ x: event.clientX, y: event.clientY });
     };
 
+    const embedImages = (names) => {
+        setImagesOpen(false);
+        editor.apply((state) => insertImageEmbeds(state, names));
+    };
+
+    // Image files dropped or pasted into the text field are uploaded and embedded at the cursor.
+    const uploadInto = async (event, fileList) => {
+        const files = imageFilesOf(fileList);
+        if (files.length === 0) return;
+        event.preventDefault();
+        setUploadMessage(`${files.length === 1 ? 'Bild wird' : `${files.length} Bilder werden`} hochgeladen …`);
+        try {
+            const names = [];
+            for (const file of files) names.push((await uploadNoteImage(file)).fileName);
+            embedImages(names);
+            setUploadMessage(null);
+        } catch (err) {
+            setUploadMessage(err?.message || 'Upload fehlgeschlagen.');
+        }
+    };
+
+    const openFontDialog = () => {
+        const textarea = textareaRef.current;
+        setFontSelection(textarea ? textarea.value.slice(textarea.selectionStart, textarea.selectionEnd) : '');
+    };
+
+    const applyFont = (options) => {
+        setFontSelection(null);
+        editor.apply((state) => wrapWithFont(state, options));
+    };
+
     const preview = <MarkdownView value={value} onWikiLink={onWikiLink} />;
     const isEmpty = !value?.trim();
 
@@ -118,7 +158,9 @@ export default function MarkdownEditor({
         return (
             <div className="markdown-editor markdown-editor--read">
                 {isEmpty && <p className="md-empty">Die Notiz ist leer.</p>}
-                {!isEmpty && (appearance === APPEARANCE.PARCHMENT ? <Parchment rollKey={rollKey} grain={parchmentGrain}>{preview}</Parchment> : preview)}
+                {!isEmpty && (appearance === APPEARANCE.PARCHMENT
+                    ? <Parchment rollKey={rollKey} grain={parchmentGrain}><MarkdownView value={value} onWikiLink={onWikiLink} inParchment /></Parchment>
+                    : preview)}
             </div>
         );
     }
@@ -135,6 +177,15 @@ export default function MarkdownEditor({
                 >
                     {toolbarHidden ? <PanelTopOpen size={16} /> : <PanelTopClose size={16} />}
                 </button>
+                <button type="button" className="md-toolbar__button" title="Schrift: Schriftart, Grösse und Farbe des markierten Texts"
+                        onMouseDown={(event) => event.preventDefault()} onClick={openFontDialog}>
+                    <Type size={16} />
+                </button>
+                <button type="button" className="md-toolbar__button" title="Bilder: hochladen, einfügen, aufräumen"
+                        onClick={() => setImagesOpen(true)}>
+                    <Image size={16} />
+                </button>
+                {uploadMessage && <span className="md-upload-message" role="status">{uploadMessage}</span>}
             </div>
             <div className="markdown-editor__panes">
                 <div className="markdown-editor__input">
@@ -147,13 +198,19 @@ export default function MarkdownEditor({
                         onClick={editor.refreshWikiLink}
                         onBlur={editor.closeWikiLinkSuggestions}
                         onContextMenu={openMenu}
-                        placeholder="Schreibe Markdown… [[ verknüpft eine Notiz, Rechtsklick zeigt die Formatierungen."
+                        onDrop={(event) => uploadInto(event, event.dataTransfer?.files)}
+                        onPaste={(event) => uploadInto(event, event.clipboardData?.files)}
+                        placeholder="Schreibe Markdown… [[ verknüpft eine Notiz, Rechtsklick zeigt die Formatierungen, Bilder hineinziehen bindet sie ein."
                         spellCheck
                     />
                     {suggestions.visible && <WikiLinkSuggestions suggestions={suggestions} onPick={editor.insertWikiTitle} />}
                 </div>
                 {preview}
             </div>
+            {fontSelection !== null && (
+                <FontDialog selectedText={fontSelection} onApply={applyFont} onClose={() => setFontSelection(null)} />
+            )}
+            {imagesOpen && <NoteImageManager onInsert={embedImages} onClose={() => setImagesOpen(false)} />}
             {menuPosition && (
                 <ContextMenu
                     position={menuPosition}

@@ -1,0 +1,13 @@
+# Automatic update (deploy/scripts/auto-update.sh). Instance name = user of the server with the repository in ~/WorldQuill.
+# Started by worldquill-auto-update@<user>.timer. Install: deploy/README.md, Abschnitt Automatisches Update.
+[Unit]
+Description=WorldQuill automatisches Update (Benutzer %i)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+ExecStart=/bin/bash /home/%i/WorldQuill/deploy/scripts/auto-update.sh
+# Build, backup and start of the new slot take some minutes (deploy.sh waits up to 240 s for the start alone).
+TimeoutStartSec=30min

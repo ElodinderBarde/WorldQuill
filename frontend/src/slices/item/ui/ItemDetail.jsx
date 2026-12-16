@@ -2,6 +2,10 @@ import DetailPanel from '@/core/ui/detail/DetailPanel.jsx';
 import HiddenToggle from '@/core/ui/catalog/HiddenToggle.jsx';
 import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import ItemPriceEditor from './ItemPriceEditor.jsx';
+import ItemCustomEditor from './ItemCustomEditor.jsx';
+import { ITEM_ORIGINS } from '../usecase/itemCustoms.js';
+
+const originLabel = (origin) => ITEM_ORIGINS.find((entry) => entry.value === origin)?.label ?? origin;
 
 const WEIGHT_FORMAT = new Intl.NumberFormat('de-DE');
 // Texts of the official rules have paragraphs.
@@ -14,7 +18,13 @@ const itemFields = (formatPrice) => [
         label: 'Preis',
         render: (item) => `${formatPrice(item.priceCopper)}${item.ownPrice ? ' (eigener Preis)' : ''}`,
     },
-    { key: 'rarity', label: 'Seltenheit' },
+    {
+        key: 'rarity',
+        label: 'Seltenheit',
+        render: (item) => `${item.rarity ?? '–'}${item.ownRarity ? ` (eigene; Katalog: ${item.catalogRarity ?? '–'})` : ''}`,
+    },
+    { key: 'catalogName', label: 'Katalogname', visible: (item) => Boolean(item.ownName) },
+    { key: 'origin', label: 'Herkunft', render: (item) => originLabel(item.origin), visible: (item) => Boolean(item.origin) },
     { key: 'details', label: 'Werte', visible: (item) => Boolean(item.details) },
     {
         key: 'weightKg',
@@ -24,8 +34,11 @@ const itemFields = (formatPrice) => [
     },
 ];
 
-/** hiding: useHiddenToggle; pricing: useItemPriceEditor (own price of the user). */
-export default function ItemDetail({ item, hiding, pricing }) {
+/**
+ * hiding: useHiddenToggle; pricing: useItemPriceEditor (own price of the user); customizing: useItemCustomEditor (own
+ * name, rarity and note); rarities: values of the rarity filter.
+ */
+export default function ItemDetail({ item, hiding, pricing, customizing, rarities }) {
     const currency = useCurrency();
 
     return (
@@ -37,6 +50,7 @@ export default function ItemDetail({ item, hiding, pricing }) {
             emptyText="Wähle ein Item, um Details anzuzeigen."
         >
             {item && <ItemPriceEditor key={item.id} item={item} pricing={pricing} />}
+            {item && customizing && <ItemCustomEditor key={`custom-${item.id}`} item={item} customizing={customizing} rarities={rarities ?? []} />}
             {item && <HiddenToggle entry={item} hiding={hiding} />}
             <p style={DESCRIPTION_STYLE}>{item?.description ? item.description : <em>Keine Beschreibung vorhanden. </em>}</p>
         </DetailPanel>

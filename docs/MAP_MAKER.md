@@ -34,6 +34,13 @@ Eine live Karte mit Ortschaft erscheint auf der Ortskarte (Home, «Grosse Karte�
 - Der Generator legt Strassen und Plätze auf die eigene Geländeebene «Strassen» zwischen «Gelände» und «Objekte».
   Der Benutzer kann sie allein ausblenden oder sperren; auf der Ortskarte ist sie eine eigene Ebene.
 - Das Raster der Karte ist eine eigene Ebene «Raster» (SVG, zu Beginn aus) mit Form, Feldgrösse und Farbe aus dem Editor.
+- Schalter «Am Raster einrasten» (Magnet, Taste G) in der Werkzeugleiste: gilt für alle Karten in diesem Browser (localStorage `mapMaker.snapOff`). Aus: Stempel, Punkte und Verschieben rasten nicht ein; die Stempelgrösse folgt weiter der Feldgrösse. Alt beim Ziehen hebt das Einrasten für diesen Zug auf.
+- Pinselart «Weichzeichnen» (`BRUSH_MODE.SOFTEN`): Der Strich ist selbst unsichtbar und verwischt, was unter ihm auf
+  derselben Zeichenfläche liegt (tiefere Ebenen, frühere Elemente der Ebene). «Stärke» steuert den Radius
+  (`softenBlurMeters` in `strokes.js`). Braucht `CanvasRenderingContext2D.filter` (Chrome, Edge, Firefox, Safari ab 18).
+- Gebiete (Fläche, Feld «Umgebungstyp», `usecase/regions.js`): Grasland, Wald, Tropisch, Steppe, Wüste, Sumpf, Eis und
+  Schnee, Tundra, Gebirge, Vulkanland, Stadtgebiet, Meer. Muster und weicher Rand wachsen mit der Kartengrösse.
+  Jede Fläche hat das Feld «Weicher Rand» (`fill.featherM`); nur die Füllung wird weich, Umriss und Auswahl bleiben scharf.
 - Reihenfolge auf der Ortskarte: live Karte aus dem Map Maker, sonst hochgeladene Karte, sonst alte Datei in `public/Maps`.
   Hat ein Ort mehrere live Karten, gilt die zuletzt veröffentlichte.
 - Mit live Karte ersetzt «Im Map Maker öffnen» den Knopf «Karte hochladen».
@@ -113,6 +120,15 @@ Hat die Karte eine Ortschaft, holt der Dialog «Ortschaft generieren» vor dem G
 - Die Flag-Liste hat eine Quelle: `world/usecase/buildingFlagCatalog.js` (Schlüssel, Namen, Bilddateien, ohne Bilder).
   `world/adapter/mapMarkerView.js` ergänzt die Bildpfade, `maps/usecase/buildingFlags.js` nimmt die Liste ohne
   «Battlemap».
+
+## Interieur generieren
+
+- Nur bei Karten vom Typ «Interieur»: Knopf «Interieur generieren» (Sessel) statt «Ortschaft generieren».
+- Dialog: Gebäudetyp (Wohnhaus oder Ladentyp aus `interiorSets.js`, sonst zufällig), Zahl der Räume (sonst nach Fläche, etwa 18 m² pro Raum), Startwert.
+- Das Gebäude füllt die Karte bis auf 1 m Rand (höchstens 40 × 40 m). Binäre Teilung in Räume (`interiorLayout.js`); jede Teilung bekommt eine Tür, darum sind alle Räume erreichbar. Der Hauptraum liegt an der unteren Wand mit dem Eingang.
+- Wände und Türen sind Linien (Rolle WALL und DOOR), Böden Flächen mit Muster je Raumart, Raumnamen Notizen. Möbel aus den Interieur-Stempeln (`in-<ding>-<n>`) je Raumart und Gebäudetyp (`interiorRooms.js`, `interiorFurnishing.js`): Wandmöbel mit der Bildoberkante zur Wand, Theken mit Platz dahinter, Tische mit Sitzen, Bänke in Reihen zum Altar, Kleinteile in die Ecken. Vor jeder Tür bleibt eine Zone frei.
+- Ein Schritt für Ctrl+Z (`interiorCommand.js`). Fehlende Stempel nennt die Meldung nach dem Generieren.
+- Offen: nur eine Höhenstufe (keine Treppen, kein Obergeschoss), nur rechteckige Gebäude, keine Fenster.
 
 ## Bewusst offen
 
@@ -216,6 +232,14 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
   Kern, «Am Ortsrand» wie bisher, «Zufällig» je zur Hälfte. Der Fluss lässt den Hauptplatz mit einem Kai frei und
   mäandert neben dem Platz nicht. Hauptstrassen und Strassen queren den Fluss auf Brücken (Strassen etwa im rechten
   Winkel), Gassen enden am Ufer. Die Stadtmauer hat dort ein Wassertor; sie besteht dann aus offenen Stücken.
+- Form (Dialog, `SETTLEMENT_SHAPE` in `settlementOptions.js`): «Rund um den Platz» (Stern aus Hauptstrassen, mit 30 %
+  eine Ringstrasse), «Lang entlang Strasse oder Fluss» (eine Durchgangsstrasse, mit Fluss parallel dazu, kurze
+  Seitenstrassen), «Raster (Planstadt)» (vier gerade Hauptstrassen, Seitenstrassen im rechten Winkel, keine Dörfer),
+  «Haufendorf» (kurze, gewundene Strassen). «Zufällig» wählt gewichtet nach Ortschaft. Eine Stadt bekommt je nach Form
+  zusätzliche kleine Plätze in den Quartieren. Die Form steht in der Meldung nach dem Generieren.
+- Tore (Dialog, 1 bis 6, nur mit Stadtmauer): Die Mauerlinie entsteht vor den Strassen (`planWall`). Jede
+  Hauptstrasse führt durch ein Tor (Lücke in der Mauer, `roadGates`); die Zahl der Hauptstrassen ist die Zahl der Tore.
+  Alle anderen Strassen enden vor der Mauer und queren sie nie, auch nicht an Einmündungen.
 - Admin-Seite: Ladentypen, Positionen und ihre Zuordnung (siehe `frontend/src/slices/admin/README.md`, ADM-8, ADM-9).
 - Bibliothek: Auswahl «Ladentyp» sortiert passende Interieur-Stempel nach vorne (`usecase/interiorSets.js`), der Rest
   bleibt sichtbar.

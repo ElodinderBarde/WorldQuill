@@ -30,6 +30,8 @@ import MapMarkerList from './MapMarkerList.jsx';
 import { MapZoneList, ZoneDetails, ZoneDrawing, ZoneForm } from './MapZonePanel.jsx';
 import { MapLayerPanel } from './MapLayerPanel.jsx';
 import DrawnLayerPanel from './DrawnLayerPanel.jsx';
+import NoticeBoardModal from '@/slices/quest/ui/NoticeBoardModal.jsx';
+import { placeKindOf } from '@/slices/quest/usecase/noticeBoard.js';
 import './MapView.css';
 
 const MODE = { VIEW: 'view', EDIT: 'edit', NEW: 'new', DRAW_ZONE: 'drawZone', ZONE_FORM: 'zoneForm' };
@@ -113,6 +115,9 @@ function MapNavigator({
     const layerApi = useMapLayers();
     const { frame, nested, open, back, selectFloor } = useMapTrail(rootKey, rootFrame);
     const activeWorld = worlds?.worlds.find((world) => world.id === worlds.activeWorldId) ?? null;
+    const [boardOpen, setBoardOpen] = useState(false);
+    // The notice board belongs to a place; a battlemap and the world map have none.
+    const boardPlace = frame?.kind === FRAME_KIND.PLACE && placeKindOf(frame.location) ? frame.location : null;
 
     const navigationBar = (
         <>
@@ -121,15 +126,21 @@ function MapNavigator({
                 <button type="button" onClick={() => open(worldFrame(activeWorld))}
                         title={`Weltkarte von ${activeWorld.campaignName}`}>Weltkarte</button>
             )}
+            {boardPlace && (
+                <button type="button" onClick={() => setBoardOpen(true)} title="Ausgehängte Quests und Aufträge dieser Ortschaft">Anschlagsbrett</button>
+            )}
         </>
     );
 
     return (
-        <MapFrame key={frameKey(frame)} frame={frame} nested={nested} rootLocationId={rootLocationId}
-                  locations={Array.isArray(locations) ? locations : NO_LOCATIONS} navigationBar={navigationBar}
-                  workspaceOnly={workspaceOnly} expanded={expanded} onExpand={onExpand} onOpen={open} onSelectFloor={selectFloor}
-                  shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
-                  filterGroups={filterGroups} layerApi={layerApi} />
+        <>
+            {boardOpen && boardPlace && <NoticeBoardModal location={boardPlace} title={frame.title} onClose={() => setBoardOpen(false)} />}
+            <MapFrame key={frameKey(frame)} frame={frame} nested={nested} rootLocationId={rootLocationId}
+                      locations={Array.isArray(locations) ? locations : NO_LOCATIONS} navigationBar={navigationBar}
+                      workspaceOnly={workspaceOnly} expanded={expanded} onExpand={onExpand} onOpen={open} onSelectFloor={selectFloor}
+                      shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
+                      filterGroups={filterGroups} layerApi={layerApi} />
+        </>
     );
 }
 

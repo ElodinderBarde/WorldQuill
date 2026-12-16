@@ -15,15 +15,42 @@ const NPC_COLUMNS = [
     { key: 'symbol', label: 'Symbol', render: (npc) => (npc.symbol ? symbolLabel(npc.symbol) ?? npc.symbol : '🧍‍♂️') },
 ];
 
-export default function NpcList({ npcs, totalItems, hasMore, loadingMore, onLoadMore, selectedNpc, onSelect, onDoubleClick }) {
+const CHECK_COLUMN_WIDTH = '2.5rem';
+
+/** Bulk actions above the list: checked NPCs, all filtered NPCs, NPCs without place. */
+function NpcBulkBar({ bulk, totalItems }) {
+    return (
+        <div className="npc-bulk-bar">
+            <span>{bulk.checked.size} ausgewählt</span>
+            <button type="button" onClick={bulk.deleteChecked} disabled={bulk.busy || bulk.checked.size === 0}>Ausgewählte löschen</button>
+            <button type="button" onClick={bulk.deleteFiltered} disabled={bulk.busy || totalItems === 0}>Alle gefilterten löschen</button>
+            <button type="button" onClick={bulk.placeUnplaced} disabled={bulk.busy || totalItems === 0}
+                title="NPCs ohne Aufenthaltsort bekommen einen zufälligen Ort ihrer Welt">Ohne Ort zuordnen</button>
+        </div>
+    );
+}
+
+export default function NpcList({ npcs, totalItems, hasMore, loadingMore, onLoadMore, selectedNpc, onSelect, onDoubleClick, bulk }) {
     if (!Array.isArray(npcs)) return <div>Fehler: Keine gültigen Daten</div>;
+
+    const checkColumn = {
+        key: 'check',
+        label: <input type="checkbox" aria-label="Alle geladenen auswählen" onChange={bulk.toggleAll}
+            checked={npcs.length > 0 && npcs.every((npc) => bulk.checked.has(npc.npcId))} />,
+        width: CHECK_COLUMN_WIDTH,
+        render: (npc) => (
+            <input type="checkbox" aria-label="NPC auswählen" checked={bulk.checked.has(npc.npcId)}
+                onClick={(event) => event.stopPropagation()} onChange={() => bulk.toggle(npc.npcId)} />
+        ),
+    };
 
     return (
         <div className="npc-list">
             <h3>NPC-Liste ({npcs.length} von {totalItems})</h3>
+            <NpcBulkBar bulk={bulk} totalItems={totalItems} />
             <EntityList
                 rows={npcs}
-                columns={NPC_COLUMNS}
+                columns={[checkColumn, ...NPC_COLUMNS]}
                 getRowKey={(npc) => npc.npcId}
                 onSelect={onSelect}
                 onDoubleClick={onDoubleClick}

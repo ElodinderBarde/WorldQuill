@@ -1,0 +1,20 @@
+{
+  "jobs": [
+    { "placeKind": null, "title": "Katze vermisst", "text": "Grau, dick, hört auf «Herr Pfotenbart». Wer ihn findet, bekommt einen Kuchen. Bitte nicht füttern, er lügt." },
+    { "placeKind": null, "title": "Suche Zuhörer", "text": "Erfahrener Barde sucht Publikum. Bezahlung in Applaus. Mindestens drei Strophen." },
+    { "placeKind": null, "title": "Gefunden: ein Schuh", "text": "Linker Stiefel, Grösse Halbling, leicht angekaut. Abzuholen beim Brunnen." },
+    { "placeKind": null, "title": "Warnung", "text": "Wer weiter Rüben aus meinem Garten zieht, wird verflucht. Ich meine es ernst. Gezeichnet: eine Hexe (vielleicht)." },
+    { "placeKind": null, "title": "Hilfe beim Umzug", "text": "Schwerer Schrank muss in den zweiten Stock. Der Schrank ist eventuell ein Mimic. Lohn: 2 Kupfer und Suppe." },
+    { "placeKind": "CITY", "title": "Steuererklärung", "text": "Die Stadtverwaltung sucht Schreiber, die das Formular 27b/6 verstehen. Bisher hat es niemand geschafft." },
+    { "placeKind": "CITY", "title": "Tauben zählen", "text": "Für eine Studie der Gelehrtengilde: Tauben am Marktplatz zählen. Jede Taube nur einmal." },
+    { "placeKind": "CITY", "title": "Testesser gesucht", "text": "Neue Garküche sucht mutige Testesser für das Gericht «Überraschung des Tages». Heiler vor Ort." },
+    { "placeKind": "CITY", "title": "Statue polieren", "text": "Die Statue des Gründers braucht Glanz. Achtung: die Tauben sehen das anders." },
+    { "placeKind": "VILLAGE", "title": "Huhn mit Meinung", "text": "Unser Huhn Berta pickt jeden, der am Hof vorbeigeht. Wer redet mit ihr?" },
+    { "placeKind": "VILLAGE", "title": "Kürbiswettbewerb", "text": "Richter für den grössten Kürbis gesucht. Bestechung mit Kuchen wird erwartet." },
+    { "placeKind": "VILLAGE", "title": "Zaun streichen", "text": "Langer Zaun, wenig Farbe, viel Geduld nötig. Limonade inklusive." },
+    { "placeKind": "VILLAGE", "title": "Dorfnarr gesucht", "text": "Der alte Narr ist in Rente. Bewerbung mit einem Witz beim Schulzen." },
+    { "placeKind": "SITE", "title": "Hier war Grimbold", "text": "Grimbold war hier. Grimbold kommt wieder. Grimbold sucht seinen Helm." },
+    { "placeKind": "SITE", "title": "Pilze sammeln", "text": "Nur die blauen. Nicht die gelben. Auf keinen Fall die singenden." },
+    { "placeKind": "SITE", "title": "Echo zu verkaufen", "text": "Gut erhaltenes Echo, kaum benutzt. Preis Verhandlungssache ... Verhandlungssache ..." }
+  ]
+}

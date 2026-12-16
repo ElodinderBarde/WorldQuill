@@ -2,8 +2,15 @@ package ch.Elodin.RealmQuill.slices.layout.entity;
 
 import java.util.regex.Pattern;
 
-/** Position of one grid item in grid units. id = the id of the item on the page (GridItem id). */
-public record GridPosition(String id, int x, int y, int w, int h) {
+/**
+ * Position of one grid item in grid units. id = the id of the item on the page (GridItem id). hidden: the user has
+ * hidden the item; it keeps its position for the moment he shows it again.
+ */
+public record GridPosition(String id, int x, int y, int w, int h, boolean hidden) {
+
+    public GridPosition(String id, int x, int y, int w, int h) {
+        this(id, x, y, w, h, false);
+    }
 
     // Far more rows than any page uses; the limit stops absurd values only.
     public static final int MAX_ROW = 500;

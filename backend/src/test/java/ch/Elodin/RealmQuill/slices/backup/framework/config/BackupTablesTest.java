@@ -17,6 +17,12 @@ class BackupTablesTest {
     private final BackupSchema schema = BackupTables.schema(new ObjectMapper());
 
     @Test
+    void everyTableBelongsToOnePartOfTheImportChoice() {
+        assertThat(schema.tables()).allSatisfy(table -> assertThat(schema.partOf(table.name())).as(table.name()).isPresent());
+        assertThat(BackupTables.PART_TABLES.values().stream().flatMap(List::stream).filter(name -> !schema.contains(name))).isEmpty();
+    }
+
+    @Test
     void theMapMakerTablesAreInTheBackup() {
         assertThat(BackupTables.EXCLUDED).doesNotContain("drawn_map", "map_asset", "settlement_rule");
         assertThat(schema.contains("drawn_map")).isTrue();

@@ -34,6 +34,8 @@ public class SecurityConfig {
             "/api/chat/public/**",
             // Standard themes: the login page needs them, and CSS url(...) sends no token for the background.
             "/api/themes/standard/**",
+            // Status for the automatic update: only from the server itself (InternalUpdateController, nginx blocks it).
+            "/api/internal/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",

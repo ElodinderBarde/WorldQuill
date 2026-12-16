@@ -1,11 +1,13 @@
 // Short German summary of a generation for the message bar.
 
 import { buildingFlagLabel } from '../buildingFlags.js';
-import { SETTLEMENT_TYPES } from './settlementOptions.js';
+import { SETTLEMENT_SHAPES, SETTLEMENT_TYPES } from './settlementOptions.js';
 
 export function settlementReportText(report) {
     const type = SETTLEMENT_TYPES.find((entry) => entry.id === report.mapType)?.label ?? report.mapType;
     const parts = [`${type} mit ${report.population} Einwohnern generiert (Startwert ${report.seed}).`];
+    const shape = SETTLEMENT_SHAPES.find((entry) => entry.id === report.shape)?.label;
+    if (shape) parts.push(`Form: ${shape}${report.ringRoad ? ' mit Ringstrasse' : ''}${report.gates > 0 ? `, ${report.gates} Tore` : ''}.`);
     parts.push(`Wohnhäuser: ${report.houses.placed} von ${report.houses.wanted}.`);
     if (report.purposes.wanted > 0) {
         const placed = [...new Set(report.purposes.placed)].map(buildingFlagLabel).join(', ');

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import EntityList from '@/core/ui/list/EntityList.jsx';
 import { getQuestDisplayName, getQuestLocation, isQuestCompleted, questGold, questItem } from '../adapter/questConverter.js';
 import { canActivateQuest, isInSeries } from '../usecase/questFilter.js';
@@ -50,7 +51,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
                     disabled={!canActivateQuest(quest, quests)} />
             )),
         },
-        { key: 'name', label: 'Questname', render: getQuestDisplayName },
+        { key: 'name', label: 'Questname', render: (quest) => <Link to={`/quests/${quest.questID}`} title="Detailseite öffnen">{getQuestDisplayName(quest)}</Link> },
         { key: 'series', label: 'Reihe', render: (quest) => (isInSeries(quest) ? `#${quest.previousQuestId}` : '-') },
         { key: 'group', label: 'Gruppe', render: (quest) => quest.group || '-' },
         { key: 'gold', label: 'Gold', render: (quest) => `${questGold(quest)}g` },

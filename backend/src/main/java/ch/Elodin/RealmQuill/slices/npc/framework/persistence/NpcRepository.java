@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -16,6 +17,13 @@ public interface NpcRepository extends JpaRepository<Npc, Integer>, JpaSpecifica
 
     @Query("SELECT n FROM Npc n WHERE n.shop_relations_ID.shop.shopId = :shopId AND n.shop_relations_ID.shopCustomerRole IS NOT NULL")
     List<Npc> findCustomersByShopId(@Param("shopId") Integer shopId);
+
+    @Query("SELECT n FROM Npc n JOIN FETCH n.homeMarker h LEFT JOIN FETCH h.location ORDER BY n.npc_ID")
+    List<Npc> findWithHome();
+
+    /** A query, not findAllById: the tenant restriction (owner) applies to queries. */
+    @Query("SELECT n.npc_ID FROM Npc n WHERE n.npc_ID IN :ids")
+    List<Integer> findOwnIds(@Param("ids") Collection<Integer> ids);
 
     @Query("SELECT n.firstname.id, n.lastname.id FROM Npc n WHERE n.firstname IS NOT NULL AND n.lastname IS NOT NULL")
     List<Object[]> findUsedNameIds();

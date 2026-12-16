@@ -1,5 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.adapter.publication;
 
+import ch.Elodin.RealmQuill.slices.item.entity.Item;
+import ch.Elodin.RealmQuill.slices.shop.usecase.ShopStockInteractor;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.map.usecase.PlaceShops;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.ShopTypeOption;
@@ -30,14 +32,39 @@ public class RealmQuillPlaceShops implements PlaceShops {
     private final SettlementRuleInteractor settlement;
     private final EntityGatewayCatalog gatewayCatalog;
     private final JdbcTemplate jdbc;
+    private final ShopStockInteractor stockInteractor;
+    /** Items for the stock, loaded once per adapter use: a publication stocks many shops from the same list. */
+    private volatile StockItems stockItems;
+
+    private record StockItems(List<Item> items, long loadedAt) {
+    }
+
+    /** A publication runs in steps over some seconds; after this the item list is read again. */
+    private static final long STOCK_ITEMS_MAX_AGE_MS = 60_000;
 
     public RealmQuillPlaceShops(ShopInteractor shopInteractor, ShopTypeCatalog shopTypeCatalog,
-                                SettlementRuleInteractor settlement, EntityGatewayCatalog gatewayCatalog, JdbcTemplate jdbc) {
+                                SettlementRuleInteractor settlement, EntityGatewayCatalog gatewayCatalog, JdbcTemplate jdbc,
+                                ShopStockInteractor stockInteractor) {
         this.shopInteractor = shopInteractor;
         this.shopTypeCatalog = shopTypeCatalog;
         this.settlement = settlement;
         this.gatewayCatalog = gatewayCatalog;
         this.jdbc = jdbc;
+        this.stockInteractor = stockInteractor;
+    }
+
+    @Override
+    public int stock(int shopId, String shopTypeName) {
+        if (stockInteractor.presetFor(shopTypeName).isEmpty()) {
+            return 0;
+        }
+        final long now = System.currentTimeMillis();
+        StockItems current = stockItems;
+        if (current == null || now - current.loadedAt() > STOCK_ITEMS_MAX_AGE_MS) {
+            current = new StockItems(stockInteractor.stockableItems(), now);
+            stockItems = current;
+        }
+        return stockInteractor.stock(shopId, shopTypeName, current.items());
     }
 
     @Override

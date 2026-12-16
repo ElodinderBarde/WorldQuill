@@ -127,3 +127,18 @@ width: 30px
     display: inline-block;
     margin-bottom: 8px;
 }
+
+.empty-fields-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 1rem;
+    max-height: 50vh;
+    overflow-y: auto;
+    columns: 2;
+}
+
+.empty-fields-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}

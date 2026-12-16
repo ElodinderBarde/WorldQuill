@@ -1,5 +1,11 @@
 package ch.Elodin.RealmQuill.slices.backup.usecase;
 
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupPart;
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupPreview;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Objects;
 import ch.Elodin.RealmQuill.core.usecase.image.ImageStorage;
 import ch.Elodin.RealmQuill.core.usecase.image.StoredImage;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupArchive;
@@ -23,7 +29,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Writes a backup into an account without worlds. Every row gets a new key; references follow the new keys.
+ * Writes a backup into an account, also one with worlds: the rows of the file come in addition (merge). The user may
+ * choose parts of the file; references to a part that is not chosen stay empty (a required one skips the row).
+ * Every row gets a new key; references follow the new keys.
  * The owner of every row is the target user, whatever the archive says. Rows of tables with match columns
  * (start data such as the notes root folder) overwrite the existing row instead of adding a second one.
  * Keys inside JSON columns follow the new keys too; files of the Map Maker get new keys like the images.
@@ -35,27 +43,81 @@ public class BackupImportInteractor {
     private final ImageStorage imageStorage;
     private final BackupFiles files;
     private final String worldTable;
+    /** Name column of the world table (preview: worlds with the same name); null: no such check. */
+    private final String worldNameColumn;
 
-    /** @param worldTable table whose rows count as worlds; the import needs an account without them */
+    /** @param worldTable table whose rows count as worlds (preview: existing worlds and worlds with the same name) */
     public BackupImportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage, BackupFiles files,
                                   String worldTable) {
+        this(schema, store, imageStorage, files, worldTable, null);
+    }
+
+    /** @param worldNameColumn name column of the world table, for the worlds with the same name in the preview */
+    public BackupImportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage, BackupFiles files,
+                                  String worldTable, String worldNameColumn) {
         this.schema = schema;
         this.store = store;
         this.imageStorage = imageStorage;
         this.files = files;
         this.worldTable = worldTable;
+        this.worldNameColumn = worldNameColumn;
+    }
+
+    /** Imports all parts. */
+    @Transactional
+    public BackupImportResult importInto(BackupArchive archive, long ownerId) {
+        return importInto(archive, ownerId, EnumSet.allOf(BackupPart.class));
     }
 
     // One transaction: a failed import leaves no half account behind (images in a file storage stay, unused).
     @Transactional
-    public BackupImportResult importInto(BackupArchive archive, long ownerId) {
+    public BackupImportResult importInto(BackupArchive archive, long ownerId, Set<BackupPart> parts) {
+        requireKnownFormat(archive);
+        if (parts.isEmpty()) {
+            throw new IllegalArgumentException("Kein Teil der Sicherung gewählt.");
+        }
+        return new Run(archive, ownerId, Set.copyOf(parts)).execute();
+    }
+
+    /** What the file holds per part, and the worlds of the account (nothing is written). */
+    @Transactional(readOnly = true)
+    public BackupPreview preview(BackupArchive archive, long ownerId) {
+        requireKnownFormat(archive);
+        final List<BackupPreview.Part> parts = Arrays.stream(BackupPart.values())
+                .map(part -> previewOf(archive, part))
+                .filter(part -> part.rows() > 0)
+                .toList();
+        final BackupTable worlds = schema.table(worldTable).orElseThrow();
+        return new BackupPreview(archive.formatVersion(), archive.createdAt(), parts, archive.images().size(),
+                archive.files().size(), store.countOwned(worlds, ownerId), sameNameWorlds(archive, worlds, ownerId));
+    }
+
+    private List<String> sameNameWorlds(BackupArchive archive, BackupTable worlds, long ownerId) {
+        if (worldNameColumn == null) {
+            return List.of();
+        }
+        final Set<String> ownNames = store.ownedValues(worlds, ownerId, worldNameColumn).stream()
+                .filter(Objects::nonNull).map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
+        return archive.rowsOf(worldTable).stream()
+                .map(row -> row.get(worldNameColumn)).filter(Objects::nonNull).map(String::valueOf)
+                .filter(name -> ownNames.contains(name.toLowerCase(Locale.ROOT)))
+                .toList();
+    }
+
+    private BackupPreview.Part previewOf(BackupArchive archive, BackupPart part) {
+        final Map<String, Integer> rows = new LinkedHashMap<>();
+        schema.tables().stream()
+                .filter(table -> schema.partOf(table.name()).filter(part::equals).isPresent())
+                .filter(table -> !archive.rowsOf(table.name()).isEmpty())
+                .forEach(table -> rows.put(table.name(), archive.rowsOf(table.name()).size()));
+        return new BackupPreview.Part(part, part.label(), rows.values().stream().mapToInt(Integer::intValue).sum(), rows,
+                List.copyOf(schema.usedParts(part)));
+    }
+
+    private static void requireKnownFormat(BackupArchive archive) {
         if (archive.formatVersion() > BackupArchive.FORMAT_VERSION || archive.formatVersion() < 1) {
             throw new IllegalArgumentException("Unbekannte Version der Sicherung: " + archive.formatVersion());
         }
-        if (store.countOwned(schema.table(worldTable).orElseThrow(), ownerId) > 0) {
-            throw new BackupNotPossibleException("Import nur in ein Konto ohne Welten. Lege dafür ein neues Konto an.");
-        }
-        return new Run(archive, ownerId).execute();
     }
 
     /** State of one import. */
@@ -63,6 +125,7 @@ public class BackupImportInteractor {
 
         private final BackupArchive archive;
         private final long ownerId;
+        private final Set<BackupPart> parts;
         private final IdMap ids = new IdMap();
         private final List<OpenReference> openReferences = new ArrayList<>();
         private final Map<String, Integer> rowsPerTable = new LinkedHashMap<>();
@@ -70,15 +133,18 @@ public class BackupImportInteractor {
         private int images;
         private int skippedRows;
 
-        private Run(BackupArchive archive, long ownerId) {
+        private Run(BackupArchive archive, long ownerId, Set<BackupPart> parts) {
             this.archive = archive;
             this.ownerId = ownerId;
+            this.parts = parts;
         }
 
         private BackupImportResult execute() {
             final Map<String, Set<String>> required = schema.tables().stream()
                     .collect(Collectors.toMap(BackupTable::name, table -> store.requiredColumns(table.name())));
-            schema.importOrder(required).forEach(table -> importTable(table, required.get(table.name())));
+            schema.importOrder(required).stream()
+                    .filter(table -> schema.isChosen(table.name(), parts))
+                    .forEach(table -> importTable(table, required.get(table.name())));
             openReferences.forEach(this::resolve);
             return new BackupImportResult(rowsPerTable, images, skippedRows);
         }

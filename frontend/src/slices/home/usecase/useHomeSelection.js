@@ -6,7 +6,7 @@ import {
     getShopEmployees,
     updateShopItemQuantity,
 } from '@/slices/shop/framework/api/shopGateway.js';
-import { getNpcById } from '@/slices/npc/framework/api/npcGateway.js';
+import { getNpcById, updateNpcMet } from '@/slices/npc/framework/api/npcGateway.js';
 import {
     toShopTypeOf, toShopsAtLocation, toShopTypesAtLocation, toShopsAtLocationOfType,
 } from '../adapter/homeConverter.js';
@@ -96,6 +96,17 @@ export function useHomeSelection() {
         }
     };
 
+    /** The party has met the shown NPC (or not); the dashboard counts these NPCs. */
+    const markNpcMet = async (met) => {
+        const npcId = npc?.npcId;
+        if (npcId == null) return;
+        try {
+            setNpc(await updateNpcMet(npcId, met));
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
     const toggleViewMode = () => setViewMode((current) =>
         current === NPC_VIEW_MODE.EMPLOYEE ? NPC_VIEW_MODE.CUSTOMER : NPC_VIEW_MODE.EMPLOYEE
     );
@@ -130,6 +141,7 @@ export function useHomeSelection() {
         selectNpcById,
         npc,
         selectNpc: setNpc,
+        markNpcMet,
         viewMode,
         toggleViewMode,
         visibleNpcs: viewMode === NPC_VIEW_MODE.EMPLOYEE ? safeStaff.employees : safeStaff.customers,

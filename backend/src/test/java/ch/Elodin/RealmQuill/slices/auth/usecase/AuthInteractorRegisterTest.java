@@ -2,7 +2,10 @@ package ch.Elodin.RealmQuill.slices.auth.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.security.TokenIssuer;
+import ch.Elodin.RealmQuill.core.usecase.exception.TooManyRequestsException;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
+import ch.Elodin.RealmQuill.slices.auth.entity.LoginOrigin;
+import ch.Elodin.RealmQuill.slices.auth.entity.LoginOutcome;
 import ch.Elodin.RealmQuill.slices.auth.entity.RoleEnum;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.LoginRequestDTO;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.RegisterRequestDTO;
@@ -20,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -48,6 +52,7 @@ class AuthInteractorRegisterTest {
     private AppUserGateway userGateway;
     private NewUserInitializer newUserInitializer;
     private EmailConfirmationInteractor emailConfirmation;
+    private LoginGuard loginGuard;
     private PasswordEncoder passwordEncoder;
 
     @BeforeEach
@@ -55,6 +60,7 @@ class AuthInteractorRegisterTest {
         userGateway = mock(AppUserGateway.class);
         newUserInitializer = mock(NewUserInitializer.class);
         emailConfirmation = mock(EmailConfirmationInteractor.class);
+        loginGuard = mock(LoginGuard.class);
         passwordEncoder = mock(PasswordEncoder.class);
         when(userGateway.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(passwordEncoder.encode(anyString())).thenReturn("hash");
@@ -62,7 +68,7 @@ class AuthInteractorRegisterTest {
 
     private AuthInteractor interactorWithCode(String serverCode) {
         return new AuthInteractor(userGateway, passwordEncoder, mock(TokenIssuer.class), List.of(newUserInitializer),
-                new FixedCode(serverCode), emailConfirmation);
+                new FixedCode(serverCode), emailConfirmation, loginGuard);
     }
 
     private AppUser storedUser(boolean emailVerified) {
@@ -108,7 +114,7 @@ class AuthInteractorRegisterTest {
         storedUser(false);
 
         final ForbiddenException exception =
-                assertThrows(ForbiddenException.class, () -> interactorWithCode(CODE).login(loginRequest()));
+                assertThrows(ForbiddenException.class, () -> interactorWithCode(CODE).login(loginRequest(), LoginOrigin.UNKNOWN));
 
         assertEquals(AuthInteractor.EMAIL_NOT_CONFIRMED, exception.getMessage());
     }
@@ -118,7 +124,7 @@ class AuthInteractorRegisterTest {
         when(emailConfirmation.isRequired()).thenReturn(false);
         storedUser(false);
 
-        assertTrue(interactorWithCode(CODE).login(loginRequest()).isPresent());
+        assertTrue(interactorWithCode(CODE).login(loginRequest(), LoginOrigin.UNKNOWN).isPresent());
     }
 
     @Test
@@ -126,7 +132,28 @@ class AuthInteractorRegisterTest {
         when(emailConfirmation.isRequired()).thenReturn(true);
         storedUser(true);
 
-        assertTrue(interactorWithCode(CODE).login(loginRequest()).isPresent());
+        assertTrue(interactorWithCode(CODE).login(loginRequest(), LoginOrigin.UNKNOWN).isPresent());
+        verify(loginGuard).record(USERNAME, 1L, LoginOutcome.SUCCESS, LoginOrigin.UNKNOWN);
+    }
+
+    @Test
+    void aWrongPasswordIsLoggedUnderTheAccountName() {
+        storedUser(true);
+        final LoginRequestDTO wrong = loginRequest();
+        wrong.setPassword("falsch");
+
+        assertTrue(interactorWithCode(CODE).login(wrong, LoginOrigin.UNKNOWN).isEmpty());
+        verify(loginGuard).requireNotLocked(USERNAME, LoginOrigin.UNKNOWN);
+        verify(loginGuard).record(USERNAME, 1L, LoginOutcome.WRONG_CREDENTIALS, LoginOrigin.UNKNOWN);
+    }
+
+    @Test
+    void aLockedNameGetsNoPasswordCheck() {
+        storedUser(true);
+        doThrow(new TooManyRequestsException("gesperrt")).when(loginGuard).requireNotLocked(USERNAME, LoginOrigin.UNKNOWN);
+
+        assertThrows(TooManyRequestsException.class, () -> interactorWithCode(CODE).login(loginRequest(), LoginOrigin.UNKNOWN));
+        verify(passwordEncoder, never()).matches(anyString(), anyString());
     }
 
     private static RegisterRequestDTO request(String registrationCode) {

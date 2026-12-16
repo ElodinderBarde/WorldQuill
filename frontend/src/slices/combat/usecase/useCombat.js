@@ -1,9 +1,10 @@
 import { useCallback } from 'react';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { recordCombatEnd } from '@/slices/gamelog/usecase/recordCombatEnd.js';
+import { recordCombatFigures } from '@/slices/dashboard/usecase/recordCombatFigures.js';
 import { useWorlds } from '@/slices/world/usecase/worldsContext.js';
 import {
-    EMPTY_COMBAT, combatSummary, endCombat, isStarted, moveCombatant, nextTurn, previousTurn, startCombat, withInitiative,
+    EMPTY_COMBAT, combatSummary, combatTally, endCombat, isStarted, moveCombatant, nextTurn, previousTurn, startCombat, withInitiative,
     withMonsterHitPointChange, withMonsters, withoutCombatant, withPlayers, withRolledMonsterInitiative, withWave,
 } from './combat.js';
 
@@ -35,7 +36,10 @@ export function useCombat() {
         end: () => {
             if (!window.confirm('Kampf beenden? Die Monster werden entfernt, die Spieler bleiben.')) return;
             // Only a started combat is worth an entry; ending an empty preparation is not an event.
-            if (isStarted(combat)) recordCombatEnd(combatSummary(combat), activeWorldId);
+            if (isStarted(combat)) {
+                recordCombatEnd(combatSummary(combat), activeWorldId);
+                recordCombatFigures(combatTally(combat), activeWorldId);
+            }
             change(endCombat);
         },
     };

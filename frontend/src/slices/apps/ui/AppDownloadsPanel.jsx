@@ -1,5 +1,4 @@
-import Modal from '@/core/ui/modal/Modal.jsx';
-import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
+import SettingsFrame from '@/core/ui/settings/SettingsFrame.jsx';
 import { ANDROID_APPS } from '../usecase/androidApps.js';
 import { AVAILABILITY, useAppAvailability } from '../usecase/useAppAvailability.js';
 import './AppDownloadsPanel.css';
@@ -29,13 +28,13 @@ export default function AppDownloadsPanel({ onClose }) {
     const availability = useAppAvailability(ANDROID_APPS);
 
     return (
-        <Modal onClose={onClose} closeOn={CLOSE_ON.OVERLAY} contentClassName="app-downloads" showCloseButton>
+        <SettingsFrame onClose={onClose} className="app-downloads">
             <h2>Android-Apps</h2>
             {ANDROID_APPS.map((app) => <AppEntry key={app.id} app={app} availability={availability[app.id]} />)}
             <p className="app-downloads__hint">
                 Die Apps sind nicht im Play Store. Android fragt beim ersten Mal nach der Erlaubnis, Apps aus dem Browser zu
                 installieren. Beta: Testversion, Fehler sind möglich. Meldungen bitte über die Seite Info.
             </p>
-        </Modal>
+        </SettingsFrame>
     );
 }

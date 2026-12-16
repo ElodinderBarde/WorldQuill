@@ -1,15 +1,17 @@
 import MarkdownView from '@/core/ui/markdown/MarkdownView.jsx';
 import { toggleTaskAt } from '@/core/ui/markdown/markdownTasks.js';
 import { useInfoText } from '../usecase/useInfoText.js';
+import TodoLineForm from './TodoLineForm.jsx';
 
 /**
  * Markdown text of the operator (for example "In Arbeit", "Patchnotes"). Only ADMIN sees "Bearbeiten".
  * removable: without a saved text the users do not see the segment; ADMIN sees "Anlegen" and removes the text with
  * "Entfernen". ADMIN ticks the checkboxes of a checklist directly. latestFirst: only the first section of the text
- * starts open (patch notes: the newest version open, the older ones folded).
+ * starts open (patch notes: the newest version open, the older ones folded). todoForm: ADMIN adds task lines with a
+ * form (kind and page) instead of editing the whole text.
  */
 export default function InfoTextPanel({
-    textKey, title, emptyText = 'Zurzeit ist nichts eingetragen.', removable = false, latestFirst = false,
+    textKey, title, emptyText = 'Zurzeit ist nichts eingetragen.', removable = false, latestFirst = false, todoForm = false,
 }) {
     const info = useInfoText(textKey);
     const { text } = info;
@@ -43,6 +45,7 @@ export default function InfoTextPanel({
                 </form>
             ) : (
                 <>
+                    {todoForm && text.editable && <TodoLineForm content={text.content} onSave={info.saveContent} />}
                     {text.content
                         ? <MarkdownView value={text.content} openFirstSectionOnly={latestFirst}
                                         onToggleTask={text.editable ? (line) => info.saveContent(toggleTaskAt(text.content, line)) : undefined} />

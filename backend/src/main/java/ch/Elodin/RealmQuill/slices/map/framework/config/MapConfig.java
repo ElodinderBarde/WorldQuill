@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.map.framework.config;
 
+import ch.Elodin.RealmQuill.slices.shop.usecase.ShopStockInteractor;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.map.adapter.persistence.JdbcBuildingAssets;
 import ch.Elodin.RealmQuill.slices.map.adapter.persistence.JpaPublicationLinkGateway;
@@ -84,10 +85,10 @@ public class MapConfig {
                                          SettlementRuleInteractor settlement, NpcGeneratorInteractor npcGenerator,
                                          NpcDraftMapper npcDraftMapper, NpcWriteInteractor npcWriter,
                                          PublicationLinkRepository links, MapPlaceDirectory places,
-                                         MapLayerGateway layers, InhabitantPorts inhabitants) {
+                                         MapLayerGateway layers, InhabitantPorts inhabitants, ShopStockInteractor stock) {
         return new MapPublication(new JdbcBuildingAssets(new NamedParameterJdbcTemplate(jdbc)),
                 new WorldPlaceMarkers(markerInteractor, markerGateway, gatewayCatalog, layers),
-                new RealmQuillPlaceShops(shopInteractor, shopTypeCatalog, settlement, gatewayCatalog, jdbc),
+                new RealmQuillPlaceShops(shopInteractor, shopTypeCatalog, settlement, gatewayCatalog, jdbc, stock),
                 new GeneratedShopStaff(npcGenerator, npcDraftMapper, npcWriter),
                 new JpaPublicationLinkGateway(links), places, inhabitants);
     }

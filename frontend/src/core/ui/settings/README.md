@@ -14,7 +14,7 @@ Das Einstellungsmenü passt das Aussehen der App an. Der Spielleiter ändert Sch
 | THEME-4 | Als Spielleiter möchte ich eigene Themes unter einem Namen in der Datenbank speichern und löschen, damit ich sie später wieder wähle. | umgesetzt |
 | THEME-5 | Als Spielleiter möchte ich ein Theme als JSON exportieren und importieren, damit ich es weitergebe. | umgesetzt |
 | THEME-6 | Als Spielleiter möchte ich das aktive Theme auf jedem Gerät automatisch erhalten, damit ich es nicht pro Browser einstelle. | teilweise |
-| THEME-7 | Als Spielleiter möchte ich weitere Einstellungen im selben Menü finden, damit alle Einstellungen an einem Ort sind. | teilweise |
+| THEME-7 | Als Spielleiter möchte ich weitere Einstellungen im selben Menü finden, damit alle Einstellungen an einem Ort sind. | umgesetzt (Dialog «Alle Einstellungen» mit Reitern) |
 | TOUR-1 | Als Spielleiter möchte ich die Tour aus dem Intro später wiederholen, damit ich nach schnellem Durchklicken nachlesen kann, was jede Seite macht. | umgesetzt |
 
 ## Bedienung
@@ -90,3 +90,12 @@ Hinweis: Der Ordner `core/ui/theme` enthält neben Darstellung auch Logik (`them
 - "Speichern …" und "Löschen" nutzen `window.prompt` und `window.confirm` statt eines eigenen Dialogs.
 - Das Menü hat nur einen Eintrag. Weitere Einstellungen brauchen einen Eintrag in `PANELS`.
 - Ein Fehler beim Laden eines eigenen Themes in der Auswahl ist nicht sichtbar; ungültige Werte filtert `fromSavedValues` still heraus.
+
+## Dialog «Alle Einstellungen»
+
+- Erster Eintrag im Dropdown. Ein Reiter pro Panel mit `tab: true`: Texte, Sicherung, Quellbücher, Positionen, Android-Apps.
+- Themes bleiben eine Seitenleiste (die Seite dahinter zeigt jede Änderung sofort). Aktionen (Startseite anordnen, Tutorial) bleiben im Dropdown.
+- Ein Panel nutzt `SettingsFrame` statt `Modal`: allein ein eigenes Modal, im Reiter nur der Inhalt (`SettingsEmbedContext`).
+- Reiter «Texte» (`core/ui/markdown/MarkdownSettingsPanel.jsx`): Pergament und Maserung, Altschrift mit je einem Schalter für Überschriften (Fraktur), Initiale, Fliesstext (Buchschrift) und «Nur im Pergament». Vorschau im Reiter. Speicher im Browser (`rq.markdown.parchment`); eine Änderung wirkt sofort in offenen Notizen.
+- Die Schriften sind Systemschriften mit Ersatzschriften (siehe `markdownFonts.js`).
+

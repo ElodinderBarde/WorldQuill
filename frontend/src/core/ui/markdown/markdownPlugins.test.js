@@ -4,6 +4,23 @@ import assert from 'node:assert/strict';
 import { splitUnderlines } from './remarkUnderline.js';
 import { headingSections } from './rehypeHeadingSections.js';
 import { toggleTaskAt } from './markdownTasks.js';
+import { splitWikiLinks } from './remarkWikiLinks.js';
+import { insertImageEmbeds } from './markdownCommands.js';
+
+test('![[bild.png]] becomes an image, ![[bild.png|300]] with width; a "!" before a note link stays text', () => {
+    const nodes = splitWikiLinks('Karte: ![[Karte Stadt.png|300]] und ![[x.webp]], siehe ![[Notiz]]');
+    const images = nodes.filter((node) => node.type === 'noteImage');
+    assert.deepEqual(images.map((node) => node.data.hProperties.dataName), ['Karte Stadt.png', 'x.webp']);
+    assert.equal(images[0].data.hProperties.dataWidth, 300);
+    assert.equal(images[1].data.hProperties.dataWidth, undefined);
+    assert.equal(nodes.at(-2).value, ', siehe !');
+    assert.equal(nodes.at(-1).type, 'wikiLink');
+});
+
+test('uploaded images are embedded on their own lines at the cursor', () => {
+    const next = insertImageEmbeds({ text: 'Vorher', start: 6, end: 6 }, ['a.png', 'b.png']);
+    assert.equal(next.text, 'Vorher\n\n![[a.png]]\n![[b.png]]\n');
+});
 
 test('++text++ becomes an underline node, other text stays', () => {
     const nodes = splitUnderlines('Ein ++wichtiges++ Wort und 1+1');
@@ -51,7 +68,16 @@ test('only the first section of the top level stays open when asked', () => {
 test('parchment setting: defaults for missing or unknown values', async () => {
     const { parchmentSettingOf } = await import('./markdownAppearance.js');
 
-    assert.deepEqual(parchmentSettingOf(null), { enabled: true, grain: 'fibres' });
-    assert.deepEqual(parchmentSettingOf({ enabled: false, grain: 'marble' }), { enabled: false, grain: 'marble' });
-    assert.deepEqual(parchmentSettingOf({ enabled: 'ja', grain: 'samt' }), { enabled: true, grain: 'fibres' });
+    const defaults = { enabled: true, grain: 'fibres', headings: false, initial: false, body: false, parchmentOnly: true };
+    assert.deepEqual(parchmentSettingOf(null), defaults);
+    assert.deepEqual(parchmentSettingOf({ enabled: false, grain: 'marble' }), { ...defaults, enabled: false, grain: 'marble' });
+    assert.deepEqual(parchmentSettingOf({ enabled: 'ja', grain: 'samt', headings: 1 }), defaults);
+});
+
+test('old fonts: each part on its own; with "only in the parchment" none outside of it', async () => {
+    const { oldStyleClassNames, parchmentSettingOf } = await import('./markdownAppearance.js');
+    const setting = parchmentSettingOf({ headings: true, initial: true });
+    assert.equal(oldStyleClassNames(setting, true), 'md-old-headings md-old-initial');
+    assert.equal(oldStyleClassNames(setting, false), '');
+    assert.equal(oldStyleClassNames({ ...setting, parchmentOnly: false, body: true }, false), 'md-old-headings md-old-initial md-old-body');
 });

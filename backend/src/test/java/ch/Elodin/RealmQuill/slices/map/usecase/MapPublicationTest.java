@@ -57,6 +57,8 @@ class MapPublicationTest {
     private MapPublication publication;
     private int nextId = 1;
     private int hireCalls;
+    private final List<Integer> stockedShops = new ArrayList<>();
+    private static final int STOCK_PIECES = 4;
 
     @BeforeEach
     void setUp() {
@@ -105,6 +107,12 @@ class MapPublicationTest {
             public int create(long placeId, Long worldId, long shopTypeId, String name) {
                 shops.put(nextId, name);
                 return nextId++;
+            }
+
+            @Override
+            public int stock(int shopId, String shopTypeName) {
+                stockedShops.add(shopId);
+                return STOCK_PIECES;
             }
 
             @Override
@@ -166,6 +174,18 @@ class MapPublicationTest {
         assertThat(tavern.label()).isEqualTo("Zum Krug 1");
         assertThat(tavern.shopId()).isEqualTo(links.get("t1").getShopId());
         assertThat(markers.get(links.get("k1").getMarkerId()).label()).isEqualTo("Kirche");
+    }
+
+    @Test
+    void newShopsGetTheirStockOnlyWhenChosen() {
+        publication.published(map(stamp("t1", TAVERN_ASSET, 50, 20)), ALL);
+        assertThat(stockedShops).isEmpty();
+
+        final PublicationReportDTO report = publication.published(map(stamp("t2", TAVERN_ASSET, 70, 20)),
+                new PublicationOptions(true, true, false, null, true));
+
+        assertThat(stockedShops).containsExactly(links.get("t2").getShopId());
+        assertThat(report.notes()).anyMatch(note -> note.startsWith(STOCK_PIECES + " Waren"));
     }
 
     @Test

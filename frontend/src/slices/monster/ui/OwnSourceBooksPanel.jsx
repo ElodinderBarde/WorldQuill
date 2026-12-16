@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
-import Modal from '@/core/ui/modal/Modal.jsx';
-import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
+import SettingsFrame from '@/core/ui/settings/SettingsFrame.jsx';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
 import UploadProgress from '@/slices/gallery/ui/UploadProgress.jsx';
 import { getMonsterBooks } from '../framework/api/monsterGateway.js';
@@ -61,7 +60,7 @@ export default function OwnSourceBooksPanel({ onClose }) {
     const { overview, loaded, status, progress, upload, remove } = useOwnSourceBooks();
 
     return (
-        <Modal onClose={onClose} closeOn={CLOSE_ON.OVERLAY} contentClassName="own-source-books" showCloseButton>
+        <SettingsFrame onClose={onClose} className="own-source-books">
             <h2>Quellbücher</h2>
             <p>Eigene PDF-Kopien der Quellbücher. Nur du siehst sie. „Seiten anzeigen“ im Monsterboard öffnet zuerst das eigene PDF.</p>
             {loaded && (
@@ -88,6 +87,6 @@ export default function OwnSourceBooksPanel({ onClose }) {
             <UploadForm overview={overview} busy={status.busy || !loaded} onUpload={upload} />
             <UploadProgress progress={progress} />
             {status.error && <p className="own-source-books__error" role="alert">{status.error}</p>}
-        </Modal>
+        </SettingsFrame>
     );
 }

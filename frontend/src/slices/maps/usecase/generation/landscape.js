@@ -46,15 +46,26 @@ function weightedPick(random, entries) {
     }) ?? entries[0])[0];
 }
 
+/** Road gate: free wall beside a main road, on each side. */
+const ROAD_GATE_M = 2;
+
 /**
- * Ring wall around the core; must exist before the buildings, so they keep away from it. Where a river passes, the
- * wall has a gap (water gate): then it consists of open pieces instead of one closed ring.
+ * Line of the ring wall around the core (site.wallRing). Planned before the streets: the main roads leave through
+ * gates in it and the other streets end before it.
+ */
+export function planWall(site) {
+    const radius = site.radius * site.random.range(0.58, 0.72);
+    site.wallRing = blobRing(site, site.center.x, site.center.y, radius, 18, 0.08);
+}
+
+/**
+ * Ring wall on its planned line; must exist before the buildings, so they keep away from it. Where a main road or a
+ * river passes, the wall has a gap (gate, water gate): then it consists of open pieces instead of one closed ring.
  */
 export function addWall(site) {
-    const radius = site.radius * site.random.range(0.58, 0.72);
-    const ring = blobRing(site, site.center.x, site.center.y, radius, 18, 0.08);
+    const ring = site.wallRing;
     const closed = [...ring, ring[0], ring[1]];
-    const gates = waterGates(site, closed);
+    const gates = [...waterGates(site, closed), ...roadGates(site, closed)].sort((a, b) => a.from - b.from);
     if (gates.length === 0) {
         site.index.addLine(closed, WALL_HALF_M, SEGMENT_KIND.WALL, 'wall');
         addTerrain(site, 'wall', pathElement(site, ring, WALL_STYLE, 0.4, true));
@@ -72,8 +83,17 @@ function waterGates(site, closed) {
         .flatMap((river) => lineCrossings(closed, river.points).map((crossing) => {
             const reach = (river.half + WATER_GATE_M) / Math.max(crossingSine(crossing.angle, crossing.crossedAngle), MIN_GATE_SINE);
             return { from: crossing.along - reach, to: crossing.along + reach };
-        }))
-        .sort((a, b) => a.from - b.from);
+        }));
+}
+
+/** Stretches of the closed wall line where a main road passes (the gates of the town). */
+function roadGates(site, closed) {
+    return site.streets
+        .filter((street) => street.level === 'MAIN')
+        .flatMap((street) => lineCrossings(closed, street.points).map((crossing) => {
+            const reach = (street.half + ROAD_GATE_M) / Math.max(crossingSine(crossing.angle, crossing.crossedAngle), MIN_GATE_SINE);
+            return { from: crossing.along - reach, to: crossing.along + reach };
+        }));
 }
 
 /** The wall between the gates. The closed line runs twice, so a piece may pass its start point. */

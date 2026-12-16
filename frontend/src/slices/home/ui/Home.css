@@ -5,3 +5,11 @@
     gap: 4px;
 }
 
+
+/* Checkbox "Getroffen" next to the flag of the NPC (dashboard figure "NPCs getroffen"). */
+.home-npc-met {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--rq-hint-size);
+}

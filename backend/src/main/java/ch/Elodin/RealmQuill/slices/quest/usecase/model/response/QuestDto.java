@@ -21,4 +21,7 @@ public class QuestDto {
     private int locationId;
     private String startCondition;
     private String endCondition;
+    // Posted on the notice board of its place.
+    private boolean posted;
+    private boolean mainQuest;
 }

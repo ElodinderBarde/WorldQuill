@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useItems } from '@/slices/item/usecase/useItems.js';
+import { useResource } from '@/core/adapter/hooks/useResource.js';
 import { addShopItems } from '../framework/api/shopGateway.js';
-import { SHOP_ITEM_PRESETS } from './itemPresets.js';
+import { getStockPresets } from '../framework/api/stockPresetGateway.js';
 import { pickPresetItems, toAddShopItemsRequest } from './presetItemPicker.js';
 
-/** Preset selection: adds random items that match the preset of a shop type. */
+const EMPTY_LIST = [];
+
+/** Preset selection: adds random items that match the preset of a shop type (presets from the backend). */
 export function useAddPresetItems(shopId, onDone) {
     const { items } = useItems();
+    const { data: presetList } = useResource(getStockPresets, EMPTY_LIST);
+    const presets = useMemo(() => Object.fromEntries((presetList ?? EMPTY_LIST).map((preset) => [preset.key, preset])), [presetList]);
     const [presetKey, setPresetKey] = useState('');
 
     const submit = async () => {
@@ -15,7 +20,7 @@ export function useAddPresetItems(shopId, onDone) {
             return;
         }
 
-        const request = toAddShopItemsRequest(shopId, pickPresetItems(items, SHOP_ITEM_PRESETS[presetKey]));
+        const request = toAddShopItemsRequest(shopId, pickPresetItems(items, presets[presetKey]));
         if (request.length === 0) {
             alert('Keine passenden Items gefunden.');
             return;
@@ -30,5 +35,5 @@ export function useAddPresetItems(shopId, onDone) {
         }
     };
 
-    return { presets: SHOP_ITEM_PRESETS, presetKey, setPresetKey, submit };
+    return { presets, presetKey, setPresetKey, submit };
 }

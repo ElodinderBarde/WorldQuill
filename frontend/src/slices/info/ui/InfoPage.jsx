@@ -16,7 +16,7 @@ export default function InfoPage() {
     return (
         <div className="grid-stack" ref={gridRef}>
             <GridItem id="infoInWork" x="0" y="0" w="3" h="6" contentStyle={SCROLLING}>
-                <InfoTextPanel textKey={INFO_TEXT_KEY.IN_WORK} title="In Arbeit" />
+                <InfoTextPanel textKey={INFO_TEXT_KEY.IN_WORK} title="In Arbeit" todoForm />
             </GridItem>
             <GridItem id="infoPatchNotes" x="0" y="6" w="3" h="5" contentStyle={SCROLLING}>
                 <InfoTextPanel textKey={INFO_TEXT_KEY.PATCH_NOTES} title="Patchnotes" removable latestFirst />

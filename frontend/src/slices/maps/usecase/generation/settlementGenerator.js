@@ -6,11 +6,11 @@
 import { ROLE } from './assetRoles.js';
 import { clipRay, crossingSine, lineCrossings } from './geometry.js';
 import { placeBuildings } from './frontage.js';
-import { addFields, addForests, addGround, addRocks, addRubble, addTrees, addWall } from './landscape.js';
+import { addFields, addForests, addGround, addRocks, addRubble, addTrees, addWall, planWall } from './landscape.js';
 import {
     SEGMENT_KIND, addTerrain, areaElement, createSite, forceStamp, pathElement, plazaRadiusToward, preset, riverNear, streetsOf, terrainOf,
 } from './site.js';
-import { STREET_LEVEL, buildStreets } from './streetNetwork.js';
+import { STREET_LEVEL, buildStreets, shapeOf } from './streetNetwork.js';
 import { RIVER_COURSE, TERRAIN_FEATURE } from './settlementOptions.js';
 import { settlementRoadTexture } from '../patterns/roadTextures.js';
 
@@ -64,6 +64,7 @@ export function generateSettlement({ widthM, heightM, choices, catalog, aspectOf
     site.radius = settlementRadius(site);
     if (choices.rules.plazaRadiusM) addMainPlaza(site);
     if (has(TERRAIN_FEATURE.RIVER)) addRiver(site);
+    if (choices.walled) planWall(site);
     buildStreets(site);
     addRoadTextures(site);
     addBridges(site);
@@ -81,7 +82,10 @@ export function generateSettlement({ widthM, heightM, choices, catalog, aspectOf
         terrain: terrainOf(site),
         streets: streetsOf(site),
         objects: site.objects,
-        report: { mapType: choices.mapType, population: choices.population, terrain: choices.terrain, ...buildings },
+        report: {
+            mapType: choices.mapType, population: choices.population, terrain: choices.terrain, shape: choices.shape,
+            gates: choices.gates, ringRoad: Boolean(site.ringRoad), ...buildings,
+        },
     };
 }
 
@@ -266,7 +270,9 @@ function addPlazaFurniture(site, plaza, main) {
 /** Small plazas at the ends of streets in the middle zone (where a street meets another one), never at a river. */
 function addSmallPlazas(site) {
     const { random } = site;
-    const count = random.int(...SMALL_PLAZAS[site.choices.mapType]);
+    // A city gets plazas in its quarters according to its shape.
+    const extra = site.choices.mapType === 'CITY' ? random.int(...shapeOf(site).extraPlazas) : 0;
+    const count = random.int(...SMALL_PLAZAS[site.choices.mapType]) + extra;
     const streets = site.streets.filter((street) => street.level === STREET_LEVEL.STREET);
     for (let placed = 0, attempt = 0; placed < count && attempt < 20 && streets.length > 0; ++attempt) {
         const street = random.pick(streets);

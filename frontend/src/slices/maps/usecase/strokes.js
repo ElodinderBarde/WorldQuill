@@ -15,6 +15,28 @@ export function pathLength(flat) {
  * Positions where a brush tip is stamped: every `spacing` meters along the path, starting at the first point.
  * A single point gives one stamp. Each position has the direction of the path (radians), for tips that follow it.
  */
+/** Blur of a soften stroke: share of the brush size at full strength, and the spacing of its round clip spots. */
+export const SOFTEN_BLUR_SHARE = 0.25;
+export const SOFTEN_SPACING = 0.3;
+
+/** Blur radius of a soften stroke in meters: share of the brush size times the strength (opacity). */
+export const softenBlurMeters = (brush) => brush.sizeM * SOFTEN_BLUR_SHARE * (brush.opacity ?? 1);
+
+/**
+ * Rectangle of canvas pixels that a soften stroke reads and writes: the spots with their radius plus twice the blur,
+ * cut to the canvas. toPixel maps a map point to canvas pixels. Null when nothing of it lies on the canvas.
+ */
+export function softenPixelBox(spots, radiusPixels, blurPixels, toPixel, canvasWidth, canvasHeight) {
+    if (spots.length === 0) return null;
+    const pixels = spots.map(({ x, y }) => toPixel(x, y));
+    const pad = radiusPixels + 2 * blurPixels;
+    const left = Math.max(0, Math.floor(Math.min(...pixels.map((p) => p.x)) - pad));
+    const top = Math.max(0, Math.floor(Math.min(...pixels.map((p) => p.y)) - pad));
+    const right = Math.min(canvasWidth, Math.ceil(Math.max(...pixels.map((p) => p.x)) + pad));
+    const bottom = Math.min(canvasHeight, Math.ceil(Math.max(...pixels.map((p) => p.y)) + pad));
+    return right > left && bottom > top ? { x: left, y: top, w: right - left, h: bottom - top } : null;
+}
+
 export function stampPositions(flat, spacing) {
     if (flat.length < 2) return [];
     const step = Math.max(spacing, 1e-3);

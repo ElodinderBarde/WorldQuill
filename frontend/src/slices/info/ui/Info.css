@@ -170,3 +170,8 @@
     display: flex;
     gap: 0.4rem;
 }
+
+.info-todo-form {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rq-border-color);
+}

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
 import {
-    deleteSharedListEntry, getAdminUsers, getFeatureFlags, getSharedListAdminEntries, getUpdateStatus, getUserStatistics,
+    copyTemplateTo, deleteSharedListEntry, getAdminUsers, getFeatureFlags, getSharedListAdminEntries, getUpdateStatus, getUserStatistics,
     setSharedListEntryHidden, updateAdminUser, updateFeatureFlag,
 } from '../framework/api/adminGateway.js';
 import { ROLES, useAccess } from '../usecase/access.js';
@@ -11,6 +11,7 @@ import {
 } from '../usecase/sharedLists.js';
 import { ACTIVITY_COLUMNS, ALL_USERS, ONLY_TESTERS, filterStatistics, statisticsTotal } from '../usecase/userStatistics.js';
 import ShopCatalogPanel from './ShopCatalogPanel.jsx';
+import LoginLogPanel from './LoginLogPanel.jsx';
 import { useChange } from './useChange.js';
 import './Admin.css';
 
@@ -68,22 +69,38 @@ function UserPanel() {
     const { data: users, setData, error: loadError } = useResource(getAdminUsers, NO_ENTRIES);
     const { error, run } = useChange();
 
+    const [copyMessage, setCopyMessage] = useState('');
     const change = (user, fields) => run(async () => {
         const saved = await updateAdminUser(user.id, { ...user, ...fields });
         setData(users.map((entry) => (entry.id === saved.id ? saved : entry)));
     });
+    const hasTemplate = users.some((user) => user.template);
+    const copyTemplate = (user) => {
+        if (!window.confirm(`Daten der Vorlage zum Konto „${user.username}“ hinzufügen? Gleichnamige Notizen und Einstellungen werden überschrieben.`)) return;
+        setCopyMessage(`Vorlage wird in „${user.username}“ kopiert …`);
+        run(async () => {
+            const result = await copyTemplateTo(user.id);
+            const skipped = result.skippedRows ? `, ${result.skippedRows} übersprungen` : '';
+            setCopyMessage(`Vorlage in „${user.username}“ kopiert: ${result.rows} Einträge, ${result.images} Bilder${skipped}.`);
+        }).then((done) => { if (!done) setCopyMessage(''); });
+    };
 
     return (
         <section className="admin-panel">
             <h2>Benutzer</h2>
-            <p className="admin-panel__hint">„Listen gesperrt“: Der Benutzer kann keine neuen Werte in die gemeinsamen Listen eintragen.</p>
+            <p className="admin-panel__hint">
+                „Listen gesperrt“: Der Benutzer kann keine neuen Werte in die gemeinsamen Listen eintragen. „Vorlage“: Startdaten neuer
+                Konten (TEMPLATE_USER). „Vorlage kopieren“ fügt diese Daten einem bestehenden Konto hinzu. „Nur Lesen“: Das Konto
+                ändert nichts (Demo-Konto der Startseite, DEMO_USER).
+            </p>
             {(loadError || error) && <p className="admin-panel__error">{error ?? loadError.message}</p>}
+            {copyMessage && <p className="admin-panel__hint" role="status">{copyMessage}</p>}
             <table className="admin-table">
-                <thead><tr><th>Benutzer</th><th>Rolle</th><th>Listen gesperrt</th></tr></thead>
+                <thead><tr><th>Benutzer</th><th>Rolle</th><th>Listen gesperrt</th><th>Nur Lesen</th>{hasTemplate && <th>Vorlage</th>}</tr></thead>
                 <tbody>
                     {sortedByUsername(users).map((user) => (
-                        <tr key={user.id}>
-                            <td>{user.username}</td>
+                        <tr key={user.id} className={user.template ? 'admin-table__row--template' : undefined}>
+                            <td>{user.username}{user.template && <span className="admin-badge">Vorlage</span>}</td>
                             <td>
                                 <select value={user.role} aria-label={`Rolle von ${user.username}`}
                                         onChange={(event) => change(user, { role: event.target.value })}>
@@ -92,6 +109,15 @@ function UserPanel() {
                             </td>
                             <td><input type="checkbox" checked={user.sharedListsBlocked} aria-label={`Listen von ${user.username} gesperrt`}
                                        onChange={(event) => change(user, { sharedListsBlocked: event.target.checked })} /></td>
+                            <td><input type="checkbox" checked={user.readOnly} aria-label={`${user.username} nur lesen`}
+                                       onChange={(event) => change(user, { readOnly: event.target.checked })} /></td>
+                            {hasTemplate && (
+                                <td>
+                                    {!user.template && (
+                                        <button type="button" onClick={() => copyTemplate(user)}>Vorlage kopieren</button>
+                                    )}
+                                </td>
+                            )}
                         </tr>
                     ))}
                 </tbody>
@@ -240,6 +266,12 @@ function UpdatePanel() {
                     <p>Laufende Version: <strong>{status.currentVersion}</strong></p>
                     {!status.sourceConfigured && <p className="admin-panel__hint">Keine Quelle für Releases eingerichtet. Die Prüfung ist für den Server vorbereitet.</p>}
                     {status.sourceConfigured && <p>Neueste Version: {status.latestVersion ?? 'unbekannt'}{status.updateAvailable ? ' (Update verfügbar)' : ''}</p>}
+                    <p>Aktive Benutzer (letzte 15 Minuten): <strong>{status.activeUsers}</strong></p>
+                    <p className="admin-panel__hint">
+                        Automatisches Update auf dem Server: Timer worldquill-auto-update (deploy/README.md). Er prüft alle 10 Minuten
+                        GitHub und aktualisiert, sobald niemand aktiv ist, spätestens nach der Wartezeit. Offene Seiten zeigen dann
+                        «Neue Version» mit einem Knopf zum Neuladen.
+                    </p>
                 </>
             )}
         </section>
@@ -247,8 +279,8 @@ function UpdatePanel() {
 }
 
 /**
- * Admin tools: feature flags, roles and blocks of the users, statistics of the testers, shared lists, shop types with
- * their job positions, update check.
+ * Admin tools: feature flags, roles and blocks of the users, login log, statistics of the testers, shared lists, shop
+ * types with their job positions, update check.
  */
 export default function AdminPage() {
     return (
@@ -256,6 +288,7 @@ export default function AdminPage() {
             <FeatureFlagPanel />
             <UserPanel />
             <UpdatePanel />
+            <LoginLogPanel />
             <StatisticsPanel />
             <SharedListPanel />
             <ShopCatalogPanel />

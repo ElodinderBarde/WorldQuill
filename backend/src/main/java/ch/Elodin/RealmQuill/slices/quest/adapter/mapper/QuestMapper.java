@@ -28,6 +28,8 @@ public class QuestMapper {
         dto.setLocationName(locationName(quest.getQuestlocation()));
         dto.setLocationId(quest.getQuestlocation() != null ? quest.getQuestlocation().getId() : 0);
         dto.setStartCondition(quest.getStartCondition());
+        dto.setPosted(quest.isPosted());
+        dto.setMainQuest(quest.isMainQuest());
         dto.setEndCondition(quest.getEndCondition());
         return dto;
     }

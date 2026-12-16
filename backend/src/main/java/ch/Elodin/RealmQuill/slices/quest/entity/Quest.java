@@ -89,6 +89,10 @@ public class Quest implements NoteOwner {
 	@Column(name = "is_main_quest", nullable = false)
 	private boolean mainQuest;
 
+	/** Posted on the notice board of its place (V75). */
+	@Column(name = "posted", nullable = false)
+	private boolean posted;
+
 	@JsonIgnore
 	@ManyToOne
 	@JoinColumn(name = "previous_quest_id")

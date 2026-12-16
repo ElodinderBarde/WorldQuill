@@ -1,5 +1,9 @@
 package ch.Elodin.RealmQuill.slices.backup.framework.config;
 
+import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupPart;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.HashMap;
 import ch.Elodin.RealmQuill.slices.backup.adapter.json.MapDocumentKeys;
 import ch.Elodin.RealmQuill.slices.backup.adapter.json.RuleConditionKeys;
 import ch.Elodin.RealmQuill.slices.backup.usecase.model.BackupSchema;
@@ -27,6 +31,7 @@ import java.util.UUID;
 final class BackupTables {
 
     static final String WORLD_TABLE = "campaign";
+    static final String WORLD_NAME_COLUMN = "campaign_name";
     private static final String OWNER = "owner_id";
     private static final String NOTE = "worldnotes_note";
     private static final String NOTE_ID = "note_id";
@@ -34,7 +39,8 @@ final class BackupTables {
     /** Tables with user data that the backup leaves out on purpose. */
     static final Set<String> EXCLUDED = Set.of(
             "chat_session",      // live sessions with join codes of other people
-            "notes_trash_item"); // trash, deleted after 24 hours
+            "notes_trash_item",   // trash, deleted after 24 hours
+            "user_guide_hidden"); // display switch "guide hidden", no game data
 
     private BackupTables() {
     }
@@ -42,6 +48,33 @@ final class BackupTables {
     private static final String MAP = "drawn_map";
     private static final String ASSET = "map_asset";
     private static final String ASSET_ID = "asset_id";
+
+    /** Part of every table for the choice of the import (BackupTablesTest: no table without part). */
+    static final Map<BackupPart, List<String>> PART_TABLES = partTables();
+
+    private static Map<BackupPart, List<String>> partTables() {
+        final Map<BackupPart, List<String>> parts = new EnumMap<>(BackupPart.class);
+        parts.put(BackupPart.NOTES, List.of("worldnotes_category", "worldnotes_folder", NOTE, "worldnotes_note_link", "note_image"));
+        parts.put(BackupPart.WORLDS, List.of(WORLD_TABLE, "city", "village", "site", "battlemap", "faction", "location",
+                "npc_clan", "gallery_image", "map_layer", "map_marker", "map_zone", "map_filter_group", "own_map_symbol", "reputation",
+                "reputation_event", "reputation_conflict", "relation_graph_position", "game_log_entry", "day_routine_rule",
+                "dashboard_counter"));
+        parts.put(BackupPart.NPCS, List.of("npc", "npc_stats", "npc_family_relation", "npc_day_location", "faction_member"));
+        parts.put(BackupPart.SHOPS, List.of("shop", "shop_items", "shop_employee", "shop_relations", "user_item_price",
+                "user_item_custom"));
+        parts.put(BackupPart.QUESTS, List.of("quest", "quest_npc", "encounter_category", "encounter", "notice_job_template"));
+        parts.put(BackupPart.PLAYERS, List.of("party", "player_character", "player_character_action", "inventory_item"));
+        parts.put(BackupPart.MAPS, List.of(ASSET, "map_asset_revision", "map_asset_map_type", "map_asset_biome",
+                "map_asset_sort_order", MAP, "drawn_map_publication_link", "settlement_rule"));
+        parts.put(BackupPart.SETTINGS, List.of("grid_layout", "user_theme", "own_source_book", "hidden_catalog_entry"));
+        return Collections.unmodifiableMap(parts);
+    }
+
+    private static Map<String, BackupPart> partOfTable() {
+        final Map<String, BackupPart> partOf = new HashMap<>();
+        PART_TABLES.forEach((part, tables) -> tables.forEach(table -> partOf.put(table, part)));
+        return partOf;
+    }
 
     static BackupSchema schema(ObjectMapper json) {
         return new BackupSchema(List.of(
@@ -54,6 +87,8 @@ final class BackupTables {
                         .refs("category_id", "worldnotes_category", "folder_id", "worldnotes_folder")
                         .matchBy("title", "folder_id"),
                 BackupTable.dependent("worldnotes_note_link", "id", NOTE_ID, NOTE).refs("target_note_id", NOTE),
+                // Images of the texts: the texts embed them by name, so the name stays; an existing name is reused.
+                BackupTable.owned("note_image", "id", OWNER).matchBy("file_name").image("image_key"),
 
                 BackupTable.owned(WORLD_TABLE, "campaign_Id", "app_user_id").refs(NOTE_ID, NOTE),
                 BackupTable.owned("city", "city_ID", OWNER).refs(NOTE_ID, NOTE),
@@ -110,6 +145,8 @@ final class BackupTables {
                         .refs("campaign_id", WORLD_TABLE, "image_id", "gallery_image", "layer_id", "map_layer",
                                 "location_id", "location"),
                 BackupTable.owned("map_filter_group", "id", OWNER).matchBy("name"),
+                // Markers name an own symbol by its key (flag "eigen:<key>"), so the key stays; an existing key is reused.
+                BackupTable.owned("own_map_symbol", "id", OWNER).matchBy("symbol_key").image("image_key"),
                 BackupTable.owned("inventory_item", "id", OWNER).refs("player_character_id", "player_character", "party_id", "party"),
                 BackupTable.owned("reputation", "id", OWNER)
                         .refs("fk_clan_id", "npc_clan", "faction_id", "faction", "location_id", "location",
@@ -118,6 +155,8 @@ final class BackupTables {
                 BackupTable.owned("reputation_conflict", null, OWNER).refs("source_clan_id", "npc_clan", "target_clan_id", "npc_clan"),
                 BackupTable.owned("relation_graph_position", "id", OWNER).refs("clan_id", "npc_clan", "faction_id", "faction"),
                 BackupTable.owned("game_log_entry", "id", OWNER).refs("campaign_id", WORLD_TABLE),
+                // Dashboard: the value of a figure is the sum of its rows, so an imported row adds to it.
+                BackupTable.owned("dashboard_counter", "id", OWNER).refs("campaign_id", WORLD_TABLE),
                 // Settings of the user: the import overwrites them.
                 BackupTable.owned("grid_layout", "id", OWNER).matchBy("page"),
                 BackupTable.owned("user_theme", "id", OWNER).matchBy("name"),
@@ -127,6 +166,8 @@ final class BackupTables {
                 BackupTable.owned("hidden_catalog_entry", "id", OWNER).matchBy("catalog", "entry_id"),
                 // Own prices: item_id points to the shared catalog and keeps its value.
                 BackupTable.owned("user_item_price", "id", OWNER).matchBy("item_id"),
+                // Own names, rarities and notes: item_id points to the shared catalog and keeps its value.
+                BackupTable.owned("user_item_custom", "id", OWNER).matchBy("item_id"),
 
                 // Map Maker. logical_key is unique over all users: an imported asset gets a new one.
                 BackupTable.owned(ASSET, "id", OWNER).refs("current_revision_id", "map_asset_revision")
@@ -142,7 +183,10 @@ final class BackupTables {
                         .json("document", new MapDocumentKeys(json, ASSET), ASSET),
                 BackupTable.dependent("drawn_map_publication_link", "id", "map_id", MAP)
                         .refs("marker_id", "map_marker", "shop_id", "shop"),
+                // Nonsense jobs of the notice board: templates of the user without references.
+                BackupTable.owned("notice_job_template", "id", OWNER),
                 BackupTable.owned("settlement_rule", "id", OWNER).refs("world_id", WORLD_TABLE)
-                        .json("conditions", new RuleConditionKeys(json, "faction"), "faction")));
+                        .json("conditions", new RuleConditionKeys(json, "faction"), "faction")),
+                partOfTable());
     }
 }

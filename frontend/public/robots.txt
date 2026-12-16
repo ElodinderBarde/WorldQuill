@@ -1,0 +1,7 @@
+# Only the landing page is public. The API and the pages behind the login are not for search engines.
+User-agent: *
+Allow: /$
+Allow: /login
+Allow: /datenschutz
+Disallow: /api/
+Disallow: /

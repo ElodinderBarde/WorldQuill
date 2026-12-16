@@ -11,7 +11,7 @@ export const FEATURE = {
 export const ROLES = ['USER', 'TESTER', 'ADMIN'];
 
 /** Before the answer of the backend: nothing is enabled, so hidden functions do not flash up. */
-export const NO_ACCESS = { loaded: false, role: null, admin: false, features: [] };
+export const NO_ACCESS = { loaded: false, role: null, admin: false, features: [], readOnly: false };
 
 export const hasFeature = (access, feature) => access.features.includes(feature);
 
@@ -23,7 +23,7 @@ export const AccessContext = createContext({ ...NO_ACCESS, reload: () => {} });
 
 /**
  * Requires AccessProvider (comproot).
- * @returns {{ loaded: boolean, role: string|null, admin: boolean, features: string[], reload: () => void }}
+ * @returns {{ loaded: boolean, role: string|null, admin: boolean, features: string[], readOnly: boolean, reload: () => void }}
  */
 export function useAccess() {
     return useContext(AccessContext);

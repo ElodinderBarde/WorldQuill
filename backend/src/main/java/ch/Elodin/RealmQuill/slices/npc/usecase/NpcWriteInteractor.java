@@ -147,6 +147,11 @@ public class NpcWriteInteractor {
         npcGateway.modify(id, npc -> noteUpdater.write(npc, notes));
     }
 
+    /** The party has met the NPC (or not): figure "NPCs getroffen" of the dashboard. */
+    public void updateMet(int id, boolean met) {
+        npcGateway.modify(id, npc -> npc.setMet(met));
+    }
+
     @Transactional
     public void updateClanPosition(int id, ExpectedVersion expected, String clanPosition) {
         final Npc npc = loadNpc(id, expected);

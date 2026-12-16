@@ -5,8 +5,9 @@ import { contextPattern, patternTile, TILE_PIXELS } from '../../../framework/can
 import { tintedTip } from '../../../framework/canvas/assetImages.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE } from '../../../usecase/mapDocument.js';
 import { roadEdgeWidth, roadTexture } from '../../../usecase/patterns/roadTextures.js';
+import { featherBlurPixels } from '../../../usecase/regions.js';
 import { elementParts, roundCorners } from '../../../usecase/shapes.js';
-import { stampPositions } from '../../../usecase/strokes.js';
+import { SOFTEN_SPACING, softenBlurMeters, softenPixelBox, stampPositions } from '../../../usecase/strokes.js';
 
 const SELECTION_COLOR = '#4da3ff';
 /** Width of the invisible hit line around thin paths, in screen pixels. */
@@ -219,6 +220,18 @@ function AreaNode({ element, selected, scale, textureImage, layerOpacity, common
             {...common}
             sceneFunc={(context, shape) => {
                 traceRings(context, rings);
+                // Soft edge: only the fill is blurred; the outline and the selection stay sharp. Without
+                // CanvasRenderingContext2D.filter (older Safari) the edge stays hard.
+                const native = context._context;
+                const matrix = native.getTransform();
+                const blur = featherBlurPixels(fill.featherM, Math.hypot(matrix.a, matrix.b));
+                if (blur > 0 && native.filter !== undefined) native.filter = `blur(${blur}px)`;
+                context.fillShape(shape);
+                if (blur > 0 && native.filter !== undefined) native.filter = 'none';
+                context.strokeShape(shape);
+            }}
+            hitFunc={(context, shape) => {
+                traceRings(context, rings);
                 context.fillStrokeShape(shape);
             }}
             {...fillProps(fill, textureImage)}
@@ -240,9 +253,37 @@ function tracePolyline(context, points) {
     if (points.length === 2) context.lineTo(points[0] + 1e-3, points[1]);
 }
 
+/**
+ * Soften stroke: blurs the canvas inside round spots along the stroke. It reads what the layers below (and earlier
+ * elements of its layer) drew on the same canvas. Needs CanvasRenderingContext2D.filter (Chrome, Edge, Firefox; Safari
+ * from version 18): without it the stroke draws nothing.
+ */
+function drawSoften(native, parts, brush) {
+    const matrix = native.getTransform();
+    const pixelsPerMeter = Math.hypot(matrix.a, matrix.b);
+    const radius = brush.sizeM / 2;
+    const blurPixels = Math.max(1, softenBlurMeters(brush) * pixelsPerMeter);
+    const spots = parts.flatMap((points) => stampPositions(points, brush.sizeM * SOFTEN_SPACING));
+    const toPixel = (x, y) => ({ x: matrix.a * x + matrix.c * y + matrix.e, y: matrix.b * x + matrix.d * y + matrix.f });
+    const box = softenPixelBox(spots, radius * pixelsPerMeter, blurPixels, toPixel, native.canvas.width, native.canvas.height);
+    if (!box || native.filter === undefined) return;
+    native.save();
+    native.beginPath();
+    spots.forEach(({ x, y }) => {
+        native.moveTo(x + radius, y);
+        native.arc(x, y, radius, 0, 2 * Math.PI);
+    });
+    native.clip();
+    native.setTransform(1, 0, 0, 1, 0, 0);
+    native.filter = `blur(${blurPixels}px)`;
+    native.drawImage(native.canvas, box.x, box.y, box.w, box.h, box.x, box.y, box.w, box.h);
+    native.restore();
+}
+
 function StrokeNode({ element, selected, scale, brushImage, layerOpacity, common }) {
     const { brush } = element;
     const parts = useRoundedParts(element, false);
+    if (brush.mode === BRUSH_MODE.SOFTEN) return <SoftenStroke parts={parts} brush={brush} selected={selected} scale={scale} common={common} />;
     const drawTips = (context) => {
         const native = context._context;
         const tip = tintedTip(brushImage, brush.color);
@@ -297,6 +338,30 @@ function StrokeNode({ element, selected, scale, brushImage, layerOpacity, common
         <Group>
             {strokeShape}
             {parts.map((points, index) => (
+                <Line key={index} points={points} stroke={SELECTION_COLOR} strokeWidth={2 / scale} dash={[6 / scale, 4 / scale]} listening={false} />
+            ))}
+        </Group>
+    );
+}
+
+/** A soften stroke is invisible itself; the selection shows its line like a blend stroke. */
+function SoftenStroke({ parts, brush, selected, scale, common }) {
+    return (
+        <Group>
+            <Shape
+                {...common}
+                sceneFunc={(context) => drawSoften(context._context, parts, brush)}
+                hitFunc={(context, shape) => {
+                    parts.forEach((points) => {
+                        tracePolyline(context, points);
+                        context.strokeShape(shape);
+                    });
+                }}
+                stroke="#000"
+                hitStrokeWidth={brush.sizeM}
+                perfectDrawEnabled={false}
+            />
+            {selected && scale && parts.map((points, index) => (
                 <Line key={index} points={points} stroke={SELECTION_COLOR} strokeWidth={2 / scale} dash={[6 / scale, 4 / scale]} listening={false} />
             ))}
         </Group>

@@ -127,6 +127,16 @@ public class QuestInteractor {
         questGateway.modify(id, quest -> quest.setActive(active));
     }
 
+    /** Posts the quest on the notice board of its place or takes it down. A quest without place has no board. */
+    public void setPosted(int id, boolean posted) {
+        questGateway.modify(id, quest -> {
+            if (posted && quest.getQuestlocation() == null) {
+                throw new IllegalArgumentException("Die Quest hat keinen Ort und damit kein Anschlagsbrett.");
+            }
+            quest.setPosted(posted);
+        });
+    }
+
     /** Deletes the quest with its NPC links and its note; a following quest of a quest line loses its link (FK). */
     @Transactional
     public void delete(int id) {

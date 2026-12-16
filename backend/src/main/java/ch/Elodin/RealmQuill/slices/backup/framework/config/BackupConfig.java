@@ -56,7 +56,7 @@ public class BackupConfig {
     @Bean
     public BackupImportInteractor backupImportInteractor(BackupSchema schema, BackupStore store, ImageStorage imageStorage,
                                                          BackupFiles files) {
-        return new BackupImportInteractor(schema, store, imageStorage, files, BackupTables.WORLD_TABLE);
+        return new BackupImportInteractor(schema, store, imageStorage, files, BackupTables.WORLD_TABLE, BackupTables.WORLD_NAME_COLUMN);
     }
 
     @Bean

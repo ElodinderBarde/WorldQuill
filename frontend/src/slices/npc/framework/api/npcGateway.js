@@ -11,6 +11,15 @@ export const getNpcPage = (filters, page, size = NPC_PAGE_SIZE) =>
 
 export const getNpcById = (npcId) => apiClient.get(`${NPCS_PATH}/${npcId}`);
 
+/** Deletes the chosen NPCs with quest links, family, stats and note. Answer: { count }. */
+export const deleteNpcs = (npcIds) => apiClient.post(`${NPCS_PATH}/bulk-delete`, { npcIds });
+
+/** Deletes every NPC that matches the filters of the list. Answer: { count }. */
+export const deleteMatchingNpcs = (filters) => apiClient.post(`${NPCS_PATH}/bulk-delete-matching`, null, { query: filters });
+
+/** NPCs without place among the filtered ones get a random place of their world. Answer: { count }. */
+export const placeUnplacedNpcs = (filters) => apiClient.post(`${NPCS_PATH}/place-unplaced`, null, { query: filters });
+
 export const getNpcsByClan = (clanId) => apiClient.get(`${NPCS_PATH}/by-clan/${clanId}`);
 
 export const updateNpcNotes = (npcId, notes) => apiClient.put(`${NPCS_PATH}/${npcId}/notes`, { notes });
@@ -25,6 +34,9 @@ export const updateNpcAttribute = (npcId, attribute, valueId) =>
 export const updateNpcBasics = (npcId, basics) => apiClient.put(`${NPCS_PATH}/${npcId}/basics`, basics);
 
 export const updateNpcStats = (npcId, stats) => apiClient.put(`${NPCS_PATH}/${npcId}/stats`, stats);
+
+/** The party has met the NPC (dashboard figure "NPCs getroffen"). Answer: the NPC. */
+export const updateNpcMet = (npcId, met) => apiClient.put(`${NPCS_PATH}/${npcId}/met`, { met });
 
 export const updateNpcPlace = (npcId, place) => apiClient.put(`${NPCS_PATH}/${npcId}/place`, place);
 

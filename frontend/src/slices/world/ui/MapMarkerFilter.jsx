@@ -6,6 +6,7 @@ const KINDS = [
     { kind: MARKER_FILTER_ALL.kind, label: 'Alle' },
     { kind: FLAG_KIND.BUILDING, label: 'Gebäude' },
     { kind: FLAG_KIND.SPECIAL, label: 'Spezial' },
+    { kind: FLAG_KIND.OWN, label: 'Eigene' },
     { kind: FLAG_KIND.NPC, label: 'NPC' },
 ];
 const NEW_GROUP = { name: '', flags: [] };

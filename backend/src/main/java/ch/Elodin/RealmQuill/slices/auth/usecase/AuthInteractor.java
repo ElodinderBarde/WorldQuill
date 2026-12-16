@@ -3,6 +3,8 @@ package ch.Elodin.RealmQuill.slices.auth.usecase;
 import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.security.TokenIssuer;
 import ch.Elodin.RealmQuill.slices.auth.entity.AppUser;
+import ch.Elodin.RealmQuill.slices.auth.entity.LoginOrigin;
+import ch.Elodin.RealmQuill.slices.auth.entity.LoginOutcome;
 import ch.Elodin.RealmQuill.slices.auth.entity.RoleEnum;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.LoginRequestDTO;
 import ch.Elodin.RealmQuill.slices.auth.usecase.model.request.RegisterRequestDTO;
@@ -35,27 +37,64 @@ public class AuthInteractor {
     private final List<NewUserInitializer> newUserInitializers;
     private final RegistrationAccess registrationAccess;
     private final EmailConfirmationInteractor emailConfirmation;
+    private final LoginGuard loginGuard;
 
     public AuthInteractor(AppUserGateway userGateway, PasswordEncoder passwordEncoder, TokenIssuer tokenIssuer,
                           List<NewUserInitializer> newUserInitializers, RegistrationAccess registrationAccess,
-                          EmailConfirmationInteractor emailConfirmation) {
+                          EmailConfirmationInteractor emailConfirmation, LoginGuard loginGuard) {
         this.userGateway = userGateway;
         this.passwordEncoder = passwordEncoder;
         this.tokenIssuer = tokenIssuer;
         this.newUserInitializers = List.copyOf(newUserInitializers);
         this.registrationAccess = registrationAccess;
         this.emailConfirmation = emailConfirmation;
+        this.loginGuard = loginGuard;
     }
 
     /**
-     * Empty when the user does not exist or the password is wrong.
+     * Empty when the user does not exist or the password is wrong. Every attempt goes into the login log; the failures
+     * of an account count under its name, also when the login used the email address.
      * @throws ForbiddenException when the password is right but the address is not confirmed yet
+     * @throws ch.Elodin.RealmQuill.core.usecase.exception.TooManyRequestsException after too many failed attempts
      */
-    public Optional<LoginResponseDTO> login(LoginRequestDTO request) {
-        return findByUsernameOrEmail(request.getUsernameOrEmail())
-                .flatMap(user -> authenticate(user.getUsername(), request.getPassword()))
-                .map(this::requireConfirmedEmail)
-                .map(this::toLoginResponse);
+    public Optional<LoginResponseDTO> login(LoginRequestDTO request, LoginOrigin origin) {
+        final Optional<AppUser> account = findByUsernameOrEmail(request.getUsernameOrEmail());
+        final String name = account.map(AppUser::getUsername).orElse(request.getUsernameOrEmail());
+        final Long accountId = account.map(AppUser::getId).orElse(null);
+        loginGuard.requireNotLocked(name, origin);
+        final Optional<AppUser> user = account.filter(found -> passwordEncoder.matches(request.getPassword(), found.getPassword()));
+        if (user.isEmpty()) {
+            loginGuard.record(name, accountId, LoginOutcome.WRONG_CREDENTIALS, origin);
+            return Optional.empty();
+        }
+        try {
+            requireConfirmedEmail(user.get());
+        } catch (ForbiddenException e) {
+            loginGuard.record(name, accountId, LoginOutcome.EMAIL_NOT_CONFIRMED, origin);
+            throw e;
+        }
+        loginGuard.record(name, accountId, LoginOutcome.SUCCESS, origin);
+        return user.map(this::toLoginResponse);
+    }
+
+    /**
+     * Login into the demo account of the landing page, without password. Only an account with the mark "read only"
+     * can be the demo: a writable account is never handed out. Empty without demo account.
+     */
+    public Optional<LoginResponseDTO> demoLogin(String demoUsername, LoginOrigin origin) {
+        if (demoUsername == null || demoUsername.isBlank()) {
+            return Optional.empty();
+        }
+        final Optional<AppUser> demo = userGateway.findByUsername(demoUsername.trim()).filter(AppUser::isReadOnly);
+        demo.ifPresent(user -> loginGuard.record(user.getUsername(), user.getId(), LoginOutcome.SUCCESS, origin));
+        return demo.map(this::toLoginResponse);
+    }
+
+    /** True when the demo account exists and may only read. */
+    @Transactional(readOnly = true)
+    public boolean isDemoAvailable(String demoUsername) {
+        return demoUsername != null && !demoUsername.isBlank()
+                && userGateway.findByUsername(demoUsername.trim()).filter(AppUser::isReadOnly).isPresent();
     }
 
     /** Checks the code first, so a request without the code learns nothing about existing accounts. */
@@ -107,11 +146,6 @@ public class AuthInteractor {
         return usernameOrEmail.contains(EMAIL_MARKER)
                 ? userGateway.findByEmail(usernameOrEmail)
                 : userGateway.findByUsername(usernameOrEmail);
-    }
-
-    private Optional<AppUser> authenticate(String username, String rawPassword) {
-        return userGateway.findByUsername(username)
-                .filter(user -> passwordEncoder.matches(rawPassword, user.getPassword()));
     }
 
     // Checked only while mails work: when the server loses its mail configuration, nobody stays locked out.

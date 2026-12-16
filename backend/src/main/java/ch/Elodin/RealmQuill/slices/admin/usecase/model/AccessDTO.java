@@ -5,6 +5,9 @@ import ch.Elodin.RealmQuill.slices.auth.entity.RoleEnum;
 
 import java.util.Set;
 
-/** What the current user may use; the frontend shows or hides pages and menu entries with it. */
-public record AccessDTO(RoleEnum role, boolean admin, Set<Feature> features) {
+/**
+ * What the current user may use; the frontend shows or hides pages and menu entries with it.
+ * readOnly: demo account, the server refuses every change.
+ */
+public record AccessDTO(RoleEnum role, boolean admin, Set<Feature> features, boolean readOnly) {
 }

@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useOwnMapSymbols } from '../usecase/useOwnMapSymbols.js';
+import { ownSymbolFlags } from '../adapter/ownMapSymbols.js';
+import OwnSymbolManager from './OwnSymbolManager.jsx';
 import { getNpcPage } from '@/slices/npc/framework/api/npcGateway.js';
 import { useDebouncedValue } from '@/core/adapter/hooks/useDebouncedValue.js';
 import { getClans } from '@/slices/clan/framework/api/clanGateway.js';
@@ -79,6 +82,9 @@ function FlagPicker({ value, onChange }) {
     const [size, setSize] = useState(storedFlagSize);
     const [preview, setPreview] = useState(null);
     const buildings = useMemo(() => distinctImageFlags(BUILDING_FLAGS, value), [value]);
+    const ownSymbols = useOwnMapSymbols();
+    // The registry of the own symbols follows ownSymbols.symbols; the list changes with it.
+    const own = useMemo(() => ownSymbolFlags(), [ownSymbols.symbols]);
     const changeSize = (event) => {
         const next = Number(event.target.value);
         setSize(next);
@@ -99,6 +105,11 @@ function FlagPicker({ value, onChange }) {
                        onChange={onChange} onPreview={setPreview} />
             <FlagGroup title="NPC-Symbole" flags={NPC_FLAGS} value={value} open={kind === FLAG_KIND.NPC}
                        onChange={onChange} onPreview={setPreview} />
+            {own.length > 0 && (
+                <FlagGroup title="Eigene Symbole" flags={own} value={value} open={kind === FLAG_KIND.OWN}
+                           onChange={onChange} onPreview={setPreview} />
+            )}
+            <OwnSymbolManager ownSymbols={ownSymbols} />
             <FlagPreview preview={preview} />
         </div>
     );

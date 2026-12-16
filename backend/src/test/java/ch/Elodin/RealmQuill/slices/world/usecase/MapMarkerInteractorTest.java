@@ -111,6 +111,8 @@ class MapMarkerInteractorTest {
         assertNull(MapMarkerInteractor.validFlag(" "));
         assertEquals("taverne", MapMarkerInteractor.validFlag("taverne"));
         assertEquals("magische_gegenstaende", MapMarkerInteractor.validFlag("magische_gegenstaende"));
+        assertEquals("eigen:a1b2c3d4e5f6", MapMarkerInteractor.validFlag("eigen:a1b2c3d4e5f6"));
+        assertThrows(IllegalArgumentException.class, () -> MapMarkerInteractor.validFlag("eigen:<script>"));
     }
 
     @Test

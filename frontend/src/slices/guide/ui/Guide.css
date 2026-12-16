@@ -1,0 +1,53 @@
+.guide-tree {
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.guide-tree__hide,
+.guide-tree__show {
+    font-size: 11px;
+    padding: 0 0.4rem;
+    margin: 0.2rem 0 0 0.6rem;
+}
+
+.guide-page {
+    overflow-y: auto;
+}
+
+.guide-page__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: baseline;
+}
+
+.guide-page__header h2 {
+    margin: 0;
+}
+
+.guide-page__path {
+    color: var(--rq-text-muted-color);
+    font-size: var(--rq-hint-size);
+}
+
+.guide-page__actions {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.guide-page__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.guide-page__fields label {
+    display: flex;
+    flex-direction: column;
+}
+
+.guide-page__error {
+    color: var(--rq-danger-color);
+}

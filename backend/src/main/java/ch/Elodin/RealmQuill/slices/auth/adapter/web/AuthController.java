@@ -1,5 +1,8 @@
 package ch.Elodin.RealmQuill.slices.auth.adapter.web;
 
+import ch.Elodin.RealmQuill.slices.auth.entity.LoginOrigin;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
 import ch.Elodin.RealmQuill.core.usecase.security.AuthenticationMode;
 import ch.Elodin.RealmQuill.slices.auth.adapter.mapper.RegisterResponseMapper;
 import ch.Elodin.RealmQuill.slices.auth.usecase.AuthInteractor;
@@ -53,8 +56,9 @@ public class AuthController {
      * 500 without details for unexpected errors (the former catch here sent the exception text to the client).
      */
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request) {
-        return authInteractor.login(request)
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO request, HttpServletRequest http) {
+        // getRemoteAddr: with server.forward-headers-strategy=native the client address behind nginx and the tunnel.
+        return authInteractor.login(request, new LoginOrigin(http.getRemoteAddr(), http.getHeader(HttpHeaders.USER_AGENT)))
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of(ERROR_KEY, "Ungültige Anmeldedaten")));

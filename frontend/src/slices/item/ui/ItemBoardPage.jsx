@@ -15,7 +15,8 @@ export default function ItemBoardPage() {
             form={<ItemForm lookups={lookups} />}
             filter={<ItemFilterPanel lookups={lookups} values={board.filters} onChange={board.setFilter} showHiddenToggle />}
             list={<ItemList items={board.items} onSelect={board.select} onDoubleClick={board.clear} />}
-            detail={<ItemDetail item={board.selected} hiding={board.hiding} pricing={board.pricing} />}
+            detail={<ItemDetail item={board.selected} hiding={board.hiding} pricing={board.pricing} customizing={board.customizing}
+                                rarities={lookups.rarities} />}
             hasSelection={Boolean(board.selected)}
         />
     );
