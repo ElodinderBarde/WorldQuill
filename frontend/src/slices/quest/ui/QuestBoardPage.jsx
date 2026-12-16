@@ -20,7 +20,7 @@ function QuestNotesModal({ quest, onClose }) {
             onChange={notes.setText}
             onSave={notes.save}
             onClose={onClose}
-            cancelLabel="Schließen"
+            cancelLabel="Schliessen"
             lockBodyScroll
         />
     );

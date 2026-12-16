@@ -24,9 +24,8 @@ Ohne Auswahl steht hier "Wähle einen Clan aus der Liste."
 - Hauptsitz: Ortschaft des Clans
 - Notiz des Clans (rechts, nur Lesen)
 
-- Button "Notizen vergrößern": öffnet die Notiz in einem grossen Fenster. Dort schreibst du die Notiz und speicherst sie mit "Speichern".
+- Button "Notizen vergrössern": öffnet die Notiz in einem grossen Fenster. Dort schreibst du die Notiz und speicherst sie mit "Speichern".
 - Button "Bearbeiten": öffnet den Dialog "Clan bearbeiten" (siehe unten)
-- Button "Mitglieder verwalten": hat zurzeit noch keine Funktion
 
 ### Wappen
 Das Wappen des Clans. Ein Clanhaus auf der Karte zeigt dieses Wappen (siehe [[Überblick Karte]]).
@@ -43,7 +42,7 @@ Die Liste ist als folgende Tabelle unterteilt:
 | --- | --- | --- | --- | --- | --- |
 | Wert | Wert | Wert | Wert | Wert | Anfang der Notiz |
 
-- Doppelklick auf ein Mitglied: öffnet die Detailseite des NPC (siehe [[Überblick NPCs]])
+- Doppelklick auf ein Mitglied oder Button "✏" am Zeilenanfang: öffnet die Detailseite des NPC (siehe [[Überblick NPCs]])
 - Button "✏ Notizen": öffnet die Notiz des NPC in einem Fenster. Button "Speichern" speichert, "Abbrechen" schliesst.
 
 **Ein NPC kommt über seine Detailseite in einen Clan ("Alter, Symbol, Clan ändern") oder über den Generator.**

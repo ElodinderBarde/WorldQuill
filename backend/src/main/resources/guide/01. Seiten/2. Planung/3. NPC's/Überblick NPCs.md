@@ -23,7 +23,7 @@ Mit dem Filter grenzt du die Liste ein. Mehrere Filter wirken zusammen.
 - Auswahlfeld "Subklasse wählen": erscheint erst, wenn eine Klasse gewählt ist
 - Auswahlfeld "Clan wählen": nach Clan filtern
 - Auswahlfeld "Clan-Position": erscheint erst, wenn ein Clan gewählt ist
-- Auswahlfeld "Zugeornet?": Ja / Nein, NPC mit oder ohne Shop
+- Auswahlfeld "Zugeordnet?": Ja / Nein, NPC mit oder ohne Shop
 - Auswahlfeld "Bild?": Ja / Nein, NPC mit oder ohne Bild
 - Auswahlfeld "Symbol wählen": nach dem Symbol des NPC filtern
 - Auswahlfeld "Eigene und generierte": "Nur eigene" oder "Nur generierte" NPCs

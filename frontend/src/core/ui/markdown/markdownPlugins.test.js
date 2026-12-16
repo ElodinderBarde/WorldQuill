@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { splitUnderlines } from './remarkUnderline.js';
-import { headingSections } from './rehypeHeadingSections.js';
+import { hasSeveralSections, headingSections } from './rehypeHeadingSections.js';
 import { toggleTaskAt } from './markdownTasks.js';
 import { splitWikiLinks } from './remarkWikiLinks.js';
 import { insertImageEmbeds } from './markdownCommands.js';
@@ -80,4 +80,11 @@ test('old fonts: each part on its own; with "only in the parchment" none outside
     assert.equal(oldStyleClassNames(setting, true), 'md-old-headings md-old-initial');
     assert.equal(oldStyleClassNames(setting, false), '');
     assert.equal(oldStyleClassNames({ ...setting, parchmentOnly: false, body: true }, false), 'md-old-headings md-old-initial md-old-body');
+});
+
+test('the buttons to fold all sections need two headings outside code blocks', () => {
+    assert.equal(hasSeveralSections('# Eins\nText'), false);
+    assert.equal(hasSeveralSections('# Eins\n## Zwei'), true);
+    assert.equal(hasSeveralSections('# Eins\n```\n# kein Titel\n```'), false);
+    assert.equal(hasSeveralSections(null), false);
 });

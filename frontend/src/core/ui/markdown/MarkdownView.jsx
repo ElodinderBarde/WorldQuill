@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
@@ -10,7 +10,7 @@ import remarkFonts, { FONT_ELEMENT } from './remarkFonts.js';
 import { fontStyleOf } from './markdownFonts.js';
 import { oldStyleClassNames } from './markdownAppearance.js';
 import { useParchmentSetting } from './useParchmentSetting.js';
-import rehypeHeadingSections from './rehypeHeadingSections.js';
+import rehypeHeadingSections, { hasSeveralSections } from './rehypeHeadingSections.js';
 
 const REMARK_PLUGINS = [remarkGfm, remarkWikiLinks, remarkCallouts, remarkUnderline, remarkFonts];
 const REHYPE_PLUGINS = [rehypeHighlight];
@@ -30,6 +30,19 @@ function rehypePluginsOf(collapsibleHeadings, openFirstSectionOnly) {
 
 const isTaskItem = (node) => [node?.properties?.className].flat().includes(TASK_ITEM_CLASS);
 
+/** Opens or closes every heading section of the view; the sections stay foldable one by one. */
+function SectionToggle({ viewRef }) {
+    const setAll = (open) => viewRef.current?.querySelectorAll('details.md-section').forEach((section) => {
+        section.open = open;
+    });
+    return (
+        <div className="md-section-toggle">
+            <button type="button" className="btn-small" onClick={() => setAll(true)}>Alle aufklappen</button>
+            <button type="button" className="btn-small" onClick={() => setAll(false)}>Alle zuklappen</button>
+        </div>
+    );
+}
+
 /**
  * Rendered Markdown with GitHub extensions (tables, checklists), callouts, ++underline++, clickable [[wiki links]]
  * embedded images ![[bild.webp]] (see NoteImageManager) and fonts {Text}(font=fraktur; size=1.5; color=red).
@@ -42,6 +55,7 @@ export default function MarkdownView({
     value, onWikiLink, className = '', collapsibleHeadings = true, openFirstSectionOnly = false, onToggleTask, inParchment = false,
 }) {
     const oldStyle = oldStyleClassNames(useParchmentSetting(), inParchment);
+    const viewRef = useRef(null);
     const components = useMemo(() => ({
         a: ExternalLink,
         [WIKI_LINK_ELEMENT]: ({ 'data-title': title, children }) => (
@@ -72,7 +86,8 @@ export default function MarkdownView({
     }), [onWikiLink, onToggleTask]);
 
     return (
-        <div className={`md-view ${className} ${oldStyle}`}>
+        <div ref={viewRef} className={`md-view ${className} ${oldStyle}`}>
+            {collapsibleHeadings && hasSeveralSections(value) && <SectionToggle viewRef={viewRef} />}
             <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={rehypePluginsOf(collapsibleHeadings, openFirstSectionOnly)}
                            components={components}>
                 {value ?? ''}

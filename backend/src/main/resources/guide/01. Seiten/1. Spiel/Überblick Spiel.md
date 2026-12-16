@@ -16,4 +16,5 @@ Die Vorbereitung zwischen den Sitzungen machst du in der Gruppe "Planung".
 - Ruf: Ruf der Gruppe bei Clans, Fraktionen und Religionen führen. [[Überblick Ruf]]
 - Questboard: Quests anlegen, aktivieren und abschliessen. [[Überblick Questboard]]
 - Log: nachlesen, was im Spiel passiert ist, und eigene Einträge machen. [[Überblick Log]]
+- Dashboard: Kennzahlen der Kampagne auf einen Blick. [[Überblick Dashboard]]
 - Chat: mit den Spielern schreiben und Bilder senden. [[Überblick Chat]]

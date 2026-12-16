@@ -5,6 +5,7 @@ import { batch, changeSetting } from '../../../usecase/history.js';
 import { MAP_TYPES, MAX_NAME_LENGTH, MAX_SIDE_METERS, MIN_SIDE_METERS } from '../../../usecase/mapWizard.js';
 import { Dialog, Field, Message, NumberInput } from '../../common/Controls.jsx';
 import PatternStyleEditor from '../../common/PatternStyleEditor.jsx';
+import { groupPlaces, placeLabel } from '../../../adapter/placeGroups.js';
 
 /**
  * Settings of the map: basic data (name, type, place; saved at once on the server) and document settings
@@ -87,7 +88,11 @@ export default function MapSettingsDialog({ editor, onClose }) {
                         setBasic({ ...basic, placeId, worldId: place ? place.worldId : basic.worldId });
                     }}>
                         <option value="">Ohne Ortschaft</option>
-                        {placesOfWorld.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
+                        {groupPlaces(placesOfWorld).map((group) => (
+                            <optgroup key={group.label} label={group.label}>
+                                {group.places.map((place) => <option key={place.id} value={place.id}>{placeLabel(place)}</option>)}
+                            </optgroup>
+                        ))}
                     </select>
                 </Field>
                 <Field label="Breite"><NumberInput value={size.widthM} min={MIN_SIDE_METERS} max={MAX_SIDE_METERS} unit="m" onChange={(widthM) => setSize({ ...size, widthM })} /></Field>

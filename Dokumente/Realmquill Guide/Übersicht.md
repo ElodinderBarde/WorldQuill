@@ -57,10 +57,15 @@ Das Spielgeschehen kann hier nachgelesen werden und auch händisch nachgetragen 
 
 [[Überblick Log]]
 
+### Dashboard
+Kennzahlen der Kampagne: Sitzungen, Quests, besiegte Gegner, Notizen. Jede Zahl lässt sich von Hand korrigieren.
+
+[[Überblick Dashboard]]
+
 ### Chat
 Chaträume für die Spieler. Die Spieler treten mit Code und Namen bei, ohne Konto.
 
-[[Überblick Log]]
+[[Überblick Chat]]
 
 ---
 
@@ -113,6 +118,11 @@ Item-Katalog: filtern, sortieren, neue Items anlegen. Quelle für den Warenbesta
 Was zurzeit in Arbeit ist. Hier meldest du Vorschläge und Fehler; alle Benutzer sehen die Einträge.
 
 [[Überblick Info]]
+
+### ***Admin***
+Nur für Administratoren: Funktionen ein- und ausschalten, Benutzer und Anmeldungen verwalten.
+
+[[Überblick Admin]]
 
 ---
 ## Tagesablaufswerkzeug

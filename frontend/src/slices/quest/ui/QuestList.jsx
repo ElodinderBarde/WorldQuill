@@ -35,7 +35,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             ) : (
                 <button type="button" onClick={() => onComplete(quest)}
                     className="bg-primary text-primary-foreground px-2 py-1 rounded hover:opacity-90 whitespace-nowrap">
-                    Abschließen
+                    Abschliessen
                 </button>
             )),
         },

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { toLocationDisplayName } from '@/slices/world/adapter/locationConverter.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
 import { markerLabel } from '../../adapter/npcDayRoutineView.js';
 import { usePlaceMarkers } from '../../usecase/usePlaceMarkers.js';
+import LocationOptions from '@/slices/world/ui/LocationOptions.jsx';
 
 const toId = (value) => (value === '' ? null : Number(value));
 
@@ -34,9 +34,7 @@ export default function NpcHomeForm({ editor, lists }) {
             <label>Wohnort
                 <select value={draft.locationId ?? ''} onChange={(event) => setDraft({ locationId: toId(event.target.value), markerId: null })}>
                     <option value="">— ohne Wohnort —</option>
-                    {sortedByLabel(lists.locations ?? [], toLocationDisplayName).map((location) => (
-                        <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
-                    ))}
+                    <LocationOptions locations={lists.locations} />
                 </select>
             </label>
             <label>Marker auf der Karte

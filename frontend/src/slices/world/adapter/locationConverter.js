@@ -35,3 +35,20 @@ export function locationOfSettlement(locations, node) {
     if (!field || !Array.isArray(locations)) return null;
     return locations.find((location) => location[field] === node.id) ?? null;
 }
+
+/** Kind of the place for grouped lists (see maps/adapter/placeGroups.groupPlaces). */
+function placeKindOf(location) {
+    if (location.cityName) return 'CITY';
+    if (location.villageName) return 'VILLAGE';
+    if (location.battlemapName) return 'BATTLEMAP';
+    return 'SITE';
+}
+
+/** A location as place of groupPlaces: grouped by faction and kind like the place list of "Shop erstellen". */
+export const toGroupablePlace = (location) => ({
+    id: location.locationId,
+    name: location.cityName ?? location.villageName ?? location.siteName ?? location.battlemapName,
+    kind: placeKindOf(location),
+    factionName: location.factionName ?? null,
+    parentName: location.battlemapName ? location.parentName ?? null : null,
+});

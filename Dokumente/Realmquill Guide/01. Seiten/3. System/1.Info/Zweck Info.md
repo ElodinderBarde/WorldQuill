@@ -1,4 +1,4 @@
-# Zweck
+# Zweck Info
 
 Das ist die Schnittstelle zwischen dem Entwicklerteam und dem Benutzer. 
 

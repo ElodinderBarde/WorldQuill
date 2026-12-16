@@ -35,6 +35,15 @@ export function headingSections(children, { openFirstOnly = false } = {}) {
     return top;
 }
 
+const FENCED_CODE = /^```[\s\S]*?^```/gm;
+const HEADING_LINE = /^#{1,6}\s/gm;
+
+/** True when the Markdown text has at least two headings outside code blocks: then folding all sections helps. */
+export function hasSeveralSections(markdown) {
+    const text = (markdown ?? '').replace(FENCED_CODE, '');
+    return (text.match(HEADING_LINE) ?? []).length > 1;
+}
+
 export default function rehypeHeadingSections(options) {
     return (tree) => {
         tree.children = headingSections(tree.children, options);

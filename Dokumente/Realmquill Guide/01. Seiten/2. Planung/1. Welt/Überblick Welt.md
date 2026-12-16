@@ -29,6 +29,7 @@ Oben im Panel wählst du die Welt und stellst die Preise ein.
 - Auswahlfeld "Welt": wechselt die aktive Welt
 - Button "+ Neue Welt": öffnet das Intro für eine neue Welt (siehe unten)
 - Auswahlfeld "Preise": zeigt die Preise der Welt in "Münzen" (z. B. 2 GM 5 SM) oder "Nur Gold" (z. B. 2,5 GM)
+- Buttons "Alle aufklappen" und "Alle zuklappen": öffnen oder schliessen alle Ordner des Baums
 
 #### Feste Einträge
 

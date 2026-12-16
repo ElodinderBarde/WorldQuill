@@ -12,7 +12,13 @@ export default function ClanMembersTable({ clan }) {
     const navigate = useNavigate();
 
     const columns = [
-        { key: 'edit', label: '', render: () => <button type="button" className="btn-small">✏</button> },
+        {
+            key: 'open',
+            label: '',
+            render: (npc) => (
+                <button type="button" className="btn-small" title="NPC-Sheet öffnen" onClick={() => navigate(`/npc/${npc.npcId}`)}>✏</button>
+            ),
+        },
         {
             key: 'name',
             label: 'Name',

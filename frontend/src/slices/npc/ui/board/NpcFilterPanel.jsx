@@ -42,7 +42,7 @@ export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
         },
         { name: 'clan', emptyLabel: 'Clan wählen', options: toOptions(options.clans) },
         { name: 'clanPosition', emptyLabel: 'Clan-Position', options: toOptions(options.clanPositions), visible: Boolean(filters.clan) },
-        { name: 'hasShop', emptyLabel: 'Zugeornet?', options: YES_NO_OPTIONS, keepOrder: true },
+        { name: 'hasShop', emptyLabel: 'Zugeordnet?', options: YES_NO_OPTIONS, keepOrder: true },
         { name: 'hasPicture', emptyLabel: 'Bild?', options: YES_NO_OPTIONS, keepOrder: true },
         { name: 'symbol', emptyLabel: 'Symbol wählen', options: SYMBOL_OPTIONS },
         { name: 'fromGenerator', emptyLabel: 'Eigene und generierte', options: ORIGIN_OPTIONS, keepOrder: true },

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toLocationDisplayName } from '@/slices/world/adapter/locationConverter.js';
 import { ROLE_KIND, placeDraftOf, placeSummary, shopChoices } from '../../adapter/npcEditFields.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
 import OwnPositionQuickAdd from '@/slices/shop/ui/OwnPositionQuickAdd.jsx';
 import { positionLabel } from '@/slices/shop/usecase/shopPositions.js';
 import { useAddedPositions } from '@/slices/shop/usecase/useAddedPositions.js';
+import LocationOptions from '@/slices/world/ui/LocationOptions.jsx';
 
 const toId = (value) => (value === '' ? null : Number(value));
 
@@ -52,9 +52,7 @@ export default function NpcPlaceForm({ editor, lists }) {
             <label>Aufenthaltsort (wohnt / hält sich auf in)
                 <select value={draft.locationId ?? ''} onChange={(event) => change({ locationId: toId(event.target.value) })}>
                     <option value="">— ohne Ort —</option>
-                    {sortedByLabel(lists.locations, toLocationDisplayName).map((location) => (
-                        <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
-                    ))}
+                    <LocationOptions locations={lists.locations} />
                 </select>
             </label>
             <fieldset>

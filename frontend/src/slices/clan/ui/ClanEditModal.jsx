@@ -1,8 +1,7 @@
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
-import { toLocationDisplayName } from '@/slices/world/adapter/locationConverter.js';
 import { useClanEdit } from '../usecase/useClanEdit.js';
-import { sortedByLabel } from '@/core/usecase/sorting.js';
+import LocationOptions from '@/slices/world/ui/LocationOptions.jsx';
 
 /** Edits name, family clan and seat of a clan, or deletes the clan. */
 export default function ClanEditModal({ clan, onChanged, onClose }) {
@@ -26,16 +25,7 @@ export default function ClanEditModal({ clan, onChanged, onClose }) {
                     Hauptsitz
                     <select value={form.locationId} onChange={(event) => edit.change('locationId', event.target.value)}>
                         <option value="">Kein Hauptsitz</option>
-                        <optgroup label="Städte">
-                            {sortedByLabel(seats.cities, toLocationDisplayName).map((location) => (
-                                <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
-                            ))}
-                        </optgroup>
-                        <optgroup label="Dörfer">
-                            {sortedByLabel(seats.villages, toLocationDisplayName).map((location) => (
-                                <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
-                            ))}
-                        </optgroup>
+                        <LocationOptions locations={[...seats.cities, ...seats.villages]} />
                     </select>
                 </label>
                 {status.error && <p className="clan-edit__error">{status.error}</p>}

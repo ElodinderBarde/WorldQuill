@@ -22,7 +22,9 @@ Das ist die Schnittstelle zwischen dem Entwicklerteam und dem Benutzer.
 ### In Arbeit
 Hier steht, woran zurzeit gearbeitet wird. Unter dem Titel steht der Stand (Datum der letzten Änderung).
 
-**Nur der Betreiber kann diesen Text bearbeiten.**
+**Nur der Betreiber kann diesen Text bearbeiten.** Er hat dafür zusätzlich:
+- Button "Nach Seite sortieren": ordnet die Punkte jedes Abschnitts nach ihrer Seite; Punkte ohne Seite stehen am Ende
+- Button "Erledigte entfernen": löscht alle abgehakten Punkte mit ihren Unterpunkten (nach einer Rückfrage)
 
 ### Patchnotes
 Hier steht, was die letzten Updates gebracht haben. Die neuesten Einträge stehen oben. Ein Klick auf eine Überschrift klappt den Abschnitt darunter auf oder zu.

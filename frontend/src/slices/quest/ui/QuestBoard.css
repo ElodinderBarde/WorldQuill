@@ -100,13 +100,30 @@
 
 /* Detail page of one quest (/quests/:id). */
 .quest-detail {
-    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--rq-panel-gap);
+    padding: var(--rq-page-padding, 1rem);
+}
+
+/* Head and columns look like the grid elements of the other pages. */
+.quest-detail__head,
+.quest-detail__columns > section {
+    padding: 0.75rem 1rem;
+    background: var(--rq-grid-item-bg);
+    color: var(--rq-grid-item-text-color);
+    border: var(--rq-grid-item-outline-width) solid var(--rq-grid-item-outline-color);
+    border-radius: var(--rq-radius);
+}
+
+.quest-detail__head h1 {
+    margin: 0.25rem 0 0;
 }
 
 .quest-detail__columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2rem;
+    gap: var(--rq-panel-gap);
 }
 
 @media (max-width: 800px) {

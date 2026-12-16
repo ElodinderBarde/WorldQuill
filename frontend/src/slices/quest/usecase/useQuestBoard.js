@@ -30,7 +30,7 @@ export function useQuestBoard() {
     }, [reload]);
 
     const toggleActive = (quest) => runAndReload(() => setQuestActive(quest.questID, !quest.active), 'Fehler beim Speichern.');
-    const complete = (quest) => runAndReload(() => completeQuest(quest.questID), 'Fehler beim Abschließen der Quest.');
+    const complete = (quest) => runAndReload(() => completeQuest(quest.questID), 'Fehler beim Abschliessen der Quest.');
     const reopen = (quest) => runAndReload(() => reopenQuest(quest.questID), 'Fehler beim reaktivieren der Quest.');
     const remove = (quest) => {
         if (!window.confirm(`Quest "${getQuestDisplayName(quest)}" mit ihrer Notiz endgültig entfernen?`)) return;

@@ -150,6 +150,10 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
             </label>{' '}
             <button type="button" onClick={startIntro} title="Neue Welt mit Intro anlegen">+ Neue Welt</button>{' '}
             <CurrencyModeSelect />
+            <div className="world-tree-toggle">
+                <button type="button" className="btn-small" onClick={world.expandTree}>Alle aufklappen</button>
+                <button type="button" className="btn-small" onClick={world.collapseTree}>Alle zuklappen</button>
+            </div>
             <p className="world-hint">Strg+Klick: mehrere wählen. Rechtsklick: Aktionen.</p>
             {[ownNotes.message, entries.message, ...messages].filter(Boolean).map((message) => (
                 <p key={message} className="world-message world-message--error">{message}</p>

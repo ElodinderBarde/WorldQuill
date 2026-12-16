@@ -21,7 +21,7 @@ Eine Überschrift beginnt mit `#` und einem Leerzeichen. Je mehr `#`, desto klei
 ### Taverne "Zum lahmen Gaul"
 ```
 
-In der Leseansicht klappt ein Klick auf eine Überschrift den Text darunter auf oder zu. Unterüberschriften klappen mit.
+In der Leseansicht klappt ein Klick auf eine Überschrift den Text darunter auf oder zu. Unterüberschriften klappen mit. Hat ein Text mindestens zwei Überschriften, stehen oben die Buttons "Alle aufklappen" und "Alle zuklappen".
 
 ### Textvisualisierung
 

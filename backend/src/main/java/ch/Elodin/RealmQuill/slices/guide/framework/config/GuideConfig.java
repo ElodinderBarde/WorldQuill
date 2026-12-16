@@ -30,8 +30,9 @@ public class GuideConfig {
     public ApplicationRunner guideStartup(GuideInteractor guide) {
         return arguments -> {
             final GuideInteractor.TemplateSync sync = guide.syncTemplate();
-            if (sync.created() > 0 || sync.updated() > 0) {
-                LOG.info("Guide: {} Seiten aus der Vorlage angelegt, {} aktualisiert", sync.created(), sync.updated());
+            if (sync.created() > 0 || sync.updated() > 0 || sync.removed() > 0) {
+                LOG.info("Guide: {} Seiten aus der Vorlage angelegt, {} aktualisiert, {} entfernt",
+                        sync.created(), sync.updated(), sync.removed());
             }
         };
     }

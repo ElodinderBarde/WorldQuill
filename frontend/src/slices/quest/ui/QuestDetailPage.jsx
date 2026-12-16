@@ -12,7 +12,7 @@ function QuestNotesEditor({ quest, onSaved }) {
     const notes = useQuestBoardNotes(quest, onSaved);
     return (
         <NotesModal title="Notizen zur Quest" value={notes.text} onChange={notes.setText} onSave={notes.save}
-                    onClose={onSaved} cancelLabel="Schließen" lockBodyScroll />
+                    onClose={onSaved} cancelLabel="Schliessen" lockBodyScroll />
     );
 }
 
@@ -49,9 +49,11 @@ export default function QuestDetailPage() {
 
     return (
         <main className="quest-detail">
-            <p><Link to="/quests">← Questboard</Link></p>
-            <h1>{getQuestDisplayName(quest)}</h1>
-            {detail.message && <p className="quest-detail__error" role="alert">{detail.message}</p>}
+            <header className="quest-detail__head">
+                <Link to="/quests">← Questboard</Link>
+                <h1>{getQuestDisplayName(quest)}</h1>
+                {detail.message && <p className="quest-detail__error" role="alert">{detail.message}</p>}
+            </header>
             <div className="quest-detail__columns">
                 <section>
                     <table className="rq-table">

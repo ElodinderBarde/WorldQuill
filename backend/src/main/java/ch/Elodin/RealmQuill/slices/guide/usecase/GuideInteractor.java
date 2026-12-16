@@ -98,13 +98,14 @@ public class GuideInteractor {
         }
     }
 
-    /** Result of syncTemplate: new pages and pages with a new text. */
-    public record TemplateSync(int created, int updated) {
+    /** Result of syncTemplate: new pages, pages with a new text and pages the template no longer has. */
+    public record TemplateSync(int created, int updated, int removed) {
     }
 
     /**
      * Brings the guide to the template of the application: a missing page is added, a page nobody changed in the
-     * application takes the new text. Pages changed or written in the application stay as they are.
+     * application takes the new text, and a page the template no longer has (renamed or removed) goes, unless
+     * somebody changed it in the application. Pages changed or written in the application stay as they are.
      */
     @Transactional
     public TemplateSync syncTemplate() {
@@ -113,7 +114,7 @@ public class GuideInteractor {
         int created = 0;
         int updated = 0;
         for (final GuideTemplate.Page entry : template.pages()) {
-            final GuidePage page = existing.get(keyOf(GuidePage.normalizedPath(entry.folderPath()), entry.title().trim()));
+            final GuidePage page = existing.remove(keyOf(GuidePage.normalizedPath(entry.folderPath()), entry.title().trim()));
             if (page == null) {
                 pages.save(GuidePage.fromTemplate(entry.folderPath(), entry.title(), entry.content(), clock.instant()));
                 ++created;
@@ -123,7 +124,10 @@ public class GuideInteractor {
                 ++updated;
             }
         }
-        return new TemplateSync(created, updated);
+        // What is left in existing is not in the template.
+        final List<GuidePage> outdated = existing.values().stream().filter(GuidePage::isUnchangedTemplate).toList();
+        outdated.forEach(pages::delete);
+        return new TemplateSync(created, updated, outdated.size());
     }
 
     private static String keyOf(String folderPath, String title) {

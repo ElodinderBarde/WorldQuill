@@ -51,8 +51,7 @@ export default function ClanDetails({ clan, refreshClan, onClanChanged }) {
                         <p><strong>Hauptsitz:</strong> {toClanSeatLabel(clan)}</p>
                     </div>
                     <div className="button-row">
-                        <button type="button" className="details-btn">Mitglieder verwalten</button>
-                        <button type="button" className="details-btn" onClick={() => setShowNotes(true)}>Notizen vergrößern</button>
+                        <button type="button" className="details-btn" onClick={() => setShowNotes(true)}>Notizen vergrössern</button>
                         <button type="button" className="details-btn" onClick={() => setShowEdit(true)}>Bearbeiten</button>
                     </div>
                 </div>

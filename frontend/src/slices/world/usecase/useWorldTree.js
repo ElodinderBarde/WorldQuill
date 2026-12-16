@@ -59,6 +59,10 @@ export function useWorldTree() {
         setExpanded((current) => new Set([...(current ?? defaultExpanded)].filter((key) => !closed.has(key))));
     }, [defaultExpanded]);
 
+    // Buttons above the tree: every row of the tree opens, or every row closes (only the roots stay visible).
+    const expandTree = useCallback(() => setExpanded(new Set(keysUpToDepth(nodes, Infinity))), [nodes]);
+    const collapseTree = useCallback(() => setExpanded(new Set()), []);
+
     // A new or moved entry: after the next load, every row above it opens.
     useEffect(() => {
         if (!revealTarget) return;
@@ -90,6 +94,8 @@ export function useWorldTree() {
         expand,
         expandAll,
         collapseAll,
+        expandTree,
+        collapseTree,
         reveal,
         reload,
         reloadFolders,

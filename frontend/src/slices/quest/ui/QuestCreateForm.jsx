@@ -2,6 +2,7 @@ import { useLocations } from '@/slices/world/usecase/useLocations.js';
 import { QUEST_STATUS } from '../adapter/questConverter.js';
 import { useQuestCreate } from '../usecase/useQuestCreate.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import LocationOptions from '@/slices/world/ui/LocationOptions.jsx';
 
 function TextField({ label, name, quest, onChange, type = 'text' }) {
     return (
@@ -49,9 +50,7 @@ export default function QuestCreateForm({ editedQuest = null, onSaved, onCancel 
                 <label>Ortschaft:</label>
                 <select name="questlocationId" value={quest.questlocationId} onChange={handleChange}>
                     <option value="">Bitte wählen...</option>
-                    {sortedByLabel(cities, (city) => city.cityName).map((city) => <option key={city.locationId} value={city.locationId}>{city.cityName}</option>)}
-                    <option disabled>──────────</option>
-                    {sortedByLabel(villages, (village) => village.villageName).map((village) => <option key={village.locationId} value={village.locationId}>{village.villageName}</option>)}
+                    <LocationOptions locations={[...cities, ...villages]} />
                 </select>
             </div>
 

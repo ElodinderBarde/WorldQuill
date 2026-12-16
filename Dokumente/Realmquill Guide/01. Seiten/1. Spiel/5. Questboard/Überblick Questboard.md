@@ -49,11 +49,11 @@ Die Liste zeigt alle Quests, die zum Filter passen.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Wert | Wert | Wert | Wert | Wert | Wert | Wert | Wert | Wert | Wert |
 
-- Button "Abschließen": setzt die Quest auf abgeschlossen
+- Button "Abschliessen": setzt die Quest auf abgeschlossen
 - Doppelklick auf "Abgeschlossen": öffnet die Quest wieder
 - Checkbox "Aktiv": zeigt die Quest auf der Startseite
 - Klick auf den Questnamen: öffnet die Detailseite der Quest
-- Button "Notizen": öffnet das Fenster "Notizen zur Quest" mit den Buttons "Schließen" und "Speichern"
+- Button "Notizen": öffnet das Fenster "Notizen zur Quest" mit den Buttons "Schliessen" und "Speichern"
 - Button "✎": lädt die Quest zum Bearbeiten in das Formular
 - Button "✕": löscht die Quest mit ihrer Notiz
 

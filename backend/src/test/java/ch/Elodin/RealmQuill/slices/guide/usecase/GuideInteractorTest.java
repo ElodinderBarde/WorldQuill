@@ -61,6 +61,7 @@ class GuideInteractorTest {
             return call.getArgument(0);
         });
         org.mockito.Mockito.doAnswer(call -> marks.remove(call.<GuideHidden>getArgument(0))).when(hidden).delete(any());
+        org.mockito.Mockito.doAnswer(call -> stored.remove(call.<GuidePage>getArgument(0))).when(pages).delete(any());
         interactor = new GuideInteractor(pages, hidden, () -> List.of(
                 new GuideTemplate.Page("", "Übersicht", "[[Überblick Home]]"),
                 new GuideTemplate.Page("00. FAQ", "Übersicht", "Fragen"),
@@ -70,8 +71,8 @@ class GuideInteractorTest {
 
     @Test
     void anEmptyGuideGetsTheTemplate_onlyOnce() {
-        assertEquals(new GuideInteractor.TemplateSync(3, 0), interactor.syncTemplate());
-        assertEquals(new GuideInteractor.TemplateSync(0, 0), interactor.syncTemplate());
+        assertEquals(new GuideInteractor.TemplateSync(3, 0, 0), interactor.syncTemplate());
+        assertEquals(new GuideInteractor.TemplateSync(0, 0, 0), interactor.syncTemplate());
         assertEquals(3, interactor.overview().pages().size());
     }
 
@@ -83,12 +84,26 @@ class GuideInteractorTest {
         final GuidePage writtenInApp = new GuidePage("", "Übersicht", "eigene Seite", NOW);
         stored.addAll(List.of(unchanged, changedInApp, writtenInApp));
 
-        assertEquals(new GuideInteractor.TemplateSync(0, 1), interactor.syncTemplate());
+        assertEquals(new GuideInteractor.TemplateSync(0, 1, 0), interactor.syncTemplate());
         assertEquals("Home", unchanged.getContent());
         assertEquals("Text des Admins", changedInApp.getContent());
         assertEquals("eigene Seite", writtenInApp.getContent());
         assertTrue(unchanged.isUnchangedTemplate());
-        assertEquals(new GuideInteractor.TemplateSync(0, 0), interactor.syncTemplate());
+        assertEquals(new GuideInteractor.TemplateSync(0, 0, 0), interactor.syncTemplate());
+    }
+
+    @Test
+    void aPageTheTemplateNoLongerHasGoes_unlessSomebodyChangedIt() {
+        interactor.syncTemplate();
+        final GuidePage renamed = GuidePage.fromTemplate("01. Seiten", "Zweck", "alt", NOW);
+        final GuidePage changedInApp = GuidePage.fromTemplate("01. Seiten", "Alt geändert", "alt", NOW);
+        changedInApp.change("01. Seiten", "Alt geändert", "Text des Admins", NOW);
+        final GuidePage writtenInApp = new GuidePage("01. Seiten", "Eigene Seite", "Text", NOW);
+        stored.addAll(List.of(renamed, changedInApp, writtenInApp));
+
+        assertEquals(new GuideInteractor.TemplateSync(0, 0, 1), interactor.syncTemplate());
+        assertFalse(stored.contains(renamed));
+        assertTrue(stored.containsAll(List.of(changedInApp, writtenInApp)));
     }
 
     @Test

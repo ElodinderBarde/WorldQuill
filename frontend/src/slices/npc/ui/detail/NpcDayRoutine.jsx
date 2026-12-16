@@ -6,6 +6,7 @@ import { sortedByLabel } from '@/core/usecase/sorting.js';
 import { parseTarget, targetOptions, targetValue } from '../../adapter/npcDayRoutineView.js';
 import { useNpcDayRoutine } from '../../usecase/useNpcDayRoutine.js';
 import { usePlaceMarkers } from '../../usecase/usePlaceMarkers.js';
+import LocationOptions from '@/slices/world/ui/LocationOptions.jsx';
 
 const toId = (value) => (value === '' ? null : Number(value));
 
@@ -59,9 +60,7 @@ function DayRow({ entry, isNow, locations, worldId, shops, onSave }) {
                 <select value={entry.locationId ?? ''} aria-label={`Ort ${label}`}
                         onChange={(event) => save({ locationId: toId(event.target.value), shopId: null, markerId: null })}>
                     <option value="">— kein Ort —</option>
-                    {locations.map((location) => (
-                        <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
-                    ))}
+                    <LocationOptions locations={locations} />
                 </select>
             </td>
             <td>

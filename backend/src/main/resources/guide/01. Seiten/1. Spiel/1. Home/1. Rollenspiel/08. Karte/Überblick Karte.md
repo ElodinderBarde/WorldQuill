@@ -3,12 +3,12 @@
 Die Karte der gewählten Ortschaft zeigt Markierungen. Eine Markierung hat einen Namen, eine Flagge, optional einen Shop und einen NPC, und eine Notiz (Markdown).
 
 # Flaggen: 
-Stecknadel, Gebäude (Tokens in frontend/public/Flags/Shops/<schlüssel>.webp, zum Beispiel Taverne, Schmied, und in frontend/public/Flags/Map: Hafen, Clanhaus, Arena, Burg als SVG, Stadt, Dorf, Ruine, Battlemap als WebP), Spezial (nur für den Spielleiter: versteckter Gegenstand, Quest, versteckter Ort, Gefahr, Attentäter, Schatz, Portal, Person in Not, Galgen, Fluch; violett, getrennt von den NPC-Symbolen) oder NPC-Symbole (die Symbole der NPC-Flaggen). Quelle der Liste: world/usecase/buildingFlagCatalog.js und npc/usecase/npcSymbols.js; ein neues Bild braucht dort eine Zeile, das Backend prüft nur die Form des Schlüssels.
+Stecknadel, Gebäude (zum Beispiel Taverne, Schmied, Hafen, Clanhaus, Arena, Burg, Stadt, Dorf, Ruine, Battlemap), Spezial (nur für den Spielleiter: versteckter Gegenstand, Quest, versteckter Ort, Gefahr, Attentäter, Schatz, Portal, Person in Not, Galgen, Fluch; violett, getrennt von den NPC-Symbolen) oder NPC-Symbole (die Symbole der NPC-Flaggen).
 
 ## Farbe:
-acht feste Farben (MARKER_COLORS), unabhängig vom Theme. Eine Stecknadel hat die Farbe als Punkt, ein Symbol einen farbigen Rand. Ohne Farbe gilt die Akzentfarbe des Themes.
-Clan: eine Markierung kann auf einen Clan zeigen. Ein Clanhaus mit Clan zeigt das Clanwappen (Galerie, CLAN_CREST); ohne Wappen das Haus.
-Symbolgrösse: Auswahl in der Werkzeugleiste der kleinen Karte (Klein, Mittel, Gross, Sehr gross), gespeichert im Browser. Standard ist Mittel (vorher waren die Symbole zu klein). Im Formular stehen Gebäude und NPC-Symbole in zwei einklappbaren Gruppen; die Gruppe der gewählten Flagge ist offen. Ein neues Gebäudebild: Datei in den Ordner legen und eine Zeile in BUILDING_FLAGS (world/adapter/mapMarkerView.js) ergänzen. Das Backend braucht dafür keine Änderung.
+acht feste Farben, unabhängig vom Theme. Eine Stecknadel hat die Farbe als Punkt, ein Symbol einen farbigen Rand. Ohne Farbe gilt die Akzentfarbe des Themes.
+Clan: eine Markierung kann auf einen Clan zeigen. Ein Clanhaus mit Clan zeigt das Clanwappen aus der Galerie des Clans; ohne Wappen das Haus.
+Symbolgrösse: Auswahl in der Werkzeugleiste der kleinen Karte (Klein, Mittel, Gross, Sehr gross), gespeichert im Browser. Standard ist Mittel. Im Formular stehen Gebäude und NPC-Symbole in zwei einklappbaren Gruppen; die Gruppe der gewählten Flagge ist offen.
 
 # Bedienung
 ##  Kleine Karte (Startseite):
@@ -34,7 +34,7 @@ Mit der Maus über einer Markierung erscheinen Name, Symbol, Shop, NPC und der A
 erst Alle, nur Gebäude oder nur NPC, dann ein einzelnes Symbol. Der Filter gilt auch für die kleine Karte (Knopf „Filter: … ✕“ hebt ihn auf).
 
 ## Verknüpfen: 
-ein Suchfeld für Shops und NPCs. Leer zeigt es Shops und NPCs dieses Ortes, mit Text alle Treffer. Ein Klick verknüpft, die Chips lösen die Verknüpfung wieder. Die Karte der Welt-Ansicht lädt die Shops selbst (SettlementMapSection); vorher bot sie nur NPCs und Orte an, und ein Shop-Interieur war dort nicht erreichbar.
+ein Suchfeld für Shops und NPCs. Leer zeigt es Shops und NPCs dieses Ortes, mit Text alle Treffer. Ein Klick verknüpft, die Chips lösen die Verknüpfung wieder. Das gilt auch für die Karte in der Welt-Ansicht.
 
 ## Notiz der Markierung: 
 eigene Notiz, Notiz des Shops oder Notiz des NPC. Bei Shop oder NPC teilen Karte und Welt-Ansicht dieselbe Notiz; die eigene Notiz der Markierung bleibt erhalten. Ein Wechsel der Quelle wirkt nach dem Speichern; bis dahin ist das Notizfeld gesperrt, damit keine Notiz versehentlich überschrieben wird.
@@ -43,7 +43,7 @@ eigene Notiz, Notiz des Shops oder Notiz des NPC. Bei Shop oder NPC teilen Karte
 Knopf „Namen“ (kleine Karte) oder Haken „Namen auf der Karte zeigen“ blendet die Beschriftungen aus. Filter und Namen bleiben nach dem Neuladen erhalten.
 
 ## Filtergruppen:
-Eine Filtergruppe ist eine benannte Menge von Symbolen (z. B. „Einkaufen“ = Taverne, Bogner, Kräuter). „+ Gruppe“ legt eine an, „✎“ ändert oder löscht die gewählte. Die Gruppen liegen pro Benutzer in der Datenbank (map_filter_group, V31) und gelten für alle Karten und Geräte. Gespeichert im Browser wird nur die Wahl (groupId); eine gelöschte Gruppe filtert nicht mehr. Endpunkte: GET/POST /api/map-filter-groups, PUT/DELETE /api/map-filter-groups/{id}.
+Eine Filtergruppe ist eine benannte Menge von Symbolen (z. B. „Einkaufen“ = Taverne, Bogner, Kräuter). „+ Gruppe“ legt eine an, „✎“ ändert oder löscht die gewählte. Die Gruppen gelten für alle deine Karten und auf allen Geräten. Eine gelöschte Gruppe filtert nicht mehr.
 
 
 # Weltkarte, Orte und Interieurs
@@ -60,7 +60,7 @@ Ein Doppelklick auf eine Markierung öffnet die Karte dahinter. Zuerst gilt der 
 
 ## Zurück: 
 „← Zurück“ schliesst die geöffnete Karte. Wählt der Benutzer einen anderen Ort, beginnt die Navigation neu.
-Stockwerke: Jedes Interieur-Bild eines Shops (Galerie SHOP_INTERIOR) ist ein Stockwerk. Die Beschriftung des Bildes ist der Name des Reiters, sonst „Stockwerk n“. „+ Stockwerk“ lädt ein weiteres Bild hoch. Jedes Stockwerk hat eigene Markierungen. Ein gelöschtes Stockwerk entfernt seine Markierungen und deren Notizen. Die Reihenfolge der Reiter und der Name stellt die Liste „Interieur“ auf der Shop-Seite ein (▲, ▼, ✎). Ein Klick dort öffnet das Stockwerk direkt in der grossen Karte (ShopInteriorMap, ohne kleine Karte).
+Stockwerke: Jedes Interieur-Bild eines Shops ist ein Stockwerk. Die Beschriftung des Bildes ist der Name des Reiters, sonst „Stockwerk n“. „+ Stockwerk“ lädt ein weiteres Bild hoch. Jedes Stockwerk hat eigene Markierungen. Ein gelöschtes Stockwerk entfernt seine Markierungen und deren Notizen. Die Reihenfolge der Reiter und der Name stellt die Liste „Interieur“ auf der Shop-Seite ein (▲, ▼, ✎). Ein Klick dort öffnet das Stockwerk direkt in der grossen Karte.
 
 # Gebiete
 ## Zeichnen:
@@ -74,26 +74,26 @@ Gebiete gibt es auf allen Karten: Ort, Weltkarte und Stockwerk.
 
 # Ebenen
 Eine Ebene ist eine benannte Gruppe von Markierungen und Gebieten, zum Beispiel "Politik", "Handel" oder "Geheimnisse". So stehen Gebiete für verschiedene Zwecke (Königreiche, Stadtviertel, Klima) getrennt.
-Die Ebenen gelten pro Benutzer für alle Karten (wie die Filtergruppen). Tabelle map_layer (V41).
+Die Ebenen gelten für alle deine Karten (wie die Filtergruppen).
 
 ## Zuordnen: 
 Im Formular einer Markierung und eines Gebiets wählt "Ebene" eine Ebene oder "Ohne Ebene".
-Ein- und ausblenden: Die grosse Karte zeigt links oben "Ebenen" mit einer Checkbox pro Ebene und "Ohne Ebene". Die Zahl in Klammern zählt die Markierungen und Gebiete dieser Karte. Mehrere Ebenen sind gleichzeitig sichtbar. Die Wahl bleibt im Browser (map.hiddenLayers) und gilt für alle Karten. Ein ausgeblendetes Gebiet erscheint auch nicht in der Liste "Gebiete"; die Liste der Markierungen zählt "n von m".
+Ein- und ausblenden: Die grosse Karte zeigt links oben "Ebenen" mit einer Checkbox pro Ebene und "Ohne Ebene". Die Zahl in Klammern zählt die Markierungen und Gebiete dieser Karte. Mehrere Ebenen sind gleichzeitig sichtbar. Die Wahl bleibt im Browser gespeichert und gilt für alle Karten. Ein ausgeblendetes Gebiet erscheint auch nicht in der Liste "Gebiete"; die Liste der Markierungen zählt "n von m".
 
 # Kleine Karte: 
 ## Ebenen: 
-n ausgeblendet ✕" zeigt alle Ebenen wieder.
+"Ebenen: n ausgeblendet ✕" zeigt alle Ebenen wieder.
 
 ## Gruppiert: 
 Die Liste "Gebiete" ist nach Ebenen gruppiert, "Ohne Ebene" zuletzt.
 
 ## Ändern:
- "+ Ebene" legt eine an, ✎ benennt um, ✕ löscht. Der Name ist pro Benutzer eindeutig (bis 40 Zeichen). Eine gelöschte Ebene lässt ihre Markierungen und Gebiete bestehen, ohne Ebene (ON DELETE SET NULL).
+ "+ Ebene" legt eine an, ✎ benennt um, ✕ löscht. Der Name ist eindeutig (bis 40 Zeichen). Eine gelöschte Ebene lässt ihre Markierungen und Gebiete bestehen, danach ohne Ebene.
 Filter (Art, Symbol, Filtergruppe) und Ebenen wirken zusammen: Eine Markierung erscheint nur, wenn beide sie zeigen.
 
 # Eigene Karte hochladen
 Ohne Karte zeigt die Karte (Startseite und Welt-Ansicht) "Karte hochladen". Der Knopf steht auch in der Werkzeugleiste der kleinen Karte und in der grossen Karte. Nach dem Upload heisst er "Karte ersetzen".
-Eine hochgeladene Karte (Slice gallery, Thema LOCATION_MAP, ein Bild je Ort) hat Vorrang vor dem alten Pfad city.citymap bzw. village.villagemap (Bilder in frontend/public/Maps). Ein Ort mit nur dem alten Pfad gilt als ohne eigene Karte; der Knopf heisst dann "Karte hochladen". Fehlt die alte Datei, bleibt die Fläche leer, bis eine Karte hochgeladen ist.
+Ein Ort hat eine hochgeladene Karte. Fehlt sie, bleibt die Fläche leer, bis eine Karte hochgeladen ist.
 Während des Uploads zeigt ein Balken den Fortschritt; Bilder über 10 MB weist die Seite vor dem Senden ab.
 Die Markierungen bleiben beim Ersetzen an ihrer relativen Position (siehe unten).
 
