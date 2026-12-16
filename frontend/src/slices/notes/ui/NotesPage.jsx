@@ -11,6 +11,7 @@ import { operatorText } from '../usecase/operatorTexts.js';
 import { useGuide } from '@/slices/guide/usecase/useGuide.js';
 import { getGuidePageByTitle } from '@/slices/guide/framework/api/guideGateway.js';
 import GuidePagePanel from '@/slices/guide/ui/GuidePagePanel.jsx';
+import { findGuidePage } from '@/slices/guide/usecase/guideTree.js';
 import '@/slices/guide/ui/Guide.css';
 import './NotesPage.css';
 import './sidebar/Sidebar.css';
@@ -62,10 +63,4 @@ export default function NotesPage() {
             </GridItem>
         </div>
     );
-}
-
-/** Page { id, folderPath, title } of the guide tree with this id, or null. */
-function findGuidePage(folder, id) {
-    return folder.pages.find((entry) => entry.id === id)
-        ?? folder.folders.reduce((found, child) => found ?? findGuidePage(child, id), null);
 }

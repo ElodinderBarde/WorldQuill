@@ -68,6 +68,52 @@
     background: var(--rq-row-hover-bg-color);
 }
 
+/* An open folder or group: framed, so its rows stand apart from the rows around it. */
+.world-tree .tree-node.is-open {
+    margin: 2px 0;
+    border: 1px solid var(--rq-border-color);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--rq-accent-color) 5%, transparent);
+}
+
+.world-operator-text {
+    height: 100%;
+    overflow-y: auto;
+    padding: 0.5rem;
+}
+
+/* Fixed entries above the tree: TODO and patch notes (ADMIN), the guide of the application. */
+.world-fixed-entries {
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.world-fixed-entries .folder-header,
+.world-fixed-entries .note-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 4px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: var(--rq-radius);
+}
+
+.world-fixed-entries .folder-header:hover,
+.world-fixed-entries .note-row:hover {
+    background: var(--rq-row-hover-bg-color);
+}
+
+.world-fixed-entries .note-row.is-selected {
+    background: var(--rq-row-selected-bg-color);
+}
+
+.world-fixed-entries .folder-node.is-open {
+    border: 1px solid var(--rq-border-color);
+    border-radius: 4px;
+}
+
 .world-tree .tree-row.is-selected {
     background: var(--rq-row-selected-bg-color);
 }

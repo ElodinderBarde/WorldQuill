@@ -36,7 +36,7 @@ function TreeItem({ node, depth, tree }) {
     ].filter(Boolean).join(' ');
 
     return (
-        <li>
+        <li className={hasChildren && isOpen ? 'tree-node is-open' : 'tree-node'}>
             <div
                 className={className}
                 style={{ paddingLeft: `${depth * INDENT_REM}rem`, cursor: 'pointer' }}
@@ -64,7 +64,7 @@ function TreeItem({ node, depth, tree }) {
                 </span>
             </div>
             {hasChildren && isOpen && (
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                <ul className="tree-children" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                     {node.children.map((child) => <TreeItem key={child.key} node={child} depth={depth + 1} tree={tree} />)}
                 </ul>
             )}

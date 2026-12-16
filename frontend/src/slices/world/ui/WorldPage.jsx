@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUnsavedChangesWarning } from '@/core/adapter/hooks/useUnsavedChangesWarning.js';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
@@ -20,6 +20,15 @@ import NameDialog from './NameDialog.jsx';
 import ClanMergeDialog from './ClanMergeDialog.jsx';
 import NoteCascade from './NoteCascade.jsx';
 import QuestLineDialog from './QuestLineDialog.jsx';
+import WorldFixedEntries from './WorldFixedEntries.jsx';
+import InfoTextPanel from '@/slices/info/ui/InfoTextPanel.jsx';
+import { useInfoText } from '@/slices/info/usecase/useInfoText.js';
+import { INFO_TEXT_KEY } from '@/slices/info/framework/api/infoGateway.js';
+import { operatorText } from '@/slices/notes/usecase/operatorTexts.js';
+import { useGuide } from '@/slices/guide/usecase/useGuide.js';
+import { findGuidePage } from '@/slices/guide/usecase/guideTree.js';
+import { getGuidePageByTitle } from '@/slices/guide/framework/api/guideGateway.js';
+import GuidePagePanel from '@/slices/guide/ui/GuidePagePanel.jsx';
 import './WorldPage.css';
 
 const DISCARD_QUESTION = 'Die Änderungen an der offenen Notiz sind nicht gespeichert. Trotzdem wechseln?';
@@ -53,6 +62,27 @@ export default function WorldPage() {
     const selection = useTreeSelection(world.nodesByKey);
     const trash = useNotesTrash(world.reloadFolders);
     useUnsavedChangesWarning(note.isDirty);
+    // Only ADMIN may edit the operator texts; the answer of the text says it.
+    const isOperator = useInfoText(INFO_TEXT_KEY.IN_WORK).text.editable;
+    const guide = useGuide();
+    // Fixed entry open in the middle instead of a note: { operatorKey } or { guidePage }; null: the note.
+    const [fixed, setFixed] = useState(null);
+    const openFixed = (entry) => {
+        if (!note.isDirty || window.confirm(DISCARD_QUESTION)) setFixed(entry);
+    };
+    const openGuideLink = async (title) => {
+        try {
+            setFixed({ guidePage: await getGuidePageByTitle(title) });
+        } catch {
+            setFixed(null);
+            note.openWikiLink(title);
+        }
+    };
+    const guideChanged = async (saved) => {
+        await guide.reload();
+        setFixed({ guidePage: saved });
+    };
+    const operatorEntry = isOperator && fixed?.operatorKey ? operatorText(fixed.operatorKey) : null;
 
     // Switching the note must not lose unsaved text silently.
     const confirmed = useCallback(
@@ -62,9 +92,12 @@ export default function WorldPage() {
 
     // options.edit: open in edit mode (new note). Without unsaved changes the confirmation is skipped.
     const openNode = useCallback((node, options) => {
-        const open = () => (node.type === NODE_TYPE.NOTE
-            ? note.openNote({ id: node.id, title: node.name }, options)
-            : note.openEntity(node, options));
+        const open = () => {
+            setFixed(null);
+            return node.type === NODE_TYPE.NOTE
+                ? note.openNote({ id: node.id, title: node.name }, options)
+                : note.openEntity(node, options);
+        };
         if (!note.isDirty || window.confirm(DISCARD_QUESTION)) open();
     }, [note]);
 
@@ -109,6 +142,13 @@ export default function WorldPage() {
         <>
             <div ref={gridRef} className="grid-stack world-page">
                 <GridItem title="Welt-Baum" x="0" y="0" w="2" h="13" contentClassName="world-panel">
+                    <WorldFixedEntries
+                        isOperator={isOperator}
+                        guide={guide}
+                        fixed={fixed}
+                        onSelectOperatorText={(operatorKey) => openFixed({ operatorKey })}
+                        onSelectGuidePage={(id) => openFixed({ guidePage: findGuidePage(guide.tree, id) })}
+                    />
                     <WorldTreePanel
                         world={world}
                         selection={selection}
@@ -122,13 +162,23 @@ export default function WorldPage() {
                 </GridItem>
 
                 <GridItem title="Notiz" x="2" y="0" w="8" h="13" contentClassName="world-panel">
-                    <WorldNotePanel
-                        key={note.selection ? `${note.selection.entity?.type ?? 'NOTE'}-${note.selection.entity?.id ?? note.selection.noteId}` : 'none'}
-                        note={note}
-                        onWikiLink={confirmed(note.openWikiLink)}
-                        campaignId={world.campaignId}
-                        onEntryChanged={world.reload}
-                    />
+                    {fixed?.guidePage ? (
+                        <GuidePagePanel key={fixed.guidePage.id} pageId={fixed.guidePage.id} editable={guide.editable}
+                                        onWikiLink={openGuideLink} onTreeChanged={guideChanged} />
+                    ) : operatorEntry ? (
+                        <div className="world-operator-text">
+                            <InfoTextPanel key={operatorEntry.key} textKey={operatorEntry.key} title={operatorEntry.title}
+                                           todoForm={operatorEntry.todoForm} removable={operatorEntry.removable} />
+                        </div>
+                    ) : (
+                        <WorldNotePanel
+                            key={note.selection ? `${note.selection.entity?.type ?? 'NOTE'}-${note.selection.entity?.id ?? note.selection.noteId}` : 'none'}
+                            note={note}
+                            onWikiLink={confirmed(note.openWikiLink)}
+                            campaignId={world.campaignId}
+                            onEntryChanged={world.reload}
+                        />
+                    )}
                 </GridItem>
 
                 <GridItem title="Suche und Verweise" x="10" y="0" w="2" h="13" contentClassName="world-panel world-side-column">

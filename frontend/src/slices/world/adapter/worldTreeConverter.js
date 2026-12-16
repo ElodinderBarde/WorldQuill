@@ -1,5 +1,7 @@
 // Converts the World tree of the backend into the view model of TreeView.
 
+import { compareLabels } from '../../../core/usecase/sorting.js';
+
 export const NODE_TYPE = {
     GROUP: 'GROUP',
     CAMPAIGN: 'CAMPAIGN',
@@ -123,7 +125,8 @@ export function toTreeViewModel(node, parentKey = '', owner = null) {
 export const countEntities = (node) =>
     (node.children ?? []).reduce((sum, child) => sum + (child.type === NODE_TYPE.GROUP ? countEntities(child) : 1), 0);
 
-const byName = (left, right) => (left.name ?? '').localeCompare(right.name ?? '', 'de', { sensitivity: 'base' });
+// Numbers by value: "2. Kapitel" before "11. Kapitel" (as the server sorts the folders).
+const byName = (left, right) => compareLabels(left.name ?? '', right.name ?? '');
 
 /**
  * Folder tree of the notes area (GET /api/folders/tree) as view model: folders first, then notes, each by name.

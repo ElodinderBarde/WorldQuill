@@ -38,3 +38,9 @@ export function openPathsFor(page) {
     const parts = (page?.folderPath ?? '').split(SEPARATOR).filter(Boolean);
     return parts.map((_, index) => parts.slice(0, index + 1).join(SEPARATOR));
 }
+
+/** Page { id, folderPath, title } of the guide tree with this id, or null. */
+export function findGuidePage(folder, id) {
+    return folder.pages.find((entry) => entry.id === id)
+        ?? folder.folders.reduce((found, child) => found ?? findGuidePage(child, id), null);
+}
