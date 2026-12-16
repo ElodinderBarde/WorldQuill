@@ -3,6 +3,8 @@
 // single trees and hedge trees are stamps.
 
 import { ROLE } from './assetRoles.js';
+import { FIELD_HEDGE as HEDGE, FIELD_KINDS } from './fieldFill.js';
+import { weightedPick } from './random.js';
 import {
     boxCorners, crossingSine, lineCrossings, lineLengths, pointInPolygon, polygonArea, polygonCenter, segmentTouchesPolygon,
     shrinkPolygon, subLine,
@@ -19,8 +21,6 @@ const FIELD_JITTER = 0.22;
 const FIELD_GAP_M = 1.1;
 const FIELD_KEEP = 0.9;
 const MIN_FIELD_SHARE = 0.2;
-const FIELD_KINDS = [['field-wheat', 0.3], ['field-plowed', 0.3], ['field-green', 0.25], ['pasture', 0.15]];
-const HEDGE = { color: '#4E6A36', widthM: 0.8 };
 const HEDGE_TREE_CHANCE = 0.35;
 const HEDGE_TREE_SPACING_M = [5, 9];
 const FOREST_EDGE_SPACING_M = 11;
@@ -37,14 +37,6 @@ const TREE_SHRINK = 0.45;
 const BLOCKED = Object.freeze({ NO: 'NO', PART: 'PART', FULL: 'FULL' });
 
 const objectBudget = (site) => MAX_OBJECTS[site.choices.mapType] - site.objects.length;
-
-function weightedPick(random, entries) {
-    let roll = random.next();
-    return (entries.find(([, weight]) => {
-        roll -= weight;
-        return roll < 0;
-    }) ?? entries[0])[0];
-}
 
 /** Road gate: free wall beside a main road, on each side. */
 const ROAD_GATE_M = 2;

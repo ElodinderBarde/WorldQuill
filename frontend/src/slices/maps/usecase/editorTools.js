@@ -1,6 +1,7 @@
 // Pure rules of the editor tools: which layer receives a new element, element factories, moving, duplicating.
 
 import { snapStamp, snapToVertex } from './grid.js';
+import { renewGroups } from './groups.js';
 import { isEditable } from './levels.js';
 import { pathRole } from './mapLabels.js';
 import { acceptsElement, activeLayer, BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, LAYER_KIND, PATH_ROLE } from './mapDocument.js';
@@ -94,9 +95,9 @@ export function moveElement(element, dx, dy) {
     return { ...element, x: element.x + dx, y: element.y + dy };
 }
 
-/** Copies with new ids, shifted by offset meters (Ctrl+D). */
+/** Copies with new ids, shifted by offset meters (Ctrl+D). Copied groups become new groups. */
 export const duplicateElements = (elements, newId, offset) =>
-    elements.map((element) => ({ ...moveElement(element, offset, offset), id: newId() }));
+    renewGroups(elements.map((element) => ({ ...moveElement(element, offset, offset), id: newId() })), newId);
 
 /** Point snapped to the grid corners, when a snapping grid exists. */
 export const snapPoint = (grid, x, y) => (grid ? snapToVertex(grid, x, y) : { x, y });

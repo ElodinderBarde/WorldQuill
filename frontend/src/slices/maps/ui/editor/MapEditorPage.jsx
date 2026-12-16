@@ -14,7 +14,7 @@ import { formatDateTime, formatMeters } from '../../usecase/mapLabels.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, MAP_TYPE, mirrorStamps } from '../../usecase/mapDocument.js';
 import { mapTypeInfo } from '../../usecase/mapWizard.js';
 import { elementCenter } from '../../usecase/elementList.js';
-import { normalizeRotation } from '../../usecase/stamps.js';
+import { quarterTurn } from '../../usecase/rotation.js';
 import { useAssetLibrary } from '../../usecase/useAssetLibrary.js';
 import { SAVE_STATUS } from '../../usecase/useAutosave.js';
 import { TOOL, useMapEditor } from '../../usecase/useMapEditor.js';
@@ -28,6 +28,7 @@ import AssetDialog from './dialogs/AssetDialog.jsx';
 import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
 import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
 import GenerateInteriorDialog from './dialogs/GenerateInteriorDialog.jsx';
+import FillFieldsDialog from './dialogs/FillFieldsDialog.jsx';
 import { interiorReportText } from '../../usecase/generation/interiorCommand.js';
 import PublishDialog from './dialogs/PublishDialog.jsx';
 import MapSettingsDialog from './dialogs/MapSettingsDialog.jsx';
@@ -143,9 +144,8 @@ export default function MapEditorPage() {
     }, [readOnly, selectedElements, selection, run]);
 
     const rotateSelection = useCallback(() => {
-        const stamps = selectedElements.filter((element) => element.type === ELEMENT_TYPE.STAMP);
-        if (readOnly || stamps.length === 0) return;
-        run(changeElements(stamps, stamps.map((stamp) => ({ ...stamp, rotation: normalizeRotation(stamp.rotation + 90) })), 'Drehen'));
+        if (readOnly || selectedElements.length === 0) return;
+        run(changeElements(selectedElements, quarterTurn(selectedElements), 'Drehen'));
     }, [readOnly, selectedElements, run]);
 
     const mirrorSelection = useCallback(() => {
@@ -408,6 +408,7 @@ export default function MapEditorPage() {
                         onDuplicate={duplicateSelection}
                         onDelete={deleteSelection}
                         onOpenSettings={() => setDialog({ type: 'settings' })}
+                        onFillFields={(area) => setDialog({ type: 'fields', area })}
                         onMessage={showMessage}
                     />
                 </aside>
@@ -440,6 +441,14 @@ export default function MapEditorPage() {
                     library={library}
                     onClose={() => setDialog(null)}
                     onGenerated={(report) => showMessage(interiorReportText(report))}
+                />
+            )}
+            {dialog?.type === 'fields' && (
+                <FillFieldsDialog
+                    editor={editor}
+                    area={dialog.area}
+                    onClose={() => setDialog(null)}
+                    onFilled={(count) => showMessage(`${count} Felder angelegt (eine Gruppe).`)}
                 />
             )}
             {dialog?.type === 'asset' && <AssetDialog asset={dialog.asset} section={library.section} library={library} onClose={() => setDialog(null)} />}

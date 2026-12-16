@@ -1,8 +1,10 @@
 import {
-    BringToFront, Combine, Copy, FlipHorizontal2, RotateCw, SendToBack, Settings, Trash2,
+    BringToFront, Combine, Copy, FlipHorizontal2, Group, RotateCw, SendToBack, Settings, Trash2, Ungroup, Wheat,
 } from 'lucide-react';
 
+import { canGroup, groupElements, hasGroup, ungroupElements } from '../../usecase/groups.js';
 import { addElements, batch, changeElements, deleteElements, reorderElements } from '../../usecase/history.js';
+import { newId } from '../../framework/newId.js';
 import { isEditable } from '../../usecase/levels.js';
 import { formatMeters, PATH_ROLES, pathRole } from '../../usecase/mapLabels.js';
 import { assetImage } from '../../framework/canvas/assetImages.js';
@@ -12,6 +14,7 @@ import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns
 import { MAX_FEATHER_METERS, REGION_TYPES, regionFill, regionType } from '../../usecase/regions.js';
 import { ROAD_TEXTURES, withRoadTexture } from '../../usecase/patterns/roadTextures.js';
 import { MAX_DENSITY, MIN_DENSITY, presetAssets, STAMP_BRUSH_PRESETS, stampBrushPreset } from '../../usecase/stampBrush.js';
+import { quarterTurn } from '../../usecase/rotation.js';
 import { canMerge, DRAW_SHAPE, DRAW_SHAPES, mergeElements } from '../../usecase/shapes.js';
 import {
     clampStampSize, isStretchable, isStretched, normalizeRotation, proportionalStamp, STRETCH_LIMIT, stretchStamp,
@@ -25,14 +28,13 @@ const TYPE_LABEL = { STAMP: 'Stempel', PATH: 'Pfad', AREA: 'Fläche', STROKE: 'P
 const MIN_BRUSH_METERS = 0.05;
 const MAX_BRUSH_METERS = 200;
 const MAX_LINE_METERS = 100;
-const QUARTER_TURN = 90;
 
 /**
  * Right panel: properties of the selection; without selection the options of the active tool; with the select
  * tool and nothing selected an overview of the map with the most important shortcuts.
  */
 export default function PropertiesPanel({
-    editor, assetsById, library, toolSettings, setToolSettings, armedAsset, onDuplicate, onDelete, onOpenSettings, onMessage,
+    editor, assetsById, library, toolSettings, setToolSettings, armedAsset, onDuplicate, onDelete, onOpenSettings, onFillFields, onMessage,
 }) {
     const { selectedElements, readOnly, tool } = editor;
     if (selectedElements.length > 0) {
@@ -43,6 +45,7 @@ export default function PropertiesPanel({
                 library={library}
                 onDuplicate={onDuplicate}
                 onDelete={onDelete}
+                onFillFields={onFillFields}
                 onMessage={onMessage}
             />
         );
@@ -53,7 +56,7 @@ export default function PropertiesPanel({
     return <MapOverview editor={editor} onOpenSettings={onOpenSettings} />;
 }
 
-function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelete, onMessage }) {
+function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelete, onFillFields, onMessage }) {
     const { selectedElements: elements, document, run, seal, readOnly } = editor;
     const types = new Set(elements.map((element) => element.type));
     const single = elements.length === 1 ? elements[0] : null;
@@ -78,6 +81,8 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
         run(batch([changeElements([elements[0]], [merged]), deleteElements(ids.slice(1))], 'Verschmelzen'));
         editor.setSelection([merged.id]);
     };
+    const group = () => run(changeElements(elements, groupElements(elements, newId), 'Gruppieren'));
+    const ungroup = () => run(changeElements(elements, ungroupElements(elements), 'Gruppierung aufheben'));
     const roundable = onlyType === ELEMENT_TYPE.PATH || onlyType === ELEMENT_TYPE.AREA || onlyType === ELEMENT_TYPE.STROKE;
 
     return (
@@ -92,11 +97,18 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
                     <button type="button" className="mm-icon-button" onClick={onDuplicate} title="Duplizieren (Ctrl+D)" aria-label="Duplizieren"><Copy size={16} /></button>
                     <button type="button" className="mm-icon-button" onClick={() => run(reorderElements(ids, Infinity, 'Nach vorne'))} title="Ganz nach vorne" aria-label="Ganz nach vorne"><BringToFront size={16} /></button>
                     <button type="button" className="mm-icon-button" onClick={() => run(reorderElements(ids, -Infinity, 'Nach hinten'))} title="Ganz nach hinten" aria-label="Ganz nach hinten"><SendToBack size={16} /></button>
-                    {types.has(ELEMENT_TYPE.STAMP) && (
-                        <button type="button" className="mm-icon-button" onClick={() => update((element) => (element.type === ELEMENT_TYPE.STAMP ? { ...element, rotation: normalizeRotation(element.rotation + QUARTER_TURN) } : element), 'Drehen')} title="Um 90° drehen (R)" aria-label="Drehen"><RotateCw size={16} /></button>
-                    )}
+                    <button type="button" className="mm-icon-button" onClick={() => run(changeElements(elements, quarterTurn(elements), 'Drehen'))} title="Um 90° drehen (R). Frei drehen: runder Griff über der Auswahl, Shift in 15°-Schritten." aria-label="Drehen"><RotateCw size={16} /></button>
                     {types.has(ELEMENT_TYPE.STAMP) && (
                         <button type="button" className="mm-icon-button" onClick={() => update((element) => mirrorStamps([element])[0], 'Spiegeln')} title="Spiegeln (M)" aria-label="Spiegeln"><FlipHorizontal2 size={16} /></button>
+                    )}
+                    {single?.type === ELEMENT_TYPE.AREA && (
+                        <button type="button" className="mm-icon-button" onClick={() => onFillFields(single)} title="Mit Feldern füllen: teilt die Fläche in Felder wie der Generator" aria-label="Mit Feldern füllen"><Wheat size={16} /></button>
+                    )}
+                    {canGroup(elements) && (
+                        <button type="button" className="mm-icon-button" onClick={group} title="Gruppieren: zusammen wählen, verschieben und drehen; jedes Element behält sein Aussehen" aria-label="Gruppieren"><Group size={16} /></button>
+                    )}
+                    {hasGroup(elements) && (
+                        <button type="button" className="mm-icon-button" onClick={ungroup} title="Gruppierung aufheben" aria-label="Gruppierung aufheben"><Ungroup size={16} /></button>
                     )}
                     {canMerge(elements) && (
                         <button type="button" className="mm-icon-button" onClick={merge} title="Verschmelzen: ein Element aus allen gewählten Flächen oder Pinselstrichen" aria-label="Verschmelzen"><Combine size={16} /></button>
@@ -105,7 +117,10 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
                 </div>
             )}
             {!readOnly && canMerge(elements) && (
-                <p className="mm-hint">Verschmelzen fasst die {elements.length} Elemente zu einem zusammen. Füllung oder Pinsel kommen vom zuerst gewählten Element.</p>
+                <p className="mm-hint">
+                    Verschmelzen fasst die {elements.length} Elemente zu einem zusammen. Füllung oder Pinsel kommen vom zuerst gewählten Element.
+                    Gruppieren hält sie zusammen und lässt jedem sein Aussehen.
+                </p>
             )}
 
             {!readOnly && targetLayers.length > 1 && (

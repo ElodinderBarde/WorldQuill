@@ -7,10 +7,12 @@ import {
     CLOSE_DISTANCE_PIXELS, createArea, createNote, createPath, createStroke, MIN_AREA_POINTS, MIN_PATH_POINTS,
     moveElement, noLayerMessage, snapPoint, snapStampCenter, STROKE_POINT_STEP, targetLayerFor,
 } from '../../../usecase/editorTools.js';
+import { withGroupMembers } from '../../../usecase/groups.js';
 import { addElements, changeElements } from '../../../usecase/history.js';
 import { isEditable, layerOpacity } from '../../../usecase/levels.js';
 import { BRUSH_MODE, drawingGroups, ELEMENT_TYPE, LAYER_KIND, usedAssetIds } from '../../../usecase/mapDocument.js';
 import { PATCH_REPEAT } from '../../../usecase/patterns/backgroundPatterns.js';
+import { handleAngle, rotateElement, rotateSelection, selectionBounds } from '../../../usecase/rotation.js';
 import { DRAW_SHAPE, shapeOutline } from '../../../usecase/shapes.js';
 import { createRandom, randomSeed } from '../../../usecase/generation/random.js';
 import { elementParts } from '../../../usecase/shapes.js';
@@ -51,6 +53,9 @@ const DAB_STEP = 0.5;
 const CORNER_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 const STRETCH_ANCHORS = [...CORNER_ANCHORS, 'top-center', 'bottom-center', 'middle-left', 'middle-right'];
 const HALF_TURN = 180;
+/** Distance of the rotate handle above the selection, in screen pixels. */
+const HANDLE_GAP_PIXELS = 28;
+const HANDLE_RADIUS_PIXELS = 7;
 
 const aspectOfImage = (image) => (image ? (image.naturalWidth || image.width) / (image.naturalHeight || image.height) : null);
 
@@ -449,7 +454,8 @@ export default function MapCanvas({
                 return rect.x < box.x + box.width && rect.x + rect.width > box.x && rect.y < box.y + box.height && rect.y + rect.height > box.y;
             })
             .map((element) => element.id);
-        setSelection((previous) => (current.add ? [...new Set([...previous, ...hits])] : hits));
+        const withGroups = withGroupMembers(document, hits);
+        setSelection((previous) => (current.add ? [...new Set([...previous, ...withGroups])] : withGroups));
     };
 
     // Konva reports two clicks within 400 ms as double click, even at different places. Only the browser's own
@@ -458,14 +464,17 @@ export default function MapCanvas({
         if (polygonDraft && event.evt.detail >= 2) finishDraft(false);
     };
 
-    // Element events: select on press, move the whole selection by dragging.
+    // Element events: select on press (a group as a whole, Alt: only the element), move the whole selection by dragging.
     const elementPress = (element, event) => {
         if (tool !== TOOL.SELECT || event.evt.button !== 0 || panActive) return;
         event.cancelBubble = true;
+        const picked = event.evt.altKey ? [element.id] : withGroupMembers(document, [element.id]);
         if (event.evt.shiftKey) {
-            setSelection((current) => (current.includes(element.id) ? current.filter((id) => id !== element.id) : [...current, element.id]));
+            setSelection((current) => (current.includes(element.id)
+                ? current.filter((id) => !picked.includes(id))
+                : [...new Set([...current, ...picked])]));
         } else if (!selection.includes(element.id)) {
-            setSelection([element.id]);
+            setSelection(picked);
         }
     };
 
@@ -523,13 +532,48 @@ export default function MapCanvas({
         .filter((element) => element.type === ELEMENT_TYPE.STAMP)
         .map((element) => element.id), [editor.selectedElements]);
 
+    // A selection with drawn elements turns as a whole with the rotate handle; the transformer then stays off.
+    const rotateBox = useMemo(() => (
+        !readOnly && tool === TOOL.SELECT && editor.selectedElements.some((element) => element.type !== ELEMENT_TYPE.STAMP)
+            ? selectionBounds(editor.selectedElements) : null
+    ), [readOnly, tool, editor.selectedElements]);
+
     useEffect(() => {
         const transformer = transformerRef.current;
         if (!transformer) return;
-        const nodes = readOnly || tool !== TOOL.SELECT ? [] : selectedStampIds.map(nodeOf).filter(Boolean);
+        const nodes = readOnly || tool !== TOOL.SELECT || rotateBox ? [] : selectedStampIds.map(nodeOf).filter(Boolean);
         transformer.nodes(nodes);
         transformer.getLayer()?.batchDraw();
-    }, [selectedStampIds, readOnly, tool, document]);
+    }, [selectedStampIds, readOnly, tool, document, rotateBox]);
+
+    /** Shows the selection turned by degrees, on the nodes only (as dragging does); 0 restores them. */
+    const previewRotation = (degrees, center) => {
+        const layers = new Set();
+        editor.selectedElements.forEach((element) => {
+            const node = nodeOf(element.id);
+            if (!node) return;
+            layers.add(node.getLayer());
+            if (element.points) {
+                // Line nodes draw their points at the origin: turn the node about the centre.
+                const turning = degrees !== 0;
+                node.position(turning ? center : { x: 0, y: 0 });
+                node.offset(turning ? center : { x: 0, y: 0 });
+                node.rotation(degrees);
+                return;
+            }
+            const turned = rotateElement(element, degrees, center);
+            node.position({ x: turned.x, y: turned.y });
+            if (element.type === ELEMENT_TYPE.STAMP) node.rotation(turned.rotation);
+        });
+        layers.forEach((layer) => layer?.batchDraw());
+    };
+
+    const finishRotation = (degrees) => {
+        previewRotation(0, { x: 0, y: 0 });
+        if (Math.abs(degrees) < 1e-6) return;
+        const before = editor.selectedElements;
+        run(changeElements(before, rotateSelection(before, degrees), 'Drehen'));
+    };
 
     // Stretching (side anchors, Shift frees the corners): only when every selected stamp may be stretched and all
     // point the same way; stamps turned against each other would be sheared.
@@ -684,6 +728,7 @@ export default function MapCanvas({
                         <Circle x={cursor.x} y={cursor.y} radius={toolSettings.stampBrush.radiusM} stroke={DRAW_COLOR} strokeWidth={2 / view.scale} dash={[6 / view.scale, 4 / view.scale]} listening={false} />
                     )}
                     {draft && <DraftLine draft={draft} cursor={cursor} scale={view.scale} brush={toolSettings.brush} />}
+                    {rotateBox && <RotateHandle box={rotateBox} scale={view.scale} onPreview={previewRotation} onFinish={finishRotation} />}
                     <Transformer
                         ref={transformerRef}
                         keepRatio
@@ -741,6 +786,53 @@ const LayerElements = memo(function LayerElements({ layer, opacity, editable, se
         );
     });
 });
+
+/**
+ * Dashed box around the selection with a round handle above it. Dragging the handle turns the selection about the
+ * middle of the box; Shift turns in steps of 15 degrees.
+ */
+function RotateHandle({ box, scale, onPreview, onFinish }) {
+    const frameRef = useRef(null);
+    const angleRef = useRef(0);
+    const center = { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 };
+    const start = { x: center.x, y: box.y0 - HANDLE_GAP_PIXELS / scale };
+    const turnFrame = (degrees) => {
+        frameRef.current?.position(degrees ? center : { x: 0, y: 0 });
+        frameRef.current?.offset(degrees ? center : { x: 0, y: 0 });
+        frameRef.current?.rotation(degrees);
+    };
+    return (
+        <>
+            <Group ref={frameRef} listening={false}>
+                <Rect x={box.x0} y={box.y0} width={box.x1 - box.x0} height={box.y1 - box.y0} stroke={DRAW_COLOR} strokeWidth={1 / scale} dash={[4 / scale, 4 / scale]} />
+                <Line points={[center.x, box.y0, start.x, start.y]} stroke={DRAW_COLOR} strokeWidth={1 / scale} />
+            </Group>
+            <Circle
+                x={start.x}
+                y={start.y}
+                radius={HANDLE_RADIUS_PIXELS / scale}
+                fill="#ffffff"
+                stroke={DRAW_COLOR}
+                strokeWidth={2 / scale}
+                draggable
+                onMouseDown={(event) => {
+                    event.cancelBubble = true;
+                }}
+                onDragMove={(event) => {
+                    angleRef.current = handleAngle(center, start, event.target.position(), event.evt.shiftKey);
+                    turnFrame(angleRef.current);
+                    onPreview(angleRef.current, center);
+                }}
+                onDragEnd={(event) => {
+                    event.target.position(start);
+                    turnFrame(0);
+                    onFinish(angleRef.current);
+                    angleRef.current = 0;
+                }}
+            />
+        </>
+    );
+}
 
 /** Stamps of the running stamp brush drag, half transparent until the mouse is released. */
 function ScatterDraft({ stamps, assetsById, imageOf }) {

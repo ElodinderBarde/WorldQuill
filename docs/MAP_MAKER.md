@@ -244,6 +244,17 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
 - Admin-Seite: Ladentypen, Positionen und ihre Zuordnung (siehe `frontend/src/slices/admin/README.md`, ADM-8, ADM-9).
 - Bibliothek: Auswahl «Ladentyp» sortiert passende Interieur-Stempel nach vorne (`usecase/interiorSets.js`), der Rest
   bleibt sichtbar.
+- Drehen: Bei einer Auswahl mit Pfad, Fläche, Pinselstrich oder Notiz erscheint ein Rahmen mit rundem Griff; Ziehen dreht
+  um die Mitte des Rahmens, Shift in 15°-Schritten (`usecase/rotation.js`). Taste R: 90°; nur Stempel drehen dabei jeder
+  an Ort, sonst die ganze Auswahl um ihre Mitte. Notizen bleiben aufrecht und bewegen sich nur.
+- Gruppen: «Gruppieren» gibt den Elementen eine gemeinsame `groupId` (`usecase/groups.js`). Klick wählt die ganze Gruppe,
+  Alt+Klick ein einzelnes Element; jedes behält sein Aussehen. «Verschmelzen» bleibt für eine Fläche mit einem Aussehen.
+  Duplikate bilden eigene Gruppen.
+- Mit Feldern füllen (Ähre bei einer gewählten Fläche): Raster mit Zufall wie der Generator, gedreht nach «Richtung»,
+  an der Fläche zugeschnitten (`generation/fieldFill.js`). Zellen über einer Einbuchtung werden geviertelt (höchstens
+  zweimal), damit keine Hecke über die Bucht läuft; dort bleibt eine kleine Lücke. Die Felder liegen direkt über der
+  Fläche und sind eine Gruppe.
+- Gelände-Stempel: Höchstgrösse im Manifest zehnmal grösser (höchstens 10 000 m).
 - Bibliothek: Auswahl «Kategorie» filtert nach Gruppe (zum Beispiel «Möbel: alle») oder Unterkategorie («Stühle und
   Bänke»), dazu «Ohne Kategorie». Katalog in `usecase/assetCategories.js` (Gebäude, Strukturen, Deko, Gelände,
   Interieur; Texturen und Pinsel ohne). Das Asset speichert nur den Schlüssel (`map_asset.subcategory`, V80); der

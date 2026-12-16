@@ -26,6 +26,15 @@ export function createRandom(seed) {
 
 export const randomSeed = () => Math.floor(Math.random() * UINT32);
 
+/** One entry of [[value, weight], ...]; the weights add up to 1 (a rest falls to the first entry). */
+export function weightedPick(random, entries) {
+    let roll = random.next();
+    return (entries.find(([, weight]) => {
+        roll -= weight;
+        return roll < 0;
+    }) ?? entries[0])[0];
+}
+
 /**
  * The items in a random order; an item with a larger weight tends to come first (keys of Efraimidis and Spirakis:
  * one random number per item, so the order is fair and needs no rejection loop).

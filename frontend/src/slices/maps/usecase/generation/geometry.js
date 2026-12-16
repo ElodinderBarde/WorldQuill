@@ -231,6 +231,40 @@ export function pointAlong(flat, lengths, distance) {
     return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, angle: Math.atan2(by - ay, bx - ax) };
 }
 
+/**
+ * Part of the polygon subject (flat points, any shape) inside the convex polygon clip (Sutherland-Hodgman).
+ * A concave subject that the clip cuts into several pieces gives one ring with zero-width bridges between them.
+ */
+export function clipToConvex(subject, clip) {
+    const turn = Math.sign(polygonSignedArea(clip)) || 1;
+    let result = subject;
+    for (let i = 0, j = clip.length - 2; i < clip.length && result.length >= 6; j = i, i += 2) {
+        const [ax, ay, bx, by] = [clip[j], clip[j + 1], clip[i], clip[i + 1]];
+        const inside = (x, y) => turn * ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) >= 0;
+        const crossing = (px, py, qx, qy) => {
+            const p = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+            const q = (bx - ax) * (qy - ay) - (by - ay) * (qx - ax);
+            const t = p / (p - q);
+            return [px + (qx - px) * t, py + (qy - py) * t];
+        };
+        const input = result;
+        result = [];
+        for (let k = 0, l = input.length - 2; k < input.length; l = k, k += 2) {
+            const [px, py, qx, qy] = [input[l], input[l + 1], input[k], input[k + 1]];
+            const qInside = inside(qx, qy);
+            if (qInside !== inside(px, py)) result.push(...crossing(px, py, qx, qy));
+            if (qInside) result.push(qx, qy);
+        }
+    }
+    return result.length >= 6 ? result : [];
+}
+
+function polygonSignedArea(flat) {
+    let sum = 0;
+    for (let i = 0, j = flat.length - 2; i < flat.length; j = i, i += 2) sum += flat[j] * flat[i + 1] - flat[i] * flat[j + 1];
+    return sum / 2;
+}
+
 /** Moves every corner of a polygon toward its center by margin meters (shrinks a convex field). */
 export function shrinkPolygon(flat, margin) {
     const center = polygonCenter(flat);
