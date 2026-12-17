@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cssSizeOf, fontStyleOf, parseFontOptions, wrapWithFont } from './markdownFonts.js';
+import { FONT_GROUP, MARKDOWN_FONTS, cssSizeOf, fontStyleOf, fontsByGroup, parseFontOptions, wrapWithFont } from './markdownFonts.js';
 import { splitFonts } from './remarkFonts.js';
 
 test('{Text}(options) becomes a font node; invalid options keep the text', () => {
@@ -31,4 +31,20 @@ test('the dialog wraps the selection, or a selected placeholder', () => {
     assert.equal(wrapped.text.slice(wrapped.start, wrapped.end), 'Welt');
     const empty = wrapWithFont({ text: '', start: 0, end: 0 }, { size: '2' });
     assert.equal(empty.text, '{Text}(size=2)');
+});
+
+test('fontsByGroup: every font in exactly one group, in the order of FONT_GROUP', () => {
+    const groups = fontsByGroup();
+    assert.deepEqual(groups.map((entry) => entry.group), Object.values(FONT_GROUP));
+    assert.equal(groups.flatMap((entry) => entry.fonts).length, MARKDOWN_FONTS.length);
+});
+
+test('fontsByGroup leaves out groups without fonts', () => {
+    const fonts = [{ key: 'a', group: FONT_GROUP.SCRIPT }];
+    assert.deepEqual(fontsByGroup(fonts), [{ group: FONT_GROUP.SCRIPT, fonts }]);
+});
+
+test('the bundled fonts are valid font keys', () => {
+    assert.deepEqual(parseFontOptions('font=Zierschrift'), { font: 'zierschrift' });
+    assert.match(fontStyleOf({ font: 'titel' }).fontFamily, /^Fraunces/);
 });

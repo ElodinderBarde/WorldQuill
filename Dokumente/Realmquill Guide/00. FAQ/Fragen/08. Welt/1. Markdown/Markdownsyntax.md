@@ -46,7 +46,12 @@ Schriftart, Grösse und Farbe für einen Textteil:
 {Wichtig}(color=red)
 ```
 
-- font: klar, buch, antiqua, fraktur, kalligrafie, handschrift, papyrus, schreibmaschine
+- font, nach Gruppen:
+  - Klar: klar, schreibmaschine
+  - Mit Serifen: buch, antiqua, titel
+  - Schreibschrift: kalligrafie, zierschrift, schwung, pinsel, handschrift
+  - Historisch: fraktur, papyrus
+  - titel, zierschrift, schwung und pinsel liefert RealmQuill mit. Sie sehen auf jedem Gerät gleich aus. Die anderen sind Schriften des Computers, ein fehlender Font wird durch einen ähnlichen ersetzt.
 - size: eine Zahl als Faktor der Textgrösse (zum Beispiel 0.8, 1.5, 2, 3) oder mit Einheit, zum Beispiel 24px
 - color: eine Farbe als Code (#8b0000) oder als englischer Name (red, gold, darkgreen)
 

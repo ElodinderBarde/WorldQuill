@@ -1,0 +1,7 @@
+/* Self-hosted fonts (SIL Open Font License 1.1, packages @fontsource/*): selectable in Markdown texts and themes.
+   Only the latin subset: it covers German and French; other letters fall back to the next font of the family. */
+@import '@fontsource/great-vibes/latin-400.css';
+@import '@fontsource/kaushan-script/latin-400.css';
+@import '@fontsource/courgette/latin-400.css';
+@import '@fontsource/fraunces/latin-400.css';
+@import '@fontsource/fraunces/latin-700.css';

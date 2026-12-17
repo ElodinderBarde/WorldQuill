@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
-import { FONT_SIZES, MARKDOWN_FONTS, fontStyleOf, formatFontOptions } from './markdownFonts.js';
+import { FONT_SIZES, fontStyleOf, fontsByGroup, formatFontOptions } from './markdownFonts.js';
 
 const DEFAULT_COLOR = '#000000';
 const SAMPLE_TEXT = 'Der Drache schläft im Turm';
@@ -27,12 +27,17 @@ export default function FontDialog({ selectedText, onApply, onClose }) {
                     <input type="radio" name="md-font" checked={font === ''} onChange={() => setFont('')} />
                     unverändert
                 </label>
-                {MARKDOWN_FONTS.map((entry) => (
-                    <label key={entry.key}>
-                        <input type="radio" name="md-font" checked={font === entry.key} onChange={() => setFont(entry.key)} />
-                        <span className="md-font-dialog__name">{entry.label}</span>
-                        <span style={{ fontFamily: entry.family }}>{SAMPLE_TEXT}</span>
-                    </label>
+                {fontsByGroup().map(({ group, fonts }) => (
+                    <div key={group} className="md-font-dialog__group">
+                        <span className="md-font-dialog__group-title">{group}</span>
+                        {fonts.map((entry) => (
+                            <label key={entry.key}>
+                                <input type="radio" name="md-font" checked={font === entry.key} onChange={() => setFont(entry.key)} />
+                                <span className="md-font-dialog__name">{entry.label}</span>
+                                <span style={{ fontFamily: entry.family }}>{SAMPLE_TEXT}</span>
+                            </label>
+                        ))}
+                    </div>
                 ))}
             </fieldset>
             <div className="md-font-dialog__row">

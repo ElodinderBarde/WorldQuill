@@ -21,6 +21,8 @@ export const THEME_GROUPS = [
                 options: [
                     { value: 'system-ui, Avenir, Helvetica, Arial, sans-serif', label: 'Standard (klar)' },
                     { value: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif", label: 'Buch (mit Serifen)' },
+                    { value: 'Fraunces, Georgia, serif', label: 'Titel (mit Serifen, Fraunces)' },
+                    { value: "Courgette, 'Segoe Script', cursive", label: 'Schwung (Schreibschrift, Courgette)' },
                     { value: "'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive", label: 'Handschrift' },
                     { value: "Consolas, 'Courier New', monospace", label: 'Schreibmaschine' },
                 ],

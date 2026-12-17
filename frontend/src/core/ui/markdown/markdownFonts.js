@@ -1,16 +1,33 @@
 // Fonts of the Markdown texts: {Text}(font=fraktur; size=1.5; color=#8b0000). Pure functions.
-// The fonts are system fonts with fallbacks; a computer without the first font shows the next one.
+// Most fonts are system fonts with fallbacks; a computer without the first font shows the next one.
+// Great Vibes, Kaushan Script, Courgette and Fraunces come with the app (core/ui/styles/webFonts.css) and look the same everywhere.
+
+export const FONT_GROUP = Object.freeze({
+    PLAIN: 'Klar',
+    SERIF: 'Mit Serifen',
+    SCRIPT: 'Schreibschrift',
+    HISTORIC: 'Historisch',
+});
 
 export const MARKDOWN_FONTS = Object.freeze([
-    { key: 'klar', label: 'Klar', family: 'system-ui, Avenir, Helvetica, Arial, sans-serif' },
-    { key: 'buch', label: 'Buch', family: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif" },
-    { key: 'antiqua', label: 'Antiqua', family: "Constantia, Garamond, 'EB Garamond', 'Times New Roman', serif" },
-    { key: 'fraktur', label: 'Fraktur', family: "'Old English Text MT', UnifrakturMaguntia, 'Goudy Text MT', fantasy" },
-    { key: 'kalligrafie', label: 'Kalligrafie', family: "'Lucida Calligraphy', 'Monotype Corsiva', 'Apple Chancery', 'Segoe Script', cursive" },
-    { key: 'handschrift', label: 'Handschrift', family: "'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive" },
-    { key: 'papyrus', label: 'Papyrus', family: 'Papyrus, fantasy' },
-    { key: 'schreibmaschine', label: 'Schreibmaschine', family: "Consolas, 'Courier New', monospace" },
+    { key: 'klar', label: 'Klar', group: FONT_GROUP.PLAIN, family: 'system-ui, Avenir, Helvetica, Arial, sans-serif' },
+    { key: 'schreibmaschine', label: 'Schreibmaschine', group: FONT_GROUP.PLAIN, family: "Consolas, 'Courier New', monospace" },
+    { key: 'buch', label: 'Buch', group: FONT_GROUP.SERIF, family: "Georgia, 'Palatino Linotype', 'Book Antiqua', serif" },
+    { key: 'antiqua', label: 'Antiqua', group: FONT_GROUP.SERIF, family: "Constantia, Garamond, 'EB Garamond', 'Times New Roman', serif" },
+    { key: 'titel', label: 'Titel', group: FONT_GROUP.SERIF, family: 'Fraunces, Georgia, serif' },
+    { key: 'kalligrafie', label: 'Kalligrafie', group: FONT_GROUP.SCRIPT, family: "'Lucida Calligraphy', 'Monotype Corsiva', 'Apple Chancery', 'Segoe Script', cursive" },
+    { key: 'zierschrift', label: 'Zierschrift', group: FONT_GROUP.SCRIPT, family: "'Great Vibes', 'Lucida Calligraphy', cursive" },
+    { key: 'schwung', label: 'Schwung', group: FONT_GROUP.SCRIPT, family: "Courgette, 'Segoe Script', cursive" },
+    { key: 'pinsel', label: 'Pinsel', group: FONT_GROUP.SCRIPT, family: "'Kaushan Script', 'Segoe Script', cursive" },
+    { key: 'handschrift', label: 'Handschrift', group: FONT_GROUP.SCRIPT, family: "'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive" },
+    { key: 'fraktur', label: 'Fraktur', group: FONT_GROUP.HISTORIC, family: "'Old English Text MT', UnifrakturMaguntia, 'Goudy Text MT', fantasy" },
+    { key: 'papyrus', label: 'Papyrus', group: FONT_GROUP.HISTORIC, family: 'Papyrus, fantasy' },
 ]);
+
+/** [{ group, fonts }] in the order of FONT_GROUP; groups without fonts are left out. */
+export const fontsByGroup = (fonts = MARKDOWN_FONTS) => Object.values(FONT_GROUP)
+    .map((group) => ({ group, fonts: fonts.filter((font) => font.group === group) }))
+    .filter((entry) => entry.fonts.length > 0);
 
 /** Sizes of the dialog (factor of the text size). */
 export const FONT_SIZES = Object.freeze(['0.8', '1', '1.25', '1.5', '2', '3']);
