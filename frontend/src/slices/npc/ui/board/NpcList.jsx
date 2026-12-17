@@ -2,17 +2,18 @@ import EntityList from '@/core/ui/list/EntityList.jsx';
 import { symbolLabel } from '../../usecase/npcSymbols.js';
 
 const NPC_COLUMNS = [
-    { key: 'firstname', label: 'Vorname' },
-    { key: 'lastname', label: 'Nachname' },
+    { key: 'name', label: 'Name', render: (npc) => [npc.firstname, npc.lastname].filter(Boolean).join(' ') || '-', phoneOnly: true },
+    { key: 'firstname', label: 'Vorname', phoneHidden: true },
+    { key: 'lastname', label: 'Nachname', phoneHidden: true },
     { key: 'race', label: 'Volk' },
-    { key: 'age', label: 'Alter' },
+    { key: 'age', label: 'Alter', phoneHidden: true },
     { key: 'class', label: 'Klasse / Subklasse', render: (npc) => `${npc.npcClass ?? '-'} / ${npc.subclass ?? '-'}` },
-    { key: 'level', label: 'Level' },
+    { key: 'level', label: 'Level', phoneHidden: true },
     { key: 'clan', label: 'Clan' },
-    { key: 'clanPosition', label: 'Clan-Position' },
+    { key: 'clanPosition', label: 'Clan-Position', phoneHidden: true },
     { key: 'shopRelation', label: 'Standort' },
-    { key: 'pictureUrl', label: 'Bild', render: (npc) => (npc.pictureUrl ? '✅' : '❌') },
-    { key: 'symbol', label: 'Symbol', render: (npc) => (npc.symbol ? symbolLabel(npc.symbol) ?? npc.symbol : '🧍‍♂️') },
+    { key: 'pictureUrl', label: 'Bild', render: (npc) => (npc.pictureUrl ? '✅' : '❌'), phoneHidden: true },
+    { key: 'symbol', label: 'Symbol', render: (npc) => (npc.symbol ? symbolLabel(npc.symbol) ?? npc.symbol : '🧍‍♂️'), phoneHidden: true },
 ];
 
 const CHECK_COLUMN_WIDTH = '2.5rem';

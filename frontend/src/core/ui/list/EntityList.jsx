@@ -2,6 +2,8 @@ import { Fragment } from 'react';
 import LoadMoreTrigger from './LoadMoreTrigger.jsx';
 
 const defaultRowKey = (row, index) => row?.id ?? index;
+const phoneClass = (column) => (column.phoneHidden && 'rq-phone-hidden') || (column.phoneOnly && 'rq-phone-only') || null;
+const cellClass = (column) => [column.className, phoneClass(column)].filter(Boolean).join(' ') || undefined;
 
 function renderCell(column, row, index) {
     if (column.render) return column.render(row, index);
@@ -11,7 +13,9 @@ function renderCell(column, row, index) {
 /**
  * Table of entities driven by a column configuration.
  *
- * column: { key, label, render?: (row, index) => node, className? }
+ * column: { key, label, render?: (row, index) => node, className?, phoneHidden?, phoneOnly? }
+ * phoneHidden: the phone card (rq-table--stack) leaves the column out, to keep the card short.
+ * phoneOnly: the column exists only in the phone card (for example one name instead of two name columns).
  * renderExpandedRow: optional second row under the row whose key equals expandedRowKey.
  * onLoadMore: with hasMore, the list loads the next page when the user scrolls to its end.
  * The wrapper always scrolls (rq-table-scroll): it fills the rest of the panel and the header stays on top.
@@ -42,7 +46,9 @@ export default function EntityList({
                 <thead>
                     <tr>
                         {/* width: fixed width of a column (CSS length); needed with table-layout: fixed for button columns. */}
-                        {columns.map((column) => <th key={column.key} style={column.width ? { width: column.width } : undefined}>{column.label}</th>)}
+                        {columns.map((column) => (
+                            <th key={column.key} className={phoneClass(column) ?? undefined} style={column.width ? { width: column.width } : undefined}>{column.label}</th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
@@ -65,7 +71,7 @@ export default function EntityList({
                                     onDoubleClick={() => onDoubleClick?.(row)}
                                 >
                                     {columns.map((column) => (
-                                        <td key={column.key} className={column.className}
+                                        <td key={column.key} className={cellClass(column)}
                                             data-label={typeof column.label === 'string' && column.label ? column.label : undefined}>
                                             {renderCell(column, row, index)}
                                         </td>

@@ -333,7 +333,8 @@ export default function MapCanvas({
 
     const panActive = tool === TOOL.HAND || spaceDown;
 
-    const onMouseDown = (event) => {
+    // Pointer events: mouse, pen and finger (mouse events come from a finger only for a tap, never while dragging).
+    const onPointerDown = (event) => {
         const button = event.evt.button;
         if (button === MIDDLE_BUTTON || (button === 0 && panActive)) {
             event.evt.preventDefault();
@@ -448,7 +449,7 @@ export default function MapCanvas({
         setDraft({ ...draft, points: [...points, point.x, point.y] });
     };
 
-    const onMouseMove = (event) => {
+    const onPointerMove = (event) => {
         if (panRef.current) {
             const pan = panRef.current;
             setView({ ...pan.view, x: pan.view.x + event.evt.clientX - pan.startX, y: pan.view.y + event.evt.clientY - pan.startY });
@@ -477,7 +478,7 @@ export default function MapCanvas({
         }
     };
 
-    const onMouseUp = () => {
+    const onPointerUp = () => {
         panRef.current = null;
         finishScatter();
         if (band) {
@@ -527,6 +528,9 @@ export default function MapCanvas({
     // double click (same place, detail = 2) finishes, so fast clicking still sets points.
     const onDoubleClick = (event) => {
         if (polygonDraft && event.evt.detail >= 2) finishDraft(false);
+    };
+    const onDoubleTap = () => {
+        if (polygonDraft) finishDraft(false);
     };
 
     // Element events: select on press (a group as a whole, Alt: only the element), move the whole selection by dragging.
@@ -771,15 +775,16 @@ export default function MapCanvas({
                 x={view.x}
                 y={view.y}
                 onWheel={onWheel}
-                onMouseDown={onMouseDown}
-                onMouseMove={onMouseMove}
-                onMouseUp={onMouseUp}
-                onMouseLeave={() => {
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerLeave={() => {
                     finishScatter();
                     setCursor(null);
                     onCursor(null);
                 }}
                 onDblClick={onDoubleClick}
+                onDblTap={onDoubleTap}
             >
                 {drawingGroups(document.layers).map((group, index) => (
                     <Layer key={group.isolated ? group.layers[0].id : `shared-${index}`} listening={!viewMoving && tool === TOOL.SELECT && !readOnly}>
@@ -883,7 +888,7 @@ function RotateHandle({ box, scale, onPreview, onFinish }) {
                 stroke={DRAW_COLOR}
                 strokeWidth={2 / scale}
                 draggable
-                onMouseDown={(event) => {
+                onPointerDown={(event) => {
                     event.cancelBubble = true;
                 }}
                 onDragMove={(event) => {

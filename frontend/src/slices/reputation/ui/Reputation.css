@@ -55,6 +55,24 @@
     text-align: left;
 }
 
+/* The party column stays visible while the matrix scrolls sideways (phone, many clans). */
+.reputation-matrix tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+/* Opaque, so the scrolled cells do not show through; the header cell keeps its header colour. */
+.reputation-matrix tbody tr > :first-child {
+    background: linear-gradient(var(--rq-grid-item-bg), var(--rq-grid-item-bg)), var(--rq-page-bg-color);
+}
+
+/* Above the other header cells (sticky, z-index 2 in main.css). */
+.reputation-matrix thead tr > :first-child {
+    z-index: 3;
+    background: linear-gradient(var(--rq-table-header-bg-color), var(--rq-table-header-bg-color)), var(--rq-page-bg-color);
+}
+
 .reputation-matrix__legacy {
     font-style: italic;
     color: var(--rq-text-muted-color);

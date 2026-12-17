@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
+import PhoneSheet from '@/core/ui/layout/PhoneSheet.jsx';
 import FilterPanel from '@/core/ui/filter/FilterPanel.jsx';
 import NotesEditor from '@/core/ui/notes/NotesEditor.jsx';
 import SelectList from '@/core/ui/select-list/SelectList.jsx';
@@ -84,7 +85,7 @@ export default function ShopsPage() {
         (name, value) => setFilters((current) => withFilterChoice(current, name, value, places)),
         [setFilters, places],
     );
-    const { selected, select } = useSelection();
+    const { selected, select, clear } = useSelection();
     const worldNames = useMemo(() => toWorldNames(worlds), [worlds]);
     const placeNames = useMemo(() => toPlaceNames(places), [places]);
     const placeOptions = useMemo(() => placeFilterOptions(places, filters, worldNames), [places, filters, worldNames]);
@@ -128,8 +129,10 @@ export default function ShopsPage() {
             </GridItem>
 
             <GridItem x="0" y="4" w="6" h="7">
-                {selected?.household && <HouseholdResidents household={selected} onOpenNpc={openNpc} />}
-                {selected && !selected.household && <ShopNotes shop={selected} />}
+                <PhoneSheet open={Boolean(selected)} onClose={clear}>
+                    {selected?.household && <HouseholdResidents household={selected} onOpenNpc={openNpc} />}
+                    {selected && !selected.household && <ShopNotes shop={selected} />}
+                </PhoneSheet>
                 {!selected && (
                     <div style={{ padding: '1rem', fontSize: '1.1rem', textAlign: 'center', width: '100%', color: 'var(--rq-text-muted-color)' }}>
                         Wähle einen Shop, um Notizen zu bearbeiten.

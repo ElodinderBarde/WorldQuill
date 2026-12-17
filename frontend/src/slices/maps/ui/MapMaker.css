@@ -253,7 +253,8 @@ a.mm-button { text-decoration: none; }
 .mm-tabs--panel { display: flex; margin-bottom: 8px; }
 .mm-tabs--panel button { flex: 1; }
 .mm-editor__canvas { position: relative; min-width: 0; min-height: 0; background: #151515; }
-.mm-canvas { position: absolute; inset: 0; overflow: hidden; user-select: none; }
+/* touch-action: a finger on the map draws or pans in the editor instead of scrolling the page. */
+.mm-canvas { position: absolute; inset: 0; overflow: hidden; user-select: none; touch-action: none; }
 .mm-canvas__band { position: absolute; border: 1px dashed #4da3ff; background: rgba(77, 163, 255, 0.12); pointer-events: none; }
 .mm-canvas__hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: var(--rq-hint-size); pointer-events: none; white-space: nowrap; }
 .mm-toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 80%; padding: 8px 14px; border-radius: var(--rq-radius); background: var(--rq-surface-color); border: 1px solid var(--rq-accent-color); box-shadow: var(--rq-shadow); font-size: var(--rq-control-font-size); }
@@ -330,6 +331,26 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 0 5px; border: 1px soli
 @media (max-width: 1100px) {
     .mm-editor__body { grid-template-columns: 240px minmax(0, 1fr) 250px; }
     .mm-wizard__split, .mm-wizard__split--wide-left { grid-template-columns: 1fr; }
+}
+
+/* Phone switch of the editor (MapEditorPage PHONE_PANES); only on narrow screens. */
+.mm-phone-panes { display: none; }
+
+/*
+ * Phone: the map takes the whole width and stays measured (a hidden map would get the size 0 and the zoom 0 %).
+ * The chosen panel lies over the map. The top bar is one row that scrolls sideways.
+ */
+@media (max-width: 700px) {
+    .mm-editor__top { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 4px 6px; }
+    .mm-editor__top > * { flex: none; }
+    .mm-editor__title { max-width: 140px; }
+    .mm-phone-panes { display: flex; margin: 0; border-radius: 0; }
+    .mm-phone-panes button { flex: 1; justify-content: center; }
+    .mm-editor__body { position: relative; grid-template-columns: minmax(0, 1fr); }
+    .mm-editor__left, .mm-editor__right { display: none; position: absolute; inset: 0; z-index: 5; border: 0; }
+    .mm-editor__body--left .mm-editor__left { display: flex; }
+    .mm-editor__body--right .mm-editor__right { display: block; }
+    .mm-editor__status { gap: 10px; overflow-x: auto; white-space: nowrap; }
 }
 
 .mm-library__style { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: var(--rq-control-font-size); }

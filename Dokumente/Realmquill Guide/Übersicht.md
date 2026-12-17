@@ -32,6 +32,10 @@ Bei einem schmalen Bildschirm (bis 700 Pixel Breite) ändert sich die Darstellun
 - Die Panels stehen untereinander und sind so hoch wie ihr Inhalt. Eine Karte hat eine feste Höhe.
 - Tabellen zeigen jede Zeile als Karte. Jeder Wert steht neben seinem Spaltennamen.
 - Itemboard und Monster: Oben steht der Filter, darunter die Liste, ganz unten das Formular für neue Einträge. Ein Tipp auf eine Zeile öffnet das Detail über dem ganzen Bildschirm. "‹ Zurück zur Liste" schliesst es, die Liste steht wieder an derselben Stelle.
+- NPC-Board und Shops: Ein Tipp auf einen NPC oder einen Shop öffnet das Detail ebenso über dem ganzen Bildschirm. Die NPC-Karten zeigen nur Name, Volk, Klasse, Clan und Standort; alle Werte stehen im Detail.
+- Clan: Nach der Wahl eines Clans springt die Seite zu seinen Details.
+- Ruf: Die Spalte "Partei" bleibt stehen, wenn du die Matrix zur Seite schiebst.
+- Map Maker: Die Karte nutzt die ganze Breite. Die Leiste "Karte | Bibliothek | Eigenschaften" schaltet um; eine Wahl in der Bibliothek zeigt wieder die Karte. Mit dem Finger zeichnest du wie mit der Maus. Verschieben geht mit dem Werkzeug "Hand", Zoomen mit den Lupen-Buttons; Zoomen mit zwei Fingern gibt es noch nicht. Die Werkzeugleiste oben schiebst du zur Seite.
 - Seiten anordnen geht nur am Computer.
 
 ## ***Spiel***

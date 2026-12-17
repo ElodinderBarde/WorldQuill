@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
+import PhoneSheet from '@/core/ui/layout/PhoneSheet.jsx';
 import { useGridStack } from '@/core/ui/layout/useGridStack.js';
 import { useNpcBoard } from '../../usecase/useNpcBoard.js';
 import { useNpcNavigation } from '../../usecase/useNpcNavigation.js';
@@ -18,7 +19,9 @@ export default function NpcBoardPage() {
     return (
         <div ref={gridRef} className="grid-stack">
             <GridItem id="npcDetail" x="9" y="0" w="3" h="6">
-                <NpcDetail npc={board.selected} />
+                <PhoneSheet open={Boolean(board.selected)} onClose={() => board.select(null)}>
+                    <NpcDetail npc={board.selected} />
+                </PhoneSheet>
             </GridItem>
 
             <GridItem id="npcFilter" x="0" y="0" w="9" h="1">

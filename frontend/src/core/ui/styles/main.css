@@ -153,6 +153,11 @@
 }
 
 /* EntityList on a phone: every row is a card, every cell shows its column name (data-label) in front of the value. */
+/* Column only for the phone card (EntityList phoneOnly). */
+.rq-table--stack .rq-phone-only {
+    display: none;
+}
+
 @media (max-width: 700px) {
     .rq-table--stack,
     .rq-table--stack tbody,
@@ -163,8 +168,13 @@
         box-sizing: border-box;
     }
 
-    .rq-table--stack thead {
+    .rq-table--stack thead,
+    .rq-table--stack td.rq-phone-hidden {
         display: none;
+    }
+
+    .rq-table--stack td.rq-phone-only {
+        display: flex;
     }
 
     .rq-table--stack tbody tr {

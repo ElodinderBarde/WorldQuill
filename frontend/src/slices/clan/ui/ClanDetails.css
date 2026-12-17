@@ -94,3 +94,9 @@
     margin: 0;
     color: var(--rq-danger-color);
 }
+
+/* Wrapper of the details in ClanPage: target of the scroll after a choice on a phone. */
+.clan-details-anchor {
+    width: 100%;
+    scroll-margin-top: 0.5rem;
+}

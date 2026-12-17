@@ -39,7 +39,7 @@ function ElementNode({ element, asset, image, brushImage, textureImage, cliffIma
         ref: (node) => handlers.register(element.id, node),
         listening: editable,
         draggable: editable,
-        onMouseDown: (event) => handlers.press(element, event),
+        onPointerDown: (event) => handlers.press(element, event),
         onDragStart: () => handlers.dragStart(element),
         onDragMove: (event) => handlers.dragMove(element, event),
         onDragEnd: (event) => handlers.dragEnd(element, event),

@@ -62,6 +62,12 @@ const LEFT_TABS = [
     { id: 'elements', label: 'Elemente' },
 ];
 const BUTTON_ZOOM = 1.4;
+// Phone (narrow screen): the map uses the whole width, a bar switches to the left or the right panel over it.
+const PHONE_PANES = [
+    { id: 'map', label: 'Karte' },
+    { id: 'left', label: 'Bibliothek' },
+    { id: 'right', label: 'Eigenschaften' },
+];
 const MESSAGE_MILLIS = 6000;
 
 const SAVE_LABEL = {
@@ -86,6 +92,7 @@ export default function MapEditorPage() {
     const [toolSettings, setToolSettings] = useState(DEFAULT_TOOL_SETTINGS);
     const [armedAsset, setArmedAsset] = useState(null);
     const [leftTab, setLeftTab] = useState('library');
+    const [phonePane, setPhonePane] = useState('map');
     const [dialog, setDialog] = useState(null);
     const [message, setMessage] = useState(null);
     const [spaceDown, setSpaceDown] = useState(false);
@@ -215,6 +222,8 @@ export default function MapEditorPage() {
     /** Click on an asset of the library: stamp to place, brush tip or texture of the tools. */
     const arm = (asset) => {
         if (readOnly) return;
+        // On a phone the library covers the map: back to the map to place the chosen asset.
+        setPhonePane('map');
         if (asset.section === 'BRUSH') {
             // A tip serves painting and blending; only the pattern mode has no tip.
             setToolSettings((current) => {
@@ -367,7 +376,14 @@ export default function MapEditorPage() {
                 <div className="mm-banner">Diese Karte ist live und nur zum Ansehen. «{map.openDraftId ? 'Entwurf öffnen' : 'Bearbeiten'}» öffnet einen Entwurf; die live Karte bleibt bis zum Veröffentlichen unverändert.</div>
             )}
 
-            <div className="mm-editor__body">
+            <div className="mm-phone-panes mm-segmented mm-segmented--small" role="tablist" aria-label="Ansicht">
+                {PHONE_PANES.map((pane) => (
+                    <button key={pane.id} type="button" role="tab" aria-selected={phonePane === pane.id} className={phonePane === pane.id ? 'is-selected' : ''}
+                            onClick={() => setPhonePane(pane.id)}>{pane.label}</button>
+                ))}
+            </div>
+
+            <div className={`mm-editor__body mm-editor__body--${phonePane}`}>
                 <aside className="mm-editor__left">
                     <div className="mm-tabs mm-tabs--panel" role="tablist">
                         {LEFT_TABS.map((tab) => (
