@@ -7,6 +7,6 @@
   { "name": "Pergament", "file": "Medieval.json" },
   { "name": "Glut", "file": "Heat.json" },
   { "name": "Hoher Kontrast", "file": "HighContrast.json" },
-  {"name": "Lunar", "file": "Lunar.json"}, 
-  {"name": "Mitternacht", "file": "Midnight.json" }
+  { "name": "Lunar", "file": "Lunar.json"}, 
+  { "name": "Mitternacht", "file": "Midnight.json" }
 ]
