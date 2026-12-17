@@ -127,14 +127,13 @@ export default function LibraryPanel({ library, mapTypeLabel, armedId, onArm, on
                 </DndContext>
             </div>
 
-            {!readOnly && (
-                <div className="mm-library__actions">
-                    <button type="button" className="mm-button" onClick={onUpload}><Upload size={16} aria-hidden="true" /> Asset hochladen</button>
-                    {library.section === 'BRUSH' && (
-                        <button type="button" className="mm-button" onClick={onImportBrush}><Brush size={16} aria-hidden="true" /> Pinsel importieren</button>
-                    )}
-                </div>
-            )}
+            {/* The library belongs to the user, not to the map: also a live (read-only) map offers upload and import. */}
+            <div className="mm-library__actions">
+                <button type="button" className="mm-button" onClick={onUpload}><Upload size={16} aria-hidden="true" /> Asset hochladen</button>
+                {library.section === 'BRUSH' && (
+                    <button type="button" className="mm-button" onClick={onImportBrush}><Brush size={16} aria-hidden="true" /> Pinsel importieren</button>
+                )}
+            </div>
         </div>
     );
 }

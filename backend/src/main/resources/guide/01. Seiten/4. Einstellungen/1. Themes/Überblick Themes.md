@@ -17,7 +17,7 @@ Du öffnest die Themes über das Zahnrad in der Navigationsleiste, Eintrag "Them
 Hier wählst du ein fertiges oder ein eigenes Theme.
 
 - Auswahlfeld "Theme wählen …": 
-  - Gruppe "Standard": fertige Themes (zum Beispiel Standard, Pergament, Glut, Hoher Kontrast)
+  - Gruppen "Standard: Dark" und "Standard: Light": fertige Themes mit hellem bzw. dunklem Text (zum Beispiel Standard, Glut, Hoher Kontrast bei Dark und Pergament bei Light)
   - Gruppe "Eigene": deine gespeicherten Themes
 - Button "Speichern …": speichert die aktuellen Einstellungen als eigenes Theme. Die App fragt nach einem Namen. Ein vorhandener Name ersetzt das alte Theme
 - Button "Löschen": löscht das gewählte eigene Theme. Der Button erscheint nur, wenn ein eigenes Theme gewählt ist

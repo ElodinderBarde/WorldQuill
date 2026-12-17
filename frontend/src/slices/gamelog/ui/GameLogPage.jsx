@@ -32,7 +32,7 @@ export default function GameLogPage() {
 
     return (
         <div className="grid-stack" ref={gridRef}>
-            <GridItem id="gameLogEntries" title="Spiel-Log" x="0" y="0" w="8" h="9" contentStyle={SCROLLING}>
+            <GridItem id="gameLogEntries" title="Spiel-Log" x="0" y="0" w="8" h="8" contentStyle={SCROLLING}>
                 <section className="game-log__entries">
                     <h2>Spiel-Log</h2>
                     <form className="game-log__add" onSubmit={submit}>
@@ -62,7 +62,7 @@ export default function GameLogPage() {
                     </ol>
                 </section>
             </GridItem>
-            <GridItem id="gameLogStatistics" title="Statistik" x="8" y="0" w="4" h="9" contentStyle={SCROLLING}>
+            <GridItem id="gameLogStatistics" title="Statistik" x="8" y="0" w="4" h="8" contentStyle={SCROLLING}>
                 <GameLogStatistics statistics={gameLog.statistics} days={days} onDaysChange={setDays} />
             </GridItem>
         </div>

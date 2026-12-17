@@ -6,21 +6,29 @@ package ch.Elodin.RealmQuill.slices.info.entity;
  */
 public enum FeedbackPage {
     HOME,
-    GENERATOR,
-    CLAN,
-    MONSTER,
-    SHOPS,
+    /** The big map of a place on the home page (layers, markers). */
+    MAP,
     PLAYERS,
+    MONSTER,
     REPUTATION,
     QUESTS,
-    NPC,
-    ITEMS,
-    WORLD,
-    MAP,
     LOG,
+    DASHBOARD,
     CHAT,
+    WORLD,
+    GUIDE,
+    /** List of the drawn maps (/maps). */
+    MAPS,
+    MAP_MAKER,
+    NPC,
+    GENERATOR,
+    CLAN,
+    SHOPS,
+    ITEMS,
     INFO,
     ADMIN,
+    /** Operation: updates, backup, server. */
+    SERVER,
     SETTINGS,
     LOGIN,
     OTHER

@@ -135,6 +135,8 @@ Die Bibliothek enthält alle Assets. Oben wählst du den Bereich: "Gebäude", "S
 - Button "Asset hochladen": lädt ein eigenes Bild hoch (SVG, PNG oder WebP, höchstens 5 MB, Ansicht von oben)
 - Button "Pinsel importieren" (nur im Bereich "Pinsel"): übernimmt Pinsel aus GIMP, Photoshop, Krita oder Bilddateien
 
+**Beide Buttons gibt es auch bei einer Live-Karte. Die Bibliothek gehört dir, nicht der Karte.**
+
 **Ein Klick auf eine Textur wählt das Flächenwerkzeug mit dieser Textur. Ein Klick auf einen Pinsel wählt den Pinsel mit dieser Spitze.**
 
 ---

@@ -15,6 +15,7 @@ import NpcBasicsForm from './NpcBasicsForm.jsx';
 import EditableField from './EditableField.jsx';
 import NpcFamilyTree from './NpcFamilyTree.jsx';
 import NpcDayRoutine from './NpcDayRoutine.jsx';
+import NpcQuests from './NpcQuests.jsx';
 import './NpcDetailPage.css';
 
 const CENTERED = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
@@ -88,6 +89,10 @@ export default function NpcDetailPage() {
 
                 <GridItem title="Tagesablauf" x="0" y="12" w="6" h="4" contentStyle={{ overflow: 'auto' }}>
                     {npc && <NpcDayRoutine npc={npc} locations={lists.locations ?? []} shops={lists.shops ?? []} />}
+                </GridItem>
+
+                <GridItem title="Quests" x="6" y="12" w="6" h="4" contentStyle={{ overflow: 'auto' }}>
+                    {npc && <NpcQuests npcId={npcId} />}
                 </GridItem>
 
                 <GridItem title="Notizen" x="9" y="5" w="3" h="6" contentStyle={CENTERED}>

@@ -35,4 +35,19 @@ public class QuestNpcController {
     public List<QuestNpcDto> getByNpc(@PathVariable int id) {
         return questNpcMapper.toDtos(questNpcInteractor.getByNpc(id));
     }
+
+    /** Adds an NPC to a quest. 409: the NPC is in the quest already. */
+    @PostMapping
+    public QuestNpcDto add(@RequestBody QuestNpcRequest request) {
+        return questNpcMapper.toDto(questNpcInteractor.add(request.questId(), request.npcId(), request.function()));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> remove(@PathVariable int id) {
+        questNpcInteractor.remove(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    public record QuestNpcRequest(int questId, int npcId, String function) {
+    }
 }

@@ -79,6 +79,7 @@ Ein Klick auf den Questnamen öffnet die Detailseite. Sie zeigt alle Angaben der
 - Beschreibung
 - Questreihe: vorherige Quest und Folgequests als Links
 - NPCs: die NPCs der Quest. Ein Klick öffnet den NPC.
+- Button "Quest bearbeiten": öffnet das Formular der Quest in einem Fenster (Name, Beschreibung, Gruppe, Ort, Bedingungen, Belohnung, vorherige Quest)
 - Button "Bearbeiten": bearbeitet die Notiz
 - Link "← Questboard": zurück zum Questboard
 

@@ -4,6 +4,7 @@ import { THEME_GROUPS, TOKEN_TYPE } from './themeTokens.js';
 import { ACCEPTED_BACKGROUND_TYPES, MAX_BACKGROUND_FILE_BYTES, exportTheme, fromSavedValues, parseThemeFile } from './themeStore.js';
 import { useSavedThemes } from './useSavedThemes.js';
 import { useStandardThemes } from './useStandardThemes.js';
+import { themesByMode } from './themeModes.js';
 import './ThemeSettingsPanel.css';
 
 const BYTES_PER_MEGABYTE = 1024 * 1024;
@@ -11,14 +12,15 @@ const EXPORT_FILE_NAME = 'theme.json';
 const PRESET_PREFIX = 'preset:';
 const SAVED_PREFIX = 'saved:';
 
-/** Choice of the ready-made (standard) and the own themes, in two groups; own ones can be deleted. */
+/** Choice of the ready-made (standard, split into dark and light) and the own themes; own ones can be deleted. */
 function ThemeChoice({ standardThemes, savedThemes, chosen, onChoose }) {
+    const { dark, light } = themesByMode(standardThemes);
+    const presetOption = (preset) => <option key={preset.id} value={PRESET_PREFIX + preset.id}>{preset.name}</option>;
     return (
         <select value={chosen} onChange={(event) => onChoose(event.target.value)} aria-label="Theme wählen">
             <option value="">Theme wählen …</option>
-            <optgroup label="Standard">
-                {standardThemes.map((preset) => <option key={preset.id} value={PRESET_PREFIX + preset.id}>{preset.name}</option>)}
-            </optgroup>
+            {dark.length > 0 && <optgroup label="Standard: Dark">{dark.map(presetOption)}</optgroup>}
+            {light.length > 0 && <optgroup label="Standard: Light">{light.map(presetOption)}</optgroup>}
             <optgroup label="Eigene">
                 {savedThemes.length === 0 && <option disabled value="">(noch keine – unten speichern)</option>}
                 {savedThemes.map((saved) => <option key={saved.id} value={SAVED_PREFIX + saved.id}>{saved.name}</option>)}

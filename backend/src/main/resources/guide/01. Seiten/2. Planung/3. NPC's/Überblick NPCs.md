@@ -112,6 +112,13 @@ Zeigt die Familie des NPC als Diagramm. Ein Klick auf einen Verwandten öffnet d
   - Auswahlfeld "Verwandter": wählt einen Treffer
   - Auswahlfeld "ist … von diesem NPC": Art der Verwandtschaft
   - Button "Verwandten hinzufügen"
+  - Zahl und Button "Familie generieren": legt so viele neue Verwandte an (1 bis 20). Sie kommen in die Welt und an den Ort dieses NPC
+
+### Quests
+Zeigt die Quests, in denen der NPC vorkommt, mit seiner Funktion. Ein Klick öffnet die Quest.
+
+- Auswahlfeld "Quest wählen …", Feld "Funktion" (zum Beispiel Auftraggeber) und Button "Zur Quest hinzufügen"
+- Button "✕": entfernt den NPC aus der Quest. Quest und NPC bleiben
 
 ### Tagesablauf
 Die Tabelle zeigt, wo der NPC am Morgen, am Mittag, am Abend und in der Nacht ist. Die aktuelle Tageszeit ist mit "(jetzt)" markiert.

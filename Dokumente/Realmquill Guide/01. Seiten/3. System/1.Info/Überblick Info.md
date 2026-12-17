@@ -23,7 +23,7 @@ Das ist die Schnittstelle zwischen dem Entwicklerteam und dem Benutzer.
 Hier steht, woran zurzeit gearbeitet wird. Unter dem Titel steht der Stand (Datum der letzten Änderung).
 
 **Nur der Betreiber kann diesen Text bearbeiten.** Er hat dafür zusätzlich:
-- Auswahlfelder "Priorität" und "Seite", Feld "Neuer Punkt", Button "Eintragen": trägt den Punkt unter "High/Mid/Low Priority" und darunter unter der Überschrift der Seite ein. Fehlt eine Überschrift, legt RealmQuill sie an. Ohne Seite gilt "Übergreifend".
+- Auswahlfelder "Priorität" und "Seite", Feld "Neuer Punkt", Button "Eintragen": trägt den Punkt unter "High/Mid/Low Priority" und darunter unter der Überschrift der Seite ein. Fehlt eine Überschrift, legt RealmQuill sie an. Ohne Seite gilt "Übergreifend". Die Seite "Karte" ist die grosse Karte der Ortschaft auf Home, "Karten" die Liste der gezeichneten Karten.
 - Button "Einsortieren": verschiebt die Punkte der älteren Abschnitte "Bug" (nach High Priority), "Erweiterung" und "System" (nach Mid Priority) unter ihre Seite. "**Seite**:" am Anfang eines Punktes wird zur Überschrift. Leere Abschnitte verschwinden.
 - Button "Erledigte entfernen": löscht alle abgehakten Punkte mit ihren Unterpunkten (nach einer Rückfrage)
 

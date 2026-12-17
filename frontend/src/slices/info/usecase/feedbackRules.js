@@ -4,28 +4,48 @@ export const FEEDBACK_KIND = { SUGGESTION: 'SUGGESTION', BUG: 'BUG' };
 
 export const FEEDBACK_KIND_LABEL = { [FEEDBACK_KIND.SUGGESTION]: 'Vorschlag', [FEEDBACK_KIND.BUG]: 'Fehler' };
 
-// Same keys as the enum FeedbackPage in the backend; the order is the order of the selection.
+// Same keys as the enum FeedbackPage in the backend; the order is the order of the navigation.
+// The label is also the page heading of the TODO list ("### Karte"): keep it short and stable.
 export const FEEDBACK_PAGE_LABEL = {
     HOME: 'Home',
-    GENERATOR: 'Generator',
-    CLAN: 'Clan',
-    MONSTER: 'Monster',
-    SHOPS: 'Shops',
+    MAP: 'Karte',
     PLAYERS: 'Players',
+    MONSTER: 'Monster',
     REPUTATION: 'Ruf',
     QUESTS: 'Questboard',
-    NPC: "NPC's",
-    ITEMS: 'Itemboard',
-    WORLD: 'Welt',
-    MAP: 'Karte',
     LOG: 'Log',
+    DASHBOARD: 'Dashboard',
     CHAT: 'Chat',
+    WORLD: 'Welt',
+    GUIDE: 'Guide',
+    MAPS: 'Karten',
+    MAP_MAKER: 'Map Maker',
+    NPC: "NPC's",
+    GENERATOR: 'Generator',
+    CLAN: 'Clan',
+    SHOPS: 'Shops',
+    ITEMS: 'Itemboard',
     INFO: 'Info',
     ADMIN: 'Admin',
+    SERVER: 'Server',
     SETTINGS: 'Einstellungen',
     LOGIN: 'Login',
     OTHER: 'Anderes',
 };
+
+// Explanation in the page selection only, where the short label is not clear.
+const FEEDBACK_PAGE_HINT = {
+    MAP: 'grosse Karte der Ortschaft auf Home',
+    WORLD: 'Weltnotizen',
+    MAPS: 'Liste der gezeichneten Karten',
+    SERVER: 'Betrieb, Updates, Sicherung',
+};
+
+/** Options of a page selection: [{ value, label }], label with explanation where needed. */
+export const FEEDBACK_PAGE_OPTIONS = Object.entries(FEEDBACK_PAGE_LABEL).map(([value, label]) => ({
+    value,
+    label: FEEDBACK_PAGE_HINT[value] ? `${label} (${FEEDBACK_PAGE_HINT[value]})` : label,
+}));
 
 // Same value as FeedbackEntry.MAX_TEXT_LENGTH and FeedbackComment.MAX_TEXT_LENGTH in the backend.
 export const MAX_FEEDBACK_LENGTH = 2000;

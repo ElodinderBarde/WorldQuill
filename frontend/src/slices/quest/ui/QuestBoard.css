@@ -135,3 +135,10 @@
 .quest-detail__error {
     color: var(--rq-danger-color);
 }
+
+/* Edit form of the detail page in a modal. */
+.quest-edit-dialog {
+    width: min(640px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}

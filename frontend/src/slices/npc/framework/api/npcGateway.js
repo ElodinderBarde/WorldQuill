@@ -72,3 +72,18 @@ export const addNpcRelative = (npcId, relativeId, relationType) =>
 
 export const removeNpcRelative = (npcId, relativeId) =>
     apiClient.delete(`${FAMILY_TREES_PATH}/${npcId}/relatives/${relativeId}`);
+
+// Quests of an NPC (NPC page). Links: [{ questNpcId, npcId, npcName, questId, questName, function }].
+export const getQuestLinksOfNpc = (npcId) => apiClient.get(`/api/quest-npcs/by-npc/${npcId}`);
+
+/** Quests of the user to choose from: [{ questID, questName, ... }]. */
+export const getQuestChoices = () => apiClient.get('/api/quests');
+
+/** 409: the NPC is in the quest already. */
+export const addNpcToQuest = (questId, npcId, questFunction) =>
+    apiClient.post('/api/quest-npcs', { questId, npcId, function: questFunction });
+
+export const removeQuestLink = (questNpcId) => apiClient.delete(`/api/quest-npcs/${questNpcId}`);
+
+/** Generates count new relatives (1 to 20) in the world and place of the NPC. Answer: the new relations. */
+export const generateNpcFamily = (npcId, count) => apiClient.post(`${FAMILY_TREES_PATH}/${npcId}`, { count });

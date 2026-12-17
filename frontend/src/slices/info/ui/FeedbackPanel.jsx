@@ -1,12 +1,11 @@
 import {
-    ALL_KINDS, ALL_PAGES, FEEDBACK_KIND, FEEDBACK_KIND_LABEL, FEEDBACK_ORDER, FEEDBACK_ORDER_LABEL, FEEDBACK_PAGE_LABEL,
+    ALL_KINDS, ALL_PAGES, FEEDBACK_KIND, FEEDBACK_KIND_LABEL, FEEDBACK_ORDER, FEEDBACK_ORDER_LABEL, FEEDBACK_PAGE_OPTIONS,
     GENERAL_PAGE, MAX_FEEDBACK_LENGTH, NO_PAGE,
 } from '../usecase/feedbackRules.js';
 import { useFeedback } from '../usecase/useFeedback.js';
 import FeedbackEntryItem from './FeedbackEntryItem.jsx';
 
-const PAGE_OPTIONS = Object.entries(FEEDBACK_PAGE_LABEL)
-    .map(([page, label]) => <option key={page} value={page}>{label}</option>);
+const PAGE_OPTIONS = FEEDBACK_PAGE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>);
 
 function ListFilters({ feedback }) {
     const { view, changeView } = feedback;

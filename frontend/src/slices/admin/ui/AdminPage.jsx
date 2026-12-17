@@ -295,13 +295,13 @@ export default function AdminPage() {
     return (
         <div className="grid-stack admin-page" ref={gridRef}>
             <GridItem id="adminFeatureFlags" x="0" y="0" w="3" h="4" contentStyle={SCROLLING}><FeatureFlagPanel /></GridItem>
-            <GridItem id="adminUpdate" x="3" y="0" w="3" h="4" contentStyle={SCROLLING}><UpdatePanel /></GridItem>
-            <GridItem id="adminActiveUsers" x="6" y="0" w="3" h="4" contentStyle={SCROLLING}><ActiveUsersPanel /></GridItem>
-            <GridItem id="adminLoginLog" x="9" y="0" w="3" h="4" contentStyle={SCROLLING}><LoginLogPanel /></GridItem>
-            <GridItem id="adminUsers" x="0" y="4" w="12" h="5" contentStyle={SCROLLING}><UserPanel /></GridItem>
-            <GridItem id="adminStatistics" x="0" y="9" w="12" h="5" contentStyle={SCROLLING}><StatisticsPanel /></GridItem>
-            <GridItem id="adminSharedLists" x="0" y="14" w="6" h="7" contentStyle={SCROLLING}><SharedListPanel /></GridItem>
-            <GridItem id="adminShopCatalog" x="6" y="14" w="6" h="7" contentStyle={SCROLLING}><ShopCatalogPanel /></GridItem>
+            <GridItem id="adminUpdate" x="6" y="0" w="2" h="4" contentStyle={SCROLLING}><UpdatePanel /></GridItem>
+            <GridItem id="adminActiveUsers" x="0" y="4" w="3" h="4" contentStyle={SCROLLING}><ActiveUsersPanel /></GridItem>
+            <GridItem id="adminLoginLog" x="8" y="0" w="4" h="4" contentStyle={SCROLLING}><LoginLogPanel /></GridItem>
+            <GridItem id="adminUsers" x="3" y="0" w="3" h="4" contentStyle={SCROLLING}><UserPanel /></GridItem>
+            <GridItem id="adminStatistics" x="3" y="4" w="9" h="5" contentStyle={SCROLLING}><StatisticsPanel /></GridItem>
+            <GridItem id="adminSharedLists" x="0" y="9" w="12" h="8" contentStyle={SCROLLING}><SharedListPanel /></GridItem>
+            <GridItem id="adminShopCatalog" x="0" y="17" w="12" h="16" contentStyle={SCROLLING}><ShopCatalogPanel /></GridItem>
         </div>
     );
 }

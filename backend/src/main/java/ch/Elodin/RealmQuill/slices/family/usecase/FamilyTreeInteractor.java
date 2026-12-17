@@ -113,8 +113,15 @@ public class FamilyTreeInteractor {
                 ageOrAdult(sourceNpc.getNpc_age(), sourceNpc.getRace()));
         // Family of a saved NPC (NPC page): the relatives keep the random class of the time before the option.
         return generateRelatives(source, planRelatives(source, memberCount), Set.of(), ClassGeneration.RANDOM).stream()
-                .map(relative -> link(sourceNpc, saveProfile(relative.relative()), relative.role()))
+                .map(relative -> link(sourceNpc, saveProfile(inWorldOf(sourceNpc, relative.relative())), relative.role()))
                 .toList();
+    }
+
+    /** A relative of a saved NPC lives in its world and place; without them the NPC list shows it without world. */
+    private static NpcProfile inWorldOf(Npc sourceNpc, NpcProfile relative) {
+        relative.npc().setCampaign(sourceNpc.getCampaign());
+        relative.npc().setLocation(sourceNpc.getLocation());
+        return relative;
     }
 
     /**

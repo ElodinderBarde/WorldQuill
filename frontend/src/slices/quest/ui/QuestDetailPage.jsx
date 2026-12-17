@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import NotesModal from '@/core/ui/notes/NotesModal.jsx';
+import Modal from '@/core/ui/modal/Modal.jsx';
+import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
+import QuestCreateForm from './QuestCreateForm.jsx';
 import { getQuestDisplayName, isQuestCompleted } from '../adapter/questConverter.js';
 import { useQuestDetail } from '../usecase/useQuestDetail.js';
 import { useQuestBoardNotes } from '../usecase/useQuestNotes.js';
@@ -16,6 +19,14 @@ function QuestNotesEditor({ quest, onSaved }) {
     );
 }
 
+function QuestEditDialog({ quest, onDone }) {
+    return (
+        <Modal onClose={onDone} closeOn={CLOSE_ON.OVERLAY} showCloseButton lockBodyScroll contentClassName="modal-content quest-edit-dialog">
+            <QuestCreateForm editedQuest={quest} onSaved={onDone} onCancel={onDone} />
+        </Modal>
+    );
+}
+
 const QuestLink = ({ quest }) => <Link to={`/quests/${quest.questID}`}>{getQuestDisplayName(quest)}</Link>;
 
 /** All fields of one quest: reward, place, conditions, quest line, NPCs, note. */
@@ -23,6 +34,7 @@ export default function QuestDetailPage() {
     const questId = Number(useParams().questId);
     const detail = useQuestDetail(questId);
     const [editingNotes, setEditingNotes] = useState(false);
+    const [editingQuest, setEditingQuest] = useState(false);
     const { quest, line } = detail;
 
     if (detail.loading) return <main className="quest-detail"><p>Lade Quest …</p></main>;
@@ -52,6 +64,7 @@ export default function QuestDetailPage() {
             <header className="quest-detail__head">
                 <Link to="/quests">← Questboard</Link>
                 <h1>{getQuestDisplayName(quest)}</h1>
+                <button type="button" onClick={() => setEditingQuest(true)}>Quest bearbeiten</button>
                 {detail.message && <p className="quest-detail__error" role="alert">{detail.message}</p>}
             </header>
             <div className="quest-detail__columns">
@@ -94,6 +107,9 @@ export default function QuestDetailPage() {
                     <p style={NOTE_STYLE}>{quest.notes || <em>Keine Notiz.</em>}</p>
                 </section>
             </div>
+            {editingQuest && (
+                <QuestEditDialog quest={quest} onDone={() => { setEditingQuest(false); detail.reload(); }} />
+            )}
             {editingNotes && (
                 <QuestNotesEditor quest={quest} onSaved={() => { setEditingNotes(false); detail.reload(); }} />
             )}

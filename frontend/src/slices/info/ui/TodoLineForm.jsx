@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FEEDBACK_PAGE_LABEL, NO_PAGE } from '../usecase/feedbackRules.js';
+import { FEEDBACK_PAGE_OPTIONS, NO_PAGE } from '../usecase/feedbackRules.js';
 import {
     GENERAL_PAGE_HEADING, TODO_PRIORITY, TODO_PRIORITY_HEADING, canAddTodo, looseTaskCount, withLooseTasksSorted, withTodoLine,
 } from '../usecase/todoLine.js';
@@ -43,7 +43,7 @@ export default function TodoLineForm({ content, onSave }) {
                     Seite
                     <select value={todo.page} onChange={(event) => set('page', event.target.value)}>
                         <option value={NO_PAGE}>{GENERAL_PAGE_HEADING}</option>
-                        {Object.entries(FEEDBACK_PAGE_LABEL).map(([page, label]) => <option key={page} value={page}>{label}</option>)}
+                        {FEEDBACK_PAGE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                     </select>
                 </label>
             </div>

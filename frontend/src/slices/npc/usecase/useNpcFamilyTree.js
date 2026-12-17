@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
-import { addNpcRelative, getNpcFamilyTree, removeNpcRelative } from '../framework/api/npcGateway.js';
+import { addNpcRelative, generateNpcFamily, getNpcFamilyTree, removeNpcRelative } from '../framework/api/npcGateway.js';
 import { toRelativeEntries, toTreeRelatives } from '../adapter/familyTreeConverter.js';
 
 const NO_RELATIONS = [];
@@ -37,5 +37,7 @@ export function useNpcFamilyTree(npcId) {
     const removeRelative = useCallback(
         (relativeId) => change(() => removeNpcRelative(npcId, relativeId)), [change, npcId]);
 
-    return { relatives, entries, loading, error, busy, changeError, addRelative, removeRelative };
+    const generateFamily = useCallback((count) => change(() => generateNpcFamily(npcId, count)), [change, npcId]);
+
+    return { relatives, entries, loading, error, busy, changeError, addRelative, removeRelative, generateFamily };
 }

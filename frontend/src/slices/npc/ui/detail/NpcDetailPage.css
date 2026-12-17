@@ -209,3 +209,29 @@
     display: flex;
     gap: 6px;
 }
+
+/* Quests of the NPC. */
+.npc-quests__list {
+    margin: 0 0 0.5rem;
+    padding-left: 1.2rem;
+}
+
+.npc-quests__list button {
+    margin-left: 0.5rem;
+}
+
+.npc-quests__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.npc-family-tree__generate {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+}
+
+.npc-family-tree__generate input {
+    width: 4.5rem;
+}

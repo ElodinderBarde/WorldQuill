@@ -30,12 +30,12 @@ export default function NpcCreatePage() {
 
     return (
         <div ref={gridRef} className="grid-stack">
-            <GridItem id="createOption" x="0" y="0" w="9" h="8">
+            <GridItem id="createOption" x="0" y="0" w="9" h="11">
                 {prefill && <Link className="npc-create__back" to={`/shops/${prefill.shopId}`}>← Zurück zum Shop</Link>}
                 <CreateOptions npcCreate={npcCreate} />
             </GridItem>
 
-            <GridItem id="npcNotes" x="9" y="0" w="3" h="8">
+            <GridItem id="npcNotes" x="9" y="0" w="3" h="11">
                 <NpcSummaryCard npc={npcCreate.npcDraft} media={<PlaceholderImage />} />
             </GridItem>
         </div>
