@@ -296,7 +296,7 @@ export default function AdminPage() {
         <div className="grid-stack admin-page" ref={gridRef}>
             <GridItem id="adminFeatureFlags" x="0" y="0" w="3" h="4" contentStyle={SCROLLING}><FeatureFlagPanel /></GridItem>
             <GridItem id="adminUpdate" x="6" y="0" w="2" h="4" contentStyle={SCROLLING}><UpdatePanel /></GridItem>
-            <GridItem id="adminActiveUsers" x="0" y="4" w="3" h="4" contentStyle={SCROLLING}><ActiveUsersPanel /></GridItem>
+            <GridItem id="adminActiveUsers" x="0" y="4" w="3" h="5" contentStyle={SCROLLING}><ActiveUsersPanel /></GridItem>
             <GridItem id="adminLoginLog" x="8" y="0" w="4" h="4" contentStyle={SCROLLING}><LoginLogPanel /></GridItem>
             <GridItem id="adminUsers" x="3" y="0" w="3" h="4" contentStyle={SCROLLING}><UserPanel /></GridItem>
             <GridItem id="adminStatistics" x="3" y="4" w="9" h="5" contentStyle={SCROLLING}><StatisticsPanel /></GridItem>

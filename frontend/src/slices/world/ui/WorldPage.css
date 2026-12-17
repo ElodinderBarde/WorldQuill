@@ -138,6 +138,22 @@
     border-top: 1px solid var(--rq-border-color);
 }
 
+/* "Welt" and "Eigene Notizen": separate the two groups of roots, also in the collapsed tree. */
+.world-tree .tree-section-title {
+    margin: 1rem 0 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--rq-text-muted-color);
+}
+
+/* The heading takes over the gap and the line of the first root below it. */
+.world-tree .tree-section-title + li > .tree-row--root {
+    margin-top: 0;
+    border-top: none;
+}
+
 .world-tree .tree-row.is-drop-target {
     outline: 2px dashed var(--rq-accent-color);
     outline-offset: -2px;

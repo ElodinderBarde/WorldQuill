@@ -30,6 +30,7 @@ Oben im Panel wählst du die Welt und stellst die Preise ein.
 - Button "+ Neue Welt": öffnet das Intro für eine neue Welt (siehe unten)
 - Auswahlfeld "Preise": zeigt die Preise der Welt in "Münzen" (z. B. 2 GM 5 SM) oder "Nur Gold" (z. B. 2,5 GM)
 - Buttons "Alle aufklappen" und "Alle zuklappen": öffnen oder schliessen alle Ordner des Baums
+- Überschriften "Welt" und "Eigene Notizen": trennen die Einträge der Welt von deinen eigenen Ordnern, auch im zugeklappten Baum
 
 #### Feste Einträge
 
@@ -38,7 +39,7 @@ Oben im Panel wählst du die Welt und stellst die Preise ein.
 - Ordner "Realmquill Guide": diese Anleitung. Ein Klick auf eine Seite öffnet sie in der Mitte. Wiki-Links in der Anleitung öffnen die nächste Seite.
 - Button "Guide ausblenden": blendet den Guide im Baum aus
 - Button "Guide einblenden": zeigt den Guide wieder an
-- "TODO (In Arbeit)" und "Patchnotes": nur für Administratoren sichtbar
+- "TODO (In Arbeit)" und "Patchnotes": nur für Administratoren sichtbar. Der Pfeil vor "Patchnotes" klappt die Versionen auf: jede Überschrift der obersten Ebene ist ein eigener Eintrag. Bearbeitet wird der ganze Text im Eintrag "Patchnotes"
 
 ![Geöffnete Guide-Seite in der Mitte](/guide/welt-guide.webp)
 

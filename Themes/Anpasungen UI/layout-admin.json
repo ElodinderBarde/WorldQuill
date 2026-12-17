@@ -3,7 +3,7 @@
   "columns": 12,
   "cellHeight": 100,
   "viewportWidth": 2560,
-  "createdAt": "2026-12-17T10:11:59.406Z",
+  "createdAt": "2026-12-17T13:45:01.365Z",
   "items": [
     {
       "index": 0,
@@ -25,6 +25,15 @@
     },
     {
       "index": 2,
+      "id": "adminActiveUsers",
+      "label": "Angemeldet 1",
+      "x": 0,
+      "y": 4,
+      "w": 3,
+      "h": 5
+    },
+    {
+      "index": 3,
       "id": "adminLoginLog",
       "label": "Anmeldungen",
       "x": 8,
@@ -33,7 +42,7 @@
       "h": 4
     },
     {
-      "index": 3,
+      "index": 4,
       "id": "adminUsers",
       "label": "Benutzer",
       "x": 3,
@@ -42,16 +51,16 @@
       "h": 4
     },
     {
-      "index": 4,
+      "index": 5,
       "id": "adminStatistics",
       "label": "Statistik der Tester",
-      "x": 0,
+      "x": 3,
       "y": 4,
-      "w": 12,
+      "w": 9,
       "h": 5
     },
     {
-      "index": 5,
+      "index": 6,
       "id": "adminSharedLists",
       "label": "Gemeinsame Listen",
       "x": 0,
@@ -60,7 +69,7 @@
       "h": 8
     },
     {
-      "index": 6,
+      "index": 7,
       "id": "adminShopCatalog",
       "label": "Ladentypen und Positionen",
       "x": 0,

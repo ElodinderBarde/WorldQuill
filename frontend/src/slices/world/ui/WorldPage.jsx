@@ -25,6 +25,7 @@ import InfoTextPanel from '@/slices/info/ui/InfoTextPanel.jsx';
 import { useInfoText } from '@/slices/info/usecase/useInfoText.js';
 import { INFO_TEXT_KEY } from '@/slices/info/framework/api/infoGateway.js';
 import { operatorText } from '@/slices/notes/usecase/operatorTexts.js';
+import PatchNoteVersionPanel from '@/slices/info/ui/PatchNoteVersionPanel.jsx';
 import { useGuide } from '@/slices/guide/usecase/useGuide.js';
 import { findGuidePage } from '@/slices/guide/usecase/guideTree.js';
 import { getGuidePageByTitle } from '@/slices/guide/framework/api/guideGateway.js';
@@ -65,7 +66,8 @@ export default function WorldPage() {
     // Only ADMIN may edit the operator texts; the answer of the text says it.
     const isOperator = useInfoText(INFO_TEXT_KEY.IN_WORK).text.editable;
     const guide = useGuide();
-    // Fixed entry open in the middle instead of a note: { operatorKey } or { guidePage }; null: the note.
+    // Fixed entry open in the middle instead of a note: { operatorKey, version } or { guidePage }; null: the note.
+    // version: index of one patch notes version (patchNotes.js), null: the whole text.
     const [fixed, setFixed] = useState(null);
     const openFixed = (entry) => {
         if (!note.isDirty || window.confirm(DISCARD_QUESTION)) setFixed(entry);
@@ -146,7 +148,7 @@ export default function WorldPage() {
                         isOperator={isOperator}
                         guide={guide}
                         fixed={fixed}
-                        onSelectOperatorText={(operatorKey) => openFixed({ operatorKey })}
+                        onSelectOperatorText={(operatorKey, version = null) => openFixed({ operatorKey, version })}
                         onSelectGuidePage={(id) => openFixed({ guidePage: findGuidePage(guide.tree, id) })}
                     />
                     <WorldTreePanel
@@ -165,6 +167,10 @@ export default function WorldPage() {
                     {fixed?.guidePage ? (
                         <GuidePagePanel key={fixed.guidePage.id} pageId={fixed.guidePage.id} editable={guide.editable}
                                         onWikiLink={openGuideLink} onTreeChanged={guideChanged} />
+                    ) : operatorEntry && fixed.version !== null ? (
+                        <div className="world-operator-text">
+                            <PatchNoteVersionPanel versionIndex={fixed.version} />
+                        </div>
                     ) : operatorEntry ? (
                         <div className="world-operator-text">
                             <InfoTextPanel key={operatorEntry.key} textKey={operatorEntry.key} title={operatorEntry.title}

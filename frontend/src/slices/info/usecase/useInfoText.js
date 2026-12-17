@@ -7,7 +7,7 @@ const EMPTY_TEXT = { content: '', updatedAt: null, editable: false };
 /** A text of the operator (for example "In Arbeit"): read for all, edit and remove for ADMIN. */
 export function useInfoText(key) {
     const load = useCallback(() => getInfoText(key), [key]);
-    const { data, setData, loading } = useResource(load, EMPTY_TEXT);
+    const { data, setData, loading, reload } = useResource(load, EMPTY_TEXT);
     const [draft, setDraft] = useState(null);
     const [error, setError] = useState(null);
     const text = data ?? EMPTY_TEXT;
@@ -45,6 +45,7 @@ export function useInfoText(key) {
     return {
         text,
         loading,
+        reload,
         editing: draft !== null,
         draft,
         setDraft,

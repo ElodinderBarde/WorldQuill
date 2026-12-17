@@ -48,7 +48,7 @@ export default function NpcDetailPage() {
         <>
             {editor.status.message && <p className="npc-edit__error npc-edit__banner" role="alert">{editor.status.message}</p>}
             <div ref={gridRef} className="grid-stack" style={{ minHeight: '800px' }}>
-                <GridItem title="Identität" x="0" y="0" w="3" h="5">
+                <GridItem title="Identität" x="0" y="0" w="2" h="4">
                     {npc ? (
                         <section className="npc-card">
                             <h2 className="npc-card__title rq-entity-name">{npc.firstname} {npc.lastname}</h2>
@@ -62,40 +62,40 @@ export default function NpcDetailPage() {
                     ) : <p>{editor.loading ? 'NPC wird geladen …' : 'NPC nicht gefunden'}</p>}
                 </GridItem>
 
-                <GridItem title="Persönlichkeit" x="3" y="0" w="6" h="4">
+                <GridItem title="Persönlichkeit" x="2" y="3" w="3" h="4">
                     {npc && <FieldCard title="Persönlichkeit" attributes={FIELD_GROUPS.personality} editor={editor} lists={lists} />}
                 </GridItem>
 
-                <GridItem title="Bild" x="9" y="0" w="3" h="5" contentStyle={CENTERED}>
+                <GridItem title="Bild" x="9" y="0" w="3" h="4" contentStyle={CENTERED}>
                     <NpcPicture npc={npc} />
                 </GridItem>
 
-                <GridItem title="Ort und Arbeitsplatz" x="0" y="5" w="3" h="3" contentStyle={{ overflow: 'auto' }}>
+                <GridItem title="Ort und Arbeitsplatz" x="0" y="4" w="2" h="3" contentStyle={{ overflow: 'auto' }}>
                     <NpcPlaceForm editor={editor} lists={lists} />
                     <NpcHomeForm editor={editor} lists={lists} />
                 </GridItem>
 
-                <GridItem title="Kampfwerte" x="3" y="4" w="6" h="4">
+                <GridItem title="Kampfwerte" x="5" y="3" w="4" h="4">
                     <NpcStatsEditor editor={editor} lists={lists} />
                 </GridItem>
 
-                <GridItem title="Optik" x="0" y="8" w="3" h="4">
+                <GridItem title="Optik" x="0" y="7" w="2" h="4">
                     {npc && <FieldCard title="Optik" attributes={optics} editor={editor} lists={lists} />}
                 </GridItem>
 
-                <GridItem title="Stammbaum" x="3" y="8" w="6" h="3" contentStyle={{ overflow: 'auto' }}>
+                <GridItem title="Stammbaum" x="0" y="11" w="12" h="3" contentStyle={{ overflow: 'auto' }}>
                     {npc && <NpcFamilyTree npcId={npcId} npc={npc} />}
                 </GridItem>
 
-                <GridItem title="Tagesablauf" x="0" y="12" w="6" h="4" contentStyle={{ overflow: 'auto' }}>
+                <GridItem title="Tagesablauf" x="2" y="0" w="7" h="3" contentStyle={{ overflow: 'auto' }}>
                     {npc && <NpcDayRoutine npc={npc} locations={lists.locations ?? []} shops={lists.shops ?? []} />}
                 </GridItem>
 
-                <GridItem title="Quests" x="6" y="12" w="6" h="4" contentStyle={{ overflow: 'auto' }}>
+                <GridItem title="Quests" x="2" y="7" w="7" h="4" contentStyle={{ overflow: 'auto' }}>
                     {npc && <NpcQuests npcId={npcId} />}
                 </GridItem>
 
-                <GridItem title="Notizen" x="9" y="5" w="3" h="6" contentStyle={CENTERED}>
+                <GridItem title="Notizen" x="9" y="4" w="3" h="7" contentStyle={CENTERED}>
                     {npc ? <NpcNotes npc={npc} className="notes-detail" /> : <p>Lade Notizen...</p>}
                 </GridItem>
             </div>

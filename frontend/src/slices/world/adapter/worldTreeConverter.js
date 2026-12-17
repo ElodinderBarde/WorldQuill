@@ -79,6 +79,19 @@ export const isOpenable = (node) => hasNoteSlot(node) || INVENTORY_TYPES.include
 export const isOwnItem = (node) => node.type === NODE_TYPE.FOLDER || node.type === NODE_TYPE.NOTE;
 
 /** Rows shown in bold: everything that only structures the tree. */
+export const WORLD_SECTION_TITLE = Object.freeze({ WORLD: 'Welt', OWN_NOTES: 'Eigene Notizen' });
+
+/**
+ * Heading above a root of the World tree: the campaign (entries of the world) and the first own folder start a group,
+ * so that the collapsed tree separates the world from the own notes. null: no heading.
+ */
+export function rootSectionTitle(nodes, index) {
+    const node = nodes[index];
+    if (node?.type === NODE_TYPE.CAMPAIGN) return WORLD_SECTION_TITLE.WORLD;
+    const firstOwn = isOwnItem(node ?? {}) && (index === 0 || !isOwnItem(nodes[index - 1]));
+    return firstOwn ? WORLD_SECTION_TITLE.OWN_NOTES : null;
+}
+
 export const isContainer = (node) => node.type === NODE_TYPE.GROUP || node.type === NODE_TYPE.FOLDER;
 
 export const typeLabel = (type) => TYPE_LABELS[type] ?? '';

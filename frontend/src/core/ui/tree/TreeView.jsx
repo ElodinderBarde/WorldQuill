@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { keysUpToDepth } from './treeKeys.js';
 
 const INDENT_REM = 1;
@@ -83,10 +83,12 @@ function TreeItem({ node, depth, tree }) {
  * rowClassName(node): additional CSS class of the row
  * expanded + onExpandedChange: optional; without them the tree keeps the open rows itself
  * dragAndDrop: optional { canDrag(node), onDragStart(node, event), canDropOn(node, event), onDrop(node, event) }
+ * sectionTitleOf(node, index): optional; a text shows a heading row above this root node (groups of roots)
  */
 export default function TreeView({
     nodes, renderLabel, selectedKey, selectedKeys = NO_KEYS, onSelect, onContextMenu, rowClassName,
     initiallyExpandedDepth = 1, expanded: controlledExpanded, onExpandedChange, dragAndDrop, className = 'tree-view',
+    sectionTitleOf,
 }) {
     const [ownExpanded, setOwnExpanded] = useState(() => new Set(keysUpToDepth(nodes, initiallyExpandedDepth)));
     const expanded = controlledExpanded ?? ownExpanded;
@@ -107,7 +109,15 @@ export default function TreeView({
 
     return (
         <ul className={className} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {nodes.map((node) => <TreeItem key={node.key} node={node} depth={0} tree={tree} />)}
+            {nodes.map((node, index) => {
+                const sectionTitle = sectionTitleOf?.(node, index) ?? null;
+                return (
+                    <Fragment key={node.key}>
+                        {sectionTitle && <li className="tree-section-title" role="presentation">{sectionTitle}</li>}
+                        <TreeItem node={node} depth={0} tree={tree} />
+                    </Fragment>
+                );
+            })}
         </ul>
     );
 }

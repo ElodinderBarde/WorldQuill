@@ -22,7 +22,7 @@ Die Login-Seite schützt die Daten des Spielleiters. Der Spielleiter meldet sich
 ## Bedienung
 
 Startbereich
-- Die Seite zeigt "Willkommen" und die Knöpfe "Zum Login" und "Registrieren".
+- Oben steht eine Leiste mit den Knöpfen "Demo ansehen", "Registrieren" und "Login". Darunter folgen "Willkommen" und der Infoteil. Kein Formular ist dauerhaft offen.
 - "Registrieren" erscheint nur, wenn der Server einen Registrierungscode hat (`registrationOpen` aus `/api/auth/config`).
 - Jeder Knopf öffnet ein Modal-Fenster. Ein Klick auf den Hintergrund oder auf das Schliessen-Symbol schliesst das Fenster.
 

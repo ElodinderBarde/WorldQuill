@@ -1,0 +1,63 @@
+{
+  "page": "/reputation",
+  "columns": 12,
+  "cellHeight": 100,
+  "viewportWidth": 2560,
+  "createdAt": "2026-12-17T13:51:46.157Z",
+  "items": [
+    {
+      "index": 0,
+      "id": "reputationMatrix",
+      "label": "Ruf",
+      "x": 6,
+      "y": 0,
+      "w": 4,
+      "h": 6
+    },
+    {
+      "index": 1,
+      "id": "reputationChange",
+      "label": "Ruf ändern",
+      "x": 10,
+      "y": 0,
+      "w": 2,
+      "h": 6
+    },
+    {
+      "index": 2,
+      "id": "clanRelations",
+      "label": "Beziehungen zwischen Clans",
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 12
+    },
+    {
+      "index": 3,
+      "id": "reputationHistory",
+      "label": "Verlauf",
+      "x": 10,
+      "y": 6,
+      "w": 2,
+      "h": 6
+    },
+    {
+      "index": 4,
+      "id": "relationGraph",
+      "label": "Beziehungen als Grafik",
+      "x": 4,
+      "y": 6,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "index": 5,
+      "id": "clanFactions",
+      "label": "Clans und Fraktionen",
+      "x": 4,
+      "y": 0,
+      "w": 2,
+      "h": 6
+    }
+  ]
+}

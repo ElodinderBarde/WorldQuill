@@ -32,25 +32,28 @@ export default function AuthHomePage() {
 
     return (
         <div className="home-page">
-            <main className="auth-scope auth-card">
-                <h1>Willkommen bei RealmQuill</h1>
-                <p>Das Werkzeug für Spielleiter: Welten, Karten, Orte, NPCs und Quests an einem Ort.</p>
-
-                <div className="auth-card__actions">
-                    <button type="button" className="login-button" onClick={() => setDialog(DIALOG.LOGIN)}>Zum Login</button>
-                    {registrationOpen && (
-                        <button type="button" onClick={() => setDialog(DIALOG.REGISTER)}>Registrieren</button>
-                    )}
+            <header className="auth-scope home-topbar">
+                <span className="home-topbar__brand">RealmQuill</span>
+                <nav className="home-topbar__actions" aria-label="Anmelden">
                     {demoAvailable && (
                         <button type="button" onClick={openDemo}>Demo ansehen (nur lesen)</button>
                     )}
-                </div>
-                {demoError && <p className="error" role="alert">{demoError}</p>}
+                    {registrationOpen && (
+                        <button type="button" onClick={() => setDialog(DIALOG.REGISTER)}>Registrieren</button>
+                    )}
+                    <button type="button" className="login-button" onClick={() => setDialog(DIALOG.LOGIN)}>Login</button>
+                </nav>
+            </header>
+            {demoError && <p className="auth-scope error home-topbar__error" role="alert">{demoError}</p>}
 
-                {dialog === DIALOG.LOGIN && <LoginBox onClose={close} />}
-                {dialog === DIALOG.REGISTER && <RegisterBox onClose={close} />}
+            <main className="auth-scope home-intro">
+                <h1>Willkommen bei RealmQuill</h1>
+                <p>Das Werkzeug für Spielleiter: Welten, Karten, Orte, NPCs und Quests an einem Ort.</p>
             </main>
             <LandingSections contactAvailable={contactAvailable} />
+
+            {dialog === DIALOG.LOGIN && <LoginBox onClose={close} />}
+            {dialog === DIALOG.REGISTER && <RegisterBox onClose={close} />}
             <StorageNotice />
         </div>
     );

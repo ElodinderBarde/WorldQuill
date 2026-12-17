@@ -3,7 +3,7 @@ import TreeView from '@/core/ui/tree/TreeView.jsx';
 import ContextMenu from '@/core/ui/menu/ContextMenu.jsx';
 import {
     NODE_TYPE, RELIGION, canMoveInto, countEntities, entryMoveTarget, hasNoteSlot, isContainer, isEditableEntry, isMovableEntry,
-    isOpenable, isOwnItem, typeLabel, worldCategoryOf,
+    isOpenable, isOwnItem, rootSectionTitle, typeLabel, worldCategoryOf,
 } from '../adapter/worldTreeConverter.js';
 import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 import { useWorlds } from '../usecase/worldsContext.js';
@@ -174,6 +174,7 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
                         category && `tree-row--category tree-row--category-${category}`].filter(Boolean).join(' ');
                 }}
                 dragAndDrop={dragAndDrop}
+                sectionTitleOf={(node, index) => rootSectionTitle(world.nodes, index)}
                 renderLabel={(node) => {
                     if (node.key === ownNotes.editingKey) return <RenameInput node={node} onRename={ownNotes.rename} onCancel={ownNotes.cancelRename} />;
                     if (node.key === entries.editingKey) return <RenameInput node={node} onRename={entries.rename} onCancel={entries.cancelRename} />;

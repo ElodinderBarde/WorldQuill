@@ -1,0 +1,99 @@
+{
+  "page": "/npc/1582",
+  "columns": 12,
+  "cellHeight": 100,
+  "viewportWidth": 2560,
+  "createdAt": "2026-12-17T13:48:06.528Z",
+  "items": [
+    {
+      "index": 0,
+      "id": null,
+      "label": "Noga Graknar",
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 4
+    },
+    {
+      "index": 1,
+      "id": null,
+      "label": "Persönlichkeit",
+      "x": 2,
+      "y": 3,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "index": 2,
+      "id": null,
+      "label": "",
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 4
+    },
+    {
+      "index": 3,
+      "id": null,
+      "label": "Ort und Arbeitsplatz",
+      "x": 0,
+      "y": 4,
+      "w": 2,
+      "h": 3
+    },
+    {
+      "index": 4,
+      "id": null,
+      "label": "Barbar ✎",
+      "x": 5,
+      "y": 3,
+      "w": 4,
+      "h": 4
+    },
+    {
+      "index": 5,
+      "id": null,
+      "label": "Optik",
+      "x": 0,
+      "y": 7,
+      "w": 2,
+      "h": 4
+    },
+    {
+      "index": 6,
+      "id": null,
+      "label": "Stammbaum",
+      "x": 0,
+      "y": 11,
+      "w": 12,
+      "h": 3
+    },
+    {
+      "index": 7,
+      "id": null,
+      "label": "Tagesablauf",
+      "x": 2,
+      "y": 0,
+      "w": 7,
+      "h": 3
+    },
+    {
+      "index": 8,
+      "id": null,
+      "label": "Zur Quest hinzufügen",
+      "x": 2,
+      "y": 7,
+      "w": 7,
+      "h": 4
+    },
+    {
+      "index": 9,
+      "id": null,
+      "label": "Speichern",
+      "x": 9,
+      "y": 4,
+      "w": 3,
+      "h": 7
+    }
+  ]
+}
