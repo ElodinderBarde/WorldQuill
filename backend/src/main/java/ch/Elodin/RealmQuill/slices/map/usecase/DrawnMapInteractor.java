@@ -372,7 +372,8 @@ public class DrawnMapInteractor {
                 rendered, map.sourceMapId(), map.sourceElementId());
     }
 
-    private PlaceMapDTO toPlaceMap(DrawnMap map) {
+    /** Live map as picture source of the world slice (place map, shop interior). */
+    PlaceMapDTO toPlaceMap(DrawnMap map) {
         final Map<String, Object> document = map.getDocument();
         final Map<?, ?> size = document.get("size") instanceof Map<?, ?> value ? value : Map.of();
         return new PlaceMapDTO(map.getId(), map.getName(), map.getPublishedAt(), number(size.get("widthM")),

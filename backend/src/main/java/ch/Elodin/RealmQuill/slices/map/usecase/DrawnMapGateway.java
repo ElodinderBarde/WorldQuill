@@ -31,8 +31,14 @@ public interface DrawnMapGateway {
     /** File key of the preview picture, without a new version (the preview is saved beside the autosave). */
     void savePreviewKey(long id, String previewKey);
 
-    /** The live map of the owner for a place; the last published one when there are several. */
+    /**
+     * The live map of the owner for a place; the last published one when there are several. Interiors carry the place
+     * of their town but are never the map of the place.
+     */
     Optional<DrawnMap> findLiveForPlace(long ownerId, long placeId);
+
+    /** The live map generated from one stamp (sourceElementId) of the map sourceMapId, e.g. the interior of a building. */
+    Optional<DrawnMap> findLiveBySource(long ownerId, long sourceMapId, String sourceElementId);
 
     void delete(DrawnMap map);
 }

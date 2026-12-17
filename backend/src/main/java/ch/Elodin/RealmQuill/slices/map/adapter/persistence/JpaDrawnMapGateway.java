@@ -55,7 +55,12 @@ public class JpaDrawnMapGateway implements DrawnMapGateway {
     @Override
     public Optional<DrawnMap> findLiveForPlace(long ownerId, long placeId) {
         // Id first, then the map: the sort must not carry the document.
-        return maps.findIdsByPlace(ownerId, placeId, MapStatus.LIVE).stream().findFirst().flatMap(maps::findById);
+        return maps.findIdsByPlace(ownerId, placeId, MapStatus.LIVE, MapType.INTERIOR).stream().findFirst().flatMap(maps::findById);
+    }
+
+    @Override
+    public Optional<DrawnMap> findLiveBySource(long ownerId, long sourceMapId, String sourceElementId) {
+        return maps.findIdsBySource(ownerId, sourceMapId, sourceElementId, MapStatus.LIVE).stream().findFirst().flatMap(maps::findById);
     }
 
     @Override

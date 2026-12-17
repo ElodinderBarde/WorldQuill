@@ -40,7 +40,7 @@ Jede Karte ist eine Kachel mit Vorschaubild, Name, Kartentyp, Ortschaft und Datu
 - Button Kopieren: kopiert die Karte als neuen Entwurf
 - Button Löschen: löscht die Karte nach einer Rückfrage
 
-Unter den eigenen Karten steht der Bereich "Generierte Interieurs". Er enthält die Interieurs aus "Interieurs aller Gebäude generieren", je Ortskarte ein aufklappbarer Eintrag "Interieurs von «Name» (n)". Ist die Ortskarte gelöscht, steht dort "Unbekannte Karte".
+Unter den eigenen Karten steht der Bereich "Generierte Interieurs". Er enthält die Interieurs aus "Interieurs aller Gebäude generieren", je Ortskarte ein aufklappbarer Eintrag "Interieurs von «Name» (n)". Ist die Ortskarte gelöscht, steht dort "Unbekannte Karte". Im Reiter "Entwürfe" hat jede Gruppe den Button "Alle veröffentlichen": Er macht alle Interieurs der Gruppe live, und jeder Shop zeigt danach sein Interieur. Live Interieurs stehen im Reiter "Vorhandene Karten" ebenso in einer eigenen Gruppe.
 
 **Löschst du die Änderung einer live Karte, bleibt die live Karte unverändert. Löschst du eine live Karte, ist auch ihr offener Entwurf weg.**
 

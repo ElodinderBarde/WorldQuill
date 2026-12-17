@@ -49,3 +49,7 @@ export function targetFrame(marker, locations) {
 
 /** Name of a floor tab: the caption of the image, else "Stockwerk n". */
 export const floorLabel = (floor, index) => floor.caption || `Stockwerk ${index + 1}`;
+
+/** Floor of a shop interior that shows its live Map Maker interior (before the uploaded floor pictures). */
+export const DRAWN_FLOOR_ID = 'karte';
+export const DRAWN_FLOOR = Object.freeze({ id: DRAWN_FLOOR_ID, caption: 'Erdgeschoss (Karte)' });

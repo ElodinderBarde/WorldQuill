@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Outlet, RouterProvider, createBrowserRouter } from 'react-router-dom';
 import Navbar from '@/core/ui/navigation/Navbar.jsx';
+import InteriorRenderHost from '@/slices/maps/ui/render/InteriorRenderHost.jsx';
 import JobsNavIndicator from '@/slices/jobs/ui/JobsNavIndicator.jsx';
 import AuthProvider from '@/slices/auth/ui/AuthProvider.jsx';
 import ProtectedRoute from '@/slices/auth/ui/ProtectedRoute.jsx';
@@ -99,6 +100,8 @@ function AppShell() {
             </div>
             <ChatImageShareMenu />
             <UnsavedChangesGuard />
+            {/* Layer pictures of published interiors, in the background on every page. */}
+            <InteriorRenderHost />
         </WorldsProvider>
     );
 }

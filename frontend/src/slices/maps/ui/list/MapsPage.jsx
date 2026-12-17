@@ -4,6 +4,9 @@ import { Copy, FilePlus2, Map as MapIcon, PencilRuler, ScrollText, Search, Trash
 
 import { matchesSearch, splitGenerated } from '../../adapter/mapConverter.js';
 import { useMapList } from '../../usecase/useMapList.js';
+import { getMap, publishMap } from '../../framework/api/mapGateway.js';
+import { interiorPublishText, publishInteriors } from '../../usecase/interiorPublishing.js';
+import { interiorRenders } from '../../usecase/interiorRenderQueue.js';
 import { useMapPreviewUrl } from '../../usecase/useMapPreviewUrl.js';
 import { ConfirmDialog, Message } from '../common/Controls.jsx';
 import '../MapMaker.css';
@@ -19,7 +22,10 @@ export default function MapsPage() {
     const navigate = useNavigate();
     const [params, setParams] = useSearchParams();
     const view = params.get('ansicht') === 'entwuerfe' ? VIEW.DRAFTS : VIEW.LIVE;
-    const { live, drafts, loading, error, editMap, duplicate, remove } = useMapList();
+    const { live, drafts, loading, error, reload, editMap, duplicate, remove } = useMapList();
+    // Publishing the interiors of one group: { sourceMapId, done, total } or null.
+    const [publishing, setPublishing] = useState(null);
+    const [notice, setNotice] = useState(null);
     const [search, setSearch] = useState('');
     const [toDelete, setToDelete] = useState(null);
     const [actionError, setActionError] = useState(null);
@@ -45,6 +51,21 @@ export default function MapsPage() {
             setBusy(false);
         }
     };
+
+    // The drafts of the group go live one after the other; their pictures come from the render queue.
+    const publishGroup = (group) => act(async () => {
+        setNotice(null);
+        setPublishing({ sourceMapId: group.sourceMapId, done: 0, total: group.cards.length });
+        try {
+            const result = await publishInteriors(group.cards, { getMap, publishMap },
+                (done, total) => setPublishing({ sourceMapId: group.sourceMapId, done, total }));
+            interiorRenders.enqueue(result.liveIds);
+            setNotice({ text: interiorPublishText(result), failed: result.failures.length > 0 });
+            await reload();
+        } finally {
+            setPublishing(null);
+        }
+    });
 
     const open = (card) => navigate(`/maps/${card.id}`);
     const edit = (card) => act(async () => navigate(`/maps/${await editMap(card.id)}`));
@@ -111,6 +132,7 @@ export default function MapsPage() {
                 </div>
 
                 <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
+                {notice && <p className={`mm-generated__notice${notice.failed ? ' mm-generated__notice--failed' : ''}`} role="status">{notice.text}</p>}
 
                 {loading && <Skeleton lines={4} label="Karten werden geladen …" />}
                 {!loading && cards.length === 0 && (
@@ -127,6 +149,16 @@ export default function MapsPage() {
                         {generated.map((group) => (
                             <details key={group.sourceMapId} className="mm-generated__group">
                                 <summary>Interieurs von «{group.sourceName}» ({group.cards.length})</summary>
+                                {view === VIEW.DRAFTS && (
+                                    <div className="mm-generated__actions">
+                                        <button type="button" className="mm-button mm-button--primary" disabled={busy} onClick={() => publishGroup(group)}
+                                                title="Alle Interieurs dieser Gruppe live schalten; jeder Shop zeigt dann sein Interieur">
+                                            {publishing?.sourceMapId === group.sourceMapId
+                                                ? `Veröffentliche ${publishing.done} von ${publishing.total} …`
+                                                : 'Alle veröffentlichen'}
+                                        </button>
+                                    </div>
+                                )}
                                 <ul className="mm-card-grid">
                                     {group.cards.map((card) => renderCard(card))}
                                 </ul>

@@ -69,6 +69,8 @@ Jedes Bild ist ein Stockwerk des Shops, zum Beispiel Erdgeschoss und Keller. Auf
 
 **Ein gelöschtes Stockwerk nimmt seine Markierungen und Gebiete mit.**
 
+Hat das Gebäude des Shops ein live Interieur aus dem Map Maker, steht es als erstes Stockwerk "Erdgeschoss (Karte)" in der Liste (siehe [[Map Maker Generator]]). Fehlt sein Kartenbild noch, steht darunter "Interieur wird gerade fertig generiert, einen Moment bitte." Das Bild entsteht dann als nächstes. Du änderst dieses Stockwerk im Map Maker ("Im Map Maker öffnen"). Markierungen und Gebiete gibt es auf ihm noch nicht.
+
 ### Mitarbeitende und Kund:innen
 Zwei Listen zeigen die NPCs, die hier arbeiten oder einkaufen. Ein Klick auf den Namen klappt Geschlecht, Volk, Alter und Position auf. Ein Doppelklick öffnet die NPC-Detailseite (siehe [[Überblick NPCs]]).
 

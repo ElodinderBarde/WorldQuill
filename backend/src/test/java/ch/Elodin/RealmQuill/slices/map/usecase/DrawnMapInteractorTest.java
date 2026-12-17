@@ -6,6 +6,7 @@ import ch.Elodin.RealmQuill.core.usecase.exception.VersionConflictException;
 import ch.Elodin.RealmQuill.slices.map.entity.DrawnMap;
 import ch.Elodin.RealmQuill.slices.map.entity.MapStatus;
 import ch.Elodin.RealmQuill.slices.map.entity.MapType;
+import ch.Elodin.RealmQuill.slices.map.entity.PublicationLink;
 import ch.Elodin.RealmQuill.slices.map.framework.stub.SampleMapPlaceDirectory;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.CreateMapRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.DrawnMapDTO;
@@ -86,6 +87,27 @@ class DrawnMapInteractorTest {
         assertThat(interactor.duplicate(interior.summary().id()).summary().sourceMapId()).isNull();
         assertThatThrownBy(() -> interactor.create(new CreateMapRequest("X", MapType.INTERIOR, null, null, document("x"),
                 town.summary().id(), " "))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void aLiveInteriorBelongsToTheShopOfItsBuildingAndIsNeverThePlaceMap() {
+        final DrawnMapDTO town = publishedMap();
+        final DrawnMapDTO interior = interactor.create(new CreateMapRequest("Schmiede (Innen)", MapType.INTERIOR, PLACE_KALTENBACH,
+                null, document("innen"), town.summary().id(), "el-7"));
+        final List<PublicationLink> links = new ArrayList<>();
+        final PublicationLink smithy = new PublicationLink(town.summary().id(), "el-7");
+        smithy.setShopId(42);
+        links.add(smithy);
+        final ShopInteriors shopInteriors = new ShopInteriors(gateway, linksOf(links), () -> currentUser, interactor);
+
+        assertThat(shopInteriors.liveInteriorOfShop(42)).isEmpty();
+        interactor.publish(interior.summary().id(), interior.version());
+
+        assertThat(shopInteriors.liveInteriorOfShop(42)).hasValueSatisfying(map -> assertThat(map.id()).isEqualTo(interior.summary().id()));
+        assertThat(shopInteriors.liveInteriorOfShop(43)).isEmpty();
+        assertThat(interactor.liveMapOfPlace(PLACE_KALTENBACH)).hasValueSatisfying(map -> assertThat(map.id()).isEqualTo(town.summary().id()));
+        currentUser = OTHER_USER;
+        assertThat(shopInteriors.liveInteriorOfShop(42)).isEmpty();
     }
 
     @Test
@@ -285,6 +307,31 @@ class DrawnMapInteractorTest {
 
     private static List<RenderLayerRequest> layers(String... keys) {
         return java.util.Arrays.stream(keys).map(key -> new RenderLayerRequest(key, key, "OBJECTS", 0, false)).toList();
+    }
+
+    private static PublicationLinkGateway linksOf(List<PublicationLink> links) {
+        return new PublicationLinkGateway() {
+            @Override
+            public List<PublicationLink> findByMap(long mapId) {
+                return links.stream().filter(link -> link.getMapId() == mapId).toList();
+            }
+
+            @Override
+            public List<PublicationLink> findByShop(int shopId) {
+                return links.stream().filter(link -> link.getShopId() != null && link.getShopId() == shopId).toList();
+            }
+
+            @Override
+            public PublicationLink save(PublicationLink link) {
+                links.add(link);
+                return link;
+            }
+
+            @Override
+            public void delete(PublicationLink link) {
+                links.remove(link);
+            }
+        };
     }
 
     private DrawnMapDTO publishedMap() {

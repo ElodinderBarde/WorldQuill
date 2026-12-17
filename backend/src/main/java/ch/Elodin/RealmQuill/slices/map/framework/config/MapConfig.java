@@ -38,6 +38,7 @@ import ch.Elodin.RealmQuill.slices.map.adapter.persistence.CurrentUserMapOwnerPr
 import ch.Elodin.RealmQuill.slices.map.adapter.persistence.JdbcMapPlaceDirectory;
 import ch.Elodin.RealmQuill.slices.map.usecase.DrawnMapGateway;
 import ch.Elodin.RealmQuill.slices.map.usecase.DrawnMapInteractor;
+import ch.Elodin.RealmQuill.slices.map.usecase.ShopInteriors;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapFileStorage;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapOwnerProvider;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapPlaceDirectory;
@@ -141,5 +142,11 @@ public class MapConfig {
                                                  @Value("${app.maps.max-document-chars}") long maxDocumentChars) {
         return new DrawnMapInteractor(gateway, ownerProvider, placeDirectory, publishListener, previewStore, renders, clock,
                 maxDocumentChars);
+    }
+
+    @Bean
+    public ShopInteriors shopInteriors(DrawnMapGateway gateway, PublicationLinkRepository links, MapOwnerProvider ownerProvider,
+                                       DrawnMapInteractor maps) {
+        return new ShopInteriors(gateway, new JpaPublicationLinkGateway(links), ownerProvider, maps);
     }
 }

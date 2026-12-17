@@ -4,10 +4,11 @@ import { useGalleryImages } from '@/slices/gallery/usecase/useGalleryImages.js';
 import { MOVE } from '@/slices/gallery/usecase/galleryOrder.js';
 import ImageUploadButton from '@/slices/gallery/ui/ImageUploadButton.jsx';
 import UploadProgress from '@/slices/gallery/ui/UploadProgress.jsx';
-import { floorLabel } from '@/slices/world/adapter/mapFrames.js';
+import { DRAWN_FLOOR, DRAWN_FLOOR_ID, floorLabel } from '@/slices/world/adapter/mapFrames.js';
 import { ShopInteriorMap } from '@/slices/world/ui/LocationMap.jsx';
 import { useShopDetail } from '../../usecase/useShopDetail.js';
 import { useShops } from '../../usecase/useShops.js';
+import { useShopInterior } from '../../usecase/useShopInterior.js';
 
 const removeQuestion = (label) => `${label} löschen? Die Markierungen und Gebiete auf diesem Stockwerk werden mitgelöscht.`;
 
@@ -52,6 +53,16 @@ function FloorRow({ floor, label, first, last, busy, onOpen, onMove, onRename, o
     );
 }
 
+/** The live interior of the Map Maker (generated from the building stamp); it changes in the Map Maker only. */
+function DrawnFloorRow({ interior, onOpen }) {
+    return (
+        <li className="shop-interior__floor">
+            <button type="button" className="shop-interior__open" onClick={onOpen} title="Als grosse Karte öffnen">{DRAWN_FLOOR.caption}</button>
+            {!interior.rendered && <span className="rq-hint shop-interior__pending">Interieur wird gerade fertig generiert, einen Moment bitte.</span>}
+        </li>
+    );
+}
+
 /**
  * Floors of the shop interior as a list. A click on a floor opens it in the large map; the order of the list is
  * the order of the floor tabs on the map.
@@ -60,6 +71,8 @@ export default function ShopInteriorList({ shopId }) {
     const { shop } = useShopDetail(shopId);
     const { shops } = useShops();
     const floors = useGalleryImages(IMAGE_SUBJECT.SHOP_INTERIOR, shopId);
+    const interior = useShopInterior(shopId);
+    const hasDrawnFloor = interior.mapId != null;
     const [newName, setNewName] = useState('');
     // Floor shown in the large map; null: closed.
     const [openFloorId, setOpenFloorId] = useState(null);
@@ -89,12 +102,13 @@ export default function ShopInteriorList({ shopId }) {
             </div>
             <UploadProgress progress={floors.progress} />
             {floors.status.error && <p className="shop-interior__error">{floors.status.error}</p>}
-            {floors.images.length === 0
+            {floors.images.length === 0 && !hasDrawnFloor
                 ? <p className="rq-hint">Noch keine Stockwerke. Ein Bild pro Stockwerk hochladen.</p>
                 : (
                     <ol className="shop-interior__floors">
+                        {hasDrawnFloor && <DrawnFloorRow interior={interior} onOpen={() => setOpenFloorId(DRAWN_FLOOR_ID)} />}
                         {floors.images.map((floor, index) => (
-                            <FloorRow key={floor.id} floor={floor} label={floorLabel(floor, index)}
+                            <FloorRow key={floor.id} floor={floor} label={floorLabel(floor, hasDrawnFloor ? index + 1 : index)}
                                       first={index === 0} last={index === floors.images.length - 1} busy={floors.status.busy}
                                       onOpen={() => setOpenFloorId(floor.id)} onMove={floors.move} onRename={floors.rename}
                                       onRemove={floors.remove} />

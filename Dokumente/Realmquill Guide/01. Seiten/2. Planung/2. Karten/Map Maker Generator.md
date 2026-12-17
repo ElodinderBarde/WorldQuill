@@ -74,6 +74,17 @@ Bei einer Karte vom Typ "Dorf" oder "Stadt" steht in der oberen Leiste der Butto
 
 Der Button erscheint auch auf einer live Karte, die du nur ansiehst. Die Interieurs erscheinen in der Kartenliste unter "Generierte Interieurs" (siehe [[Überblick Karten]]).
 
+Ein live Interieur gehört zum Shop seines Gebäudes. Der Shop zeigt es als erstes Stockwerk "Erdgeschoss (Karte)" (siehe [[Überblick Shops]]). Zwei Wege machen die Interieurs live:
+
+- Checkbox "Generierte Interieurs mitveröffentlichen" im Dialog "Veröffentlichen" der Ortskarte (Standard ein)
+- Button "Alle veröffentlichen" in der Kartenliste, Reiter "Entwürfe", bei jeder Gruppe "Interieurs von «Name»"
+
+Die Kartenbilder der Interieurs entstehen danach im Hintergrund, eines nach dem anderen, auch wenn du die Seite wechselst. Öffnest du einen Shop, dessen Interieur noch wartet, kommt es als nächstes an die Reihe.
+
+**Der Shop braucht die veröffentlichte Ortskarte mit "Shops für Gebäude mit Shop-Typ erstellen". Erst dann kennt der Shop sein Gebäude.**
+
+**Schliesst du den Browser, bevor alle Bilder fertig sind, entstehen die fehlenden Bilder beim nächsten Öffnen des Shops.**
+
 ---
 
 ## Mit Feldern füllen

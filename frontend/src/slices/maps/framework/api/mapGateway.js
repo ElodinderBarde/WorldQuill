@@ -60,6 +60,9 @@ export const getRenderedLayer = (mapId, layerKey) =>
  */
 export const getLiveMapOfPlace = (placeId) => apiClient.get(`${MAPS_PATH}/places/${placeId}/live`);
 
+/** Live interior map of a shop (generated from its building stamp); null when the shop has none. */
+export const getShopInterior = (shopId) => apiClient.get(`${MAPS_PATH}/shops/${shopId}/interior`);
+
 export const getMapWorlds = () => apiClient.get(`${MAPS_PATH}/worlds`);
 
 export const getMapPlaces = (worldId) => apiClient.get(`${MAPS_PATH}/places`, { query: { worldId: worldId ?? undefined } });

@@ -20,6 +20,11 @@ public class JpaPublicationLinkGateway implements PublicationLinkGateway {
     }
 
     @Override
+    public List<PublicationLink> findByShop(int shopId) {
+        return links.findByShopId(shopId);
+    }
+
+    @Override
     public PublicationLink save(PublicationLink link) {
         return links.save(link);
     }

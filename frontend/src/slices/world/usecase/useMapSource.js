@@ -1,37 +1,57 @@
+import { useEffect, useMemo } from 'react';
+
 import { useGalleryImages } from '@/slices/gallery/usecase/useGalleryImages.js';
 import { useGalleryImageUrl } from '@/slices/gallery/usecase/useGalleryImageUrl.js';
-import { usePlaceMapRender } from '@/slices/maps/usecase/usePlaceMapRender.js';
-import { FRAME_IMAGE_SUBJECT, FRAME_KIND, markerScope } from '../adapter/mapFrames.js';
+import { usePlaceMapRender, useShopInteriorRender } from '@/slices/maps/usecase/usePlaceMapRender.js';
+import { interiorRenders } from '@/slices/maps/usecase/interiorRenderQueue.js';
+import { DRAWN_FLOOR, DRAWN_FLOOR_ID, FRAME_IMAGE_SUBJECT, FRAME_KIND, markerScope } from '../adapter/mapFrames.js';
 import { toLocationMapPath } from '../adapter/locationConverter.js';
 
 const NO_FLOORS = [];
 
 /**
  * Image and marker scope of a map frame. Place: the live map of the Map Maker, else the uploaded map (gallery), else
- * the old file in public/Maps. World: the uploaded map. Shop: one gallery image per floor; frame.floorId chooses it (null: the first floor).
- * @returns {{ gallery: object, floors: Array, floorId: number|null, imagePath: string|null, hasUploadedImage: boolean, scope: object|null }}
+ * the old file in public/Maps. World: the uploaded map. Shop: the live interior of the Map Maker as first floor
+ * (DRAWN_FLOOR), then one gallery image per floor; frame.floorId chooses it (null: the first floor).
+ * @returns {{ gallery: object, floors: Array, floorId: number|string|null, imagePath: string|null, hasUploadedImage: boolean, scope: object|null }}
  *   gallery: images of the frame (upload, status); hasUploadedImage: false also when only the old file is shown;
- *   scope: null while there is no image; drawnMapId: live Map Maker map of the place (also while its pictures are
- *   missing); drawnMapShown: the ground picture of that map is the image; drawnLayers: its other layer pictures
- *   (bottom first, with url); drawnGrid: grid settings of that map or null
+ *   scope: null while there is no image, and on the drawn floor (its markers would need a scope of their own);
+ *   drawnMapId: live Map Maker map of the place or of the drawn floor (also while its pictures are missing);
+ *   drawnMapShown: the ground picture of that map is the image; drawnLayers: its other layer pictures (bottom first,
+ *   with url); drawnGrid: grid settings of that map or null; renderPending: the drawn floor waits for its pictures
  */
 export function useMapSource(frame) {
     const subject = FRAME_IMAGE_SUBJECT[frame?.kind ?? FRAME_KIND.PLACE];
     const gallery = useGalleryImages(subject, frame?.id ?? null);
     const isShop = frame?.kind === FRAME_KIND.SHOP;
-    const floors = isShop ? gallery.images : NO_FLOORS;
-    const image = isShop
+    const isPlace = frame?.kind === FRAME_KIND.PLACE;
+    const placeMap = usePlaceMapRender(isPlace ? frame.id : null);
+    const interior = useShopInteriorRender(isShop ? frame.id : null);
+    const floors = useMemo(() => {
+        if (!isShop) return NO_FLOORS;
+        return interior.mapId != null ? [DRAWN_FLOOR, ...gallery.images] : gallery.images;
+    }, [isShop, interior.mapId, gallery.images]);
+    const chosen = isShop
         ? floors.find((floor) => floor.id === frame.floorId) ?? floors[0] ?? null
         : gallery.images[0] ?? null;
+    const onDrawnFloor = chosen?.id === DRAWN_FLOOR_ID;
+    const image = onDrawnFloor ? null : chosen;
     const uploadedUrl = useGalleryImageUrl(image?.id ?? null);
-    const isPlace = frame?.kind === FRAME_KIND.PLACE;
-    const drawnMap = usePlaceMapRender(isPlace ? frame.id : null);
+    const drawnMap = onDrawnFloor ? interior : placeMap;
     const [ground, ...drawnLayers] = drawnMap.layers;
     const imagePath = ground?.url ?? uploadedUrl ?? (isPlace ? toLocationMapPath(frame.location) : null);
-    const floorId = isShop ? image?.id ?? null : null;
+    const floorId = isShop ? chosen?.id ?? null : null;
+    const renderPending = onDrawnFloor && interior.loaded && ground == null;
+
+    // The interior waits for its pictures: render it next (after the map in progress).
+    useEffect(() => {
+        if (renderPending) interiorRenders.prioritize(interior.mapId);
+    }, [renderPending, interior.mapId]);
+
     return {
-        gallery, floors, floorId, imagePath, hasUploadedImage: image != null, scope: imagePath ? markerScope(frame, floorId) : null,
+        gallery, floors, floorId, imagePath, hasUploadedImage: image != null,
+        scope: imagePath && !onDrawnFloor ? markerScope(frame, floorId) : null,
         drawnMapId: drawnMap.mapId, drawnMapShown: ground != null,
-        drawnLayers: ground ? drawnLayers : NO_FLOORS, drawnGrid: ground ? drawnMap.grid : null,
+        drawnLayers: ground ? drawnLayers : NO_FLOORS, drawnGrid: ground ? drawnMap.grid : null, renderPending,
     };
 }

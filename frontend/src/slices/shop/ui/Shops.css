@@ -174,8 +174,14 @@
 
 .shop-interior__floor {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
+}
+
+/* Below the floor name: the panel is too narrow for name and hint in one row. */
+.shop-interior__pending {
+    flex: 1 0 100%;
 }
 
 /* The panel is narrow (two grid columns): the icon buttons stay small, the name takes the rest. */

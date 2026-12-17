@@ -148,6 +148,11 @@ class MapPublicationTest {
             }
 
             @Override
+            public List<PublicationLink> findByShop(int shopId) {
+                return links.values().stream().filter(link -> link.getShopId() != null && link.getShopId() == shopId).toList();
+            }
+
+            @Override
             public PublicationLink save(PublicationLink link) {
                 links.put(link.getElementId(), link);
                 return link;

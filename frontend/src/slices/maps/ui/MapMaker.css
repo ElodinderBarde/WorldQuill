@@ -368,3 +368,8 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 0 5px; border: 1px soli
 .mm-element.is-drop-above { box-shadow: inset 0 2px 0 var(--rq-accent-color); }
 .mm-element.is-drop-below { box-shadow: inset 0 -2px 0 var(--rq-accent-color); }
 .mm-element-drag { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; border: 1px solid var(--rq-accent-color); background: var(--rq-surface-color); box-shadow: var(--rq-shadow); color: var(--rq-text-color); font-size: var(--rq-control-font-size); cursor: grabbing; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Map list, generated interiors: "Alle veröffentlichen" of a group and the message after it. */
+.mm-generated__actions { display: flex; justify-content: flex-end; margin: 6px 0; }
+.mm-generated__notice { margin: 6px 0; color: var(--rq-success-color); }
+.mm-generated__notice--failed { color: var(--rq-danger-color); }

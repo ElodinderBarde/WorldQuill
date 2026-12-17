@@ -8,4 +8,6 @@ import java.util.List;
 public interface PublicationLinkRepository extends JpaRepository<PublicationLink, Long> {
 
     List<PublicationLink> findByMapId(Long mapId);
+
+    List<PublicationLink> findByShopId(Integer shopId);
 }

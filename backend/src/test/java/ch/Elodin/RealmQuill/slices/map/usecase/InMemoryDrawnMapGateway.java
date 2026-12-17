@@ -78,7 +78,15 @@ public class InMemoryDrawnMapGateway implements DrawnMapGateway {
     @Override
     public Optional<DrawnMap> findLiveForPlace(long ownerId, long placeId) {
         return ownMaps(ownerId).stream()
-                .filter(map -> !map.isDraft() && java.util.Objects.equals(map.getPlaceId(), placeId))
+                .filter(map -> !map.isDraft() && java.util.Objects.equals(map.getPlaceId(), placeId) && map.getType() != MapType.INTERIOR)
                 .max(java.util.Comparator.comparing(DrawnMap::getPublishedAt));
+    }
+
+    @Override
+    public Optional<DrawnMap> findLiveBySource(long ownerId, long sourceMapId, String sourceElementId) {
+        return ownMaps(ownerId).stream()
+                .filter(map -> !map.isDraft() && Objects.equals(map.getSourceMapId(), sourceMapId)
+                        && Objects.equals(map.getSourceElementId(), sourceElementId))
+                .max(Comparator.comparing(DrawnMap::getPublishedAt));
     }
 }

@@ -50,6 +50,8 @@ const HIDDEN_LAYERS_KEY = 'map.hiddenLayers';
 const HIDDEN_SYMBOLS_KEY = 'map.hiddenLayerSymbols';
 // Shown layers of Map Maker maps (overrides of the default per map, see drawnMapLayerView.js).
 const DRAWN_LAYERS_KEY = 'map.drawnLayers';
+// The drawn floor of a shop interior has no marker scope yet (markers belong to a place, the world or a floor picture).
+const NO_SCOPE_HINT = 'Auf dem Karten-Stockwerk gibt es noch keine Markierungen und Gebiete';
 const NEW_ZONE = { name: '', color: DEFAULT_ZONE_COLOR, opacity: DEFAULT_ZONE_OPACITY, points: [] };
 const NO_LOCATIONS = [];
 const NO_SHOPS = [];
@@ -208,8 +210,10 @@ function MapFrame({
             <ImageUploadButton label={label} disabled={source.gallery.status.busy || frame == null}
                                onFiles={(files) => source.gallery.upload(files)} />
         ));
-    // A live map without picture gets it when the Map Maker opens it once.
-    const missingText = source.drawnMapId != null ? 'Kartenbild fehlt, Karte einmal im Map Maker öffnen' : null;
+    // A live map without picture gets it when the Map Maker opens it once; a published interior from the render queue.
+    const missingText = source.renderPending
+        ? 'Interieur wird gerade fertig generiert, einen Moment bitte.'
+        : source.drawnMapId != null ? 'Kartenbild fehlt, Karte einmal im Map Maker öffnen' : null;
     const uploadState = (
         <>
             <UploadProgress progress={source.gallery.progress} />
@@ -422,13 +426,13 @@ function MapFrame({
     };
 
     const placeButton = (
-        <button type="button" aria-pressed={placing && !drawing} disabled={drawing} onClick={() => setPlacing((current) => !current)}
-                title="Danach auf die Karte klicken">{placing && !drawing ? 'Klick auf die Karte …' : '+ Markierung'}</button>
+        <button type="button" aria-pressed={placing && !drawing} disabled={drawing || !source.scope} onClick={() => setPlacing((current) => !current)}
+                title={source.scope ? 'Danach auf die Karte klicken' : NO_SCOPE_HINT}>{placing && !drawing ? 'Klick auf die Karte …' : '+ Markierung'}</button>
     );
 
     const zoneButton = (
-        <button type="button" aria-pressed={drawing} disabled={mode !== MODE.VIEW} onClick={() => startZone(null)}
-                title="Ein Gebiet als Vieleck zeichnen">+ Gebiet</button>
+        <button type="button" aria-pressed={drawing} disabled={mode !== MODE.VIEW || !source.scope} onClick={() => startZone(null)}
+                title={source.scope ? 'Ein Gebiet als Vieleck zeichnen' : NO_SCOPE_HINT}>+ Gebiet</button>
     );
 
     const zonesToggle = (

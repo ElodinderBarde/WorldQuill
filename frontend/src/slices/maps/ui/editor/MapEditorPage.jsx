@@ -28,6 +28,9 @@ import AssetDialog from './dialogs/AssetDialog.jsx';
 import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
 import GenerateTownInteriorsDialog from './dialogs/GenerateTownInteriorsDialog.jsx';
 import { TOWN_MAP_TYPES } from '../../usecase/generation/townInteriors.js';
+import { getMap, publishMap } from '../../framework/api/mapGateway.js';
+import { interiorPublishText, publishInteriors } from '../../usecase/interiorPublishing.js';
+import { interiorRenders } from '../../usecase/interiorRenderQueue.js';
 import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
 import GenerateInteriorDialog from './dialogs/GenerateInteriorDialog.jsx';
 import GenerateWorldDialog from './dialogs/GenerateWorldDialog.jsx';
@@ -245,7 +248,15 @@ export default function MapEditorPage() {
         navigate(map?.status === 'DRAFT' ? '/maps?ansicht=entwuerfe' : '/maps');
     };
 
-    const publish = async (publicationChoice) => {
+    // Interior drafts of this town map go live after it; their pictures come from the render queue.
+    const publishTownInteriors = async (interiorDrafts) => {
+        if (interiorDrafts.length === 0) return '';
+        const result = await publishInteriors(interiorDrafts, { getMap, publishMap });
+        interiorRenders.enqueue(result.liveIds);
+        return interiorPublishText(result);
+    };
+
+    const publish = async (publicationChoice, interiorDrafts = []) => {
         setBusy(true);
         try {
             // The render must not show the selection glow.
@@ -253,7 +264,8 @@ export default function MapEditorPage() {
             const { liveId, publication, jobId } = await editor.publish(publicationChoice);
             setDialog(null);
             if (jobId != null) publicationJob.track(jobId);
-            const publicationText = publicationReportText(publication);
+            const interiorText = await publishTownInteriors(interiorDrafts);
+            const publicationText = [publicationReportText(publication), interiorText].filter(Boolean).join(' ');
             try {
                 await editor.saveRender(liveId);
                 if (publicationText) showMessage(publicationText);

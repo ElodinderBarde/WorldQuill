@@ -1,6 +1,7 @@
 package ch.Elodin.RealmQuill.slices.map.adapter.web;
 
 import ch.Elodin.RealmQuill.slices.map.usecase.DrawnMapInteractor;
+import ch.Elodin.RealmQuill.slices.map.usecase.ShopInteriors;
 import ch.Elodin.RealmQuill.slices.map.usecase.MapRenders;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.CreateMapRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.DrawnMapDTO;
@@ -38,9 +39,11 @@ import java.util.List;
 public class DrawnMapController {
 
     private final DrawnMapInteractor maps;
+    private final ShopInteriors shopInteriors;
 
-    public DrawnMapController(DrawnMapInteractor maps) {
+    public DrawnMapController(DrawnMapInteractor maps, ShopInteriors shopInteriors) {
         this.maps = maps;
+        this.shopInteriors = shopInteriors;
     }
 
     @GetMapping
@@ -129,6 +132,12 @@ public class DrawnMapController {
     @GetMapping("/places/{placeId}/live")
     public ResponseEntity<PlaceMapDTO> liveMapOfPlace(@PathVariable long placeId) {
         return maps.liveMapOfPlace(placeId).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** Live interior map of a shop (generated from its building stamp); 204 when the shop has none. */
+    @GetMapping("/shops/{shopId}/interior")
+    public ResponseEntity<PlaceMapDTO> liveInteriorOfShop(@PathVariable int shopId) {
+        return shopInteriors.liveInteriorOfShop(shopId).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @GetMapping("/places")

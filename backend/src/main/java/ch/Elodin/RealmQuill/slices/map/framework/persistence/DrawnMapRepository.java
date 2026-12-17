@@ -25,8 +25,14 @@ public interface DrawnMapRepository extends JpaRepository<DrawnMap, Long> {
     Optional<DrawnMap> findByDraftOfId(Long draftOfId);
 
     @Query("select m.id from DrawnMap m where m.ownerId = :ownerId and m.placeId = :placeId and m.status = :status "
-            + "order by m.publishedAt desc")
-    List<Long> findIdsByPlace(@Param("ownerId") Long ownerId, @Param("placeId") Long placeId, @Param("status") MapStatus status);
+            + "and m.type <> :excludedType order by m.publishedAt desc")
+    List<Long> findIdsByPlace(@Param("ownerId") Long ownerId, @Param("placeId") Long placeId, @Param("status") MapStatus status,
+                              @Param("excludedType") MapType excludedType);
+
+    @Query("select m.id from DrawnMap m where m.ownerId = :ownerId and m.sourceMapId = :sourceMapId "
+            + "and m.sourceElementId = :sourceElementId and m.status = :status order by m.publishedAt desc")
+    List<Long> findIdsBySource(@Param("ownerId") Long ownerId, @Param("sourceMapId") Long sourceMapId,
+                               @Param("sourceElementId") String sourceElementId, @Param("status") MapStatus status);
 
     // Bulk updates skip @Version on purpose: the version guards only the document (see DrawnMapGateway).
     @Modifying(flushAutomatically = true, clearAutomatically = true)
