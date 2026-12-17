@@ -5,6 +5,8 @@
   { "name": "Autumn Leaves", "file": "autumn-leaves.json" },
   { "name": "NeoFuture", "file": "neo-future.json" },
   { "name": "Pergament", "file": "Medieval.json" },
-  { "name": "Glut", "file": "glut.json" },
-  { "name": "Hoher Kontrast", "file": "hoher-kontrast.json" }
+  { "name": "Glut", "file": "Heat.json" },
+  { "name": "Hoher Kontrast", "file": "HighContrast.json" },
+  {"name": "Lunar", "file": "Lunar.json"}, 
+  {"name": "Mitternacht", "file": "Midnight.json" }
 ]
