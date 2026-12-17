@@ -42,6 +42,7 @@ class MapPublicationTest {
     private static final ShopRoutine TAVERN_ROUTINE = new ShopRoutine(Set.of(TimeOfDay.NOON, TimeOfDay.EVENING),
             Set.of(TimeOfDay.NOON, TimeOfDay.EVENING, TimeOfDay.NIGHT), 8);
     private static final int HOUSEHOLD_LAYER = 77;
+    private static final int BUILDING_LAYER = 78;
     private static final long SEED = 42L;
 
     private final Map<Integer, MarkerDraft> markers = new HashMap<>();
@@ -85,6 +86,11 @@ class MapPublicationTest {
             @Override
             public int householdLayer() {
                 return HOUSEHOLD_LAYER;
+            }
+
+            @Override
+            public int buildingLayer() {
+                return BUILDING_LAYER;
             }
         };
         final PlaceShops placeShops = new PlaceShops() {
@@ -174,6 +180,7 @@ class MapPublicationTest {
         assertThat(tavern.label()).isEqualTo("Zum Krug 1");
         assertThat(tavern.shopId()).isEqualTo(links.get("t1").getShopId());
         assertThat(markers.get(links.get("k1").getMarkerId()).label()).isEqualTo("Kirche");
+        assertThat(markers.values()).allSatisfy(marker -> assertThat(marker.layerId()).isEqualTo(BUILDING_LAYER));
     }
 
     @Test

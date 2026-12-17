@@ -104,6 +104,8 @@ Die Karte ist sofort live. Markierungen, Shops und NPCs entstehen danach im Hint
 
 **Bewohnte Häuser bekommen eine Markierung "Wohnhaus Familie ..." auf der Ebene "Wohnhäuser". Diese Ebene ist auf der Ortskarte anfangs ausgeblendet.**
 
+**Gebäude mit Gebäude-Flag (Läden, Tempel, ...) kommen auf die Ebene "Gebäude". Markierungen aus früheren Veröffentlichungen ohne Ebene erhalten sie beim nächsten Veröffentlichen. Eine Ebene, die du selbst gewählt hast, bleibt.**
+
 Die neuen Shops findest du unter [[Überblick Shops]], die neuen NPCs unter [[Überblick NPCs]]. Die Markierungen siehst du auf der Ortskarte (siehe [[Überblick Karte]]).
 
 ---

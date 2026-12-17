@@ -21,6 +21,8 @@ public class WorldPlaceMarkers implements PlaceMarkers {
     private final MapMarkerGateway gateway;
     /** Layer of the published dwellings (one per user, like every layer). */
     static final String HOUSEHOLD_LAYER = "Wohnhäuser";
+    /** Layer of the published buildings with a building flag (shops, temples, ...). */
+    static final String BUILDING_LAYER = "Gebäude";
 
     private final EntityGatewayCatalog gatewayCatalog;
     private final MapLayerGateway layers;
@@ -50,6 +52,10 @@ public class WorldPlaceMarkers implements PlaceMarkers {
             if (found.getShop() == null && marker.shopId() != null) {
                 gatewayCatalog.<Shop, Integer>gatewayFor(Shop.class).findById(marker.shopId()).ifPresent(found::setShop);
             }
+            // Markers published before the layers existed get one; a layer the user chose stays.
+            if (found.getLayer() == null && marker.layerId() != null) {
+                layers.findById(marker.layerId()).ifPresent(found::setLayer);
+            }
             gateway.save(found);
         });
         return existing.isPresent();
@@ -65,10 +71,20 @@ public class WorldPlaceMarkers implements PlaceMarkers {
     /** An existing layer of this name stays as the user set it; a new one is hidden by default. */
     @Override
     public int householdLayer() {
-        return layers.findByName(HOUSEHOLD_LAYER).map(MapLayer::getId).orElseGet(() -> {
+        return layerNamed(HOUSEHOLD_LAYER, true);
+    }
+
+    /** An existing layer of this name stays as the user set it; a new one is shown by default. */
+    @Override
+    public int buildingLayer() {
+        return layerNamed(BUILDING_LAYER, false);
+    }
+
+    private int layerNamed(String name, boolean hiddenByDefault) {
+        return layers.findByName(name).map(MapLayer::getId).orElseGet(() -> {
             final MapLayer layer = new MapLayer();
-            layer.setName(HOUSEHOLD_LAYER);
-            layer.setHiddenByDefault(true);
+            layer.setName(name);
+            layer.setHiddenByDefault(hiddenByDefault);
             return layers.save(layer).getId();
         });
     }

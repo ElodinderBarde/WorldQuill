@@ -126,6 +126,8 @@ public class MapPublication {
         private int shopsKept;
         private int shopsAlreadyStaffed;
         private int buildingsWithoutShop;
+        /** Layer "Gebäude", read on the first building marker. */
+        private Integer buildingLayerId;
 
         private PublicationRun(DrawnMap map, PublicationOptions options, List<PublishedBuilding> buildings,
                                List<PublishedBuilding> dwellings, Map<String, PublicationLink> linkByElement, String note) {
@@ -292,13 +294,20 @@ public class MapPublication {
         private void placeMarker(PublishedBuilding building, PublicationLink link) {
             final Optional<String> shopName = link.getShopId() == null ? Optional.empty() : shops.name(link.getShopId());
             final MarkerDraft draft = new MarkerDraft(building.x(), building.y(), label(shopName.orElse(building.assetName())),
-                    building.flag(), shopName.isPresent() ? link.getShopId() : null);
+                    building.flag(), shopName.isPresent() ? link.getShopId() : null, buildingLayer());
             if (link.getMarkerId() != null && markers.move(link.getMarkerId(), draft)) {
                 ++markersUpdated;
                 return;
             }
             link.setMarkerId(markers.create(map.getPlaceId(), draft));
             ++markersCreated;
+        }
+
+        private int buildingLayer() {
+            if (buildingLayerId == null) {
+                buildingLayerId = markers.buildingLayer();
+            }
+            return buildingLayerId;
         }
 
         private void removeStale(PublicationLink link) {

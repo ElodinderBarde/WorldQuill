@@ -80,6 +80,8 @@ Die Ebenen gelten für alle deine Karten (wie die Filtergruppen).
 Im Formular einer Markierung und eines Gebiets wählt "Ebene" eine Ebene oder "Ohne Ebene".
 Ein- und ausblenden: Die grosse Karte zeigt links oben "Ebenen" mit einer Checkbox pro Ebene und "Ohne Ebene". Die Zahl in Klammern zählt die Markierungen und Gebiete dieser Karte. Mehrere Ebenen sind gleichzeitig sichtbar. Die Wahl bleibt im Browser gespeichert und gilt für alle Karten. Ein ausgeblendetes Gebiet erscheint auch nicht in der Liste "Gebiete"; die Liste der Markierungen zählt "n von m".
 
+Untergruppen: Hat eine Ebene Markierungen mit mehreren Symbolen, klappt der Pfeil ▶ vor der Ebene eine Checkbox pro Symbol auf (zum Beispiel "Gebäude" > "Barbier", "Bibliothek"). So blendest du einzelne Gebäudetypen aus. Die Untergruppen sind gesperrt, solange die ganze Ebene ausgeblendet ist. Der Button "Ebenen: … ✕" über der Karte zeigt wieder alle Ebenen und Untergruppen.
+
 # Kleine Karte: 
 ## Ebenen: 
 "Ebenen: n ausgeblendet ✕" zeigt alle Ebenen wieder.

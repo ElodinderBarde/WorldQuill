@@ -878,6 +878,26 @@
     color: var(--rq-text-muted-color);
 }
 
+.map-layer-list--symbols {
+    margin: 2px 0 4px 26px;
+}
+
+.map-layer-list__icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.map-layer-list__fold {
+    width: 18px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: 0.7em;
+    cursor: pointer;
+}
+
 .map-layer-list__actions {
     display: flex;
     gap: 2px;

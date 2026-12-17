@@ -10,7 +10,8 @@ public interface PlaceMarkers {
 
     /**
      * Moves an existing marker and sets its flag; the label, note, color and layer that the user chose stay.
-     * Links the shop when the marker has none yet. Returns false when the marker no longer exists.
+     * Links the shop when the marker has none yet, and the layer of the draft when the marker has no layer.
+     * Returns false when the marker no longer exists.
      */
     boolean move(int markerId, MarkerDraft marker);
 
@@ -19,4 +20,7 @@ public interface PlaceMarkers {
 
     /** Id of the layer "Wohnhäuser" of the current user; creates it (hidden by default) when it is missing. */
     int householdLayer();
+
+    /** Id of the layer "Gebäude" of the current user; creates it (shown by default) when it is missing. */
+    int buildingLayer();
 }

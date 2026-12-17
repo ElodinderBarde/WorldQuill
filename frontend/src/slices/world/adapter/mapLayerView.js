@@ -76,3 +76,34 @@ export function countByLayer(items) {
         return { ...counts, [key]: (counts[key] ?? 0) + 1 };
     }, {});
 }
+
+// Sub-groups of a layer: the markers of one symbol (flag) on one layer, for example "Gebäude" > "Barbier". The user
+// hides a sub-group with its key; zones have no symbol and only follow their layer.
+const NO_SYMBOL = '';
+
+/** Key of the sub-group of a marker: layer key and flag. */
+export const symbolKeyOf = (marker) => `${layerKeyOf(marker)}|${marker.flag || NO_SYMBOL}`;
+
+/**
+ * Sub-groups per layer key: { [layerKey]: [{ key, flag, count }] } in the order the markers come.
+ * labelOf(flag) is not needed here: the panel names and sorts the groups.
+ */
+export function symbolGroupsByLayer(markers) {
+    const groups = {};
+    markers.forEach((marker) => {
+        const layer = layerKeyOf(marker);
+        const key = symbolKeyOf(marker);
+        const list = groups[layer] ?? (groups[layer] = []);
+        const found = list.find((group) => group.key === key);
+        if (found) found.count += 1;
+        else list.push({ key, flag: marker.flag || NO_SYMBOL, count: 1 });
+    });
+    return groups;
+}
+
+/** Markers whose sub-group is not hidden. hiddenSymbolKeys: array of symbolKeyOf keys. */
+export function visibleOnSymbols(markers, hiddenSymbolKeys) {
+    if (!hiddenSymbolKeys?.length) return markers;
+    const hidden = new Set(hiddenSymbolKeys);
+    return markers.filter((marker) => !hidden.has(symbolKeyOf(marker)));
+}
