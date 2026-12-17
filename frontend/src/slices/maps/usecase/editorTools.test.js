@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    arrowStep, canFillShape, caveLayerFor, createArea, createNote, createPath, createStroke, DEFAULT_TOOL_SETTINGS,
+    arrowStep, canFillShape, caveLayerFor, cliffLayerFor, createArea, createNote, createPath, createStroke, DEFAULT_TOOL_SETTINGS,
     duplicateElements, filledShape, hasSquareEnds, moveElement, pathStyle, snapPoint, snapStampCenter, targetLayerFor,
     withSquareEnds,
 } from './editorTools.js';
@@ -85,6 +85,16 @@ test('"Füllen": a painting stroke or a path becomes an area with the same point
     assert.equal(area.round, 0.5);
     assert.deepEqual(area.fill, DEFAULT_TOOL_SETTINGS.areaFill);
     assert.equal(area.points.length, 6);
+});
+
+test('a cliff goes to the active terrain layer, else to the top terrain layer, not onto the buildings', () => {
+    const ground = { id: 'g', kind: 'TERRAIN', level: 0, visibility: 'VISIBLE', locked: false, elements: [] };
+    const streets = { id: 's', kind: 'TERRAIN', level: 0, visibility: 'VISIBLE', locked: false, elements: [] };
+    const objects = { id: 'o', kind: 'OBJECTS', level: 0, visibility: 'VISIBLE', locked: false, elements: [] };
+    const document = { levels: { active: 0 }, activeLayerId: 'o', layers: [ground, streets, objects] };
+    assert.equal(cliffLayerFor(document).id, 's');
+    assert.equal(cliffLayerFor({ ...document, activeLayerId: 'g' }).id, 'g');
+    assert.equal(cliffLayerFor({ ...document, layers: [objects] }).id, 'o');
 });
 
 test('the cave goes to the layer that has one, else to the terrain layer', () => {

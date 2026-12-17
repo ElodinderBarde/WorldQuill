@@ -262,13 +262,14 @@ export function mergeTarget(document, layerId) {
 
 export const elementCount = (document) => document.layers.reduce((sum, layer) => sum + layer.elements.length, 0);
 
-/** Ids of the assets the map uses (stamps, textures, brush tips), to load them once. */
+/** Ids of the assets the map uses (stamps, textures, brush tips, cliff segments), to load them once. */
 export function usedAssetIds(document) {
     const ids = new Set();
     document.layers.forEach((layer) => layer.elements.forEach((element) => {
         if (element.assetId != null) ids.add(element.assetId);
         if (element.fill?.textureAssetId != null) ids.add(element.fill.textureAssetId);
         if (element.brush?.assetId != null) ids.add(element.brush.assetId);
+        if (element.style?.cliff?.assetId != null) ids.add(element.style.cliff.assetId);
     }));
     return [...ids];
 }

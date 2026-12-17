@@ -5,8 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * Keys of map assets inside a map document (drawn_map.document): the asset of a stamp, the texture of a fill and the
- * tip of a brush stroke, as frontend/src/slices/maps/usecase/mapDocument.js (usedAssetIds) reads them. An own asset
+ * Keys of map assets inside a map document (drawn_map.document): the asset of a stamp, the texture of a fill, the
+ * tip of a brush stroke and the cliff segment of a cliff path, as frontend/src/slices/maps/usecase/mapDocument.js (usedAssetIds) reads them. An own asset
  * gets its new key; a system asset (shared row) and an unknown asset keep the key: the editor shows a placeholder
  * for an asset that the user cannot see.
  */
@@ -25,6 +25,7 @@ public class MapDocumentKeys extends JsonTextRewriter {
             replaceKey(element, "assetId", keys);
             replaceKey(element.path("fill"), "textureAssetId", keys);
             replaceKey(element.path("brush"), "assetId", keys);
+            replaceKey(element.path("style").path("cliff"), "assetId", keys);
         }));
     }
 

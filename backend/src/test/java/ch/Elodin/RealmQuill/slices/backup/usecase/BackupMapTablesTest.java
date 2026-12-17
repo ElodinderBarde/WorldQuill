@@ -85,7 +85,8 @@ class BackupMapTablesTest {
                 Map.of("type", "STAMP", "assetId", 1),
                 Map.of("type", "STAMP", "assetId", 500),
                 Map.of("type", "AREA", "fill", Map.of("textureAssetId", 1)),
-                Map.of("type", "STROKE", "brush", Map.of("assetId", 404)))))));
+                Map.of("type", "STROKE", "brush", Map.of("assetId", 404)),
+                Map.of("type", "PATH", "style", Map.of("cliff", Map.of("assetId", 1))))))));
 
         importer.importInto(archive(Map.of(
                 "map", List.of(row("id", 4, "doc", document, "preview_key", "p.png")),
@@ -100,6 +101,8 @@ class BackupMapTablesTest {
         assertEquals(((Number) ownAsset).longValue(),
                 ((Number) ((Map<?, ?>) ((Map<?, ?>) elements.get(2)).get("fill")).get("textureAssetId")).longValue());
         assertEquals(404, ((Map<?, ?>) ((Map<?, ?>) elements.get(3)).get("brush")).get("assetId"), "unknown asset keeps its key");
+        final Map<?, ?> cliff = (Map<?, ?>) ((Map<?, ?>) ((Map<?, ?>) elements.get(4)).get("style")).get("cliff");
+        assertEquals(((Number) ownAsset).longValue(), ((Number) cliff.get("assetId")).longValue());
         assertNotEquals("p.png", store.rows("map").getFirst().get("preview_key"));
     }
 

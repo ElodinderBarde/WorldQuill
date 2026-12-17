@@ -4,7 +4,8 @@ import {
 
 import { canGroup, groupElements, hasGroup, ungroupElements } from '../../usecase/groups.js';
 import { canFillShape, filledShape, hasSquareEnds, targetLayerFor, withSquareEnds } from '../../usecase/editorTools.js';
-import { CAVE_LABEL } from '../../usecase/elementList.js';
+import { CAVE_LABEL, CLIFF_LABEL } from '../../usecase/elementList.js';
+import { cliffTileAssets, MAX_CLIFF_WIDTH_M, MIN_CLIFF_WIDTH_M, reversedPoints } from '../../usecase/cliffPath.js';
 import { addElements, batch, changeElements, deleteElements, moveElementsTo, reorderElements } from '../../usecase/history.js';
 import { newId } from '../../framework/newId.js';
 import { isEditable } from '../../usecase/levels.js';
@@ -15,7 +16,7 @@ import {
     acceptsElement, BRUSH_MODE, DROP_SIDE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps, PATH_ROLE,
 } from '../../usecase/mapDocument.js';
 import { isTextured } from '../../usecase/caveLook.js';
-import { isCave, MAX_ROUGH_WIDTH, MIN_ROUGH_WIDTH, ROUGH_MODE } from '../../usecase/roughBrush.js';
+import { isCave, MAX_ROUGH_WIDTH, MIN_ROUGH_WIDTH, ROUGH_MODE, roughStrokeWidth } from '../../usecase/roughBrush.js';
 import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns.js';
 import { MAX_FEATHER_METERS, REGION_TYPES, regionFill, regionType } from '../../usecase/regions.js';
 import { ROAD_TEXTURES, withRoadTexture } from '../../usecase/patterns/roadTextures.js';
@@ -110,7 +111,7 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
     return (
         <div className="mm-properties">
             <h3 className="mm-panel-title">
-                {single ? (isCave(single) ? CAVE_LABEL : TYPE_LABEL[single.type]) : `${elements.length} Elemente`}
+                {single ? (isCave(single) ? CAVE_LABEL : single.style?.cliff ? CLIFF_LABEL : TYPE_LABEL[single.type]) : `${elements.length} Elemente`}
                 {single?.type === ELEMENT_TYPE.STAMP && <span className="mm-muted"> · {assetsById.get(single.assetId)?.name ?? 'Asset fehlt'}</span>}
             </h3>
 
@@ -164,7 +165,8 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
                 {onlyType === ELEMENT_TYPE.STAMP && (
                     <StampFields elements={elements} single={single} assetsById={assetsById} update={update} seal={seal} onMessage={onMessage} />
                 )}
-                {onlyType === ELEMENT_TYPE.PATH && single && <PathFields style={single.style} closed={single.closed} update={update} seal={seal} />}
+                {onlyType === ELEMENT_TYPE.PATH && single && single.style.cliff && <CliffFields cliff={single.style.cliff} library={library} update={update} />}
+                {onlyType === ELEMENT_TYPE.PATH && single && !single.style.cliff && <PathFields style={single.style} closed={single.closed} update={update} seal={seal} />}
                 {onlyType === ELEMENT_TYPE.AREA && single && isCave(single) && <CaveFields cave={single.cave} update={update} />}
                 {onlyType === ELEMENT_TYPE.AREA && single && !isCave(single) && <AreaFields element={single} library={library} update={update} seal={seal} mapSize={document.size} />}
                 {onlyType === ELEMENT_TYPE.STROKE && single && <StrokeFields brush={single.brush} update={update} seal={seal} />}
@@ -360,6 +362,36 @@ function AreaFields({ element, library, update, seal, mapSize }) {
     );
 }
 
+/** Straight cliff stamps to choose for a cliff path; the chosen one stays in the list even when the library lacks it. */
+function CliffTileSelect({ value, library, onChange }) {
+    const tiles = cliffTileAssets(library.assets);
+    return (
+        <select value={value ?? ''} onChange={(event) => onChange(Number(event.target.value))}>
+            {value != null && !tiles.some((asset) => asset.id === value) && <option value={value}>Unbekannte Klippe</option>}
+            {tiles.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
+        </select>
+    );
+}
+
+/** Cliff path: picture, width of the band and the high side (left of the drawing direction). */
+function CliffFields({ cliff, library, update }) {
+    const setCliff = (fields, label) => update((element) => {
+        const next = { ...element.style.cliff, ...fields };
+        return { ...element, style: { ...element.style, widthM: next.widthM, cliff: next } };
+    }, label);
+    return (
+        <div className="mm-form-grid">
+            <p className="mm-hint">Die Punkte verschiebst du wie bei einem Pfad. Bögen, Ecken und Enden setzt du als Klippen-Stempel dazu.</p>
+            <Field label="Klippe"><CliffTileSelect value={cliff.assetId} library={library} onChange={(assetId) => setCliff({ assetId }, 'Klippe')} /></Field>
+            <Field label="Breite"><NumberInput value={cliff.widthM} min={MIN_CLIFF_WIDTH_M} max={MAX_CLIFF_WIDTH_M} unit="m" onChange={(widthM) => setCliff({ widthM }, 'Klippenbreite')} /></Field>
+            <button type="button" className="mm-button" title="Tauscht die hohe und die tiefe Seite der Klippe"
+                    onClick={() => update((element) => ({ ...element, points: reversedPoints(element.points) }), 'Klippenseite wechseln')}>
+                Seite wechseln
+            </button>
+        </div>
+    );
+}
+
 /** Look of the cave of the rock brush. Its shape changes only with the rock brush. */
 function CaveFields({ cave, update }) {
     const setCave = (fields, label) => update((element) => ({ ...element, cave: { ...element.cave, ...fields } }), label);
@@ -379,19 +411,28 @@ function CaveFields({ cave, update }) {
     );
 }
 
-/** Options of the rock brush: cave (walls, rock outside) or a rough terrain piece with the fill of the area tool. */
+const ROUGH_MODES = [[ROUGH_MODE.CAVE, 'Höhle'], [ROUGH_MODE.TERRAIN, 'Gelände'], [ROUGH_MODE.CLIFF, 'Klippe']];
+
+function RoughModeSwitch({ rough, setRough }) {
+    return (
+        <div className="mm-segmented mm-segmented--small" role="radiogroup" aria-label="Felspinsel">
+            {ROUGH_MODES.map(([mode, label]) => (
+                <button key={mode} type="button" role="radio" aria-checked={rough.mode === mode} className={rough.mode === mode ? 'is-selected' : ''} onClick={() => setRough({ mode })}>{label}</button>
+            ))}
+        </div>
+    );
+}
+
+/** Options of the rock brush: cave (walls, rock outside), a rough terrain piece with the fill of the area tool, or a cliff. */
 function RoughOptions({ settings, set, library, mapSize }) {
     const rough = settings.rough;
     const setRough = (fields) => set({ rough: { ...rough, ...fields } });
     const cave = rough.mode === ROUGH_MODE.CAVE;
+    if (rough.mode === ROUGH_MODE.CLIFF) return <CliffOptions rough={rough} setRough={setRough} library={library} />;
     return (
         <>
             <h3 className="mm-panel-title">Felspinsel</h3>
-            <div className="mm-segmented mm-segmented--small" role="radiogroup" aria-label="Felspinsel">
-                {[[ROUGH_MODE.CAVE, 'Höhle'], [ROUGH_MODE.TERRAIN, 'Gelände']].map(([mode, label]) => (
-                    <button key={mode} type="button" role="radio" aria-checked={rough.mode === mode} className={rough.mode === mode ? 'is-selected' : ''} onClick={() => setRough({ mode })}>{label}</button>
-                ))}
-            </div>
+            <RoughModeSwitch rough={rough} setRough={setRough} />
             <p className="mm-hint">
                 {cave
                     ? 'Ziehen malt einen Gang. Die Wände folgen der Linie ungefähr; ausserhalb der Höhle ist Fels (schwarz). Neue Gänge verbinden sich mit der Höhle der Ebene.'
@@ -414,6 +455,25 @@ function RoughOptions({ settings, set, library, mapSize }) {
                     <label className="mm-check"><input type="checkbox" checked={settings.areaStroke} onChange={(event) => set({ areaStroke: event.target.checked })} /> Mit Umriss</label>
                 </>
             )}
+        </>
+    );
+}
+
+/** Rock brush, mode "Klippe": the mode switch stays on top (RoughModeSwitch), the cliff fields below. */
+function CliffOptions({ rough, setRough, library }) {
+    const fallback = cliffTileAssets(library.assets)[0]?.id ?? null;
+    return (
+        <>
+            <h3 className="mm-panel-title">Felspinsel</h3>
+            <RoughModeSwitch rough={rough} setRough={setRough} />
+            <p className="mm-hint">
+                Ziehen zeichnet eine Hangkante mit dem Bild der geraden Klippe. Die hohe Seite liegt links der Zeichenrichtung;
+                «Seite wechseln» an der gewählten Klippe dreht sie um.
+            </p>
+            <div className="mm-form-grid">
+                <Field label="Klippe"><CliffTileSelect value={rough.cliffAssetId ?? fallback} library={library} onChange={(cliffAssetId) => setRough({ cliffAssetId })} /></Field>
+                <Field label="Breite"><NumberInput value={roughStrokeWidth(rough)} min={MIN_CLIFF_WIDTH_M} max={MAX_CLIFF_WIDTH_M} unit="m" onChange={(cliffWidthM) => setRough({ cliffWidthM })} /></Field>
+            </div>
         </>
     );
 }

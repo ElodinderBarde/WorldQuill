@@ -19,6 +19,8 @@ export const ALL_TYPES = '';
 const NOTE_PREVIEW_CHARS = 40;
 /** Name of the cave element of the rock brush (an area without fill). */
 export const CAVE_LABEL = 'Höhle';
+/** Name of a cliff path (rock brush, mode "Klippe"). */
+export const CLIFF_LABEL = 'Klippe';
 
 /** Name of an element in the list: asset name of a stamp, kind of a path, text of a note, else the type. */
 export function elementName(element, assetsById) {
@@ -26,6 +28,7 @@ export function elementName(element, assetsById) {
         case ELEMENT_TYPE.STAMP:
             return assetsById.get(element.assetId)?.name ?? 'Stempel (Asset fehlt)';
         case ELEMENT_TYPE.PATH:
+            if (element.style?.cliff) return CLIFF_LABEL;
             return element.style?.role ? `${ELEMENT_TYPE_LABEL.PATH}: ${pathRole(element.style.role).label}` : ELEMENT_TYPE_LABEL.PATH;
         case ELEMENT_TYPE.AREA:
             return element.cave ? CAVE_LABEL : ELEMENT_TYPE_LABEL.AREA;

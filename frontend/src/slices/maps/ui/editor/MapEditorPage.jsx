@@ -52,7 +52,7 @@ const TOOLS = [
     { id: TOOL.AREA, label: 'Fläche', key: 'f', icon: Pentagon },
     { id: TOOL.BRUSH, label: 'Pinsel', key: 'b', icon: Brush },
     { id: TOOL.STAMP_BRUSH, label: 'Stempelpinsel (Wald, Steine, Büsche streuen)', key: 'k', icon: Trees },
-    { id: TOOL.ROUGH, label: 'Felspinsel (Höhlenwände, Gelände)', key: 'w', icon: Mountain },
+    { id: TOOL.ROUGH, label: 'Felspinsel (Höhlenwände, Gelände, Klippen)', key: 'w', icon: Mountain },
     { id: TOOL.NOTE, label: 'Notiz', key: 'n', icon: StickyNote },
 ];
 const DRAWING_TOOLS = new Set([TOOL.STAMP, TOOL.PATH, TOOL.AREA, TOOL.BRUSH, TOOL.NOTE, TOOL.STAMP_BRUSH, TOOL.ROUGH]);

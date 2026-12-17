@@ -20,7 +20,7 @@ Die Werkzeuge stehen in der oberen Leiste. Der Buchstabe in Klammern ist das Tas
 - "Fläche" (F): zeichnet eine Fläche mit Füllung, zum Beispiel Wiese, Wasser oder Pflaster
 - "Pinsel" (B): malt frei mit einer Pinselspitze oder einem Muster
 - "Stempelpinsel (Wald, Steine, Büsche streuen)" (K): streut viele Stempel auf einmal
-- "Felspinsel (Höhlenwände, Gelände)" (W): malt Höhlengänge oder Geländestücke mit rauem Rand
+- "Felspinsel (Höhlenwände, Gelände, Klippen)" (W): malt Höhlengänge, Geländestücke mit rauem Rand oder Hangkanten
 - "Notiz" (N): setzt eine Notiz auf die Karte
 
 **Beim Pfad und bei der Fläche gilt: Klicken setzt Punkte. Doppelklick oder Enter beendet. Ein Klick auf den ersten Punkt schliesst die Form. Die Rücktaste entfernt den letzten Punkt, Esc bricht ab.**
@@ -72,6 +72,13 @@ Du ziehst eine Linie. Der Felspinsel malt daraus eine Form, die der Linie nur un
 - "Breite": Breite des Gangs oder des Stücks
 - "Rauheit": 0 gibt einen glatten Rand, ein hoher Wert einen stark unregelmässigen
 - Checkbox "Wegnehmen" (nur Höhle): der Strich füllt Fels auf, statt einen Gang zu öffnen
+- "Klippe": Ziehen zeichnet eine Hangkante mit dem Bild der geraden Klippe aus der Bibliothek. Das Bild wiederholt sich entlang der Linie und folgt ihren Bögen. Die hohe Seite liegt links der Zeichenrichtung.
+  - Auswahlfeld "Klippe": "Klippe gerade" mit 2, 4, 8 oder 12 Feldern. Längere Stücke wiederholen sich weniger sichtbar.
+  - Eingabefeld "Breite": Breite des Klippenbandes
+
+Eine Klippe ist ein Element "Klippe" auf der Gelände-Ebene, unter den Gebäuden. Ihre Punkte verschiebst du wie bei einem Pfad. Im Eigenschaften-Panel änderst du "Klippe" und "Breite"; der Button "Seite wechseln" tauscht die hohe und die tiefe Seite. Bögen, Ecken und Enden setzt du als Klippen-Stempel dazu ("Klippe Bogen", "Klippe Ecke", "Klippe Auslauf"): Sie haben dieselbe Grafik.
+
+**Der Geländemodus malt eine Fläche von oben, zum Beispiel ein Felsfeld. Für eine Hangkante mit Abbruchwand nimmst du den Modus "Klippe".**
 
 Die Höhle ist ein Element "Höhle" in der Ebene "Gelände". Wählst du ihre Wand an, änderst du "Wandfarbe", "Wandstärke" und "Fels aussen".
 

@@ -3,6 +3,8 @@ import { Group, Image as KImage, Label, Line, Rect, Shape, Tag, Text } from 'rea
 
 import { contextPattern, patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
 import { tintedTip } from '../../../framework/canvas/assetImages.js';
+import { cliffTile } from '../../../framework/canvas/cliffTile.js';
+import { cliffPieces } from '../../../usecase/cliffPath.js';
 import { caveTextures, EDGE_ALPHA, EDGE_COLOR, EDGE_WIDTH_SHARE, isTextured, RIDGE_ALPHA, RIDGE_COLOR, RIDGE_WIDTH_SHARE, ROCK_TINT_ALPHA } from '../../../usecase/caveLook.js';
 import { hasSquareEnds } from '../../../usecase/editorTools.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE } from '../../../usecase/mapDocument.js';
@@ -25,12 +27,13 @@ const QUARTER_TURN_DEGREES = 90;
 /** Soft shadow of the cave walls: wider than the wall, faint. */
 const CAVE_SHADOW_FACTOR = 2.2;
 const CAVE_SHADOW_ALPHA = 0.35;
+const CLIFF_SEAM_SHARE = 0.01;
 
 /**
  * One element of the map document as Konva node. Coordinates are meters (the stage scales).
  * common: Konva props for id, dragging and events, set by the canvas.
  */
-function ElementNode({ element, asset, image, brushImage, textureImage, selected, scale, layerOpacity, editable, handlers, mapSize }) {
+function ElementNode({ element, asset, image, brushImage, textureImage, cliffImage, selected, scale, layerOpacity, editable, handlers, mapSize }) {
     const common = {
         id: element.id,
         ref: (node) => handlers.register(element.id, node),
@@ -45,7 +48,7 @@ function ElementNode({ element, asset, image, brushImage, textureImage, selected
         case ELEMENT_TYPE.STAMP:
             return <StampNode element={element} layerOpacity={layerOpacity} asset={asset} image={image} common={common} />;
         case ELEMENT_TYPE.PATH:
-            return <PathNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} common={common} />;
+            return <PathNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} cliffImage={cliffImage} common={common} />;
         case ELEMENT_TYPE.AREA:
             if (element.cave) return <CaveNode element={element} mapSize={mapSize} layerOpacity={layerOpacity} selected={selected} scale={scale} common={common} />;
             return <AreaNode element={element} layerOpacity={layerOpacity} selected={selected} scale={scale} textureImage={textureImage} common={common} />;
@@ -171,9 +174,66 @@ function TexturedPathNode({ element, texture, points, selected, scale, layerOpac
     );
 }
 
-function PathNode({ element, selected, scale, layerOpacity, common }) {
+/**
+ * Cliff path: the straight cliff picture repeated along the line, one piece per straight part (usecase/cliffPath.js).
+ * The band is centred on the line; the top edge of the picture (high side) lies left of the drawing direction.
+ * Without the picture (loading, deleted asset) a dashed line shows where the cliff runs.
+ */
+function CliffPathNode({ element, points, image, selected, scale, layerOpacity, common }) {
+    const { widthM } = element.style.cliff;
+    const tile = image ? cliffTile(image) : null;
+    const tileM = tile ? (widthM * tile.width) / tile.height : 0;
+    const pieces = useMemo(() => cliffPieces(points, element.closed, widthM, tileM), [points, element.closed, widthM, tileM]);
+    const trace = (context) => {
+        tracePolyline(context, points);
+        if (element.closed) context.closePath();
+    };
+    const draw = (context) => {
+        const native = context._context;
+        if (tile) {
+            // A hair more length per piece hides the seam that anti-aliasing leaves between two pieces.
+            const seam = widthM * CLIFF_SEAM_SHARE;
+            pieces.forEach((piece) => {
+                native.save();
+                native.translate(piece.x, piece.y);
+                native.rotate(piece.angle);
+                native.drawImage(tile, piece.tileStart * tile.width, 0, Math.max(1, piece.tileShare * tile.width), tile.height,
+                    -piece.before, -widthM / 2, piece.length + piece.before + piece.after + seam, widthM);
+                native.restore();
+            });
+        }
+        if (!tile || (selected && scale)) {
+            trace(native);
+            native.setLineDash(scale ? [6 / scale, 4 / scale] : [widthM / 4, widthM / 6]);
+            native.lineWidth = scale ? 2 / scale : widthM / 10;
+            native.strokeStyle = SELECTION_COLOR;
+            native.stroke();
+            native.setLineDash([]);
+        }
+    };
+    return (
+        <Shape
+            {...common}
+            sceneFunc={draw}
+            hitFunc={(context, shape) => {
+                trace(context);
+                context.strokeShape(shape);
+            }}
+            stroke="#000"
+            strokeWidth={widthM}
+            hitStrokeWidth={Math.max(widthM, scale ? HIT_PIXELS / scale : MIN_HIT_METERS)}
+            opacity={layerOpacity}
+            perfectDrawEnabled={false}
+        />
+    );
+}
+
+function PathNode({ element, selected, scale, layerOpacity, cliffImage, common }) {
     const { style } = element;
     const [points] = useRoundedParts(element, element.closed);
+    if (style.cliff) {
+        return <CliffPathNode element={element} points={points} image={cliffImage} selected={selected} scale={scale} layerOpacity={layerOpacity} common={common} />;
+    }
     const texture = roadTexture(style.texture);
     if (texture) {
         return <TexturedPathNode element={element} texture={texture} points={points} selected={selected} scale={scale} layerOpacity={layerOpacity} common={common} />;

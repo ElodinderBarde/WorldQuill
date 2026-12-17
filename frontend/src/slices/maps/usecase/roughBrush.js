@@ -6,17 +6,25 @@
 // noise of the position. Existing cave rings near the stroke are put into the same grid, so a new passage merges with
 // them (or cuts them, "Wegnehmen"); rings far away stay as they are.
 
+import { DEFAULT_CLIFF_WIDTH_M } from './cliffPath.js';
 import { outlines, softenedLoop } from './generation/cellOutlines.js';
 import { createRandom } from './generation/random.js';
 import { ELEMENT_TYPE } from './mapDocument.js';
 import { simplify } from './strokes.js';
 
-export const ROUGH_MODE = Object.freeze({ CAVE: 'CAVE', TERRAIN: 'TERRAIN' });
+// CLIFF: the stroke becomes a cliff path with the straight cliff stamp (usecase/cliffPath.js), no rough outline.
+export const ROUGH_MODE = Object.freeze({ CAVE: 'CAVE', TERRAIN: 'TERRAIN', CLIFF: 'CLIFF' });
 
-export const DEFAULT_ROUGH_BRUSH = Object.freeze({ mode: ROUGH_MODE.CAVE, widthM: 4, roughness: 0.5, erase: false });
+// cliffAssetId null: the first straight cliff of the library (cliffPath.cliffTileAssets).
+export const DEFAULT_ROUGH_BRUSH = Object.freeze({
+    mode: ROUGH_MODE.CAVE, widthM: 4, roughness: 0.5, erase: false, cliffAssetId: null, cliffWidthM: DEFAULT_CLIFF_WIDTH_M,
+});
 
 /** Look of a new cave: wall colour and width, colour of the rock outside. */
 export const DEFAULT_CAVE_LOOK = Object.freeze({ wallColor: '#3b332b', wallM: 0.6, outsideColor: '#000000' });
+
+/** Width of the drawn stroke in the mode (cliff: band of the cliff picture). Older settings have no cliff width. */
+export const roughStrokeWidth = (brush) => (brush.mode === ROUGH_MODE.CLIFF ? brush.cliffWidthM ?? DEFAULT_CLIFF_WIDTH_M : brush.widthM);
 
 export const MIN_ROUGH_WIDTH = 0.5;
 export const MAX_ROUGH_WIDTH = 500;

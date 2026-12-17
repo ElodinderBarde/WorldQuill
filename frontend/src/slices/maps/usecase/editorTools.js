@@ -55,6 +55,17 @@ export function targetLayerFor(document, elementType) {
 }
 
 /**
+ * Layer of a cliff path: the active terrain layer, else the top editable terrain layer, so the cliff lies below the
+ * buildings; else the layer of new paths.
+ */
+export function cliffLayerFor(document) {
+    const terrain = (layer) => layer.kind === LAYER_KIND.TERRAIN && acceptsElement(layer, ELEMENT_TYPE.PATH) && isEditable(layer, document.levels);
+    const active = activeLayer(document);
+    if (active && terrain(active)) return active;
+    return [...document.layers].reverse().find(terrain) ?? targetLayerFor(document, ELEMENT_TYPE.PATH);
+}
+
+/**
  * Layer of the cave of the rock brush: the editable layer that has a cave already, else the lowest editable terrain
  * layer (the rock covers what lies below it, the elements above stay visible), else the layer of new areas.
  */

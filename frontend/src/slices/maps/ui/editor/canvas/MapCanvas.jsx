@@ -5,11 +5,12 @@ import { newId } from '../../../framework/newId.js';
 import { patchTile, patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
 import {
     caveLayerFor, CLOSE_DISTANCE_PIXELS, createArea, createNote, createPath, createStroke, MIN_AREA_POINTS, MIN_PATH_POINTS,
-    moveElement, noLayerMessage, snapPoint, snapStampCenter, STROKE_POINT_STEP, targetLayerFor,
+    cliffLayerFor, moveElement, noLayerMessage, snapPoint, snapStampCenter, STROKE_POINT_STEP, targetLayerFor,
 } from '../../../usecase/editorTools.js';
 import {
-    caveOf, caveRings, createCave, createRoughArea, ROUGH_MODE, ROUGH_POINT_STEP, terrainRings, withCaveRings,
+    caveOf, caveRings, createCave, createRoughArea, ROUGH_MODE, ROUGH_POINT_STEP, roughStrokeWidth, terrainRings, withCaveRings,
 } from '../../../usecase/roughBrush.js';
+import { cliffTileAssets, createCliffPath } from '../../../usecase/cliffPath.js';
 import { withGroupMembers } from '../../../usecase/groups.js';
 import { addElements, changeElements, deleteElements } from '../../../usecase/history.js';
 import { isEditable, layerOpacity } from '../../../usecase/levels.js';
@@ -128,6 +129,11 @@ export default function MapCanvas({
         [tool, brushPreset, assetsById],
     );
 
+    // Cliff mode of the rock brush: the chosen straight cliff, else the first one of the library.
+    const cliffAssetId = useMemo(
+        () => toolSettings.rough.cliffAssetId ?? cliffTileAssets([...assetsById.values()])[0]?.id ?? null,
+        [toolSettings.rough.cliffAssetId, assetsById],
+    );
     // Pictures: stamps, textures and brush tips of the map, plus the armed asset, the brush of the tool and the stamps
     // of the stamp brush.
     const neededAssets = useMemo(() => {
@@ -136,8 +142,9 @@ export default function MapCanvas({
         if (toolSettings.brush.assetId != null) ids.add(toolSettings.brush.assetId);
         if (toolSettings.areaFill.textureAssetId != null) ids.add(toolSettings.areaFill.textureAssetId);
         brushCandidates.forEach((asset) => ids.add(asset.id));
+        if (cliffAssetId != null) ids.add(cliffAssetId);
         return [...ids].map((id) => assetsById.get(id)).filter(Boolean);
-    }, [document, armedAsset, toolSettings, assetsById, brushCandidates]);
+    }, [document, armedAsset, toolSettings, assetsById, brushCandidates, cliffAssetId]);
     const { imageOf, settled } = useAssetImages(neededAssets);
     // Before the library answered, neededAssets is empty: that must not count as "all pictures loaded".
     const picturesLoaded = libraryLoaded && neededAssets.every(settled);
@@ -375,11 +382,30 @@ export default function MapCanvas({
         else addToLayer(createStroke(newId(), outline.points, toolSettings.brush, outline.closed), 'Malen');
     };
 
+    // Cliff mode of the rock brush: the stroke becomes a cliff path (high side left of the drawing direction).
+    const finishCliff = (points, brush) => {
+        const layer = cliffLayerFor(document);
+        if (!layer) {
+            onMessage(noLayerMessage(ELEMENT_TYPE.PATH));
+            return;
+        }
+        if (cliffAssetId == null) {
+            onMessage('Die Bibliothek hat keine gerade Klippe («Klippe gerade»).');
+            return;
+        }
+        const cliff = createCliffPath(newId(), points, { assetId: cliffAssetId, widthM: roughStrokeWidth(brush) });
+        if (cliff) run(addElements(layer.id, [cliff], 'Klippe zeichnen'));
+    };
+
     // Rock brush: cave mode changes the one cave of the layer (or creates it), terrain mode adds a rough area.
     const finishRough = () => {
         const { points } = draft;
         setDraft(null);
         const brush = toolSettings.rough;
+        if (brush.mode === ROUGH_MODE.CLIFF) {
+            finishCliff(points, brush);
+            return;
+        }
         const seed = randomSeed();
         // Not selected afterwards: the panel keeps the brush options for the next stroke.
         const layer = brush.mode === ROUGH_MODE.TERRAIN ? targetLayerFor(document, ELEMENT_TYPE.AREA) : caveLayerFor(document);
@@ -444,7 +470,7 @@ export default function MapCanvas({
         } else if (draft?.type === ELEMENT_TYPE.STROKE || draft?.type === ROUGH_DRAFT) {
             const { points } = draft;
             const last = points.length - 2;
-            const step = draft.type === ROUGH_DRAFT ? toolSettings.rough.widthM * ROUGH_POINT_STEP : toolSettings.brush.sizeM * STROKE_POINT_STEP;
+            const step = draft.type === ROUGH_DRAFT ? roughStrokeWidth(toolSettings.rough) * ROUGH_POINT_STEP : toolSettings.brush.sizeM * STROKE_POINT_STEP;
             if (Math.hypot(position.x - points[last], position.y - points[last + 1]) >= step) {
                 setDraft({ ...draft, points: [...points, position.x, position.y] });
             }
@@ -817,6 +843,7 @@ const LayerElements = memo(function LayerElements({ layer, opacity, editable, se
                 image={asset ? imageOf(asset) : null}
                 brushImage={element.brush?.assetId != null ? imageOf(assetsById.get(element.brush.assetId)) : null}
                 textureImage={element.fill?.textureAssetId != null ? imageOf(assetsById.get(element.fill.textureAssetId)) : null}
+                cliffImage={element.style?.cliff ? imageOf(assetsById.get(element.style.cliff.assetId)) : null}
                 selected={selected}
                 layerOpacity={opacity}
                 scale={selected || element.type === ELEMENT_TYPE.NOTE ? scale : null}
@@ -899,7 +926,8 @@ function stampGhost(asset, image, cursor, grid, cellGrid) {
 
 function DraftLine({ draft, cursor, scale, brush, rough }) {
     if (draft.type === ROUGH_DRAFT) {
-        return <Line points={draft.points} stroke={rough.erase ? '#e5484d' : DRAW_COLOR} strokeWidth={rough.widthM} opacity={0.35} lineCap="round" lineJoin="round" listening={false} />;
+        const erasing = rough.erase && rough.mode === ROUGH_MODE.CAVE;
+        return <Line points={draft.points} stroke={erasing ? '#e5484d' : DRAW_COLOR} strokeWidth={roughStrokeWidth(rough)} opacity={0.35} lineCap="round" lineJoin="round" listening={false} />;
     }
     if (draft.shape) {
         const outline = shapeOutline(draft.shape, draft.start, draft.end, draft.square);
