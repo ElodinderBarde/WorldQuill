@@ -5,6 +5,7 @@ import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.core.usecase.model.request.PageQuery;
 import ch.Elodin.RealmQuill.core.usecase.model.response.PageResult;
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
+import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteWriter;
 import ch.Elodin.RealmQuill.core.usecase.random.RandomSelector;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.request.NpcFilterRequest;
@@ -34,7 +35,7 @@ class NpcBulkInteractorTest {
 
     private NpcGateway npcGateway;
     private NpcRemovalStore removalStore;
-    private EntityNoteUpdater noteUpdater;
+    private EntityNoteWriter noteWriter;
     private EntityGateway<Location, Integer> locationGateway;
     private NpcBulkInteractor interactor;
 
@@ -43,11 +44,11 @@ class NpcBulkInteractorTest {
     void setUp() {
         npcGateway = mock(NpcGateway.class);
         removalStore = mock(NpcRemovalStore.class);
-        noteUpdater = mock(EntityNoteUpdater.class);
+        noteWriter = mock(EntityNoteWriter.class);
         locationGateway = mock(EntityGateway.class);
         final EntityGatewayCatalog catalog = mock(EntityGatewayCatalog.class);
         when(catalog.<Location, Integer>gatewayFor(Location.class)).thenReturn(locationGateway);
-        interactor = new NpcBulkInteractor(npcGateway, removalStore, catalog, noteUpdater, new RandomSelector(new Random(1)));
+        interactor = new NpcBulkInteractor(npcGateway, removalStore, catalog, new EntityNoteUpdater(noteWriter), new RandomSelector(new Random(1)));
     }
 
     private static Npc npc(int id, Long noteId) {
@@ -72,8 +73,10 @@ class NpcBulkInteractorTest {
 
         assertEquals(2, interactor.remove(List.of(1, 2, 9)));
 
-        verify(noteUpdater).remove(withNote);
+        verify(noteWriter).delete(77L);
         verify(removalStore).removeAll(List.of(1, 2));
+        // A changed (managed) NPC would be written back to its deleted row at commit: optimistic locking error.
+        assertEquals(77L, withNote.getNoteId());
     }
 
     @Test

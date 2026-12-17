@@ -24,4 +24,13 @@ public class EntityNoteUpdater {
         noteWriter.delete(owner.getNoteId());
         owner.setNoteId(null);
     }
+
+    /**
+     * The entity row is deleted with plain SQL (bulk delete): only the note goes, the entity stays unchanged. A changed
+     * managed entity would make Hibernate update the deleted row at commit (0 rows, optimistic locking error). The
+     * database clears the reference itself (foreign key ON DELETE SET NULL).
+     */
+    public void removeNoteOnly(NoteOwner owner) {
+        noteWriter.delete(owner.getNoteId());
+    }
 }

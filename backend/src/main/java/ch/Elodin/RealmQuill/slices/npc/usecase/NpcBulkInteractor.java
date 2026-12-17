@@ -59,8 +59,9 @@ public class NpcBulkInteractor {
         if (npcs.isEmpty()) {
             return 0;
         }
-        // The note of an NPC is a world note: the note slice deletes it with its links.
-        npcs.stream().filter(npc -> npc.getNoteId() != null).forEach(noteUpdater::remove);
+        // The note of an NPC is a world note: the note slice deletes it with its links. The NPC rows go with plain SQL,
+        // so the loaded NPCs must stay unchanged (see EntityNoteUpdater.removeNoteOnly).
+        npcs.stream().filter(npc -> npc.getNoteId() != null).forEach(noteUpdater::removeNoteOnly);
         removalStore.removeAll(npcs.stream().map(Npc::getNpc_ID).toList());
         return npcs.size();
     }
