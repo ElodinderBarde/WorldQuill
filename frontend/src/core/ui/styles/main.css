@@ -118,6 +118,86 @@
     overflow: auto;
 }
 
+/*
+ * Phone: GridStack has one column (class gs-1, see useGridStack.js). The panels stand in the page flow and are as high
+ * as their content, instead of the desktop height (empty panels were huge, full ones cut). The order comes from the
+ * row of GridStack (useGridStack writes it as CSS order). Panels that need a fixed height (map, dice) set
+ * --rq-phone-panel-height.
+ */
+.grid-stack.gs-1 {
+    display: flex;
+    flex-direction: column;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.grid-stack.gs-1 > .grid-stack-item {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    height: var(--rq-phone-panel-height, auto) !important;
+}
+
+/* A map fills the height of its panel (.map-view, height 100%): without a fixed height it would have none. */
+.grid-stack.gs-1 > .grid-stack-item:has(.map-view) {
+    --rq-phone-panel-height: 65vh;
+}
+
+.grid-stack.gs-1 > .grid-stack-item > .grid-stack-item-content {
+    position: relative;
+    inset: auto;
+    height: var(--rq-phone-panel-height, auto);
+    min-height: 4rem;
+    margin: calc(var(--rq-panel-gap) / 2);
+}
+
+/* EntityList on a phone: every row is a card, every cell shows its column name (data-label) in front of the value. */
+@media (max-width: 700px) {
+    .rq-table--stack,
+    .rq-table--stack tbody,
+    .rq-table--stack tr,
+    .rq-table--stack td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .rq-table--stack thead {
+        display: none;
+    }
+
+    .rq-table--stack tbody tr {
+        padding: 0.35rem 0;
+        border-bottom: 1px solid var(--rq-border-color);
+    }
+
+    .rq-table--stack td {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        border: 0;
+        padding: 0.15rem 0.5rem;
+        overflow-wrap: anywhere;
+    }
+
+    .rq-table--stack td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 38%;
+        font-weight: 600;
+        color: var(--rq-text-muted-color);
+    }
+
+    /* The first column (usually the name) is the title of the card. */
+    .rq-table--stack td:first-child {
+        font-weight: 600;
+    }
+
+    .rq-table--stack td:first-child::before {
+        display: none;
+    }
+}
+
 @theme inline {
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);

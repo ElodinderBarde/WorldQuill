@@ -93,13 +93,14 @@
     .navbar {
         position: static;
         flex-wrap: wrap;
+        align-items: center;
         gap: 0.5rem;
         padding: 0.5rem;
     }
 
     .nav {
         gap: 0.3rem;
-        order: 2;
+        order: 3;
         flex-basis: 100%;
     }
 
@@ -116,12 +117,47 @@
         display: inline-block;
     }
 
-    .navbar-actions {
-        margin-left: auto;
-    }
-
     .nav a {
         padding: 0.3rem 0.5rem;
         font-size: 0.8rem;
+    }
+
+    /* The tools are items of the bar itself (display: contents): menu button, panels, game tools and settings share
+       one row and wrap one by one when the page has more tools (Home). The page links come below them.
+       ".navbar >": SettingsMenu.css sets display: flex on .navbar-actions and loads later. */
+    .navbar > .navbar-actions {
+        display: contents;
+    }
+
+    .navbar-menu-toggle {
+        margin-right: auto;
+    }
+
+    .navbar-actions button,
+    .navbar-actions select {
+        padding: 0.3rem 0.45rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    /* The game tools stay in one block: when they do not fit next to the menu (Home), the block moves to the next row;
+       only a row that is too narrow even alone wraps inside the block. */
+    .navbar-action-group {
+        max-width: 100%;
+        box-sizing: border-box;
+        gap: 0.2rem;
+        padding: 0.15rem 0.25rem;
+    }
+}
+
+/* Small phone: the menu button shows only its symbol; screen readers still hear "Menü". */
+@media (max-width: 480px) {
+    .navbar-menu-toggle__text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }

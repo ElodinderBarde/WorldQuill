@@ -38,7 +38,7 @@ export default function EntityList({
 
     return (
         <div className={`rq-table-scroll ${className}`.trim()}>
-            <table className={`rq-table ${tableClassName}`.trim()}>
+            <table className={`rq-table rq-table--stack ${tableClassName}`.trim()}>
                 <thead>
                     <tr>
                         {/* width: fixed width of a column (CSS length); needed with table-layout: fixed for button columns. */}
@@ -65,7 +65,8 @@ export default function EntityList({
                                     onDoubleClick={() => onDoubleClick?.(row)}
                                 >
                                     {columns.map((column) => (
-                                        <td key={column.key} className={column.className}>
+                                        <td key={column.key} className={column.className}
+                                            data-label={typeof column.label === 'string' && column.label ? column.label : undefined}>
                                             {renderCell(column, row, index)}
                                         </td>
                                     ))}

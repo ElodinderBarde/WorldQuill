@@ -21,6 +21,7 @@ export default function MonsterBoardPage() {
                 list={<MonsterList monsters={board.monsters} onSelect={board.select} onDoubleClick={board.clear} />}
                 detail={<MonsterDetail monster={board.selected} onOpenPdf={pdf.open} hiding={board.hiding} />}
                 hasSelection={Boolean(board.selected)}
+                onClose={board.clear}
                 loading={board.loading}
                 error={board.error}
             />

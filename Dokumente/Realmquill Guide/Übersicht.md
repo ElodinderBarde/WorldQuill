@@ -24,6 +24,16 @@ Die Welt «Deine erste Welt» zeigt, wie die Elemente zusammenarbeiten. Nutze si
 # ***Navbar***
 Die Navigationsleiste ist der Schlüssel um schnell auf der Seite zwischen den Wichtigsten Seiten zu wechseln
 
+## Auf dem Handy
+Bei einem schmalen Bildschirm (bis 700 Pixel Breite) ändert sich die Darstellung:
+
+- Button "☰": öffnet und schliesst die Seitenlinks. Die Werkzeuge (Panels, Tageszeit, Würfel, Einstellungen) bleiben in der Kopfzeile.
+- Button "Panels": zeigt nur ein Panel der Seite oder wieder alle
+- Die Panels stehen untereinander und sind so hoch wie ihr Inhalt. Eine Karte hat eine feste Höhe.
+- Tabellen zeigen jede Zeile als Karte. Jeder Wert steht neben seinem Spaltennamen.
+- Itemboard und Monster: Oben steht der Filter, darunter die Liste, ganz unten das Formular für neue Einträge. Ein Tipp auf eine Zeile öffnet das Detail über dem ganzen Bildschirm. "‹ Zurück zur Liste" schliesst es, die Liste steht wieder an derselben Stelle.
+- Seiten anordnen geht nur am Computer.
+
 ## ***Spiel***
 [[Überblick Spiel]]    
 

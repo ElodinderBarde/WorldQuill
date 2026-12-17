@@ -48,14 +48,20 @@
 }
 
 .board-cell-list {
+    flex: 9;
     transition: flex 0.35s ease;
     min-width: 0;
+}
+
+.board-layout.has-selection .board-cell-list {
+    flex: 5;
 }
 
 /* =========================
    DETAIL PANEL (SLIDE IN)
 ========================= */
 .board-cell-detail {
+    flex: 0;
     overflow: hidden;
     transition: flex 0.35s ease, margin-left 0.35s ease;
     min-width: 0;
@@ -77,9 +83,93 @@
     margin-left: calc(-1 * var(--rq-panel-gap));
 }
 
+/* Only the phone layout shows the back button (media query below). */
+.board-detail-back {
+    display: none;
+}
+
 .board-cell-detail.detail-active {
+    flex: 4;
     overflow: auto;
     padding: 0;
+}
+
+/*
+ * Phone (same width as SINGLE_COLUMN_WIDTH in useGridStack.js): the cells stand one below the other and the page
+ * scrolls. Order: filter, list, detail (only with a selection), form for new entries last.
+ */
+@media (max-width: 700px) {
+    .board-layout {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+
+    .board-col-left {
+        display: contents;
+    }
+
+    .board-cell,
+    .board-cell-list,
+    .board-cell-detail.detail-active {
+        flex: none;
+        overflow: visible;
+    }
+
+    .board-cell-filter {
+        order: 1;
+    }
+
+    .board-cell-list {
+        order: 2;
+    }
+
+    .board-cell-detail:not(.detail-active) {
+        display: none;
+    }
+
+    /* The detail covers the screen; "Zurück zur Liste" closes it and the list is where the user left it. */
+    .board-cell-detail.detail-active {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        overflow-y: auto;
+        border-radius: 0;
+        margin: 0;
+        padding: 0 0.75rem 0.75rem;
+        /* The panel colour can be transparent (theme): the page colour below keeps the list from showing through. */
+        background: linear-gradient(var(--rq-grid-item-bg), var(--rq-grid-item-bg)), var(--rq-page-bg-color);
+    }
+
+    .board-cell-detail.detail-active h1 {
+        font-size: 1.6rem;
+        overflow-wrap: anywhere;
+    }
+
+    .board-cell-detail .board-detail {
+        transform: none;
+        height: auto;
+    }
+
+    .board-detail-back {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        width: calc(100% + 1.5rem);
+        margin: 0 -0.75rem 0.5rem;
+        border-radius: 0;
+        text-align: left;
+    }
+
+    .board-cell-form {
+        order: 4;
+    }
+
+    .board-form,
+    .board-table-container {
+        height: auto;
+    }
 }
 
 .board-cell-detail.detail-active .board-detail {

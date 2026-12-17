@@ -43,6 +43,7 @@ export default function TestBoardPage() {
             list={<EntityList rows={board.monsters} columns={COLUMNS} onSelect={board.select} onDoubleClick={board.clear} />}
             detail={<DetailPanel data={board.selected} fields={DETAIL_FIELDS} />}
             hasSelection={Boolean(board.selected)}
+            onClose={board.clear}
         />
     );
 }

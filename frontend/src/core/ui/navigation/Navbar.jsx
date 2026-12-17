@@ -53,7 +53,7 @@ export default function Navbar({ groups, links, badges = NO_BADGES, actions }) {
         <header className="navbar">
             <button type="button" className="navbar-menu-toggle" aria-expanded={menuOpen} aria-controls="navbar-links"
                     onClick={() => setOpenOn(menuOpen ? null : pathname)}>
-                ☰ Menü
+                <span aria-hidden="true">☰</span><span className="navbar-menu-toggle__text"> Menü</span>
             </button>
             <nav id="navbar-links" className={menuOpen ? 'nav is-open' : 'nav'}>
                 {grouped.map((group) => <NavGroup key={group.id} group={group} pathname={pathname} badges={badges} />)}

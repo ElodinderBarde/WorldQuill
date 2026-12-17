@@ -60,7 +60,14 @@ export function useGridStack(gridRef, options = STATIC_GRID_OPTIONS) {
 
         const grid = element.gridstack ?? GridStack.init(options, element);
         registerGrid(grid, options);
+        // One column (phone): the panels stand in the page flow (main.css, .gs-1); the row of GridStack gives the order.
+        const writeOrder = () => grid.engine.nodes.forEach((node) => { node.el.style.order = String(node.y); });
+        const writeOrderLater = () => setTimeout(writeOrder, 0);
+        writeOrder();
+        grid.on('change added removed', writeOrder);
+        window.addEventListener('resize', writeOrderLater);
         return () => {
+            window.removeEventListener('resize', writeOrderLater);
             // After the cleanup of StrictMode the element is still in the page; after a real unmount it is not.
             setTimeout(() => {
                 if (element.isConnected) return;

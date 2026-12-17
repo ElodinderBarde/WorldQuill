@@ -18,6 +18,7 @@ export default function ItemBoardPage() {
             detail={<ItemDetail item={board.selected} hiding={board.hiding} pricing={board.pricing} customizing={board.customizing}
                                 rarities={lookups.rarities} />}
             hasSelection={Boolean(board.selected)}
+            onClose={board.clear}
         />
     );
 }
