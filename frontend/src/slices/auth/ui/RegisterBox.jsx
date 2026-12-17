@@ -57,7 +57,13 @@ export default function RegisterBox({ onClose }) {
                 <br />
                 <label>Password</label>
                 <br />
-                <input type="password" value={form.password} onChange={(event) => form.setPassword(event.target.value)} required />
+                <input type="password" autoComplete="new-password" value={form.password} onChange={(event) => form.setPassword(event.target.value)} required />
+                <br />
+                <br />
+                <label>Passwort wiederholen</label>
+                <br />
+                <input type="password" autoComplete="new-password" value={form.passwordRepeat} onChange={(event) => form.setPasswordRepeat(event.target.value)} required />
+                {form.passwordRepeatMismatch && <p className="error">✖ Die beiden Passwörter sind nicht gleich</p>}
                 <br />
                 <br />
                 <label>Registrierungscode</label>

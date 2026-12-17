@@ -13,6 +13,7 @@ import ch.Elodin.RealmQuill.slices.admin.usecase.FeatureFlagInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.ReleaseSource;
 import ch.Elodin.RealmQuill.slices.admin.usecase.SharedListAccess;
 import ch.Elodin.RealmQuill.slices.admin.usecase.ActiveUserTracker;
+import ch.Elodin.RealmQuill.slices.admin.usecase.ActiveUsersInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UpdateCheckInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UserAdminInteractor;
 import ch.Elodin.RealmQuill.slices.admin.adapter.template.BackupTemplateAccount;
@@ -75,5 +76,10 @@ public class AdminConfig {
         final String version = Optional.ofNullable(AdminConfig.class.getPackage().getImplementationVersion())
                 .orElse(DEVELOPMENT_VERSION);
         return new UpdateCheckInteractor(adminAccess, releaseSource, version, activeUserTracker);
+    }
+
+    @Bean
+    public ActiveUsersInteractor activeUsersInteractor(AdminAccess adminAccess, ActiveUserTracker activeUserTracker) {
+        return new ActiveUsersInteractor(adminAccess, activeUserTracker);
     }
 }

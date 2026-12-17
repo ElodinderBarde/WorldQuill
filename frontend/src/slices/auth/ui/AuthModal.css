@@ -6,9 +6,14 @@
     color: var(--rq-surface-text-color);
     padding: 2rem;
     border-radius: var(--rq-radius);
-    width: 350px;
     position: relative;
     box-shadow: var(--rq-shadow);
+}
+
+/* Default width without specificity: the own class of a dialog (e.g. .settings-dialog) wins, whatever order the
+   CSS files have in the build. With ".modal-content { width }" the settings dialog was sometimes only 350px wide. */
+:where(.modal-content) {
+    width: 350px;
 }
 
 /* Close-Button (rechts oben) */

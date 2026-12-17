@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,5 +41,20 @@ class ActiveUserTrackerTest {
         now.set(now.get().plus(ActiveUserTracker.ACTIVE_WINDOW).plusSeconds(1));
         tracker.record("tom");
         assertEquals(1, tracker.activeUsers());
+    }
+
+    @Test
+    void theListHasTheLatestRequestFirst_andForgetsInactiveUsers() {
+        tracker.record("anna");
+        now.set(now.get().plusSeconds(60));
+        tracker.record("mira");
+        now.set(now.get().plusSeconds(60));
+        tracker.record("anna");
+
+        assertEquals(List.of("anna", "mira"), tracker.activeUserList().stream().map(ActiveUserTracker.ActiveUser::username).toList());
+        assertEquals(now.get(), tracker.activeUserList().getFirst().lastRequest());
+
+        now.set(now.get().plus(ActiveUserTracker.ACTIVE_WINDOW).minusSeconds(30));
+        assertEquals(List.of("anna"), tracker.activeUserList().stream().map(ActiveUserTracker.ActiveUser::username).toList());
     }
 }

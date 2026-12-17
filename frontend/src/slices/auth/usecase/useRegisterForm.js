@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { checkEmailAvailable, checkUsernameAvailable, registerUser } from './authService.js';
+import { passwordRepeatState, PASSWORD_REPEAT } from './passwordRepeat.js';
 
 const AVAILABILITY_CHECK_DELAY_MS = 400;
 
@@ -24,14 +25,21 @@ export function useRegisterForm(onSuccess) {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [passwordRepeat, setPasswordRepeat] = useState('');
     const [registrationCode, setRegistrationCode] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
 
     const usernameAvailable = useAvailability(username, checkUsernameAvailable);
     const emailAvailable = useAvailability(email, checkEmailAvailable);
+    const repeatState = passwordRepeatState(password, passwordRepeat);
 
     const submit = async (event) => {
         event.preventDefault();
+        // The button is disabled on a mismatch; Enter in a field still submits the form.
+        if (repeatState !== PASSWORD_REPEAT.MATCH) {
+            setErrorMessage('Die beiden Passwörter sind nicht gleich.');
+            return;
+        }
         try {
             onSuccess(await registerUser(username, email, password, registrationCode));
         } catch (err) {
@@ -40,12 +48,14 @@ export function useRegisterForm(onSuccess) {
     };
 
     const canSubmit = usernameAvailable !== false && emailAvailable !== false
-        && username && email && password && registrationCode;
+        && username && email && repeatState === PASSWORD_REPEAT.MATCH && registrationCode;
 
     return {
         username, setUsername,
         email, setEmail,
         password, setPassword,
+        passwordRepeat, setPasswordRepeat,
+        passwordRepeatMismatch: repeatState === PASSWORD_REPEAT.MISMATCH,
         registrationCode, setRegistrationCode,
         usernameAvailable,
         emailAvailable,

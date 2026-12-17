@@ -5,7 +5,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UserStatisticsInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.model.UserStatisticsDTO;
 import ch.Elodin.RealmQuill.slices.admin.entity.Feature;
+import ch.Elodin.RealmQuill.slices.admin.usecase.ActiveUsersInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.FeatureFlagInteractor;
+import ch.Elodin.RealmQuill.slices.admin.usecase.model.ActiveUsersDTO;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UpdateCheckInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.UserAdminInteractor;
 import ch.Elodin.RealmQuill.slices.admin.usecase.model.AccessDTO;
@@ -30,13 +32,20 @@ public class AdminController {
     private final UserAdminInteractor users;
     private final UpdateCheckInteractor updateCheck;
     private final UserStatisticsInteractor statistics;
+    private final ActiveUsersInteractor activeUsers;
 
     public AdminController(FeatureFlagInteractor featureFlags, UserAdminInteractor users, UpdateCheckInteractor updateCheck,
-                           UserStatisticsInteractor statistics) {
+                           UserStatisticsInteractor statistics, ActiveUsersInteractor activeUsers) {
         this.featureFlags = featureFlags;
         this.users = users;
         this.updateCheck = updateCheck;
         this.statistics = statistics;
+        this.activeUsers = activeUsers;
+    }
+
+    @GetMapping("/api/admin/active-users")
+    public ActiveUsersDTO activeUsers() {
+        return activeUsers.list();
     }
 
     @GetMapping("/api/admin/statistics")

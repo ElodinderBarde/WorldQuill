@@ -35,6 +35,11 @@ Eine Tabelle mit einer Zeile pro Benutzer.
 ### Update
 Zeigt die laufende Version und wie viele Benutzer in den letzten 15 Minuten aktiv waren.
 
+### Angemeldet
+Zeigt die Zahl der angemeldeten Benutzer und eine Liste mit ihren Namen. Als angemeldet gilt, wer in den letzten 15 Minuten etwas in RealmQuill gemacht hat. Neben dem Namen steht, wie lange das her ist.
+
+**Die Liste aktualisiert sich jede Minute. Nach einem Update auf dem Server beginnt sie leer.**
+
 ### Anmeldungen
 Erfolgreiche und fehlgeschlagene Anmeldungen der letzten 90 Tage und gesperrte Namen. Nach 5 falschen Passwörtern in 15 Minuten ist ein Name 15 Minuten gesperrt.
 

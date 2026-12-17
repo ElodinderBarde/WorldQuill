@@ -3,6 +3,8 @@ package ch.Elodin.RealmQuill.slices.admin.usecase;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,8 +28,24 @@ public class ActiveUserTracker {
     }
 
     public int activeUsers() {
+        forgetInactive();
+        return lastRequestByUser.size();
+    }
+
+    /** The active users with their last request, the latest first (admin page). */
+    public List<ActiveUser> activeUserList() {
+        forgetInactive();
+        return lastRequestByUser.entrySet().stream()
+                .map(entry -> new ActiveUser(entry.getKey(), entry.getValue()))
+                .sorted(Comparator.comparing(ActiveUser::lastRequest).reversed().thenComparing(ActiveUser::username))
+                .toList();
+    }
+
+    private void forgetInactive() {
         final Instant limit = clock.instant().minus(ACTIVE_WINDOW);
         lastRequestByUser.values().removeIf(lastRequest -> lastRequest.isBefore(limit));
-        return lastRequestByUser.size();
+    }
+
+    public record ActiveUser(String username, Instant lastRequest) {
     }
 }

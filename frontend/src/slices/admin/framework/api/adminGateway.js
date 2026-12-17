@@ -17,6 +17,9 @@ export const getAdminUsers = () => apiClient.get(`${ADMIN_PATH}/users`);
 export const updateAdminUser = (id, { role, sharedListsBlocked, readOnly }) =>
     apiClient.put(`${ADMIN_PATH}/users/${id}`, { role, sharedListsBlocked, readOnly });
 
+/** Only ADMIN: { count, windowMinutes, users: [{ username, lastRequest }] }, the latest request first. */
+export const getActiveUsers = () => apiClient.get(`${ADMIN_PATH}/active-users`);
+
 /** Only ADMIN: { currentVersion, latestVersion, sourceConfigured, updateAvailable }. */
 export const getUpdateStatus = () => apiClient.get(`${ADMIN_PATH}/update`);
 
