@@ -9,6 +9,7 @@ import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 import { useWorlds } from '../usecase/worldsContext.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
 import CurrencyModeSelect from './CurrencyModeSelect.jsx';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 const DRAG_TYPE = 'application/x-realmquill-tree';
 const PART_TYPES = [NODE_TYPE.PLAYER_BACKSTORY, NODE_TYPE.PLAYER_INVENTORY, NODE_TYPE.PARTY_INVENTORY];
@@ -159,7 +160,7 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
                 <p key={message} className="world-message world-message--error">{message}</p>
             ))}
 
-            {world.loading && <p>Lade...</p>}
+            {world.loading && <Skeleton lines={5} />}
             <TreeView
                 nodes={world.nodes}
                 expanded={world.expanded}

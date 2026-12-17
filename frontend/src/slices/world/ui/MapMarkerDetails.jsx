@@ -2,6 +2,7 @@ import MarkdownView from '@/core/ui/markdown/MarkdownView.jsx';
 import { flagLabel } from '../adapter/mapMarkerView.js';
 import { leadsToMap } from '../adapter/mapFrames.js';
 import MarkerIcon from './MarkerIcon.jsx';
+import MarkerItemList from './MarkerItemList.jsx';
 
 /** Marker with its links (one click selects the shop or NPC on the home page) and its note. */
 export default function MapMarkerDetails({ marker, onSelectShop, onSelectNpc, onOpen, onEdit, onRemove }) {
@@ -33,6 +34,7 @@ export default function MapMarkerDetails({ marker, onSelectShop, onSelectNpc, on
             {marker.noteSource && marker.noteSource !== 'OWN' && (
                 <small>Gemeinsame Notiz mit {marker.noteSource === 'SHOP' ? `Shop ${marker.shopName}` : `NPC ${marker.npcName}`}</small>
             )}
+            <MarkerItemList key={marker.id} markerId={marker.id} />
             {marker.notes
                 ? <MarkdownView value={marker.notes} className="map-marker-details__note" />
                 : <p className="map-panel__hint">Keine Notiz.</p>}

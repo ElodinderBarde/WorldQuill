@@ -36,6 +36,9 @@ erst Alle, nur Gebäude oder nur NPC, dann ein einzelnes Symbol. Der Filter gilt
 ## Verknüpfen: 
 ein Suchfeld für Shops und NPCs. Leer zeigt es Shops und NPCs dieses Ortes, mit Text alle Treffer. Ein Klick verknüpft, die Chips lösen die Verknüpfung wieder. Das gilt auch für die Karte in der Welt-Ansicht.
 
+## Gegenstände hier: 
+Die Details einer Markierung zeigen die Items, die du im Itemboard an ihr hinterlegt hast (Anzahl, Name, Notiz). ✕ entfernt ein Item von der Markierung. Nur der Spielleiter sieht diese Liste.
+
 ## Notiz der Markierung: 
 eigene Notiz, Notiz des Shops oder Notiz des NPC. Bei Shop oder NPC teilen Karte und Welt-Ansicht dieselbe Notiz; die eigene Notiz der Markierung bleibt erhalten. Ein Wechsel der Quelle wirkt nach dem Speichern; bis dahin ist das Notizfeld gesperrt, damit keine Notiz versehentlich überschrieben wird.
 

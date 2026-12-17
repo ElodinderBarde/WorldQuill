@@ -18,7 +18,7 @@ public interface DrawnMapRepository extends JpaRepository<DrawnMap, Long> {
     // Sorted queries never select the document: MySQL sorts whole rows, and a large document does not fit into the
     // sort buffer ("Out of sort memory", error 1038).
     @Query("select new ch.Elodin.RealmQuill.slices.map.entity.DrawnMapHeader(m.id, m.name, m.type, m.status, m.draftOfId, "
-            + "m.placeId, m.worldId, m.previewKey, m.updatedAt, m.publishedAt) "
+            + "m.placeId, m.worldId, m.previewKey, m.updatedAt, m.publishedAt, m.sourceMapId, m.sourceElementId) "
             + "from DrawnMap m where m.ownerId = :ownerId order by m.updatedAt desc")
     List<DrawnMapHeader> findHeadersByOwner(@Param("ownerId") Long ownerId);
 

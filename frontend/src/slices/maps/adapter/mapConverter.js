@@ -21,6 +21,29 @@ export function toMapCard(summary) {
         updatedAt: summary.updatedAt,
         updatedLabel: formatDateTime(summary.updatedAt),
         publishedLabel: formatDateTime(summary.publishedAt),
+        // Generated from a town map (interior of a building): live id of that map, else null.
+        sourceMapId: summary.sourceMapId ?? null,
+    };
+}
+
+const UNKNOWN_SOURCE = 'Unbekannte Karte';
+
+/**
+ * Own maps and generated maps of one view: { own, generated: [{ sourceMapId, sourceName, cards }] }, the groups sorted
+ * by the name of the town map. allCards: every card of the list (the town map may be in the other view).
+ */
+export function splitGenerated(cards, allCards) {
+    const nameById = new Map(allCards.filter((card) => !card.isChangeOfLive).map((card) => [card.id, card.name]));
+    const groups = new Map();
+    cards.filter((card) => card.sourceMapId != null).forEach((card) => {
+        if (!groups.has(card.sourceMapId)) {
+            groups.set(card.sourceMapId, { sourceMapId: card.sourceMapId, sourceName: nameById.get(card.sourceMapId) ?? UNKNOWN_SOURCE, cards: [] });
+        }
+        groups.get(card.sourceMapId).cards.push(card);
+    });
+    return {
+        own: cards.filter((card) => card.sourceMapId == null),
+        generated: [...groups.values()].sort((a, b) => a.sourceName.localeCompare(b.sourceName, 'de', { sensitivity: 'base' })),
     };
 }
 

@@ -81,6 +81,18 @@ Ein ausgeblendetes Item trägt den Zusatz "(ausgeblendet)".
 - Eingabefeld "Notiz (nur für dich sichtbar)"
 - Button "Notiz speichern"
 
+#### Auf der Karte
+Hier hinterlegst du ein Item an einer Markierung einer Ortskarte, zum Beispiel einen versteckten Gegenstand.
+
+- Liste: Markierungen mit diesem Item, mit Karte, Anzahl und Notiz. ✕ entfernt das Item von der Markierung.
+- Auswahlfeld "Ortschaft"
+- Auswahlfeld "Markierung": die Markierungen der gewählten Ortskarte
+- Eingabefeld "Anzahl": 1 bis 999
+- Eingabefeld "Notiz": zum Beispiel "unter der losen Diele", höchstens 200 Zeichen
+- Button "Hinterlegen"
+
+**Nur du als Spielleiter siehst die hinterlegten Items. Die Spieler sehen sie nicht.**
+
 #### Ausblenden
 - Button "Ausblenden": blendet nicht verwendete Items aus Listen und Auswahlen aus
 - Button "Wieder einblenden": zeigt ein ausgeblendetes Item wieder

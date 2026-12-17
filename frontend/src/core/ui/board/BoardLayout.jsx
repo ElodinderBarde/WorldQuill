@@ -1,11 +1,10 @@
 import './Board.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 function BoardListState({ loading, error, children }) {
     if (loading) {
         return (
-            <div className="board-state-overlay">
-                <span className="board-state-text">Laden...</span>
-            </div>
+            <Skeleton lines={6} className="board-skeleton" />
         );
     }
     if (error) {

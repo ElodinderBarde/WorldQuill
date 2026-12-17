@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-    ArrowLeft, Armchair, Brush, Globe, Hand, Magnet, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
+    ArrowLeft, Armchair, Brush, Building2, Globe, Hand, Magnet, Maximize, MousePointer2, PenLine, Pentagon, Redo2, Send, Settings, Stamp, StickyNote, Undo2,
     Mountain, Trees, Wand2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 
@@ -26,11 +26,14 @@ import { jobProgressShare, jobProgressText, JOB_STATUS } from '@/slices/jobs/use
 import { useJobTracker } from '@/slices/jobs/usecase/useJobTracker.js';
 import AssetDialog from './dialogs/AssetDialog.jsx';
 import BrushImportDialog from './dialogs/BrushImportDialog.jsx';
+import GenerateTownInteriorsDialog from './dialogs/GenerateTownInteriorsDialog.jsx';
+import { TOWN_MAP_TYPES } from '../../usecase/generation/townInteriors.js';
 import GenerateSettlementDialog from './dialogs/GenerateSettlementDialog.jsx';
 import GenerateInteriorDialog from './dialogs/GenerateInteriorDialog.jsx';
 import GenerateWorldDialog from './dialogs/GenerateWorldDialog.jsx';
 import { worldReportText } from '../../usecase/generation/worldCommand.js';
 import FillFieldsDialog from './dialogs/FillFieldsDialog.jsx';
+import FillBuildingsDialog from './dialogs/FillBuildingsDialog.jsx';
 import { interiorReportText } from '../../usecase/generation/interiorCommand.js';
 import PublishDialog from './dialogs/PublishDialog.jsx';
 import MapSettingsDialog from './dialogs/MapSettingsDialog.jsx';
@@ -39,6 +42,7 @@ import LayerPanel from './LayerPanel.jsx';
 import LibraryPanel from './LibraryPanel.jsx';
 import PropertiesPanel from './PropertiesPanel.jsx';
 import '../MapMaker.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 const TOOLS = [
     { id: TOOL.SELECT, label: 'Auswählen', key: 'v', icon: MousePointer2 },
@@ -276,7 +280,7 @@ export default function MapEditorPage() {
             </div>
         );
     }
-    if (!document || !map) return <p className="mm-page mm-muted">Karte wird geladen …</p>;
+    if (!document || !map) return <div className="mm-page"><Skeleton block label="Karte wird geladen …" /></div>;
 
     const { status } = editor.autosave;
     const grid = editor.cellGrid;
@@ -326,6 +330,10 @@ export default function MapEditorPage() {
                 )}
                 {!readOnly && map?.type !== MAP_TYPE.INTERIOR && map?.type !== MAP_TYPE.WORLD && (
                     <IconButton icon={Wand2} label="Ortschaft generieren" onClick={() => setDialog({ type: 'generate' })} />
+                )}
+                {/* Interiors are new maps: also a live (read-only) town map offers them. */}
+                {TOWN_MAP_TYPES.has(map?.type) && (
+                    <IconButton icon={Building2} label="Interieurs aller Gebäude generieren" onClick={() => setDialog({ type: 'townInteriors' })} />
                 )}
                 {!readOnly && <IconButton icon={Settings} label="Karteneinstellungen" onClick={() => setDialog({ type: 'settings' })} />}
                 {readOnly
@@ -415,6 +423,7 @@ export default function MapEditorPage() {
                         onDelete={deleteSelection}
                         onOpenSettings={() => setDialog({ type: 'settings' })}
                         onFillFields={(area) => setDialog({ type: 'fields', area })}
+                        onFillBuildings={(area) => setDialog({ type: 'buildings', area })}
                         onMessage={showMessage}
                     />
                 </aside>
@@ -464,7 +473,25 @@ export default function MapEditorPage() {
                     onFilled={(count) => showMessage(`${count} Felder angelegt (eine Gruppe).`)}
                 />
             )}
+            {dialog?.type === 'buildings' && (
+                <FillBuildingsDialog
+                    editor={editor}
+                    area={dialog.area}
+                    library={library}
+                    mapType={map.type}
+                    onClose={() => setDialog(null)}
+                    onFilled={(count) => showMessage(`${count} Gebäude gesetzt (eine Gruppe).`)}
+                />
+            )}
             {dialog?.type === 'asset' && <AssetDialog asset={dialog.asset} section={library.section} library={library} onClose={() => setDialog(null)} />}
+            {dialog?.type === 'townInteriors' && (
+                <GenerateTownInteriorsDialog
+                    editor={editor}
+                    library={library}
+                    onClose={() => setDialog(null)}
+                    onGenerated={(count) => showMessage(`${count} Interieurs angelegt. Kartenliste: «Generierte Interieurs».`)}
+                />
+            )}
             {dialog?.type === 'brushes' && (
                 <BrushImportDialog
                     library={library}

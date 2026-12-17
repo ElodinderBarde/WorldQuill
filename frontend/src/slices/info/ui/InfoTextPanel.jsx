@@ -2,6 +2,7 @@ import MarkdownView from '@/core/ui/markdown/MarkdownView.jsx';
 import { toggleTaskAt } from '@/core/ui/markdown/markdownTasks.js';
 import { useInfoText } from '../usecase/useInfoText.js';
 import TodoLineForm from './TodoLineForm.jsx';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 /**
  * Markdown text of the operator (for example "In Arbeit", "Patchnotes"). Only ADMIN sees "Bearbeiten".
@@ -49,7 +50,9 @@ export default function InfoTextPanel({
                     {text.content
                         ? <MarkdownView value={text.content} openFirstSectionOnly={latestFirst}
                                         onToggleTask={text.editable ? (line) => info.saveContent(toggleTaskAt(text.content, line)) : undefined} />
-                        : <p className="info-panel__muted">{info.loading ? 'Lädt …' : (removable && !exists ? 'Nicht angezeigt (nur ADMIN sieht diesen Hinweis).' : emptyText)}</p>}
+                        : info.loading
+                            ? <Skeleton lines={4} />
+                            : <p className="info-panel__muted">{removable && !exists ? 'Nicht angezeigt (nur ADMIN sieht diesen Hinweis).' : emptyText}</p>}
                     {info.error && <p className="info-panel__error">{info.error}</p>}
                     {text.updatedAt && (
                         <p className="info-panel__muted">Stand: {new Date(text.updatedAt).toLocaleString('de-CH')}</p>

@@ -17,6 +17,7 @@ import NpcFamilyTree from './NpcFamilyTree.jsx';
 import NpcDayRoutine from './NpcDayRoutine.jsx';
 import NpcQuests from './NpcQuests.jsx';
 import './NpcDetailPage.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 const CENTERED = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
@@ -59,7 +60,7 @@ export default function NpcDetailPage() {
                             </div>
                             <NpcBasicsForm editor={editor} lists={lists} />
                         </section>
-                    ) : <p>{editor.loading ? 'NPC wird geladen …' : 'NPC nicht gefunden'}</p>}
+                    ) : (editor.loading ? <Skeleton lines={8} label="NPC wird geladen …" /> : <p>NPC nicht gefunden</p>)}
                 </GridItem>
 
                 <GridItem title="Persönlichkeit" x="2" y="3" w="3" h="4">

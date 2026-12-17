@@ -24,6 +24,7 @@ import java.util.Map;
 public class DrawnMap {
 
     public static final int MAX_NAME_LENGTH = 120;
+    public static final int MAX_SOURCE_ELEMENT_ID_LENGTH = 64;
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -45,6 +46,14 @@ public class DrawnMap {
     /** Only on a draft of a live map: id of the live map. Plain id: the draft never loads the live map. */
     @Column(name = "draft_of_id", updatable = false)
     private Long draftOfId;
+
+    /** Map generated from another map (interior of a town building): id of that map (its live id), else null. */
+    @Column(name = "source_map_id")
+    private Long sourceMapId;
+
+    /** With sourceMapId: id of the element (building stamp) in the document of the source map. */
+    @Column(name = "source_element_id", length = MAX_SOURCE_ELEMENT_ID_LENGTH)
+    private String sourceElementId;
 
     /** Optional binding to a place (Ortschaft) of RealmQuill. Plain id until the merge. */
     @Column(name = "place_id")
@@ -141,6 +150,22 @@ public class DrawnMap {
 
     public void setWorldId(Long worldId) {
         this.worldId = worldId;
+    }
+
+    public Long getSourceMapId() {
+        return sourceMapId;
+    }
+
+    public void setSourceMapId(Long sourceMapId) {
+        this.sourceMapId = sourceMapId;
+    }
+
+    public String getSourceElementId() {
+        return sourceElementId;
+    }
+
+    public void setSourceElementId(String sourceElementId) {
+        this.sourceElementId = sourceElementId;
     }
 
     public Map<String, Object> getDocument() {

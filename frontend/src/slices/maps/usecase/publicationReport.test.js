@@ -28,6 +28,11 @@ test('the dialog starts with the population of the generator', () => {
     assert.equal(initialPublication(null).markers, true);
 });
 
+test('the item presets of the generator check shops and stock', () => {
+    assert.deepEqual([initialPublication({ stockShops: true }).shops, initialPublication({ stockShops: true }).stock], [true, true]);
+    assert.deepEqual([initialPublication({ stockShops: false }).shops, initialPublication({}).stock], [false, false]);
+});
+
 test('the population goes to the backend only with NPCs and as a positive whole number', () => {
     assert.equal(publicationRequest({ markers: true, shops: true, npcs: true, population: 80 }).population, 80);
     assert.equal(publicationRequest({ markers: true, shops: true, npcs: false, population: 80 }).population, null);

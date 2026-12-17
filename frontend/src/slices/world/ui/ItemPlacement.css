@@ -1,0 +1,31 @@
+/* Item board: where the item lies on the maps (ItemPlacementPanel.jsx). */
+.item-placement ul {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+}
+
+.item-placement li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.item-placement__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.item-placement__form input[type="number"] {
+    width: 5rem;
+}
+
+.item-placement__hint {
+    color: var(--rq-text-muted-color);
+}
+
+.item-placement__error {
+    color: var(--rq-danger-color, #ff9b9b);
+}

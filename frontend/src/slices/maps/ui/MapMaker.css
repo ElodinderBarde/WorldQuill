@@ -160,6 +160,12 @@ a.mm-button { text-decoration: none; }
 
 .mm-list-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .mm-card-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+/* Map list: generated interiors below the own maps, one folded group per town map. */
+.mm-generated { margin-top: 20px; border-top: 1px solid var(--rq-border-color); padding-top: 8px; }
+.mm-generated__title { font-size: 1rem; margin: 0 0 8px; }
+.mm-generated__group { margin-bottom: 8px; }
+.mm-generated__group > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.mm-generated__group > .mm-card-grid { margin-top: 8px; }
 .mm-card { display: flex; flex-direction: column; border: 1px solid var(--rq-border-color); border-radius: var(--rq-radius); background: var(--mm-inset-bg, var(--rq-surface-color)); overflow: hidden; }
 .mm-card:hover { border-color: var(--rq-accent-color); }
 .mm-card__preview { position: relative; height: 150px; border: none; border-bottom: 1px solid var(--rq-border-color); padding: 0; background: var(--rq-button-bg-color, #1a1a1a); color: var(--rq-button-text-color); cursor: pointer; display: flex; align-items: center; justify-content: center; }

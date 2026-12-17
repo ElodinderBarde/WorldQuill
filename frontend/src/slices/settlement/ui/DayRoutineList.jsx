@@ -3,6 +3,7 @@ import { RotateCcw } from 'lucide-react';
 import { Message } from '@/slices/maps/ui/common/Controls.jsx';
 import { DAY_TIMES, givesLodging, MAX_GUEST_WEIGHT, toggledTimes } from '../usecase/dayRoutine.js';
 import { useDayRoutines } from '../usecase/useDayRoutines.js';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 /**
  * List "Tagesablauf": per shop type, when its staff works and when inhabitants come as guests. Publishing a map
@@ -22,7 +23,7 @@ export default function DayRoutineList() {
                 Jede Änderung gilt sofort, nur für Ihre Welten.
             </p>
             <Message onClose={clearError}>{error}</Message>
-            {loading && <p className="mm-muted">Tagesablauf wird geladen …</p>}
+            {loading && <Skeleton lines={4} label="Tagesablauf wird geladen …" />}
             {!loading && routines.length === 0 && <p className="mm-empty">Es gibt noch keinen Ladentyp.</p>}
             {!loading && routines.length > 0 && (
                 <table className="rq-table sr-table sr-routines">

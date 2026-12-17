@@ -88,10 +88,27 @@ public class DrawnMapInteractor {
         applyBasicData(map, request.name(), request.type(), request.placeId(), request.worldId());
         map.setStatus(MapStatus.DRAFT);
         map.setDocument(request.document());
+        applySource(map, request.sourceMapId(), request.sourceElementId());
         final Instant now = clock.instant();
         map.setCreatedAt(now);
         map.setUpdatedAt(now);
         return toDto(gateway.save(map));
+    }
+
+    /**
+     * A generated map remembers its source as the live map: a draft of a live map disappears when it is published,
+     * the live map stays. The source must be an own map.
+     */
+    private void applySource(DrawnMap map, Long sourceMapId, String sourceElementId) {
+        if (sourceMapId == null) {
+            return;
+        }
+        if (sourceElementId == null || sourceElementId.isBlank() || sourceElementId.length() > DrawnMap.MAX_SOURCE_ELEMENT_ID_LENGTH) {
+            throw new IllegalArgumentException("Das Element der Quellkarte fehlt oder ist zu lang.");
+        }
+        final DrawnMap source = ownMap(sourceMapId);
+        map.setSourceMapId(source.getDraftOfId() != null ? source.getDraftOfId() : source.getId());
+        map.setSourceElementId(sourceElementId);
     }
 
     /** Autosave of a draft. A stale version means another tab saved in between: the client reloads. */
@@ -131,6 +148,9 @@ public class DrawnMapInteractor {
         }
         final DrawnMap draft = copyOf(live, live.getName());
         draft.setDraftOfId(live.getId());
+        // The draft of a generated interior still belongs to its town; a "Kopie" (duplicate) is an own map.
+        draft.setSourceMapId(live.getSourceMapId());
+        draft.setSourceElementId(live.getSourceElementId());
         draft.setPreviewKey(previewStore.copy(live.getPreviewKey()));
         return toDto(gateway.save(draft));
     }
@@ -349,7 +369,7 @@ public class DrawnMapInteractor {
         return new DrawnMapSummaryDTO(map.id(), map.name(), map.type(), map.status(), map.draftOfId(),
                 openDraftId, map.placeId(), names.place(map.placeId()), map.worldId(),
                 names.world(map.worldId()), map.previewKey() != null, map.updatedAt(), map.publishedAt(),
-                rendered);
+                rendered, map.sourceMapId(), map.sourceElementId());
     }
 
     private PlaceMapDTO toPlaceMap(DrawnMap map) {

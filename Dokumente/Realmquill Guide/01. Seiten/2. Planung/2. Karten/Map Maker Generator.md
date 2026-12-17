@@ -26,6 +26,7 @@ Der Zauberstab in der oberen Leiste öffnet den Dialog. Jedes leere Feld wählt 
 - "Gelände": "Zufällig" oder eine Auswahl aus "Wald", "Fluss", "Küste mit Hafen", "Felsen und Hügel" und "Felder"
 - Auswahlfeld "Flusslauf": "Durch den Ort" oder "Am Ortsrand", nur mit Fluss
 - Eingabefeld "Startwert": gleicher Startwert und gleiche Angaben geben die gleiche Ortschaft
+- Checkbox "Läden mit Item-Presets füllen" (Feld "Item-Presets"): wählt beim Veröffentlichen "Shops" und "Sortiment" schon vor. Die Läden erhalten dann Items nach ihrem Ladentyp.
 - Button "Generieren"
 - Button "Abbrechen"
 
@@ -63,6 +64,16 @@ Bei einer Karte vom Typ "Interieur" steht statt des Zauberstabs ein Sessel in de
 
 **Alle Räume sind über Türen erreichbar. Treppen und Obergeschosse erzeugt der Generator noch nicht.**
 
+### Interieurs aller Gebäude generieren
+Bei einer Karte vom Typ "Dorf" oder "Stadt" steht in der oberen Leiste der Button "Interieurs aller Gebäude generieren" (Gebäude-Symbol). Er erzeugt für jedes Gebäude der Karte eine eigene Interieur-Karte als Entwurf.
+
+- Der Gebäudetyp kommt vom Gebäude-Flag des Stempels. Ein Bauernhaus gibt ein Wohnhaus, eine Schmiede eine Schmiede. Gebäude ohne passenden Typ erhalten einen Gemischtwarenladen.
+- Der Name der neuen Karte ist der Shop-Name oder der Name des Stempels, mit dem Zusatz "(Innen)".
+- Gebäude, die schon ein Interieur haben, überspringt der Generator. Ein zweiter Klick erzeugt also nur die Interieurs neuer Gebäude.
+- Ein Fortschrittsbalken zeigt das aktuelle Gebäude. "Abbrechen" hält nach dem aktuellen Gebäude an.
+
+Der Button erscheint auch auf einer live Karte, die du nur ansiehst. Die Interieurs erscheinen in der Kartenliste unter "Generierte Interieurs" (siehe [[Überblick Karten]]).
+
 ---
 
 ## Mit Feldern füllen
@@ -79,6 +90,24 @@ Wähle eine Fläche und klicke im Eigenschaften-Panel auf die Ähre. Der Dialog 
 - Button "Abbrechen"
 
 Die Felder liegen direkt über der Fläche und bilden eine Gruppe.
+
+---
+
+## Mit Gebäuden füllen
+Wähle eine Fläche und klicke im Eigenschaften-Panel auf das Haus. Der Dialog setzt Häuser des Generators in Reihen in die Fläche.
+
+- "Stil": Stil der Stempel, zum Beispiel "Standard"
+- "Gebäudeart": "Wohnhäuser", "Reihenhäuser", "Stadthäuser" oder "Höfe"
+- "Richtung der Reihen": Vorschlag ist die längste Kante der Fläche
+- "Abstand zwischen Häusern"
+- "Dichte": Anteil der Bauplätze mit einem Haus
+- "Startwert": gleicher Startwert, gleiche Häuser
+- Button "Füllen"
+- Button "Abbrechen"
+
+Ein Haus steht ganz in der Fläche und hält den Abstand zu den anderen Häusern. Jede zweite Reihe zeigt in die Gegenrichtung, so liegen die Fronten zweier Reihen an derselben Gasse. Die Häuser liegen direkt über der Fläche und bilden eine Gruppe.
+
+**Gebäude mit Zweck (Taverne, Schmiede, ...) setzt "Mit Gebäuden füllen" nicht. Setze sie von Hand oder mit "Ortschaft generieren".**
 
 ---
 

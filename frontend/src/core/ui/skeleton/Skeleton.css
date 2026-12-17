@@ -1,0 +1,46 @@
+/* Placeholder while content loads (Skeleton.jsx). The colours follow the theme text colour, so light and dark themes work. */
+.rq-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.5rem 0;
+    width: 100%;
+}
+
+.rq-skeleton__bar {
+    display: block;
+    height: 0.85rem;
+    border-radius: 4px;
+    background: linear-gradient(90deg,
+        color-mix(in srgb, var(--rq-text-color) 8%, transparent) 0%,
+        color-mix(in srgb, var(--rq-text-color) 16%, transparent) 50%,
+        color-mix(in srgb, var(--rq-text-color) 8%, transparent) 100%);
+    background-size: 200% 100%;
+    animation: rq-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.rq-skeleton__bar--block {
+    height: 10rem;
+    width: 100%;
+}
+
+/* Only for screen readers. */
+.rq-skeleton__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@keyframes rq-skeleton-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rq-skeleton__bar {
+        animation: none;
+    }
+}

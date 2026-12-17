@@ -2,6 +2,7 @@ import MarkdownView from '@/core/ui/markdown/MarkdownView.jsx';
 import MarkdownEditor from '@/core/ui/markdown/MarkdownEditor.jsx';
 import { useGuidePage } from '../usecase/useGuidePage.js';
 import './Guide.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 /**
  * One page of the guide. Wiki links open guide pages (onWikiLink(title)). ADMIN (editable) changes the page,
@@ -49,7 +50,7 @@ export default function GuidePagePanel({ pageId, editable, onWikiLink, onTreeCha
                 )}
             </header>
             {guidePage.message && <p className="guide-page__error" role="alert">{guidePage.message}</p>}
-            {page ? <MarkdownView value={page.content} onWikiLink={onWikiLink} /> : <p>Lädt …</p>}
+            {page ? <MarkdownView value={page.content} onWikiLink={onWikiLink} /> : <Skeleton lines={6} />}
         </div>
     );
 }

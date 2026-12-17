@@ -56,7 +56,7 @@ final class BackupTables {
         final Map<BackupPart, List<String>> parts = new EnumMap<>(BackupPart.class);
         parts.put(BackupPart.NOTES, List.of("worldnotes_category", "worldnotes_folder", NOTE, "worldnotes_note_link", "note_image"));
         parts.put(BackupPart.WORLDS, List.of(WORLD_TABLE, "city", "village", "site", "battlemap", "faction", "location",
-                "npc_clan", "gallery_image", "map_layer", "map_marker", "map_zone", "map_filter_group", "own_map_symbol", "reputation",
+                "npc_clan", "gallery_image", "map_layer", "map_marker", "map_marker_item", "map_zone", "map_filter_group", "own_map_symbol", "reputation",
                 "reputation_event", "reputation_conflict", "relation_graph_position", "game_log_entry", "day_routine_rule",
                 "dashboard_counter"));
         parts.put(BackupPart.NPCS, List.of("npc", "npc_stats", "npc_family_relation", "npc_day_location", "faction_member"));
@@ -141,6 +141,8 @@ final class BackupTables {
                         .refs("campaign_id", WORLD_TABLE, "clan_id", "npc_clan", "image_id", "gallery_image", "layer_id", "map_layer",
                                 "linked_location_id", "location", "location_id", "location", NOTE_ID, NOTE, "npc_id", "npc",
                                 "shop_id", "shop"),
+                // Items at a marker; the item catalog is shared and keeps its ids.
+                BackupTable.owned("map_marker_item", "id", OWNER).refs("marker_id", "map_marker"),
                 BackupTable.owned("map_zone", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "image_id", "gallery_image", "layer_id", "map_layer",
                                 "location_id", "location"),
@@ -178,7 +180,7 @@ final class BackupTables {
                 // The order of the library: own and system assets.
                 BackupTable.owned("map_asset_sort_order", null, "user_id").refsWithSharedRows(ASSET_ID, ASSET),
                 BackupTable.owned(MAP, "id", OWNER)
-                        .refs("draft_of_id", MAP, "place_id", "location", "world_id", WORLD_TABLE)
+                        .refs("draft_of_id", MAP, "source_map_id", MAP, "place_id", "location", "world_id", WORLD_TABLE)
                         .files("preview_key")
                         .json("document", new MapDocumentKeys(json, ASSET), ASSET),
                 BackupTable.dependent("drawn_map_publication_link", "id", "map_id", MAP)

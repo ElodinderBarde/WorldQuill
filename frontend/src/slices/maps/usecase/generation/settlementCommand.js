@@ -2,7 +2,7 @@
 
 import { addElements, addLayer, batch, changeSetting } from '../history.js';
 import { createLayer, LAYER_KIND } from '../mapDocument.js';
-import { POPULATION_KEY } from '../publicationReport.js';
+import { POPULATION_KEY, STOCK_KEY } from '../publicationReport.js';
 
 const TERRAIN_NAME = 'Gelände';
 const OBJECTS_NAME = 'Objekte';
@@ -12,9 +12,10 @@ const STREETS_NAME = 'Strassen';
  * Command for the result of generateSettlement. Ground and water go into the first terrain layer; streets and plazas
  * into the terrain layer "Strassen" right above it, so the user can hide or lock them alone; stamps into the first
  * objects layer of the ground level. A missing layer is created. The population stays in the document:
- * the publish dialog suggests it for the families in the dwellings.
+ * the publish dialog suggests it for the families in the dwellings. options.stockShops (boolean): the publish dialog
+ * prechecks "Sortiment aus Item-Presets"; undefined leaves the document as it is.
  */
-export function settlementCommand(document, result, newId) {
+export function settlementCommand(document, result, newId, options = {}) {
     const commands = [];
     const layerOf = (kind, name, index, matches = () => true) => {
         const candidates = document.layers.filter((layer) => layer.kind === kind && matches(layer));
@@ -39,6 +40,9 @@ export function settlementCommand(document, result, newId) {
     const population = result.report?.population;
     if (Number.isInteger(population)) {
         commands.push(changeSetting(POPULATION_KEY, document[POPULATION_KEY] ?? null, population));
+    }
+    if (typeof options.stockShops === 'boolean') {
+        commands.push(changeSetting(STOCK_KEY, document[STOCK_KEY] ?? null, options.stockShops));
     }
     return batch(commands, 'Ortschaft generieren');
 }

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { planSettlement } from '@/slices/settlement/framework/api/settlementGateway.js';
 import { newId } from '../../../framework/newId.js';
-import { assetImage } from '../../../framework/canvas/assetImages.js';
+import { loadAspects } from '../../../framework/canvas/assetAspects.js';
 import { createAssetCatalog } from '../../../usecase/generation/assetRoles.js';
 import { createRandom, randomSeed } from '../../../usecase/generation/random.js';
 import { settlementCommand } from '../../../usecase/generation/settlementCommand.js';
@@ -39,6 +39,8 @@ export default function GenerateSettlementDialog({ editor, library, onClose, onG
     const [choices, setChoices] = useState(() => emptySettlementChoices(map?.type));
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
+    // Prefill of the publish dialog: new shops get items from the preset of their shop type.
+    const [stockShops, setStockShops] = useState(true);
     const set = (fields) => setChoices((current) => ({ ...current, ...fields }));
     const styles = useMemo(
         () => [...new Set(library.assets.filter((asset) => asset.section === 'BUILDING').map((asset) => asset.style))],
@@ -66,7 +68,7 @@ export default function GenerateSettlementDialog({ editor, library, onClose, onG
                 random,
                 newId,
             });
-            editor.run(settlementCommand(document, result, newId));
+            editor.run(settlementCommand(document, result, newId, { stockShops }));
             onGenerated({ ...result.report, seed });
             onClose();
         } catch (err) {
@@ -141,6 +143,12 @@ export default function GenerateSettlementDialog({ editor, library, onClose, onG
                     </Field>
                 )}
             </div>
+            <Field label="Item-Presets" hint="Wirkt beim Veröffentlichen mit «Shops»: Jeder neue Shop erhält Waren aus der Sortiment-Vorlage seines Shoptyps.">
+                <label className="mm-check">
+                    <input type="checkbox" checked={stockShops} onChange={(event) => setStockShops(event.target.checked)} />
+                    Läden mit Item-Presets füllen
+                </label>
+            </Field>
             <Field label="Gelände">
                 <label className="mm-check">
                     <input type="checkbox" checked={choices.terrain === null} onChange={(event) => set({ terrain: event.target.checked ? null : [] })} />
@@ -193,18 +201,4 @@ function OptionalNumber({ value, onChange }) {
             onKeyDown={(event) => event.stopPropagation()}
         />
     );
-}
-
-/** Aspect ratio of each stamp picture; a picture that does not load falls back to the footprint. */
-async function loadAspects(assets) {
-    const results = await Promise.allSettled(assets.map((asset) => assetImage(asset)));
-    const aspects = new Map();
-    results.forEach((result, index) => {
-        if (result.status !== 'fulfilled') return;
-        const image = result.value;
-        const width = image.naturalWidth || image.width;
-        const height = image.naturalHeight || image.height;
-        if (width > 0 && height > 0) aspects.set(assets[index].id, width / height);
-    });
-    return aspects;
 }

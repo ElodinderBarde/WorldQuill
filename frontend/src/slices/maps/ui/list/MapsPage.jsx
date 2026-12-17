@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Copy, FilePlus2, Map as MapIcon, PencilRuler, ScrollText, Search, Trash2 } from 'lucide-react';
 
-import { matchesSearch } from '../../adapter/mapConverter.js';
+import { matchesSearch, splitGenerated } from '../../adapter/mapConverter.js';
 import { useMapList } from '../../usecase/useMapList.js';
 import { useMapPreviewUrl } from '../../usecase/useMapPreviewUrl.js';
 import { ConfirmDialog, Message } from '../common/Controls.jsx';
 import '../MapMaker.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 const VIEW = { LIVE: 'live', DRAFTS: 'drafts' };
 
@@ -28,6 +29,8 @@ export default function MapsPage() {
         () => (view === VIEW.DRAFTS ? drafts : live).filter((card) => matchesSearch(card, search)),
         [view, drafts, live, search],
     );
+    // Generated interiors would hide the own maps: they stand below, folded per town map.
+    const { own, generated } = useMemo(() => splitGenerated(cards, [...live, ...drafts]), [cards, live, drafts]);
 
     const showView = (next) => setParams(next === VIEW.DRAFTS ? { ansicht: 'entwuerfe' } : {});
 
@@ -46,6 +49,17 @@ export default function MapsPage() {
     const open = (card) => navigate(`/maps/${card.id}`);
     const edit = (card) => act(async () => navigate(`/maps/${await editMap(card.id)}`));
     const copy = (card) => act(async () => navigate(`/maps/${await duplicate(card.id)}`));
+    const renderCard = (card) => (
+        <MapCard
+            key={card.id}
+            card={card}
+            busy={busy}
+            onOpen={() => open(card)}
+            onEdit={() => edit(card)}
+            onCopy={() => copy(card)}
+            onDelete={() => setToDelete(card)}
+        />
+    );
 
     return (
         <div className="mm-page mm-layout">
@@ -98,24 +112,28 @@ export default function MapsPage() {
 
                 <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
 
-                {loading && <p className="mm-muted">Karten werden geladen …</p>}
+                {loading && <Skeleton lines={4} label="Karten werden geladen …" />}
                 {!loading && cards.length === 0 && (
                     <EmptyList view={view} hasSearch={search.trim() !== ''} onNew={() => navigate('/maps/new')} onShowDrafts={() => showView(VIEW.DRAFTS)} draftCount={drafts.length} />
                 )}
 
                 <ul className="mm-card-grid">
-                    {cards.map((card) => (
-                        <MapCard
-                            key={card.id}
-                            card={card}
-                            busy={busy}
-                            onOpen={() => open(card)}
-                            onEdit={() => edit(card)}
-                            onCopy={() => copy(card)}
-                            onDelete={() => setToDelete(card)}
-                        />
-                    ))}
+                    {own.map((card) => renderCard(card))}
                 </ul>
+
+                {generated.length > 0 && (
+                    <section className="mm-generated" aria-label="Generierte Interieurs">
+                        <h2 className="mm-generated__title">Generierte Interieurs</h2>
+                        {generated.map((group) => (
+                            <details key={group.sourceMapId} className="mm-generated__group">
+                                <summary>Interieurs von «{group.sourceName}» ({group.cards.length})</summary>
+                                <ul className="mm-card-grid">
+                                    {group.cards.map((card) => renderCard(card))}
+                                </ul>
+                            </details>
+                        ))}
+                    </section>
+                )}
             </section>
 
             {toDelete && (

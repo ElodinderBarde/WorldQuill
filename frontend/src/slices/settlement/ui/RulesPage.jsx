@@ -12,6 +12,7 @@ import DayRoutineList from './DayRoutineList.jsx';
 import PlanPreview from './PlanPreview.jsx';
 import RuleEditorDialog from './RuleEditorDialog.jsx';
 import './Settlement.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 const TAB = { RULES: 'regeln', TEST: 'testlauf', POSITIONS: 'positionen', ROUTINES: 'tagesablauf' };
 const ALL_WORLDS = '';
@@ -87,7 +88,7 @@ export default function RulesPage() {
             </header>
 
             <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
-            {loading && <p className="mm-panel mm-muted">Regeln werden geladen …</p>}
+            {loading && <div className="mm-panel"><Skeleton lines={5} label="Regeln werden geladen …" /></div>}
 
             {!loading && tab === TAB.RULES && (
                 <section className="mm-panel" aria-label="Regeln">

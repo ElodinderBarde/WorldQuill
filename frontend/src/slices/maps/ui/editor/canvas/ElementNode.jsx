@@ -3,6 +3,7 @@ import { Group, Image as KImage, Label, Line, Rect, Shape, Tag, Text } from 'rea
 
 import { contextPattern, patternTile, TILE_PIXELS } from '../../../framework/canvas/patternCanvas.js';
 import { tintedTip } from '../../../framework/canvas/assetImages.js';
+import { caveTextures, EDGE_ALPHA, EDGE_COLOR, EDGE_WIDTH_SHARE, isTextured, RIDGE_ALPHA, RIDGE_COLOR, RIDGE_WIDTH_SHARE, ROCK_TINT_ALPHA } from '../../../usecase/caveLook.js';
 import { hasSquareEnds } from '../../../usecase/editorTools.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE } from '../../../usecase/mapDocument.js';
 import { roadEdgeWidth, roadTexture } from '../../../usecase/patterns/roadTextures.js';
@@ -254,34 +255,63 @@ function AreaNode({ element, selected, scale, textureImage, layerOpacity, common
     );
 }
 
+/** Pattern of a texture style in meters (one tile = tileSize meters). */
+function meterPattern(native, style) {
+    const pattern = contextPattern(native, style);
+    const factor = style.tileSize / TILE_PIXELS;
+    pattern.setTransform(new DOMMatrix().scaleSelf(factor, factor));
+    return pattern;
+}
+
 /**
  * Cave of the rock brush: the rings are the open passages. Outside them the map is rock (outsideColor); inside, a wall
- * band and a soft shadow run along the rings. Only the walls react to the mouse, so the floor stays free for the
- * elements below.
+ * band and a soft shadow run along the rings. Textured (default): stone texture tinted with the rock colour outside,
+ * a textured wall band with a dark break edge and a light ridge, so the walls look like cliffs. Only the walls react
+ * to the mouse, so the floor stays free for the elements below.
  */
 function CaveNode({ element, mapSize, selected, scale, layerOpacity, common }) {
     const { cave } = element;
     const rings = useRoundedParts(element, true);
+    const textured = isTextured(cave);
     const draw = (context) => {
         const native = context._context;
+        const textures = textured ? caveTextures(cave) : null;
+        // Konva has set the layer opacity as globalAlpha.
+        const opacity = native.globalAlpha;
         native.save();
         native.beginPath();
         native.rect(0, 0, mapSize.widthM, mapSize.heightM);
         traceRings(native, rings, false);
+        if (textured) {
+            native.fillStyle = meterPattern(native, textures.rock);
+            native.fill('evenodd');
+            native.globalAlpha = opacity * ROCK_TINT_ALPHA;
+        }
         native.fillStyle = cave.outsideColor;
         native.fill('evenodd');
+        native.globalAlpha = opacity;
         traceRings(native, rings);
         native.clip('evenodd');
         native.lineJoin = 'round';
         native.strokeStyle = cave.wallColor;
-        // Konva has set the layer opacity as globalAlpha.
-        const opacity = native.globalAlpha;
         native.globalAlpha = opacity * CAVE_SHADOW_ALPHA;
         native.lineWidth = cave.wallM * 2 * CAVE_SHADOW_FACTOR;
         native.stroke();
         native.globalAlpha = opacity;
         native.lineWidth = cave.wallM * 2;
+        if (textured) native.strokeStyle = meterPattern(native, textures.wall);
         native.stroke();
+        if (textured) {
+            native.globalAlpha = opacity * RIDGE_ALPHA;
+            native.strokeStyle = RIDGE_COLOR;
+            native.lineWidth = cave.wallM * 2 * RIDGE_WIDTH_SHARE;
+            native.stroke();
+            native.globalAlpha = opacity * EDGE_ALPHA;
+            native.strokeStyle = EDGE_COLOR;
+            native.lineWidth = cave.wallM * 2 * EDGE_WIDTH_SHARE;
+            native.stroke();
+            native.globalAlpha = opacity;
+        }
         native.restore();
         if (selected && scale) {
             traceRings(native, rings);

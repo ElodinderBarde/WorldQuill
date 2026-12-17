@@ -3,6 +3,7 @@ import HiddenToggle from '@/core/ui/catalog/HiddenToggle.jsx';
 import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import ItemPriceEditor from './ItemPriceEditor.jsx';
 import ItemCustomEditor from './ItemCustomEditor.jsx';
+import ItemPlacementPanel from '@/slices/world/ui/ItemPlacementPanel.jsx';
 import { ITEM_ORIGINS } from '../usecase/itemCustoms.js';
 
 const originLabel = (origin) => ITEM_ORIGINS.find((entry) => entry.value === origin)?.label ?? origin;
@@ -52,6 +53,7 @@ export default function ItemDetail({ item, hiding, pricing, customizing, raritie
             {item && <ItemPriceEditor key={item.id} item={item} pricing={pricing} />}
             {item && customizing && <ItemCustomEditor key={`custom-${item.id}`} item={item} customizing={customizing} rarities={rarities ?? []} />}
             {item && <HiddenToggle entry={item} hiding={hiding} />}
+            {item && <ItemPlacementPanel key={`placement-${item.id}`} itemId={item.id} />}
             <p style={DESCRIPTION_STYLE}>{item?.description ? item.description : <em>Keine Beschreibung vorhanden. </em>}</p>
         </DetailPanel>
     );

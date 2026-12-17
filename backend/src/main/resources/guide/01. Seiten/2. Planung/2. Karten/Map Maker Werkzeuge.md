@@ -75,6 +75,8 @@ Du ziehst eine Linie. Der Felspinsel malt daraus eine Form, die der Linie nur un
 
 Die Höhle ist ein Element "Höhle" in der Ebene "Gelände". Wählst du ihre Wand an, änderst du "Wandfarbe", "Wandstärke" und "Fels aussen".
 
+Checkbox "Wie Klippen zeichnen" (Feld "Felsstruktur", Standard: ein): Fels und Wand erhalten eine Steinstruktur, die Wand eine dunkle Abbruchkante und einen hellen Grat. So sehen die Wände wie die gezeichneten Klippen der Bibliothek aus. Ohne Haken zeichnet der Map Maker flache Farben.
+
 **Elemente in Ebenen über der Höhle bleiben auch auf dem Fels sichtbar, zum Beispiel das Raster. Den Boden der Gänge malst du mit Pinsel oder Fläche über der Höhle.**
 
 ### Notiz
@@ -92,6 +94,7 @@ Wählst du ein oder mehrere Elemente, zeigt das Eigenschaften-Panel oben eine Re
 - Drehen: dreht um 90° (Taste R)
 - Spiegeln (Taste M, nur Stempel)
 - Mit Feldern füllen (Ähre, nur bei einer Fläche): siehe [[Map Maker Generator]]
+- Mit Gebäuden füllen (Haus, nur bei einer Fläche): siehe [[Map Maker Generator]]
 - Füllen (Farbeimer, nur bei einem Pinselstrich oder Pfad): legt eine Fläche in der Form der Linie direkt darunter. Die Linie bleibt als Umriss. Die Füllung kommt vom Werkzeug "Fläche"; danach ist die neue Fläche gewählt, und du änderst sie im Eigenschaften-Panel.
 - Gruppieren / Gruppierung aufheben
 - Verschmelzen: macht aus mehreren Flächen oder Pinselstrichen ein Element

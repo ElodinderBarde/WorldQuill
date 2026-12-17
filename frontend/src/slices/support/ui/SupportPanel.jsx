@@ -7,6 +7,7 @@ import { useSupportConversation } from '../usecase/useSupportConversation.js';
 import { useSupportConversations } from '../usecase/useSupportConversations.js';
 import { MAX_MESSAGE_LENGTH, SUPPORT_PARAM, canSend, isFromOtherSide, quoteDraft } from '../usecase/supportRules.js';
 import './Support.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 const TIME_FORMAT = new Intl.DateTimeFormat('de-CH', { dateStyle: 'short', timeStyle: 'short' });
 const NO_USERS = [];
@@ -113,7 +114,7 @@ export default function SupportPanel() {
     return (
         <section className="support">
             <h2>Support-Nachrichten</h2>
-            {status.userId == null && <p className="support__hint">Lädt …</p>}
+            {status.userId == null && <Skeleton lines={3} />}
             {status.userId != null && status.admin && <OperatorView ownUserId={status.userId} />}
             {status.userId != null && !status.admin && (
                 <>

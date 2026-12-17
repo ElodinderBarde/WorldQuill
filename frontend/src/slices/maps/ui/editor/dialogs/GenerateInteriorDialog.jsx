@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { newId } from '../../../framework/newId.js';
-import { assetImage } from '../../../framework/canvas/assetImages.js';
+import { loadAspects } from '../../../framework/canvas/assetAspects.js';
 import { interiorCommand } from '../../../usecase/generation/interiorCommand.js';
 import { autoRoomCount, buildingRect, createInteriorCatalog, generateInterior } from '../../../usecase/generation/interiorGenerator.js';
 import { BUILDING_TYPES, maxRoomsOf } from '../../../usecase/generation/interiorRooms.js';
@@ -12,19 +12,6 @@ import { Dialog, Field, Message } from '../../common/Controls.jsx';
 
 const RANDOM_TYPE = '';
 const AUTO_ROOMS = '';
-
-/** Aspects of the interior stamps (picture width / height), so the furniture keeps its form. */
-async function loadAspects(assets) {
-    const results = await Promise.allSettled(assets.map((asset) => assetImage(asset)));
-    const aspects = new Map();
-    results.forEach((result, index) => {
-        if (result.status !== 'fulfilled') return;
-        const width = result.value.naturalWidth || result.value.width;
-        const height = result.value.naturalHeight || result.value.height;
-        if (width > 0 && height > 0) aspects.set(assets[index].id, width / height);
-    });
-    return aspects;
-}
 
 function buildingOf(document) {
     try {

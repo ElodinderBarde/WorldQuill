@@ -11,7 +11,7 @@ Eine Karte beginnt als Entwurf. Erst wenn du sie veröffentlichst, ist sie live.
 Mehr Details findest du auf diesen Seiten:
 
 - [[Map Maker Werkzeuge]]: Werkzeuge, Bibliothek, Ebenen, Elemente, Gruppen, Drehen und Tastenkürzel
-- [[Map Maker Generator]]: Ortschaft und Interieur generieren, Mit Feldern füllen, Siedlungsregeln und Veröffentlichen
+- [[Map Maker Generator]]: Ortschaft und Interieur generieren, Interieurs aller Gebäude, Mit Feldern und Mit Gebäuden füllen, Siedlungsregeln und Veröffentlichen
 
 ---
 
@@ -39,6 +39,8 @@ Jede Karte ist eine Kachel mit Vorschaubild, Name, Kartentyp, Ortschaft und Datu
 - Button "Entwurf öffnen": öffnet den schon vorhandenen Entwurf einer live Karte
 - Button Kopieren: kopiert die Karte als neuen Entwurf
 - Button Löschen: löscht die Karte nach einer Rückfrage
+
+Unter den eigenen Karten steht der Bereich "Generierte Interieurs". Er enthält die Interieurs aus "Interieurs aller Gebäude generieren", je Ortskarte ein aufklappbarer Eintrag "Interieurs von «Name» (n)". Ist die Ortskarte gelöscht, steht dort "Unbekannte Karte".
 
 **Löschst du die Änderung einer live Karte, bleibt die live Karte unverändert. Löschst du eine live Karte, ist auch ihr offener Entwurf weg.**
 
@@ -72,6 +74,7 @@ Der Editor füllt den ganzen Bildschirm.
 - Button "Am Raster einrasten" (Magnet): Stempel und Punkte rasten am Raster ein
 - Speicherstand: "Gespeichert", "Änderungen …", "Speichert …", "Nicht gespeichert" oder "Konflikt"
 - Button "Ortschaft generieren" (Zauberstab) oder bei einem Interieur "Interieur generieren" (Sessel)
+- Button "Interieurs aller Gebäude generieren" (Gebäude, nur bei Dorf und Stadt; siehe [[Map Maker Generator]])
 - Button "Karteneinstellungen" (Zahnrad)
 - Button "Veröffentlichen": macht den Entwurf zur live Karte (siehe [[Map Maker Generator]])
 

@@ -10,15 +10,27 @@ export const NO_PUBLICATION = Object.freeze({ markers: false, shops: false, npcs
 /** Key of the map document where the settlement generator keeps the population (prefill of the publish dialog). */
 export const POPULATION_KEY = 'population';
 
+/** Key of the map document: the settlement generator chose "fill the shops with the item presets" (prefill). */
+export const STOCK_KEY = 'stockShops';
+
 /** Kind of the background job that creates markers, shops and NPCs (backend: MapPublicationJob.KIND). */
 export const MAP_PUBLICATION_JOB = 'MAP_PUBLICATION';
 
 const counted = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
-/** First choices of the dialog: the population of the map document, when the generator stored one. */
+/**
+ * First choices of the dialog: the population of the map document, when the generator stored one. When the generator
+ * chose the item presets, shops and stock start checked (the stock goes only into new shops).
+ */
 export function initialPublication(document) {
     const population = document?.[POPULATION_KEY];
-    return { ...DEFAULT_PUBLICATION, population: Number.isInteger(population) && population > 0 ? population : null };
+    const stock = document?.[STOCK_KEY] === true;
+    return {
+        ...DEFAULT_PUBLICATION,
+        population: Number.isInteger(population) && population > 0 ? population : null,
+        shops: stock || DEFAULT_PUBLICATION.shops,
+        stock,
+    };
 }
 
 /** Body for the backend: the population only with NPCs and as a positive whole number. */

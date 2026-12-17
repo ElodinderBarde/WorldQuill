@@ -74,6 +74,21 @@ class DrawnMapInteractorTest {
     }
 
     @Test
+    void generatedMapRemembersTheLiveMapAsSource() {
+        final DrawnMapDTO town = publishedMap();
+        final DrawnMapDTO townDraft = interactor.startEditing(town.summary().id());
+
+        final DrawnMapDTO interior = interactor.create(new CreateMapRequest("Schmiede innen", MapType.INTERIOR, PLACE_KALTENBACH,
+                null, document("innen"), townDraft.summary().id(), "el-7"));
+
+        assertThat(interior.summary().sourceMapId()).isEqualTo(town.summary().id());
+        assertThat(interior.summary().sourceElementId()).isEqualTo("el-7");
+        assertThat(interactor.duplicate(interior.summary().id()).summary().sourceMapId()).isNull();
+        assertThatThrownBy(() -> interactor.create(new CreateMapRequest("X", MapType.INTERIOR, null, null, document("x"),
+                town.summary().id(), " "))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void saveDocumentNeedsTheCurrentVersion() {
         final DrawnMapDTO map = create("Dorf");
 

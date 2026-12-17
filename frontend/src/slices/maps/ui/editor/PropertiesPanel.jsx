@@ -1,5 +1,5 @@
 import {
-    BringToFront, Combine, Copy, FlipHorizontal2, Group, PaintBucket, RotateCw, SendToBack, Settings, Trash2, Ungroup, Wheat,
+    BringToFront, Combine, Copy, FlipHorizontal2, Group, House, PaintBucket, RotateCw, SendToBack, Settings, Trash2, Ungroup, Wheat,
 } from 'lucide-react';
 
 import { canGroup, groupElements, hasGroup, ungroupElements } from '../../usecase/groups.js';
@@ -14,6 +14,7 @@ import { patternPreviewUrl } from '../../framework/canvas/patternCanvas.js';
 import {
     acceptsElement, BRUSH_MODE, DROP_SIDE, ELEMENT_TYPE, FILL_MODE, layerOfElement, mirrorStamps, PATH_ROLE,
 } from '../../usecase/mapDocument.js';
+import { isTextured } from '../../usecase/caveLook.js';
 import { isCave, MAX_ROUGH_WIDTH, MIN_ROUGH_WIDTH, ROUGH_MODE } from '../../usecase/roughBrush.js';
 import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns.js';
 import { MAX_FEATHER_METERS, REGION_TYPES, regionFill, regionType } from '../../usecase/regions.js';
@@ -39,7 +40,7 @@ const MAX_LINE_METERS = 100;
  * tool and nothing selected an overview of the map with the most important shortcuts.
  */
 export default function PropertiesPanel({
-    editor, assetsById, library, toolSettings, setToolSettings, armedAsset, onDuplicate, onDelete, onOpenSettings, onFillFields, onMessage,
+    editor, assetsById, library, toolSettings, setToolSettings, armedAsset, onDuplicate, onDelete, onOpenSettings, onFillFields, onFillBuildings, onMessage,
 }) {
     const { selectedElements, readOnly, tool } = editor;
     if (selectedElements.length > 0) {
@@ -51,6 +52,7 @@ export default function PropertiesPanel({
                 onDuplicate={onDuplicate}
                 onDelete={onDelete}
                 onFillFields={onFillFields}
+                onFillBuildings={onFillBuildings}
                 onMessage={onMessage}
                 toolSettings={toolSettings}
             />
@@ -62,7 +64,7 @@ export default function PropertiesPanel({
     return <MapOverview editor={editor} onOpenSettings={onOpenSettings} />;
 }
 
-function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelete, onFillFields, onMessage, toolSettings }) {
+function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelete, onFillFields, onFillBuildings, onMessage, toolSettings }) {
     const { selectedElements: elements, document, run, seal, readOnly } = editor;
     const types = new Set(elements.map((element) => element.type));
     const single = elements.length === 1 ? elements[0] : null;
@@ -126,6 +128,9 @@ function SelectionProperties({ editor, assetsById, library, onDuplicate, onDelet
                     )}
                     {single?.type === ELEMENT_TYPE.AREA && !isCave(single) && (
                         <button type="button" className="mm-icon-button" onClick={() => onFillFields(single)} title="Mit Feldern füllen: teilt die Fläche in Felder wie der Generator" aria-label="Mit Feldern füllen"><Wheat size={16} /></button>
+                    )}
+                    {single?.type === ELEMENT_TYPE.AREA && !isCave(single) && (
+                        <button type="button" className="mm-icon-button" onClick={() => onFillBuildings(single)} title="Mit Gebäuden füllen: setzt Häuser des Generators in Reihen in die Fläche" aria-label="Mit Gebäuden füllen"><House size={16} /></button>
                     )}
                     {canGroup(elements) && (
                         <button type="button" className="mm-icon-button" onClick={group} title="Gruppieren: zusammen wählen, verschieben und drehen; jedes Element behält sein Aussehen" aria-label="Gruppieren"><Group size={16} /></button>
@@ -364,6 +369,12 @@ function CaveFields({ cave, update }) {
             <Field label="Wandfarbe"><ColorInput value={cave.wallColor} onChange={(wallColor) => setCave({ wallColor }, 'Wandfarbe')} /></Field>
             <Field label="Wandstärke"><NumberInput value={cave.wallM} min={0.05} max={MAX_LINE_METERS} unit="m" onChange={(wallM) => setCave({ wallM }, 'Wandstärke')} /></Field>
             <Field label="Fels aussen"><ColorInput value={cave.outsideColor} onChange={(outsideColor) => setCave({ outsideColor }, 'Fels aussen')} /></Field>
+            <Field label="Felsstruktur" hint="Steinstruktur auf Fels und Wand, mit Abbruchkante. Aus: flache Farben.">
+                <label className="mm-check">
+                    <input type="checkbox" checked={isTextured(cave)} onChange={(event) => setCave({ textured: event.target.checked }, 'Felsstruktur')} />
+                    Wie Klippen zeichnen
+                </label>
+            </Field>
         </div>
     );
 }

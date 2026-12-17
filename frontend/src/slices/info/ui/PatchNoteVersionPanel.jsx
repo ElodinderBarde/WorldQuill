@@ -3,6 +3,7 @@ import MarkdownView from '@/core/ui/markdown/MarkdownView.jsx';
 import { INFO_TEXT_KEY } from '../framework/api/infoGateway.js';
 import { useInfoText } from '../usecase/useInfoText.js';
 import { patchNoteVersions } from '../usecase/patchNotes.js';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 /** One version of the patch notes (read only). The whole text is edited in the entry "Patchnotes". */
 export default function PatchNoteVersionPanel({ versionIndex }) {
@@ -13,7 +14,7 @@ export default function PatchNoteVersionPanel({ versionIndex }) {
         <section className="info-panel">
             {version
                 ? <MarkdownView value={version.content} />
-                : <p className="info-panel__muted">{loading ? 'Lädt …' : 'Diese Version gibt es nicht mehr.'}</p>}
+                : (loading ? <Skeleton lines={4} /> : <p className="info-panel__muted">Diese Version gibt es nicht mehr.</p>)}
             <p className="info-panel__muted">Bearbeiten: Eintrag "Patchnotes" darüber.</p>
         </section>
     );

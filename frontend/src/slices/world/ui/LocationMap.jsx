@@ -35,6 +35,7 @@ import DrawnLayerPanel from './DrawnLayerPanel.jsx';
 import NoticeBoardModal from '@/slices/quest/ui/NoticeBoardModal.jsx';
 import { placeKindOf } from '@/slices/quest/usecase/noticeBoard.js';
 import './MapView.css';
+import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
 
 const MODE = { VIEW: 'view', EDIT: 'edit', NEW: 'new', DRAW_ZONE: 'drawZone', ZONE_FORM: 'zoneForm' };
 const DRAFT_ID = 'draft';
@@ -231,7 +232,7 @@ function MapFrame({
         if (!workspaceOnly) return empty;
         return (
             <Modal onClose={() => onExpand(false)} contentClassName="map-workspace map-workspace--empty" lockBodyScroll>
-                {!source.gallery.loaded && !source.gallery.status.error ? <p className="map-panel__hint">Karte wird geladen …</p> : empty}
+                {!source.gallery.loaded && !source.gallery.status.error ? <Skeleton block label="Karte wird geladen …" /> : empty}
             </Modal>
         );
     }
