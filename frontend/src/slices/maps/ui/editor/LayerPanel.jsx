@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import {
-    ArrowDown, ArrowUp, Eye, EyeOff, Grid3x3, Layers, Lock, LockOpen, Merge, Mountain, Plus, StickyNote, Trash2, TreePine,
+    ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, Grid3x3, Layers, Lock, LockOpen, Merge, Mountain, Plus, StickyNote, Trash2,
+    TreePine,
 } from 'lucide-react';
 
 import { newId } from '../../framework/newId.js';
 import { DEFAULT_CELL_METERS, GRID_SHAPE } from '../../usecase/grid.js';
 import { addLayer, changeLayer, changeSetting, deleteLayer, mergeLayerDown, reorderLayersCommand } from '../../usecase/history.js';
-import { levelName, nextVisibility, usedLevels } from '../../usecase/levels.js';
+import {
+    hiddenByLevel, layerGroups, levelName, nextVisibility, swapPartnerIndex, toggleLevelHidden, usedLevels,
+} from '../../usecase/levels.js';
 import { LAYER_KIND_LABEL, VISIBILITY_LABEL } from '../../usecase/mapLabels.js';
 import {
     ABOVE_MODE, createLayer, LAYER_KIND, MAX_LEVEL, MIN_LEVEL, mergeTarget, setActiveLayer, VISIBILITY,
@@ -17,16 +20,19 @@ import { ColorInput, ConfirmDialog, Field, NumberInput, PercentSlider } from '..
 const KIND_ICON = { TERRAIN: Mountain, OBJECTS: TreePine, GRID: Grid3x3, NOTES: StickyNote };
 
 /**
- * Layers and height levels. The list shows the top layer first. Every layer lies on one level; only layers of the
- * active level can be edited, levels above appear transparent or hidden.
+ * Layers and height levels. The list shows one group per level (top level first, the top layer first inside), the
+ * grid apart. The eye of a level hides all its layers (stored in the map, levels.hidden). Every layer lies on one
+ * level; only layers of the active level can be edited, levels above appear transparent or hidden.
  */
 export default function LayerPanel({ editor }) {
     const { document, run, changeSilently, readOnly, seal } = editor;
     const [toDelete, setToDelete] = useState(null);
     const [newKind, setNewKind] = useState(LAYER_KIND.OBJECTS);
+    // Collapsed level groups: a view setting of this panel, not part of the map.
+    const [collapsedLevels, setCollapsedLevels] = useState([]);
     const levels = usedLevels(document);
     const active = editor.activeLayer;
-    const topFirst = [...document.layers].reverse();
+    const { grids, groups } = layerGroups(document);
 
     const change = (layer, fields, label, mergeKey = null) => {
         const before = Object.fromEntries(Object.keys(fields).map((key) => [key, layer[key]]));
@@ -35,12 +41,47 @@ export default function LayerPanel({ editor }) {
 
     const move = (layer, step) => {
         const ids = document.layers.map((entry) => entry.id);
+        const target = swapPartnerIndex(document.layers, layer.id, step);
+        if (target < 0) return;
         const index = ids.indexOf(layer.id);
-        const target = index + step;
-        if (target < 0 || target >= ids.length) return;
         const after = [...ids];
         [after[index], after[target]] = [after[target], after[index]];
         run(reorderLayersCommand(ids, after));
+    };
+
+    const toggleCollapsed = (level) => setCollapsedLevels((current) => (current.includes(level)
+        ? current.filter((entry) => entry !== level) : [...current, level]));
+
+    const renderLayer = (layer) => {
+        const Icon = KIND_ICON[layer.kind] ?? Layers;
+        const isActive = layer.id === active?.id;
+        const otherLevel = layer.level !== document.levels.active;
+        const levelHidden = hiddenByLevel(layer, document.levels);
+        return (
+            <li key={layer.id} className={`mm-layer ${isActive ? 'is-active' : ''} ${otherLevel ? 'is-other-level' : ''} ${levelHidden ? 'is-level-hidden' : ''}`}>
+                <button
+                    type="button"
+                    className="mm-icon-button mm-icon-button--small"
+                    onClick={() => change(layer, { visibility: nextVisibility(layer.visibility) }, 'Sichtbarkeit')}
+                    title={`${VISIBILITY_LABEL[layer.visibility]} (klicken wechselt)`}
+                    aria-label={`Sichtbarkeit: ${VISIBILITY_LABEL[layer.visibility]}`}
+                    disabled={readOnly}
+                >
+                    {layer.visibility === VISIBILITY.HIDDEN ? <EyeOff size={15} /> : <Eye size={15} className={layer.visibility === VISIBILITY.PARTIAL ? 'is-partial' : ''} />}
+                </button>
+                <button type="button" className="mm-layer__name" onClick={() => changeSilently((current) => setActiveLayer(current, layer.id))} title={`${layer.name} · ${LAYER_KIND_LABEL[layer.kind]} · ${levelName(layer.level)}`}>
+                    <Icon size={15} aria-hidden="true" />
+                    <span>{layer.name}</span>
+                    {layer.kind === LAYER_KIND.GRID && layer.level !== 0 && <span className="mm-badge mm-badge--small">{layer.level > 0 ? `+${layer.level}` : layer.level}</span>}
+                    {layer.kind !== LAYER_KIND.GRID && <span className="mm-layer__count">{layer.elements.length}</span>}
+                </button>
+                <button type="button" className="mm-icon-button mm-icon-button--small" onClick={() => change(layer, { locked: !layer.locked }, layer.locked ? 'Entsperren' : 'Sperren')} title={layer.locked ? 'Gesperrt (klicken entsperrt)' : 'Sperren'} aria-pressed={layer.locked} disabled={readOnly}>
+                    {layer.locked ? <Lock size={15} /> : <LockOpen size={15} />}
+                </button>
+                <button type="button" className="mm-icon-button mm-icon-button--small" onClick={() => move(layer, 1)} disabled={readOnly || swapPartnerIndex(document.layers, layer.id, 1) < 0} title="Nach oben" aria-label="Nach oben"><ArrowUp size={15} /></button>
+                <button type="button" className="mm-icon-button mm-icon-button--small" onClick={() => move(layer, -1)} disabled={readOnly || swapPartnerIndex(document.layers, layer.id, -1) < 0} title="Nach unten" aria-label="Nach unten"><ArrowDown size={15} /></button>
+            </li>
+        );
     };
 
     const add = () => {
@@ -90,34 +131,36 @@ export default function LayerPanel({ editor }) {
             </div>
 
             <ul className="mm-layer-list">
-                {topFirst.map((layer) => {
-                    const Icon = KIND_ICON[layer.kind] ?? Layers;
-                    const isActive = layer.id === active?.id;
-                    const otherLevel = layer.level !== document.levels.active;
-                    const index = document.layers.indexOf(layer);
+                {grids.map(renderLayer)}
+                {groups.map((group) => {
+                    const collapsed = collapsedLevels.includes(group.level);
                     return (
-                        <li key={layer.id} className={`mm-layer ${isActive ? 'is-active' : ''} ${otherLevel ? 'is-other-level' : ''}`}>
-                            <button
-                                type="button"
-                                className="mm-icon-button mm-icon-button--small"
-                                onClick={() => change(layer, { visibility: nextVisibility(layer.visibility) }, 'Sichtbarkeit')}
-                                title={`${VISIBILITY_LABEL[layer.visibility]} (klicken wechselt)`}
-                                aria-label={`Sichtbarkeit: ${VISIBILITY_LABEL[layer.visibility]}`}
-                                disabled={readOnly}
-                            >
-                                {layer.visibility === VISIBILITY.HIDDEN ? <EyeOff size={15} /> : <Eye size={15} className={layer.visibility === VISIBILITY.PARTIAL ? 'is-partial' : ''} />}
-                            </button>
-                            <button type="button" className="mm-layer__name" onClick={() => changeSilently((current) => setActiveLayer(current, layer.id))} title={`${LAYER_KIND_LABEL[layer.kind]} · ${levelName(layer.level)}`}>
-                                <Icon size={15} aria-hidden="true" />
-                                <span>{layer.name}</span>
-                                {layer.level !== 0 && <span className="mm-badge mm-badge--small">{layer.level > 0 ? `+${layer.level}` : layer.level}</span>}
-                                {layer.kind !== LAYER_KIND.GRID && <span className="mm-layer__count">{layer.elements.length}</span>}
-                            </button>
-                            <button type="button" className="mm-icon-button mm-icon-button--small" onClick={() => change(layer, { locked: !layer.locked }, layer.locked ? 'Entsperren' : 'Sperren')} title={layer.locked ? 'Gesperrt (klicken entsperrt)' : 'Sperren'} aria-pressed={layer.locked} disabled={readOnly}>
-                                {layer.locked ? <Lock size={15} /> : <LockOpen size={15} />}
-                            </button>
-                            <button type="button" className="mm-icon-button mm-icon-button--small" onClick={() => move(layer, 1)} disabled={readOnly || index === document.layers.length - 1} title="Nach oben" aria-label="Nach oben"><ArrowUp size={15} /></button>
-                            <button type="button" className="mm-icon-button mm-icon-button--small" onClick={() => move(layer, -1)} disabled={readOnly || index === 0} title="Nach unten" aria-label="Nach unten"><ArrowDown size={15} /></button>
+                        <li key={`level-${group.level}`} className="mm-level-group">
+                            <div className={`mm-level-header ${group.active ? 'is-active' : ''} ${group.hidden ? 'is-hidden' : ''}`}>
+                                <button type="button" className="mm-icon-button mm-icon-button--small" onClick={() => toggleCollapsed(group.level)}
+                                        aria-expanded={!collapsed} title={collapsed ? 'Aufklappen' : 'Zuklappen'} aria-label={`${group.name} ${collapsed ? 'aufklappen' : 'zuklappen'}`}>
+                                    {collapsed ? <ChevronRight size={15} /> : <ChevronDown size={15} />}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="mm-icon-button mm-icon-button--small"
+                                    onClick={() => run(changeSetting('levels', document.levels, toggleLevelHidden(document.levels, group.level), group.hidden ? 'Höhenstufe einblenden' : 'Höhenstufe ausblenden'))}
+                                    title={group.hidden ? 'Höhenstufe ausgeblendet (klicken blendet ihre Ebenen ein)' : 'Alle Ebenen dieser Stufe ausblenden'}
+                                    aria-label={`${group.name}: ${group.hidden ? 'einblenden' : 'ausblenden'}`}
+                                    aria-pressed={group.hidden}
+                                    disabled={readOnly}
+                                >
+                                    {group.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
+                                </button>
+                                <button type="button" className="mm-level-header__name" onClick={() => setActiveLevel(group.level)}
+                                        title={group.active ? 'Aktive Höhenstufe' : 'Diese Höhenstufe bearbeiten'}>
+                                    <span>{group.name}</span>
+                                    <span className="mm-layer__count">{group.layers.length > 0 ? group.layers.length : 'leer'}</span>
+                                </button>
+                            </div>
+                            {!collapsed && group.layers.length > 0 && (
+                                <ul className="mm-layer-list mm-layer-list--nested">{group.layers.map(renderLayer)}</ul>
+                            )}
                         </li>
                     );
                 })}

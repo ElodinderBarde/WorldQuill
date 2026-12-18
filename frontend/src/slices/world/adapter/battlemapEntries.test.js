@@ -50,11 +50,16 @@ test('a battlemap location shows the prefix and its place', () => {
     assert.equal(locationOfSettlement([{ locationId: 40, cityId: 6 }, tavern], BATTLEMAP), tavern);
 });
 
-test('the location selection lists battlemaps in their own kind', () => {
+test('the location selection lists all battlemaps in their own group after the factions', () => {
     const groups = toLocationGroups([
+        { locationId: 42, battlemapName: 'Wegkreuzung', factionId: 9, factionName: 'Valmor' },
         { locationId: 40, cityName: 'Hafenstadt', factionId: null },
+        { locationId: 43, siteName: 'Hofstatt', siteType: 'HAMLET', factionId: 9, factionName: 'Valmor' },
         { locationId: 41, battlemapName: 'Taverne', factionId: null },
     ]);
 
-    assert.deepEqual(groups[0].kinds.map((kind) => kind.label), ['Städte', 'Battlemaps']);
+    assert.deepEqual(groups.map((group) => group.label), ['Valmor', 'Ohne Fraktion', 'Battlemaps']);
+    assert.deepEqual(groups[0].kinds.map((kind) => kind.label), ['Weiler']);
+    assert.deepEqual(groups[1].kinds.map((kind) => kind.label), ['Städte']);
+    assert.deepEqual(groups[2].kinds[0].locations.map((location) => location.locationId), [41, 42]);
 });

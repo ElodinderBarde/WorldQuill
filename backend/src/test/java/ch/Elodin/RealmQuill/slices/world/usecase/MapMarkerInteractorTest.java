@@ -55,8 +55,9 @@ class MapMarkerInteractorTest {
     @SuppressWarnings("unchecked")
     private final EntityGateway<MapLayer, Integer> layerGateway = mock(EntityGateway.class);
     private final InteriorFloorCheck floorCheck = mock(InteriorFloorCheck.class);
+    private final DrawnFloorCheck drawnFloorCheck = mock(DrawnFloorCheck.class);
     private final MapMarkerInteractor interactor =
-            new MapMarkerInteractor(markerGateway, catalog, noteUpdater, new MapScopes(catalog, floorCheck));
+            new MapMarkerInteractor(markerGateway, catalog, noteUpdater, new MapScopes(catalog, floorCheck, drawnFloorCheck));
     private final Location location = new Location();
     private final Location city = new Location();
     private final Campaign campaign = new Campaign();
@@ -74,6 +75,7 @@ class MapMarkerInteractorTest {
         when(locationGateway.getById(CITY_ID)).thenReturn(city);
         when(campaignGateway.getById(CAMPAIGN_ID)).thenReturn(campaign);
         doThrow(new NotFoundException("Stockwerk", OTHER_IMAGE_ID)).when(floorCheck).requireFloor(OTHER_IMAGE_ID);
+        doThrow(new NotFoundException("Karten-Stockwerk", OTHER_IMAGE_ID)).when(drawnFloorCheck).requireDrawnFloor(OTHER_IMAGE_ID);
         when(shopGateway.getById(SHOP_ID)).thenReturn(shop);
         when(markerGateway.save(any())).thenAnswer(call -> call.getArgument(0));
     }
@@ -160,6 +162,20 @@ class MapMarkerInteractorTest {
         assertThrows(NotFoundException.class, () -> interactor.create(new MapScope.Floor(OTHER_IMAGE_ID),
                 new MapMarkerRequest(0.5, 0.5, "Theke", null, null, null)));
         assertThrows(NotFoundException.class, () -> interactor.list(new MapScope.Floor(OTHER_IMAGE_ID)));
+    }
+
+    @Test
+    void aMarkerOnTheDrawnFloorRemembersTheInteriorMap() {
+        interactor.create(new MapScope.DrawnFloor(FLOOR_ID), new MapMarkerRequest(0.5, 0.5, "Theke", null, null, null));
+
+        final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);
+        verify(markerGateway).save(saved.capture());
+        assertEquals(FLOOR_ID, saved.getValue().getDrawnMapId());
+        assertNull(saved.getValue().getImageId());
+        assertNull(saved.getValue().getLocation());
+        assertThrows(NotFoundException.class, () -> interactor.create(new MapScope.DrawnFloor(OTHER_IMAGE_ID),
+                new MapMarkerRequest(0.5, 0.5, "Theke", null, null, null)));
+        assertThrows(NotFoundException.class, () -> interactor.list(new MapScope.DrawnFloor(OTHER_IMAGE_ID)));
     }
 
     @Test

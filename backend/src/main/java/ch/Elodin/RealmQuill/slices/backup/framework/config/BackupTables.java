@@ -140,12 +140,12 @@ final class BackupTables {
                 BackupTable.owned("map_marker", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "clan_id", "npc_clan", "image_id", "gallery_image", "layer_id", "map_layer",
                                 "linked_location_id", "location", "location_id", "location", NOTE_ID, NOTE, "npc_id", "npc",
-                                "shop_id", "shop"),
+                                "shop_id", "shop", "drawn_map_id", MAP),
                 // Items at a marker; the item catalog is shared and keeps its ids.
                 BackupTable.owned("map_marker_item", "id", OWNER).refs("marker_id", "map_marker"),
                 BackupTable.owned("map_zone", "id", OWNER)
                         .refs("campaign_id", WORLD_TABLE, "image_id", "gallery_image", "layer_id", "map_layer",
-                                "location_id", "location"),
+                                "location_id", "location", "drawn_map_id", MAP),
                 BackupTable.owned("map_filter_group", "id", OWNER).matchBy("name"),
                 // Markers name an own symbol by its key (flag "eigen:<key>"), so the key stays; an existing key is reused.
                 BackupTable.owned("own_map_symbol", "id", OWNER).matchBy("symbol_key").image("image_key"),

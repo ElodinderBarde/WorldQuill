@@ -29,7 +29,7 @@ public class MapMarker implements NoteOwner, MapScoped {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int id;
-    // Exactly one of location, campaign and imageId names the map that holds the marker (see MapScope).
+    // Exactly one of location, campaign, imageId and drawnMapId names the map that holds the marker (see MapScope).
     @ManyToOne
     @JoinColumn(name = "location_id")
     private Location location;
@@ -39,6 +39,9 @@ public class MapMarker implements NoteOwner, MapScoped {
     /** Floor of a shop interior: id of the gallery image (no relation, the gallery is another slice). */
     @Column(name = "image_id")
     private Long imageId;
+    /** Drawn floor of a shop interior: id of the live Map Maker interior (no relation, the map is another slice). */
+    @Column(name = "drawn_map_id")
+    private Long drawnMapId;
     /** Place whose map opens on a double click (for example a city on the world map). */
     @ManyToOne
     @JoinColumn(name = "linked_location_id")

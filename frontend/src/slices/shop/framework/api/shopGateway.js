@@ -9,6 +9,15 @@ export const getShopById = (shopId) => apiClient.get(`${SHOPS_PATH}/${shopId}`);
 
 export const createShop = (shop) => apiClient.post(SHOPS_PATH, shop);
 
+/** Deletes one shop with stock, relations and interior; its NPCs stay. */
+export const deleteShop = (shopId) => apiClient.delete(`${SHOPS_PATH}/${shopId}`);
+
+/** Deletes the chosen shops; answer { count }. */
+export const deleteShops = (shopIds) => apiClient.post(`${SHOPS_PATH}/bulk-delete`, { shopIds });
+
+/** Staff, customers and stock per shop: [{ shopId, employees, customers, itemEntries, itemQuantity }]. */
+export const getShopCounts = () => apiClient.get(`${SHOPS_PATH}/counts`);
+
 /** Returns the updated ShopDTO. */
 export const updateShopNotes = (shopId, notes) => apiClient.put(`${SHOPS_PATH}/${shopId}/notes`, { notes });
 

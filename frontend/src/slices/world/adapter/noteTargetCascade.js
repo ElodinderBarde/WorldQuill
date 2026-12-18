@@ -1,7 +1,7 @@
 // Chain of selection lists "Notiz hinzufügen": always from top to bottom, e.g.
 // Ortschaft -> Art (Shops) -> Shop-Typ -> Shop -> NPC, or Clan -> NPC, or Fraktion, or Eigener Ordner.
 // Pure function over the view model of the World tree; the deepest chosen entry is the target of the note.
-import { NODE_TYPE, indexByKey } from './worldTreeConverter.js';
+import { NODE_TYPE, SETTLEMENT_TYPES, WITHOUT_PLACE, indexByKey } from './worldTreeConverter.js';
 
 export const AREA = { FACTION: 'faction', SETTLEMENT: 'settlement', CLAN: 'clan', QUEST: 'quest', FOLDER: 'folder' };
 
@@ -32,6 +32,44 @@ const npcsBelow = (node) => (node?.children ?? []).flatMap((child) => {
     if (child.type === NODE_TYPE.NPC) return [child];
     return child.type === NODE_TYPE.GROUP ? npcsBelow(child) : [];
 });
+
+const BATTLEMAPS = 'Battlemaps';
+
+/**
+ * One option per place with its group like every place list: "Konföderation · Städte", "Ohne Fraktion · Weiler",
+ * all battlemaps in "Battlemaps". Groups in the order of the tree (factions, "Ohne Fraktion", battlemaps), places by
+ * name inside a group.
+ */
+export function settlementOptions(nodes) {
+    const groups = new Map();
+    const seen = new Set();
+    const add = (group, node) => {
+        const id = `${node.type}:${node.id}`;
+        if (seen.has(id)) return;
+        seen.add(id);
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push({ value: id, label: node.name ?? '-', node, group });
+    };
+    const visit = (node, owner) => {
+        if (node.type === NODE_TYPE.FACTION) {
+            (node.children ?? []).forEach((child) => visit(child, node.name));
+            return;
+        }
+        const isPlaceGroup = node.type === NODE_TYPE.GROUP && SETTLEMENT_TYPES.includes(node.childType);
+        // "Ohne Fraktion" holds the groups of the places without faction.
+        const groupOwner = isPlaceGroup && node.subtype === WITHOUT_PLACE && node.childType === NODE_TYPE.CITY ? node.name : owner;
+        (node.children ?? []).forEach((child) => {
+            if (child.type === NODE_TYPE.BATTLEMAP) add(BATTLEMAPS, child);
+            else if (isPlaceGroup && SETTLEMENT_TYPES.includes(child.type)) add(`${groupOwner} · ${node.name}`, child);
+            visit(child, groupOwner);
+        });
+    };
+    (nodes ?? []).forEach((node) => visit(node, null));
+    const battlemaps = groups.get(BATTLEMAPS);
+    groups.delete(BATTLEMAPS);
+    if (battlemaps) groups.set(BATTLEMAPS, battlemaps);
+    return [...groups.values()].flatMap((options) => options.sort(byLabel));
+}
 
 const folderOptions = (folders) => folders.map((folder) => ({
     value: `${NODE_TYPE.FOLDER}:${folder.id}`,
@@ -73,7 +111,9 @@ export function buildNoteCascade(nodes, choices) {
             chooseEntity('Fraktion', ofType(NODE_TYPE.FACTION));
             break;
         case AREA.SETTLEMENT: {
-            const settlement = chooseEntity('Ortschaft', ofType(NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE, NODE_TYPE.BATTLEMAP));
+            const chosenPlace = choose('Ortschaft', settlementOptions(nodes));
+            if (chosenPlace) target = chosenPlace.node;
+            const settlement = chosenPlace?.node ?? null;
             const groups = (settlement?.children ?? []).filter((child) => SETTLEMENT_KINDS.includes(child.childType));
             if (!settlement || groups.length === 0) break;
             const kind = choose('Art', groups.map((group) => ({ value: group.childType, label: group.name, node: group })));

@@ -9,9 +9,16 @@ import java.util.List;
  * @param childType kind of the entries of a group (null for entity nodes); the tree offers "new ..." with it
  * @param subtype   finer kind of an entity (shop type of a shop, government type of a faction, kind of a site) or
  *                  marker of a group (quest line, "without place")
+ * @param siteType  type of a site (SiteType name, for example HAMLET) on a site node, or the site type of new entries
+ *                  on a group of sites ("Weiler"); null otherwise
  */
 public record WorldNodeDTO(WorldNodeType type, Integer id, String name, Long noteId, WorldNodeType childType,
-                           String subtype, List<WorldNodeDTO> children) {
+                           String subtype, List<WorldNodeDTO> children, String siteType) {
+
+    public WorldNodeDTO(WorldNodeType type, Integer id, String name, Long noteId, WorldNodeType childType,
+                        String subtype, List<WorldNodeDTO> children) {
+        this(type, id, name, noteId, childType, subtype, children, null);
+    }
 
     public static WorldNodeDTO group(String name, WorldNodeType childType, List<WorldNodeDTO> children) {
         return group(name, childType, null, children);

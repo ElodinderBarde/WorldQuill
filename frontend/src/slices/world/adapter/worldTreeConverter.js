@@ -61,6 +61,18 @@ export const WITHOUT_PLACE = 'WITHOUT_PLACE';
 /** City, village, other place and battlemap: they belong to a faction and have shops, residents and quests. */
 export const SETTLEMENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE, NODE_TYPE.BATTLEMAP];
 
+/** Places of the group "Ortschaften" (a hamlet is a site of type HAMLET); battlemaps have a group of their own. */
+export const PLACE_ENTRY_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE];
+
+/** Types of a site (SiteType of the backend) with their names; a site without type is an "Anderer Ort". */
+export const SITE_TYPE = Object.freeze({ HAMLET: 'HAMLET', HERMITAGE: 'HERMITAGE', MINE: 'MINE', CROSSROADS: 'CROSSROADS' });
+const SITE_TYPE_LABELS = {
+    [SITE_TYPE.HAMLET]: 'Weiler',
+    [SITE_TYPE.HERMITAGE]: 'Einsiedelei',
+    [SITE_TYPE.MINE]: 'Mine',
+    [SITE_TYPE.CROSSROADS]: 'Wegkreuzung',
+};
+
 /** Places that a battlemap can belong to (WorldMoveRule in the backend). */
 export const BATTLEMAP_PARENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE];
 const SETTLEMENT_TYPES_FOR_EDIT = SETTLEMENT_TYPES;
@@ -95,6 +107,10 @@ export function rootSectionTitle(nodes, index) {
 export const isContainer = (node) => node.type === NODE_TYPE.GROUP || node.type === NODE_TYPE.FOLDER;
 
 export const typeLabel = (type) => TYPE_LABELS[type] ?? '';
+
+/** Name of the kind of a node: a site shows its type ("Weiler", "Mine"), every other node its type label. */
+export const nodeTypeLabel = (node) => (node?.type === NODE_TYPE.SITE && SITE_TYPE_LABELS[node.siteType])
+    || typeLabel(node?.type);
 
 // Main groups directly below the world, by the kind of their entries. Colour: theme token --rq-world-<category>-color.
 const CATEGORY_BY_CHILD_TYPE = {

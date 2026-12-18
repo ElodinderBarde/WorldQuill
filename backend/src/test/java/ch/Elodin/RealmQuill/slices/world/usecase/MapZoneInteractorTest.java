@@ -44,11 +44,12 @@ class MapZoneInteractorTest {
     private final MapZoneGateway zoneGateway = mock(MapZoneGateway.class);
     private final EntityGatewayCatalog catalog = mock(EntityGatewayCatalog.class);
     private final InteriorFloorCheck floorCheck = mock(InteriorFloorCheck.class);
+    private final DrawnFloorCheck drawnFloorCheck = mock(DrawnFloorCheck.class);
     @SuppressWarnings("unchecked")
     private final EntityGateway<Location, Integer> locationGateway = mock(EntityGateway.class);
     @SuppressWarnings("unchecked")
     private final EntityGateway<Campaign, Integer> campaignGateway = mock(EntityGateway.class);
-    private final MapZoneInteractor interactor = new MapZoneInteractor(zoneGateway, new MapScopes(catalog, floorCheck));
+    private final MapZoneInteractor interactor = new MapZoneInteractor(zoneGateway, new MapScopes(catalog, floorCheck, drawnFloorCheck));
     private final Location location = new Location();
     private final Campaign campaign = new Campaign();
     @SuppressWarnings("unchecked")
@@ -64,6 +65,7 @@ class MapZoneInteractorTest {
         when(catalog.<MapLayer, Integer>gatewayFor(MapLayer.class)).thenReturn(layerGateway);
         when(layerGateway.getById(LAYER_ID)).thenReturn(layer);
         doThrow(new NotFoundException("Stockwerk", OTHER_IMAGE_ID)).when(floorCheck).requireFloor(OTHER_IMAGE_ID);
+        doThrow(new NotFoundException("Karten-Stockwerk", OTHER_IMAGE_ID)).when(drawnFloorCheck).requireDrawnFloor(OTHER_IMAGE_ID);
         when(zoneGateway.save(any())).thenAnswer(call -> call.getArgument(0));
     }
 
@@ -99,6 +101,15 @@ class MapZoneInteractorTest {
 
         assertEquals(FLOOR_ID, saved().getImageId());
         assertThrows(NotFoundException.class, () -> interactor.create(new MapScope.Floor(OTHER_IMAGE_ID),
+                new MapZoneRequest("Lager", "green", HALF, TRIANGLE)));
+    }
+
+    @Test
+    void aZoneOnTheDrawnFloorNeedsALiveMapOfTheUser() {
+        interactor.create(new MapScope.DrawnFloor(FLOOR_ID), new MapZoneRequest("Lager", "green", HALF, TRIANGLE));
+
+        assertEquals(FLOOR_ID, saved().getDrawnMapId());
+        assertThrows(NotFoundException.class, () -> interactor.create(new MapScope.DrawnFloor(OTHER_IMAGE_ID),
                 new MapZoneRequest("Lager", "green", HALF, TRIANGLE)));
     }
 

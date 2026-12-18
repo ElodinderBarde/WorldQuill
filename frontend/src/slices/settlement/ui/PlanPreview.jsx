@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Dices, RefreshCw } from 'lucide-react';
 
 import { Field, Message } from '@/slices/maps/ui/common/Controls.jsx';
+import { toPlaceGroups } from '../adapter/placeOptions.js';
 
 const SEED_RANGE = 1_000_000;
 const newSeed = () => Math.floor(Math.random() * SEED_RANGE);
@@ -57,9 +58,7 @@ export default function PlanPreview({ options, plan, rerollName, checkName }) {
         setHints((current) => ({ ...current, [index]: others ? 'Dieser Name kommt in dieser Ortschaft schon vor.' : answer.hint }));
     };
 
-    const placesByWorld = options.worlds.map((world) => ({
-        world, places: options.places.filter((place) => place.worldId === world.id),
-    }));
+    const placeGroups = toPlaceGroups(options);
 
     return (
         <div className="sr-plan">
@@ -73,9 +72,9 @@ export default function PlanPreview({ options, plan, rerollName, checkName }) {
                     <Field label="Ortschaft">
                         <select value={placeId} onChange={(event) => { setPlaceId(event.target.value); run(event.target.value, mapType); }}>
                             <option value="">Bitte wählen …</option>
-                            {placesByWorld.map(({ world, places }) => (
-                                <optgroup key={world.value} label={world.label}>
-                                    {places.map((place) => <option key={place.value} value={place.value}>{place.label}</option>)}
+                            {placeGroups.map((group) => (
+                                <optgroup key={group.label} label={group.label}>
+                                    {group.places.map((place) => <option key={place.value} value={place.value}>{place.label}</option>)}
                                 </optgroup>
                             ))}
                         </select>

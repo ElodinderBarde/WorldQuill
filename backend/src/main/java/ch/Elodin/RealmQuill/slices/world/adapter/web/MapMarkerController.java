@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Markers on the maps: places, world maps and floors of shop interiors (home page, map view). */
+/** Markers on the maps: places, world maps, floors and drawn floors of shop interiors (home page, map view). */
 @RestController
 @RequestMapping("/api")
 public class MapMarkerController {
@@ -63,6 +63,17 @@ public class MapMarkerController {
     @PostMapping("/floors/{imageId}/markers")
     public MapMarkerDTO createOnFloor(@PathVariable long imageId, @RequestBody MapMarkerRequest request) {
         return toDto(interactor.create(new MapScope.Floor(imageId), request));
+    }
+
+    /** Drawn floor of a shop interior ("Erdgeschoss (Karte)"): the live interior map of the Map Maker. */
+    @GetMapping("/drawn-floors/{mapId}/markers")
+    public List<MapMarkerDTO> listOnDrawnFloor(@PathVariable long mapId) {
+        return listOn(new MapScope.DrawnFloor(mapId));
+    }
+
+    @PostMapping("/drawn-floors/{mapId}/markers")
+    public MapMarkerDTO createOnDrawnFloor(@PathVariable long mapId, @RequestBody MapMarkerRequest request) {
+        return toDto(interactor.create(new MapScope.DrawnFloor(mapId), request));
     }
 
     private List<MapMarkerDTO> listOn(MapScope scope) {

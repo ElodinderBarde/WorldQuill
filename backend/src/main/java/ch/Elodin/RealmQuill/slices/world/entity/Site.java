@@ -10,7 +10,10 @@ import lombok.Setter;
 import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.TenantId;
 
-/** Other place: neither city nor village (ruin, fortress, dungeon ...). Its facts are on the location. */
+/**
+ * Other place: neither city nor village (ruin, fortress, dungeon ...), or a hamlet or special place (SiteType).
+ * Its facts are on the location.
+ */
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "site")
 public class Site implements NoteOwner {
@@ -28,6 +31,10 @@ public class Site implements NoteOwner {
     /** Kind of the place in words, for example "Ruine". */
     @Column(name = "site_kind")
     private String kind;
+    /** Type of the place; null = other place without type. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "site_type", length = 20)
+    private SiteType siteType;
     @Column(name = "note_id")
     private Long noteId;
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.

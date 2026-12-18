@@ -27,6 +27,7 @@ const INTERIOR_TYPE_ALIASES = Object.freeze({
 const NOT_A_BUILDING = new Set([
     'attentaeter', 'dorf', 'stadt', 'fluch', 'friedhof', 'galgen', 'gefahr', 'hafen', 'infrastruktur', 'marktstand',
     'person_in_not', 'portal', 'quest', 'ruine', 'schatz', 'truhe', 'versteckter_gegenstand', 'versteckter_ort', 'arena', 'burg',
+    'weiler', 'einsiedelei', 'mine', 'wegkreuzung',
 ]);
 const INTERIOR_TYPES = new Set(BUILDING_TYPES.map((type) => type.key));
 const FALLBACK_TYPE = 'gemischwarenladen';

@@ -39,7 +39,9 @@ export function useWorldEntries(world, onCreated, { onRenamed, onDeleted } = {})
         return run(async () => {
             const node = await createWorldEntry(world.campaignId, {
                 type: entry.type, name, parentType: entry.parent?.type ?? null, parentId: entry.parent?.id ?? null,
-                kind: entry.kind ?? null,
+                // kind: faction kind of a new faction, site type of a new site (HAMLET = Weiler).
+                kind: entry.type === NODE_TYPE.FACTION ? entry.kind ?? null : null,
+                siteType: entry.type === NODE_TYPE.SITE ? entry.kind ?? null : null,
             });
             world.reveal(node.type, node.id);
             onCreated?.(node);

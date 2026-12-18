@@ -14,8 +14,10 @@ import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.entity.GovernmentType;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.SiteType;
 import ch.Elodin.RealmQuill.slices.world.usecase.BattlemapPlacement;
 import ch.Elodin.RealmQuill.slices.world.usecase.NpcWorkplace;
+import ch.Elodin.RealmQuill.slices.world.usecase.PlaceGroups;
 import ch.Elodin.RealmQuill.slices.world.usecase.SettlementLocator;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeType;
@@ -24,11 +26,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -261,12 +265,35 @@ public class EntitySummaryInteractor {
         final List<SummaryField> fields = new ArrayList<>();
         fields.add(SummaryField.select("faction", "Fraktion", factionKey(location.getFaction()), politicalFactionOptions(campaignId)));
         if (location.getSite() != null) {
+            fields.add(SummaryField.select("siteType", "Ortstyp", siteTypeKey(location.getSite().getSiteType()), SITE_TYPES));
             fields.add(SummaryField.text("siteKind", "Art des Ortes", Objects.toString(location.getSite().getKind(), NONE)));
         }
         fields.add(SummaryField.select("government", "Regierungsform", governmentKey(location.getGovernmentType()),
                 governmentOptions()));
         fields.add(SummaryField.number("reputation", "Ansehen der Gruppe", location.getSettlementReputation()));
+        fields.add(SummaryField.readOnly("battlemaps", "Battlemaps", battlemapNames(campaignId, location)));
         return fields;
+    }
+
+    /** Names of the battlemaps that belong to the place, by name ("" = none). */
+    private String battlemapNames(int campaignId, Location place) {
+        return battlemapPlacement.battlemapsOf(campaignId, place).stream()
+                .map(Location::toString)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .collect(Collectors.joining(", "));
+    }
+
+    /** Type of a site; "" = other place without type. */
+    private static final List<SummaryOption> SITE_TYPES = Stream.concat(
+            Stream.of(new SummaryOption(NONE, "Anderer Ort")),
+            Arrays.stream(SiteType.values()).map(type -> new SummaryOption(type.name(), type.label()))).toList();
+
+    private static String siteTypeKey(SiteType type) {
+        return type == null ? NONE : type.name();
+    }
+
+    private static SiteType siteTypeOf(String value) {
+        return isEmpty(value) ? null : SiteType.valueOf(value);
     }
 
     private void setSettlement(int campaignId, Location location, String key, String value) {
@@ -274,6 +301,7 @@ public class EntitySummaryInteractor {
             case "faction" -> battlemapPlacement.assignFaction(campaignId, location,
                     isEmpty(value) ? null : politicalFaction(campaignId, Integer.parseInt(value)));
             case "siteKind" -> location.getSite().setKind(isEmpty(value) ? null : value.trim());
+            case "siteType" -> location.getSite().setSiteType(siteTypeOf(value));
             case "government" -> location.setGovernmentType(governmentOf(value));
             case "reputation" -> location.setSettlementReputation(Objects.requireNonNullElse(number(value), 0));
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
@@ -356,19 +384,32 @@ public class EntitySummaryInteractor {
                 .map(row -> new SummaryOption(String.valueOf(row.id()), Objects.toString(row.name(), "Shop " + row.id()))));
     }
 
-    /** Every place of the campaign; a battlemap shows the place it belongs to. */
+    /** Every place of the campaign, grouped like the place lists (PlaceGroups); a battlemap shows its place. */
     private List<SummaryOption> settlementOptions(int campaignId) {
-        final List<WorldTreeGateway.LocationRow> rows = treeGateway.findLocations(campaignId);
-        final Map<Integer, String> names = rows.stream()
-                .collect(Collectors.toMap(WorldTreeGateway.LocationRow::locationId, row -> Objects.toString(row.name(), NONE)));
-        return withNone(rows.stream().map(row -> settlementOption(row, names)));
+        return placeOptions(campaignId, row -> true);
     }
 
-    /** Places that a battlemap can belong to: cities, villages and other places. */
+    /** Places that a battlemap can belong to: cities, villages, hamlets and other places. */
     private List<SummaryOption> parentOptions(int campaignId) {
-        return withNone(treeGateway.findLocations(campaignId).stream()
-                .filter(row -> row.battlemapId() == null)
-                .map(row -> settlementOption(row, Map.of())));
+        return placeOptions(campaignId, row -> row.battlemapId() == null);
+    }
+
+    private List<SummaryOption> placeOptions(int campaignId, Predicate<WorldTreeGateway.LocationRow> filter) {
+        final List<WorldTreeGateway.LocationRow> rows = treeGateway.findLocations(campaignId);
+        final Map<Integer, String> placeNames = rows.stream()
+                .collect(Collectors.toMap(WorldTreeGateway.LocationRow::locationId, row -> Objects.toString(row.name(), NONE),
+                        (first, second) -> first));
+        final Map<Integer, String> factionNames = treeGateway.findFactions(campaignId).stream()
+                .filter(row -> !row.religious())
+                .collect(Collectors.toMap(WorldTreeGateway.FactionRow::id,
+                        row -> Objects.toString(row.name(), "Fraktion " + row.id())));
+        final List<SummaryOption> result = new ArrayList<>();
+        result.add(new SummaryOption(NONE, "-"));
+        PlaceGroups.sorted(rows.stream().filter(filter).toList(), factionNames, row -> settlementOption(row, placeNames).label()).forEach(row -> {
+            final SummaryOption option = settlementOption(row, placeNames);
+            result.add(new SummaryOption(option.value(), option.label(), PlaceGroups.label(row, factionNames)));
+        });
+        return result;
     }
 
     static SummaryOption settlementOption(WorldTreeGateway.LocationRow row, Map<Integer, String> placeNames) {

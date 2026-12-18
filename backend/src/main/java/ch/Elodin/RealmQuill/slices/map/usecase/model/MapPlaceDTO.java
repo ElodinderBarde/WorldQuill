@@ -2,7 +2,7 @@ package ch.Elodin.RealmQuill.slices.map.usecase.model;
 
 /**
  * A place (Ortschaft) or a world that a map can belong to. worldId: world of a place; null on a world.
- * kind: CITY, VILLAGE, SITE or BATTLEMAP on a place, null on a world; factionName: faction of the place or null.
+ * kind: CITY, VILLAGE, HAMLET, SITE or BATTLEMAP on a place, null on a world; factionName: faction of the place or null.
  * parentName: place that a battlemap belongs to, else null.
  * The selection groups the places by faction and kind.
  */

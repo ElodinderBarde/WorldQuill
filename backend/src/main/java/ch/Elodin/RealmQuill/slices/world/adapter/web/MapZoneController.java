@@ -59,6 +59,16 @@ public class MapZoneController {
         return toDto(interactor.create(new MapScope.Floor(imageId), request));
     }
 
+    @GetMapping("/drawn-floors/{mapId}/zones")
+    public List<MapZoneDTO> listOnDrawnFloor(@PathVariable long mapId) {
+        return listOn(new MapScope.DrawnFloor(mapId));
+    }
+
+    @PostMapping("/drawn-floors/{mapId}/zones")
+    public MapZoneDTO createOnDrawnFloor(@PathVariable long mapId, @RequestBody MapZoneRequest request) {
+        return toDto(interactor.create(new MapScope.DrawnFloor(mapId), request));
+    }
+
     @PutMapping("/zones/{zoneId}")
     public MapZoneDTO update(@PathVariable int zoneId, @RequestBody MapZoneRequest request) {
         return toDto(interactor.update(zoneId, request));

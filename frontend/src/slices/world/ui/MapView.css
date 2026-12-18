@@ -964,3 +964,141 @@
     justify-content: space-between;
     gap: 6px;
 }
+
+/*
+ * Highlight from the list of the large map: a pulsing ring around the marker and a glowing outline around the zone.
+ * The ring lies in the counter-scaled body, so it keeps its size at every zoom. Without motion (user setting) the ring
+ * and the outline stay static.
+ */
+.map-pin.is-highlighted {
+    z-index: 3;
+}
+
+.map-pin__halo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(56px * var(--map-icon-scale, 1));
+    height: calc(56px * var(--map-icon-scale, 1));
+    box-sizing: border-box;
+    border: 3px solid var(--rq-accent-color);
+    border-radius: 50%;
+    box-shadow: 0 0 12px 2px var(--rq-accent-color), inset 0 0 8px var(--rq-accent-color);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: map-halo-pulse 1.4s ease-out infinite;
+}
+
+@keyframes map-halo-pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.7);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0.15;
+    }
+}
+
+.map-zones__halo {
+    fill: none;
+    stroke: var(--rq-accent-color);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    animation: map-zone-glow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes map-zone-glow {
+    from {
+        stroke-width: 3;
+        stroke-opacity: 1;
+    }
+
+    to {
+        stroke-width: 12;
+        stroke-opacity: 0.35;
+    }
+}
+
+/* Soft move to the highlighted element (MapView removes the class after GLIDE_MS and on every drag). */
+.map-view__stage--gliding {
+    transition: left 0.4s ease, top 0.4s ease, transform 0.4s ease;
+}
+
+/* Hint over the large map: the highlighted element lies on a hidden layer or is filtered out. */
+.map-view__notice {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    z-index: 4;
+    max-width: calc(100% - 12px);
+    margin: 0;
+    padding: 2px 8px;
+    border: 1px solid var(--rq-accent-color);
+    border-radius: var(--rq-radius);
+    background: color-mix(in srgb, var(--rq-surface-color) 90%, transparent);
+    color: var(--rq-surface-text-color);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+/* Highlighted list entry: like a selected one plus an accent bar (not the full accent of a pressed toggle button). */
+.map-marker-list button.is-highlighted {
+    background: var(--rq-row-selected-bg-color);
+    color: inherit;
+    border-color: var(--rq-accent-color);
+    box-shadow: inset 4px 0 0 var(--rq-accent-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .map-pin__halo {
+        animation: none;
+    }
+
+    .map-zones__halo {
+        animation: none;
+        stroke-width: 6;
+        stroke-opacity: 0.8;
+    }
+
+    .map-view__stage--gliding {
+        transition: none;
+    }
+}
+
+/*
+ * Phone: the large map stands in one column and scrolls as a whole: head with tools and details, map, list. The map
+ * has the height of a map panel on the home page (65vh); a click in the list scrolls the map into sight (MapView).
+ */
+@media (max-width: 700px) {
+    .map-workspace {
+        flex-direction: column;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: auto;
+        border-radius: 0;
+    }
+
+    .map-workspace__list,
+    .map-workspace__panel {
+        width: auto;
+        flex-shrink: 0;
+        overflow-y: visible;
+    }
+
+    .map-workspace__panel {
+        order: 1;
+    }
+
+    .map-workspace__map {
+        order: 2;
+        flex: none;
+        height: 65vh;
+    }
+
+    .map-workspace__list {
+        order: 3;
+    }
+}

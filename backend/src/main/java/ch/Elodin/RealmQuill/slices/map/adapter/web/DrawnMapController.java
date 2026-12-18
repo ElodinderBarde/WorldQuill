@@ -109,15 +109,19 @@ public class DrawnMapController {
                 .body(maps.preview(id));
     }
 
-    /** Part "layers": JSON list of RenderLayerRequest; parts "files": one picture per layer, same order. */
+    /**
+     * Part "layers": JSON list of RenderLayerRequest; parts "files": one picture per layer, same order.
+     * version: required for a draft (pictures rendered before publishing), ignored for a live map.
+     */
     @PutMapping(path = "/{id}/render", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> saveRender(@PathVariable long id, @RequestPart("layers") List<RenderLayerRequest> layers,
+    public ResponseEntity<Void> saveRender(@PathVariable long id, @RequestParam(name = "version", required = false) Long version,
+                                           @RequestPart("layers") List<RenderLayerRequest> layers,
                                            @RequestPart("files") List<MultipartFile> files) throws IOException {
         final List<byte[]> pictures = new ArrayList<>();
         for (final MultipartFile file : files) {
             pictures.add(file.getBytes());
         }
-        maps.saveRender(id, layers, pictures);
+        maps.saveRender(id, version, layers, pictures);
         return ResponseEntity.noContent().build();
     }
 

@@ -4,6 +4,7 @@ import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGatewayCatalog;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopType;
+import ch.Elodin.RealmQuill.slices.shop.usecase.model.response.ShopCountsDTO;
 import ch.Elodin.RealmQuill.slices.shop.usecase.model.response.ShopDTO;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 
@@ -46,11 +47,9 @@ public class ShopInteractor {
         return shopGateway.modify(id, shop -> noteUpdater.write(shop, notes));
     }
 
-    /** Returns the deleted shop, or empty when it did not exist. */
-    public Optional<Shop> delete(Integer id) {
-        final Optional<Shop> shop = shopGateway.findById(id);
-        shop.ifPresent(existing -> shopGateway.deleteById(id));
-        return shop;
+    /** Staff, customers and stock of every shop of the current user (shop list); deleting: ShopRemovalInteractor. */
+    public List<ShopCountsDTO> getCounts() {
+        return shopGateway.countStaffAndStock();
     }
 
     public Shop create(ShopDTO request) {

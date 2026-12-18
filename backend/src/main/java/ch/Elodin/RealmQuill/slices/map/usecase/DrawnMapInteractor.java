@@ -181,6 +181,8 @@ public class DrawnMapInteractor {
         final DrawnMap draft = ownMap(id);
         requireDraft(draft);
         requireVersion(draft, version);
+        // Pictures first: deleting the draft would also delete its picture rows (ON DELETE CASCADE).
+        renders.adopt(draft.getId(), draft.getDraftOfId() == null ? draft.getId() : draft.getDraftOfId(), version);
         final DrawnMap live = draft.getDraftOfId() == null ? draft : copyIntoLive(draft);
         live.setStatus(MapStatus.LIVE);
         final Instant now = clock.instant();
@@ -209,14 +211,26 @@ public class DrawnMapInteractor {
         previewStore.delete(oldKey);
     }
 
-    /** Layer pictures of a live map, rendered by the editor after publishing; replaces the old pictures. */
+    /** Layer pictures of a live map (rendered again by the editor or the render queue); replaces the old pictures. */
     @Transactional
     public void saveRender(long id, List<RenderLayerRequest> layers, List<byte[]> pictures) {
+        saveRender(id, null, layers, pictures);
+    }
+
+    /**
+     * Layer pictures of a map; replaces the old pictures. A draft needs the version of its document: the editor renders
+     * the draft right before publishing, and publishing moves the pictures to the live map (see MapRenders.adopt).
+     */
+    @Transactional
+    public void saveRender(long id, Long version, List<RenderLayerRequest> layers, List<byte[]> pictures) {
         final DrawnMap map = ownMap(id);
         if (map.isDraft()) {
-            throw new IllegalArgumentException("Nur eine live Karte hat Kartenbilder für die Ortschaft.");
+            if (version == null) {
+                throw new IllegalArgumentException("Kartenbilder eines Entwurfs brauchen die Version des Entwurfs.");
+            }
+            requireVersion(map, version);
         }
-        renders.replace(id, layers, pictures);
+        renders.replace(id, layers, pictures, map.isDraft() ? version : null);
     }
 
     @Transactional(readOnly = true)
@@ -288,8 +302,6 @@ public class DrawnMapInteractor {
         draft.setPreviewKey(null);
         gateway.delete(draft);
         previewStore.delete(oldPreview);
-        // The pictures show the old state; the editor uploads the new ones after publishing.
-        renders.delete(live.getId());
         return live;
     }
 

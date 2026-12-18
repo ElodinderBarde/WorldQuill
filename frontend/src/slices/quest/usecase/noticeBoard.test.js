@@ -16,6 +16,8 @@ test('the kind of place comes from the name fields; a battlemap has no board', (
     assert.equal(placeKindOf({ cityName: 'Aurel' }), PLACE_KIND.CITY);
     assert.equal(placeKindOf({ villageName: 'Mühl' }), PLACE_KIND.VILLAGE);
     assert.equal(placeKindOf({ siteName: 'Turm' }), PLACE_KIND.SITE);
+    assert.equal(placeKindOf({ siteName: 'Hofstatt', siteType: 'HAMLET' }), PLACE_KIND.HAMLET);
+    assert.equal(placeKindOf({ siteName: 'Stollen', siteType: 'MINE' }), PLACE_KIND.SITE);
     assert.equal(placeKindOf({ battlemapName: 'Keller', cityName: 'Aurel' }), null);
     assert.equal(placeKindOf(null), null);
 });

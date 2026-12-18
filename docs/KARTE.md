@@ -35,6 +35,18 @@ in `BUILDING_FLAGS` (`world/adapter/mapMarkerView.js`) ergänzen. Das Backend br
 
 - **Grosse Karte:** links die Markierungen, nach Symbol gruppiert (Gebäude, NPC-Symbole, Stecknadeln), in der
   Mitte die Karte, rechts Details und Formular.
+- **Hervorheben:** Ein Klick auf einen Eintrag der Listen "Markierungen" oder "Gebiete" wählt das Element und hebt es
+  auf der Karte hervor: Eine Markierung bekommt einen pulsierenden Ring, ein Gebiet einen leuchtenden Rand. Die Karte
+  verschiebt sich weich, bis das Element mit etwas Rand sichtbar ist. Ein schon sichtbares Element bewegt die Karte
+  nicht. Ein Gebiet, das bei der aktuellen Vergrösserung nicht ganz Platz hat, zoomt die Karte so weit wie nötig heraus;
+  hineingezoomt wird nie. Das Hervorheben endet mit einem zweiten Klick auf denselben Eintrag (die Auswahl bleibt), mit
+  einem Klick auf die Karte, mit Esc oder beim Schliessen der grossen Karte. Ohne Bewegung (Systemeinstellung
+  "Bewegung reduzieren"): Ring und Rand stehen still, die Karte springt ohne Übergang.
+  Ausgeblendete Elemente: Die Listen zeigen nur sichtbare Elemente. Blendet der Benutzer danach die Ebene, die
+  Untergruppe, die Gebiete aus oder setzt einen Filter, bleibt das hervorgehobene Element sichtbar, und ein Hinweis
+  oben links nennt es ("… ist ausgeblendet und nur hervorgehoben sichtbar"). Endet das Hervorheben, verschwindet es.
+  Handy (bis 700 px): Die grosse Karte steht in einer Spalte (Kopf mit Werkzeugen und Details, Karte mit 65vh, Liste)
+  und rollt als Ganzes; nach dem Klick in der Liste rollt die Karte ins Bild. Der Map Maker (Editor) ist unverändert.
 - **Vorschau:** Mit der Maus über einer Markierung erscheinen Name, Symbol, Shop, NPC und der Anfang der Notiz.
 - **Filter:** erst Alle, nur Gebäude oder nur NPC, dann ein einzelnes Symbol. Der Filter gilt auch für die kleine
   Karte (Knopf „Filter: … ✕“ hebt ihn auf).
@@ -69,6 +81,10 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
 - **Stockwerke:** Jedes Interieur-Bild eines Shops (Galerie `SHOP_INTERIOR`) ist ein Stockwerk. Die Beschriftung
   des Bildes ist der Name des Reiters, sonst „Stockwerk n“. „+ Stockwerk“ lädt ein weiteres Bild hoch. Jedes
   Stockwerk hat eigene Markierungen. Ein gelöschtes Stockwerk entfernt seine Markierungen und deren Notizen.
+  Das Karten-Stockwerk «Erdgeschoss (Karte)» (live Interieur aus dem Map Maker) hat ebenfalls eigene Markierungen
+  und Gebiete (Bereich `drawnFloor`, Spalte `drawn_map_id`, V86). Sie hängen an der Interieur-Karte: Erneutes
+  Veröffentlichen behält sie, Löschen der Karte löscht sie über den Fremdschlüssel (offen: eigene Notizen dieser
+  Markierungen bleiben ohne Markierung zurück).
   Die Reihenfolge der Reiter und der Name stellt die Liste „Interieur“ auf der Shop-Seite ein (▲, ▼, ✎). Ein Klick
   dort öffnet das Stockwerk direkt in der grossen Karte (`ShopInteriorMap`, ohne kleine Karte).
 
@@ -82,7 +98,7 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
 - **Ändern:** „Bearbeiten“ ändert Name, Farbe und Deckkraft. „Form neu zeichnen“ setzt alle Eckpunkte neu.
 - **Ein- und ausblenden:** Der Knopf „Gebiete“ (kleine und grosse Karte). Die Wahl bleibt nach dem Neuladen.
   Der Knopf „Namen“ blendet auch die Namen der Gebiete aus.
-- Gebiete gibt es auf allen Karten: Ort, Weltkarte und Stockwerk.
+- Gebiete gibt es auf allen Karten: Ort, Weltkarte, Stockwerk und Karten-Stockwerk.
 
 ## Ebenen
 
@@ -132,7 +148,9 @@ der Name hängt darunter. Darum wandert ein Symbol beim Zoomen nicht.
 - Endpunkte: `GET/POST /api/locations/{locationId}/markers`, `GET/POST /api/worlds/{campaignId}/markers`,
   `GET/POST /api/floors/{imageId}/markers`, `PUT/DELETE /api/markers/{id}`, `PUT /api/markers/{id}/note`.
   Löschen entfernt auch die Notiz.
-- Frontend: `world/usecase/mapGeometry.js` (Einpassen, Zoom um den Zeiger, Grenzen, Anteil), `useMapView.js`,
+- Frontend: `world/usecase/mapGeometry.js` (Einpassen, Zoom um den Zeiger, Grenzen, Anteil, `focusView` für das
+  Hervorheben), `usecase/mapHighlight.js` (Hervorheben: Umschalten, Rechteck des Elements, ausgeblendetes Element
+  zeigen), `useMapView.js`,
   `useMapMarkers.js` (nach Scope), `useMapSource.js` (Bild und Scope eines Rahmens), `adapter/mapFrames.js`
   (Rahmen: Ort, Welt, Shop), `usecase/useMapTrail.js` (Navigationsstapel), `ui/MapView.jsx`, `ui/LocationMap.jsx`
   (`LocationMap` für Orte, `ShopInteriorMap` für ein Interieur direkt in der grossen Karte; beide über `MapNavigator`).

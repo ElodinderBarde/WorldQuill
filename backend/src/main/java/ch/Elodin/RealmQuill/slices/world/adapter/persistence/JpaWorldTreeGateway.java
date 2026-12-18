@@ -37,7 +37,7 @@ public class JpaWorldTreeGateway implements WorldTreeGateway {
     public List<LocationRow> findLocations(int campaignId) {
         return entityManager.createQuery("""
                 SELECT new %sLocationRow(l.id, c.id, c.cityName, c.noteId, v.id, v.name, v.noteId,
-                                         s.id, s.name, s.noteId, s.kind, f.id, b.id, b.name, b.noteId, p.id)
+                                         s.id, s.name, s.noteId, s.kind, f.id, b.id, b.name, b.noteId, p.id, s.siteType)
                 FROM Location l LEFT JOIN l.city c LEFT JOIN l.village v LEFT JOIN l.site s LEFT JOIN l.faction f
                      LEFT JOIN l.battlemap b LEFT JOIN l.parentLocation p
                 WHERE l.campaign.id = :campaignId

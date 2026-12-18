@@ -1,12 +1,13 @@
 // Notice board of a place: posted quests and nonsense jobs. Pure functions.
 
-export const PLACE_KIND = Object.freeze({ CITY: 'CITY', VILLAGE: 'VILLAGE', SITE: 'SITE' });
+export const PLACE_KIND = Object.freeze({ CITY: 'CITY', VILLAGE: 'VILLAGE', HAMLET: 'HAMLET', SITE: 'SITE' });
 
 /** Options of the kind of a nonsense job; '' = every kind of place. */
 export const PLACE_KIND_OPTIONS = [
     { value: '', label: 'Alle Ortschaften' },
     { value: PLACE_KIND.CITY, label: 'Stadt' },
     { value: PLACE_KIND.VILLAGE, label: 'Dorf' },
+    { value: PLACE_KIND.HAMLET, label: 'Weiler' },
     { value: PLACE_KIND.SITE, label: 'Ort' },
 ];
 
@@ -15,12 +16,12 @@ export const NONSENSE_JOB_COUNT = 3;
 
 const COMPLETED = 'abgeschlossen';
 
-/** Kind of the place (LocationDTO); null for a battlemap: it has no notice board. */
+/** Kind of the place (LocationDTO; a site of type HAMLET is a hamlet); null for a battlemap: it has no notice board. */
 export function placeKindOf(location) {
     if (!location || location.battlemapName) return null;
     if (location.cityName) return PLACE_KIND.CITY;
     if (location.villageName) return PLACE_KIND.VILLAGE;
-    if (location.siteName) return PLACE_KIND.SITE;
+    if (location.siteName) return location.siteType === PLACE_KIND.HAMLET ? PLACE_KIND.HAMLET : PLACE_KIND.SITE;
     return null;
 }
 

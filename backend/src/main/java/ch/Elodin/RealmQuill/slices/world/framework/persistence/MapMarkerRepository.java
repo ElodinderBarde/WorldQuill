@@ -15,4 +15,6 @@ public interface MapMarkerRepository extends JpaRepository<MapMarker, Integer> {
     List<MapMarker> findByCampaign_IdOrderByIdAsc(int campaignId);
 
     List<MapMarker> findByImageIdOrderByIdAsc(long imageId);
+
+    List<MapMarker> findByDrawnMapIdOrderByIdAsc(long drawnMapId);
 }

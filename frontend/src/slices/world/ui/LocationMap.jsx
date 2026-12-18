@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
@@ -20,6 +20,9 @@ import {
 } from '../adapter/mapLayerView.js';
 import { GRID_LAYER, drawnLayerShown, toggleDrawnLayer } from '../adapter/drawnMapLayerView.js';
 import { useMapSource } from '../usecase/useMapSource.js';
+import {
+    HIGHLIGHT_KIND, highlightBounds, highlightedItem, toggleHighlight, withHighlighted,
+} from '../usecase/mapHighlight.js';
 import { useMapTrail } from '../usecase/useMapTrail.js';
 import { useWorlds } from '../usecase/worldsContext.js';
 import ImageUploadButton from '@/slices/gallery/ui/ImageUploadButton.jsx';
@@ -50,13 +53,14 @@ const HIDDEN_LAYERS_KEY = 'map.hiddenLayers';
 const HIDDEN_SYMBOLS_KEY = 'map.hiddenLayerSymbols';
 // Shown layers of Map Maker maps (overrides of the default per map, see drawnMapLayerView.js).
 const DRAWN_LAYERS_KEY = 'map.drawnLayers';
-// The drawn floor of a shop interior has no marker scope yet (markers belong to a place, the world or a floor picture).
-const NO_SCOPE_HINT = 'Auf dem Karten-Stockwerk gibt es noch keine Markierungen und Gebiete';
+// Markers and zones need a shown map picture (also on the drawn floor of a shop interior, while it is rendered).
+const NO_SCOPE_HINT = 'Markierungen und Gebiete brauchen ein Kartenbild';
 const NEW_ZONE = { name: '', color: DEFAULT_ZONE_COLOR, opacity: DEFAULT_ZONE_OPACITY, points: [] };
 const NO_LOCATIONS = [];
 const NO_SHOPS = [];
 
 const KIND_LABELS = { building: 'Gebäude', special: 'Spezial', npc: 'NPC' };
+const REVEALED_NOTICE = 'ist ausgeblendet und nur hervorgehoben sichtbar';
 
 const UPLOAD_LABELS = {
     [FRAME_KIND.PLACE]: { first: 'Karte hochladen', next: 'Karte ersetzen' },
@@ -170,6 +174,11 @@ function MapFrame({
     const [mode, setMode] = useState(MODE.VIEW);
     const [draft, setDraft] = useState(null);
     const [placing, setPlacing] = useState(false);
+    // Element highlighted from the list of the large map: { kind, id } (mapHighlight.js); null: none.
+    const [highlight, setHighlight] = useState(null);
+    // Every click on a list entry moves the map again, also to the same element after a pause.
+    const focusCount = useRef(0);
+    const [focusKey, setFocusKey] = useState(0);
     const [storedFilter, setFilter] = usePersistedState(FILTER_KEY);
     const [storedLabels, setShowLabels] = usePersistedState(LABELS_KEY);
     const [storedIconScale, setIconScale] = usePersistedState(ICON_SCALE_KEY);
@@ -192,6 +201,20 @@ function MapFrame({
     // Only the choice is stored; the name and the symbols of the group come from the database.
     const changeFilter = (next) => setFilter({ kind: next.kind, flag: next.flag, groupId: next.groupId ?? null });
     const showLabels = storedLabels ?? true;
+
+    // The highlight belongs to the large map: closing it ends the highlight.
+    useEffect(() => {
+        if (!expanded) setHighlight(null);
+    }, [expanded]);
+
+    // Escape ends the highlight (the large map itself does not close on Escape).
+    useEffect(() => {
+        if (!highlight) return undefined;
+        const onKeyDown = (event) => { if (event.key === 'Escape') setHighlight(null); };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [highlight]);
+
     const iconScale = storedIconScale ?? DEFAULT_ICON_SCALE;
     const title = frame?.title ?? '';
     // Shops and NPCs of the place help in the link search; on other maps the search starts at the selected place.
@@ -266,8 +289,18 @@ function MapFrame({
             return removed;
         },
     };
-    const shownMarkers = draft ? [...visibleMarkers, { ...draft, id: DRAFT_ID }] : visibleMarkers;
+    const withDraft = (markers) => (draft ? [...markers, { ...draft, id: DRAFT_ID }] : markers);
+    const shownMarkers = withDraft(visibleMarkers);
     const filtered = isFiltered(filter);
+    // A highlighted element stays visible even if a layer, a filter or the zone switch hides it meanwhile.
+    const highlightedMarker = highlight?.kind === HIGHLIGHT_KIND.MARKER ? highlightedItem(highlight, markerApi.markers, []) : null;
+    const highlightedZone = highlight?.kind === HIGHLIGHT_KIND.ZONE ? highlightedItem(highlight, [], zoneApi.zones) : null;
+    const workspaceMarkers = withHighlighted(visibleMarkers, highlightedMarker);
+    const workspaceZones = withHighlighted(showZones ? shownZones : [], highlightedZone);
+    const revealedName = workspaceMarkers.revealed ? highlightedMarker.label : workspaceZones.revealed ? highlightedZone.name : null;
+    const highlightNotice = revealedName ? `„${revealedName}“ ${REVEALED_NOTICE}` : null;
+    const highlightTarget = highlightBounds(highlight, markerApi.markers, zoneApi.zones);
+    const focus = highlightTarget ? { key: focusKey, bounds: highlightTarget } : null;
 
     const cancel = () => {
         setDraft(null);
@@ -304,6 +337,37 @@ function MapFrame({
         if (mode !== MODE.VIEW || zone.id === DRAFT_ID) return;
         setSelectedId(null);
         setSelectedZoneId(zone.id);
+    };
+
+    /** List entry: highlights the element; returns false if the entry was highlighted (then only the highlight ends). */
+    const highlightFromList = (kind, id) => {
+        const next = toggleHighlight(highlight, kind, id);
+        setHighlight(next);
+        if (!next) return false;
+        focusCount.current += 1;
+        setFocusKey(focusCount.current);
+        return true;
+    };
+
+    const selectMarkerFromList = (marker) => {
+        if (drawing) return;
+        if (highlightFromList(HIGHLIGHT_KIND.MARKER, marker.id)) select(marker);
+    };
+
+    const selectZoneFromList = (zone) => {
+        if (mode !== MODE.VIEW) return;
+        if (highlightFromList(HIGHLIGHT_KIND.ZONE, zone.id)) selectZone(zone);
+    };
+
+    // A click on the map (marker, zone or empty place) ends the highlight.
+    const endHighlight = () => setHighlight(null);
+    const selectOnMap = (marker) => {
+        endHighlight();
+        select(marker);
+    };
+    const selectZoneOnMap = (zone) => {
+        endHighlight();
+        selectZone(zone);
     };
 
     /** existing: draws the form of this zone again; else a new zone. */
@@ -451,6 +515,19 @@ function MapFrame({
                  onPlace={place} onSelect={select} onMove={move} onOpen={openBehind} onSelectZone={selectZone} />
     );
 
+    // Large map: as the small one, plus the element highlighted from the list (visible also on a hidden layer).
+    const workspaceMapView = () => (
+        <MapView src={source.imagePath} alt={`Karte: ${title}`} markers={withDraft(workspaceMarkers.items)}
+                 selectedId={selectedId} placing={placing} showLabels={showLabels} iconScale={iconScale}
+                 movableId={mode === MODE.NEW ? DRAFT_ID : mode === MODE.EDIT ? selectedId : null}
+                 zones={mode === MODE.ZONE_FORM ? shownZones : workspaceZones.items} showZones selectedZoneId={selectedZoneId}
+                 zoneDraft={drawing ? zoneDraft.points : null} overlays={overlays} grid={shownGrid}
+                 highlightedId={highlightedMarker?.id ?? null} highlightedZoneId={highlightedZone?.id ?? null}
+                 focus={focus} notice={highlightNotice}
+                 onPlace={place} onSelect={selectOnMap} onMove={move} onOpen={openBehind} onSelectZone={selectZoneOnMap}
+                 onMapClick={endHighlight} />
+    );
+
     const workspace = expanded && (
         <Modal onClose={() => onExpand(false)} contentClassName="map-workspace" lockBodyScroll>
             <aside className="map-workspace__list">
@@ -461,10 +538,12 @@ function MapFrame({
                 <h3>Markierungen ({visibleMarkers.length}{visibleMarkers.length !== markerApi.markers.length ? ` von ${markerApi.markers.length}` : ''})</h3>
                 <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={changeFilter}
                                  showLabels={showLabels} onToggleLabels={setShowLabels} filterGroups={filterGroups} />
-                <MapMarkerList markers={visibleMarkers} selectedId={selectedId} onSelect={select} />
-                <MapZoneList zones={layerZones} layers={layerApi.layers} selectedZoneId={selectedZoneId} onSelect={selectZone} />
+                <MapMarkerList markers={visibleMarkers} selectedId={selectedId} highlightedId={highlightedMarker?.id ?? null}
+                               onSelect={selectMarkerFromList} />
+                <MapZoneList zones={layerZones} layers={layerApi.layers} selectedZoneId={selectedZoneId}
+                             highlightedZoneId={highlightedZone?.id ?? null} onSelect={selectZoneFromList} />
             </aside>
-            <div className="map-workspace__map">{mapView(false)}</div>
+            <div className="map-workspace__map">{workspaceMapView()}</div>
             <aside className="map-workspace__panel">
                 <div className="map-workspace__head">
                     <h2>{title}</h2>

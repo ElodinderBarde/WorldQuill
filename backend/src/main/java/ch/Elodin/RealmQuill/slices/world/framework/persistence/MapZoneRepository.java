@@ -15,4 +15,6 @@ public interface MapZoneRepository extends JpaRepository<MapZone, Integer> {
     List<MapZone> findByCampaign_IdOrderByIdAsc(int campaignId);
 
     List<MapZone> findByImageIdOrderByIdAsc(long imageId);
+
+    List<MapZone> findByDrawnMapIdOrderByIdAsc(long drawnMapId);
 }

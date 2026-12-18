@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MIN_ZOOM, toShare } from '../usecase/mapGeometry.js';
 import { useMapView } from '../usecase/useMapView.js';
 import { DEFAULT_ICON_SCALE, flagLabel, linkText, markerColor, noteExcerpt } from '../adapter/mapMarkerView.js';
@@ -11,12 +11,16 @@ const CLICK_TOLERANCE_PX = 4;
 // Width of the preview card; near the right edge it opens to the left of the marker.
 const PREVIEW_WIDTH_PX = 260;
 const PREVIEW_GAP_PX = 14;
+// Duration of the soft move to a highlighted element; the same value as the transition in MapView.css.
+const GLIDE_MS = 400;
+
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /**
  * Marker: the centre of the icon lies exactly on the position, the name hangs below it outside the layout.
  * So neither the zoom nor a shown or hidden name moves the icon away from its place on the map.
  */
-function MarkerPin({ marker, position, zoom, selected, movable, stageRef, onSelect, onOpen, onDrag, onDrop, onHover }) {
+function MarkerPin({ marker, position, zoom, selected, highlighted, movable, stageRef, onSelect, onOpen, onDrag, onDrop, onHover }) {
     const drag = useRef(null);
     // The browser sends a click after a drag; it must not select the marker again (that ends the editing).
     const justDragged = useRef(false);
@@ -45,7 +49,7 @@ function MarkerPin({ marker, position, zoom, selected, movable, stageRef, onSele
     return (
         <button
             type="button"
-            className={`map-pin${selected ? ' is-selected' : ''}${movable ? ' is-movable' : ''}`}
+            className={`map-pin${selected ? ' is-selected' : ''}${highlighted ? ' is-highlighted' : ''}${movable ? ' is-movable' : ''}`}
             style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}
             aria-label={`Markierung ${marker.label} (${flagLabel(marker.flag)})`}
             onPointerDown={pointerDown}
@@ -67,6 +71,7 @@ function MarkerPin({ marker, position, zoom, selected, movable, stageRef, onSele
             }}
         >
             <span className="map-pin__body" style={{ transform: `translate(-50%, -50%) scale(${1 / zoom})` }}>
+                {highlighted && <span className="map-pin__halo" aria-hidden="true" />}
                 <MarkerIcon marker={marker} />
                 <span className="map-pin__label">{marker.label}</span>
             </span>
@@ -98,9 +103,10 @@ const NO_ZONES = [];
 
 /**
  * Zones as SVG over the image (unit square, stretched to the image), their names in the middle, and the zone that
- * is being drawn (dashed line with its corners).
+ * is being drawn (dashed line with its corners). The highlighted zone gets a glowing outline on top.
  */
-function ZoneLayer({ zones, selectedZoneId, zoneDraft, zoom }) {
+function ZoneLayer({ zones, selectedZoneId, highlightedZoneId, zoneDraft, zoom }) {
+    const highlightedZone = zones.find((zone) => zone.id === highlightedZoneId);
     const counterZoom = { transform: `translate(-50%, -50%) scale(${1 / zoom})` };
     return (
         <>
@@ -110,6 +116,7 @@ function ZoneLayer({ zones, selectedZoneId, zoneDraft, zoom }) {
                              className={zone.id === selectedZoneId ? 'is-selected' : ''}
                              style={{ '--zone-color': markerColor(zone.color) ?? 'var(--rq-accent-color)', fillOpacity: zone.opacity }} />
                 ))}
+                {highlightedZone && <polygon className="map-zones__halo" points={zonePointsAttribute(highlightedZone.points)} />}
                 {zoneDraft?.length > 1 && <polyline className="map-zones__draft" points={zonePointsAttribute(zoneDraft)} />}
             </svg>
             {zones.map((zone) => {
@@ -172,16 +179,42 @@ function GridOverlay({ grid }) {
     );
 }
 
+/**
+ * highlightedId, highlightedZoneId: element highlighted from the list (ring or glowing outline). focus: { key, bounds }
+ * brings the bounds into view once per key (soft move, without motion if the user prefers that). notice: short text
+ * over the map. onMapClick: a click on the map that is no drag (also on a zone or in placing mode).
+ */
 export default function MapView({
     src, alt, markers, selectedId = null, placing = false, movableId = null, compact = false, showLabels = true,
     iconScale = DEFAULT_ICON_SCALE, zones = NO_ZONES, showZones = true, selectedZoneId = null, zoneDraft = null,
-    overlays = NO_OVERLAYS, grid = null, onPlace, onSelect, onMove, onOpen, onSelectZone,
+    overlays = NO_OVERLAYS, grid = null, highlightedId = null, highlightedZoneId = null, focus = null, notice = null,
+    onPlace, onSelect, onMove, onOpen, onSelectZone, onMapClick,
 }) {
     const map = useMapView(src);
     const stageRef = useRef(null);
     const pan = useRef(null);
     const [dragged, setDragged] = useState(null);
     const [hover, setHover] = useState(null);
+    const [gliding, setGliding] = useState(false);
+    // Only the key starts a move; the bounds are read from here so that a new render does not move the map again.
+    const focusRef = useRef(focus);
+    focusRef.current = focus;
+    const focusKey = focus?.key ?? null;
+    const { ready, focusOn, viewportRef } = map;
+
+    useEffect(() => {
+        if (focusKey == null || !ready) return undefined;
+        focusOn(focusRef.current.bounds);
+        const reduced = prefersReducedMotion();
+        setGliding(!reduced);
+        // Phone: the list stands below the map; the map scrolls into sight.
+        viewportRef.current?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+        const timer = setTimeout(() => setGliding(false), GLIDE_MS);
+        return () => {
+            clearTimeout(timer);
+            setGliding(false);
+        };
+    }, [focusKey, ready, focusOn, viewportRef]);
 
     const showPreview = (marker, iconElement) => {
         const viewport = map.viewportRef.current;
@@ -202,6 +235,7 @@ export default function MapView({
 
     const pointerDown = (event) => {
         if (event.button !== 0) return;
+        setGliding(false);
         event.currentTarget.setPointerCapture(event.pointerId);
         pan.current = { x: event.clientX, y: event.clientY, view: map.view, moved: false };
     };
@@ -216,6 +250,7 @@ export default function MapView({
         const click = pan.current && !pan.current.moved;
         pan.current = null;
         if (!click || !stageRef.current) return;
+        onMapClick?.();
         const share = toShare(event.clientX, event.clientY, stageRef.current.getBoundingClientRect());
         if (!share) return;
         if (placing) {
@@ -241,15 +276,15 @@ export default function MapView({
                 onPointerUp={pointerUp}
                 onWheel={() => setHover(null)}
             >
-                <div ref={stageRef} className="map-view__stage" style={map.stageStyle}>
+                <div ref={stageRef} className={`map-view__stage${gliding ? ' map-view__stage--gliding' : ''}`} style={map.stageStyle}>
                     <img src={src} alt={alt} className="map-view__image" draggable={false} onLoad={map.onImageLoad} />
                     {overlays.map((overlay) => (
                         <img key={overlay.key} src={overlay.src} alt="" className="map-view__image map-view__overlay" draggable={false} />
                     ))}
                     {grid && <GridOverlay grid={grid} />}
                     {map.ready && (
-                        <ZoneLayer zones={showZones ? zones : NO_ZONES} selectedZoneId={selectedZoneId} zoneDraft={zoneDraft}
-                                   zoom={map.view.zoom} />
+                        <ZoneLayer zones={showZones ? zones : NO_ZONES} selectedZoneId={selectedZoneId}
+                                   highlightedZoneId={highlightedZoneId} zoneDraft={zoneDraft} zoom={map.view.zoom} />
                     )}
                     {map.ready && markers.map((marker) => (
                         <MarkerPin
@@ -258,6 +293,7 @@ export default function MapView({
                             position={dragged?.id === marker.id ? dragged : marker}
                             zoom={map.view.zoom}
                             selected={marker.id === selectedId}
+                            highlighted={marker.id === highlightedId}
                             movable={marker.id === movableId}
                             stageRef={stageRef}
                             onSelect={onSelect}
@@ -270,6 +306,7 @@ export default function MapView({
                 </div>
             </div>
             {hover && <MarkerPreview hover={hover} />}
+            {notice && <p className="map-view__notice" role="status">{notice}</p>}
             <div className="map-view__zoom" onPointerDown={(event) => event.stopPropagation()}>
                 <button type="button" onClick={map.zoomIn} title="Vergrössern (Strg + Mausrad)">+</button>
                 <button type="button" onClick={map.zoomOut} title="Verkleinern (Strg + Mausrad)">−</button>

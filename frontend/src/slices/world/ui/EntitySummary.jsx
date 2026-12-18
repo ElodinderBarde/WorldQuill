@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { typeLabel } from '../adapter/worldTreeConverter.js';
+import { optionGroups } from '@/core/ui/filter/optionGroups.js';
 
 const KIND = { TEXT: 'TEXT', NUMBER: 'NUMBER', SELECT: 'SELECT', READONLY: 'READONLY' };
 
@@ -18,12 +19,21 @@ function TypedInput({ field, onChange }) {
     );
 }
 
+const toOption = (option) => <option key={option.value} value={option.value}>{option.label}</option>;
+
+/** Options with a group (places: "Konföderation · Städte") in optgroups; the backend sends them ordered by group. */
+function SelectOptions({ options }) {
+    return optionGroups(options).map(({ group, items }) => (group
+        ? <optgroup key={group} label={group}>{items.map(toOption)}</optgroup>
+        : items.map(toOption)));
+}
+
 function FieldControl({ field, onChange }) {
     if (field.kind === KIND.READONLY) return <span className="world-summary__value">{field.value || '-'}</span>;
     if (field.kind === KIND.SELECT) {
         return (
             <select value={field.value} onChange={(event) => onChange(field.key, event.target.value)}>
-                {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                <SelectOptions options={field.options} />
             </select>
         );
     }

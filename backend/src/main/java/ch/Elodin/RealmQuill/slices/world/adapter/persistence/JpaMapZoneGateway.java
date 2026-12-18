@@ -26,6 +26,7 @@ public class JpaMapZoneGateway extends JpaEntityGateway<MapZone, Integer> implem
             case MapScope.Place place -> repository.findByLocation_IdOrderByIdAsc(place.locationId());
             case MapScope.World world -> repository.findByCampaign_IdOrderByIdAsc(world.campaignId());
             case MapScope.Floor floor -> repository.findByImageIdOrderByIdAsc(floor.imageId());
+            case MapScope.DrawnFloor drawnFloor -> repository.findByDrawnMapIdOrderByIdAsc(drawnFloor.drawnMapId());
         };
     }
 }

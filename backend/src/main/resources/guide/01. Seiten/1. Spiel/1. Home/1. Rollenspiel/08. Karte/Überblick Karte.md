@@ -27,6 +27,9 @@ Strg + Mausrad zoomt um den Mauszeiger, die Seite selbst zoomt und scrollt dabei
 ## Grosse Karte: 
 links die Markierungen, nach Symbol gruppiert (Gebäude, NPC-Symbole, Stecknadeln), in der Mitte die Karte, rechts Details und Formular.
 
+## Hervorheben: 
+Ein Klick auf eine Markierung oder ein Gebiet in der Liste links hebt das Element auf der Karte hervor: Eine Markierung bekommt einen pulsierenden Ring, ein Gebiet einen leuchtenden Rand. Die Karte verschiebt sich, bis das Element sichtbar ist, und zoomt bei einem grossen Gebiet so weit wie nötig heraus. Ein zweiter Klick auf denselben Eintrag, ein Klick auf die Karte oder Esc beendet das Hervorheben. Blendest du danach die Ebene oder die Gebiete aus, bleibt das hervorgehobene Element sichtbar, und ein Hinweis oben links auf der Karte sagt das. Auf dem Handy steht die grosse Karte in einer Spalte (Details, Karte, Liste); nach dem Klick in der Liste rollt die Karte ins Bild. Mit der Systemeinstellung "Bewegung reduzieren" steht der Ring still.
+
 ## Vorschau: 
 Mit der Maus über einer Markierung erscheinen Name, Symbol, Shop, NPC und der Anfang der Notiz.
 
@@ -56,7 +59,7 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
 Der Knopf „Weltkarte“ öffnet die Karte der aktiven Welt. Ohne Bild zeigt er „Weltkarte hochladen“.
 
 ## Ort verknüpfen: 
-Im Formular wählt „Führt zu Ort“ einen Ort. Für Städte auf der Weltkarte gibt es die Symbole „Stadt“, „Dorf“ und „Burg / Festung“. Battlemaps stehen in der Liste als „Battlemap · Name (Ortschaft)“: eine Markierung auf der Ortskarte führt so zur Battlemap (zum Beispiel die Taverne). Eine Battlemap hat wie jede Ortschaft eine eigene Karte, Markierungen, Shops und Bewohner.
+Im Formular wählt „Führt zu Ort“ einen Ort. Die Liste zeigt die Orte in Gruppen nach Fraktion und Art (zum Beispiel „Konföderation · Städte“, „Konföderation · Weiler“). Für Orte auf der Weltkarte gibt es die Symbole „Stadt“, „Dorf“, „Weiler“, „Burg / Festung“, „Einsiedelei“, „Mine“ und „Wegkreuzung“. Alle Battlemaps stehen in der Gruppe „Battlemaps“ als „Name (Ortschaft)“: eine Markierung auf der Ortskarte führt so zur Battlemap (zum Beispiel die Taverne). Eine Battlemap hat wie jede Ortschaft eine eigene Karte, Markierungen, Shops und Bewohner.
 
 ## Doppelklick: 
 Ein Doppelklick auf eine Markierung öffnet die Karte dahinter. Zuerst gilt der verknüpfte Ort, sonst das Interieur des verknüpften Shops. In den Details macht der Knopf „Karte öffnen“ dasselbe. Während ein Formular offen ist, wechselt die Karte nicht (sonst gehen die Eingaben verloren).

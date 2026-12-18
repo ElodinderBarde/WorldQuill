@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Wegkreuzung">
+  <circle cx="32" cy="32" r="30" fill="#3b2a1c" stroke="#c9a227" stroke-width="3"/>
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="#c9a227" stroke-opacity="0.45" stroke-width="1"/>
+  <g fill="none" stroke="#f3e6c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 50V14"/>
+    <path d="M32 18h13l4 4-4 4H32"/>
+    <path d="M32 30H19l-4 4 4 4h13"/>
+    <path d="M22 50h20"/>
+  </g>
+</svg>

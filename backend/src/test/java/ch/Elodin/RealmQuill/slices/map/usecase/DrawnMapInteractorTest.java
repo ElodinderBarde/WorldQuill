@@ -305,6 +305,60 @@ class DrawnMapInteractorTest {
         assertThat(storage.size()).isZero();
     }
 
+    @Test
+    void picturesRenderedForTheDraftBecomeThePicturesOfTheLiveMapWhenPublished() {
+        final long liveId = publishedMap().summary().id();
+        interactor.saveRender(liveId, layers("background"), List.of(JPEG));
+        final DrawnMapDTO draft = interactor.startEditing(liveId);
+
+        interactor.saveRender(draft.summary().id(), draft.version(), layers("background", "objekte"), List.of(PNG, PNG));
+        assertThat(interactor.liveMapOfPlace(PLACE_KALTENBACH)).hasValueSatisfying(map ->
+                assertThat(map.layers()).extracting(RenderLayerDTO::key).containsExactly("background"));
+        interactor.publish(draft.summary().id(), draft.version());
+
+        assertThat(interactor.liveMapOfPlace(PLACE_KALTENBACH)).hasValueSatisfying(map ->
+                assertThat(map.layers()).extracting(RenderLayerDTO::key).containsExactly("background", "objekte"));
+        assertThat(interactor.renderedLayer(liveId, "background").content()).isEqualTo(PNG);
+        assertThat(interactor.get(liveId).summary().hasRender()).isTrue();
+        assertThat(storage.size()).isEqualTo(2);
+    }
+
+    @Test
+    void aNewMapKeepsThePicturesRenderedBeforePublishing() {
+        final DrawnMapDTO draft = create("Dorf");
+        interactor.saveRender(draft.summary().id(), draft.version(), layers("background"), List.of(PNG));
+
+        final long liveId = interactor.publish(draft.summary().id(), draft.version()).summary().id();
+
+        assertThat(interactor.renderedLayer(liveId, "background").content()).isEqualTo(PNG);
+        assertThat(storage.size()).isEqualTo(1);
+    }
+
+    @Test
+    void picturesOfAnOlderDraftVersionAreDroppedWhenPublished() {
+        final long liveId = publishedMap().summary().id();
+        final DrawnMapDTO draft = interactor.startEditing(liveId);
+        final long draftId = draft.summary().id();
+        interactor.saveRender(draftId, draft.version(), layers("background"), List.of(PNG));
+        final SavedVersionDTO saved = interactor.saveDocument(draftId, draft.version(), document("weiter gezeichnet"));
+
+        interactor.publish(draftId, saved.version());
+
+        assertThat(interactor.liveMapOfPlace(PLACE_KALTENBACH)).hasValueSatisfying(map -> assertThat(map.layers()).isEmpty());
+        assertThat(storage.size()).isZero();
+    }
+
+    @Test
+    void picturesOfADraftNeedItsCurrentVersion() {
+        final DrawnMapDTO draft = create("Dorf");
+        final long draftId = draft.summary().id();
+
+        assertThatThrownBy(() -> interactor.saveRender(draftId, null, layers("background"), List.of(PNG)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> interactor.saveRender(draftId, draft.version() + 1, layers("background"), List.of(PNG)))
+                .isInstanceOf(VersionConflictException.class);
+    }
+
     private static List<RenderLayerRequest> layers(String... keys) {
         return java.util.Arrays.stream(keys).map(key -> new RenderLayerRequest(key, key, "OBJECTS", 0, false)).toList();
     }

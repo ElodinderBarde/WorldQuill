@@ -14,6 +14,7 @@ const PLACES = [
     place(4, 'Eisenfels', 'CITY', 'Bergbund', 20),
     place(5, 'Schlachtfeld', 'BATTLEMAP', 'Bergbund', 20),
     place(6, 'Turm', 'TOWER', null, null),
+    place(7, 'Hofstatt', 'HAMLET', 'Aurelia', 10),
 ];
 const WORLD_NAMES = toWorldNames([{ id: 10, name: 'Nordmark' }, { id: 20, name: 'Aurelion' }]);
 const NO_FILTER = { worldId: '', factionName: '', kind: '', placeId: '' };
@@ -27,8 +28,10 @@ test('without choice every dropdown offers all values; "Ohne ..." comes last', (
         { value: '20', label: 'Aurelion' }, { value: '10', label: 'Nordmark' }, { value: NO_VALUE, label: 'Ohne Welt' },
     ]);
     assert.deepEqual(labels(options.factionName), ['Aurelia', 'Bergbund', 'Ohne Fraktion']);
-    assert.deepEqual(labels(options.kind), ['Stadt', 'Dorf', 'Anderer Ort', 'Battlemap', 'TOWER']);
-    assert.deepEqual(labels(options.placeId), ['Alumia', 'Eisenfels', 'Grotte', 'Hochburg', 'Schlachtfeld', 'Turm']);
+    assert.deepEqual(labels(options.kind), ['Stadt', 'Dorf', 'Weiler', 'Anderer Ort', 'Battlemap', 'TOWER']);
+    assert.deepEqual(labels(options.placeId), ['Eisenfels', 'Hochburg', 'Alumia', 'Hofstatt', 'Grotte', 'Schlachtfeld', 'Turm']);
+    assert.deepEqual(options.placeId.map((option) => option.group),
+        ['Städte', 'Städte', 'Dörfer', 'Weiler', 'Andere Orte', 'Battlemaps', 'TOWER']);
 });
 
 test('each dropdown offers only what the choices before it leave', () => {
@@ -36,8 +39,11 @@ test('each dropdown offers only what the choices before it leave', () => {
 
     assert.equal(options.worldId.length, 3);
     assert.deepEqual(labels(options.factionName), ['Aurelia', 'Ohne Fraktion']);
-    assert.deepEqual(options.kind, [{ value: 'CITY', label: 'Stadt' }, { value: 'VILLAGE', label: 'Dorf' }]);
-    assert.deepEqual(options.placeId, [{ value: '2', label: 'Alumia' }, { value: '1', label: 'Hochburg' }]);
+    assert.deepEqual(options.kind, [{ value: 'CITY', label: 'Stadt' }, { value: 'VILLAGE', label: 'Dorf' }, { value: 'HAMLET', label: 'Weiler' }]);
+    assert.deepEqual(options.placeId, [
+        { value: '1', label: 'Hochburg', group: 'Städte' }, { value: '2', label: 'Alumia', group: 'Dörfer' },
+        { value: '7', label: 'Hofstatt', group: 'Weiler' },
+    ]);
 });
 
 test('a later choice does not narrow the dropdowns before it', () => {
@@ -50,6 +56,7 @@ test('a later choice does not narrow the dropdowns before it', () => {
 test('kind labels: known kinds in German, an unknown kind as raw value', () => {
     assert.equal(placeKindLabel('SITE'), 'Anderer Ort');
     assert.equal(placeKindLabel('BATTLEMAP'), 'Battlemap');
+    assert.equal(placeKindLabel('HAMLET'), 'Weiler');
     assert.equal(placeKindLabel('HARBOUR'), 'HARBOUR');
 });
 

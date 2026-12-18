@@ -40,15 +40,16 @@ export function saveMapPreview(mapId, pngBlob) {
 export const getMapPreview = (mapId) => apiClient.get(`${MAPS_PATH}/${mapId}/preview`, { responseType: 'blob' });
 
 /**
- * Layer pictures of a live map for the place map of the world slice; replaces the old ones.
- * pictures: [{ key, name, kind, level, hiddenByDefault, blob }], bottom first.
+ * Layer pictures of a map for the place map of the world slice; replaces the old ones.
+ * pictures: [{ key, name, kind, level, hiddenByDefault, blob }], bottom first. version: version of the draft document
+ * (pictures rendered before publishing; publishing moves them to the live map); leave it out for a live map.
  */
-export function saveMapRender(mapId, pictures) {
+export function saveMapRender(mapId, pictures, version = undefined) {
     const form = new FormData();
     const layers = pictures.map(({ key, name, kind, level, hiddenByDefault }) => ({ key, name, kind, level, hiddenByDefault }));
     form.append('layers', new Blob([JSON.stringify(layers)], { type: 'application/json' }));
     pictures.forEach((picture) => form.append('files', picture.blob, `${picture.key}.${picture.blob.type.split('/')[1] ?? 'png'}`));
-    return apiClient.put(`${MAPS_PATH}/${mapId}/render`, form);
+    return apiClient.put(`${MAPS_PATH}/${mapId}/render`, form, { query: { version } });
 }
 
 export const getRenderedLayer = (mapId, layerKey) =>

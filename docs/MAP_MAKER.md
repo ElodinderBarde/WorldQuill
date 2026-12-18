@@ -25,9 +25,23 @@ Eine live Karte mit Ortschaft erscheint auf der Ortskarte (Home, «Grosse Karte�
 - Beim Veröffentlichen rendert der Editor ein Bild pro Ebene (WebP, lange Seite 4096 px; Browser ohne WebP-Encoder
   liefern PNG) und lädt alle zusammen hoch (`PUT /api/maps/{id}/render`, Tabelle `drawn_map_render_layer`, V61).
   Der Hintergrund ist das unterste Bild. Raster- und Notizebenen bekommen kein Bild.
+- Seit 2026-12-18 (V87) rendert der Editor die Bilder vor dem Veröffentlichen, aus dem gespeicherten Entwurf, und lädt
+  sie mit der Version des Entwurfs hoch (`?version=`, `drawn_map_render_layer.map_version`). `POST /publish` übernimmt
+  sie in derselben Transaktion in die live Karte (`MapRenders.adopt`); die alten Bilder und ihre Dateien sind danach
+  weg. Betrachter (Ortskarte, Shop) laden damit sofort fertige Bilder. Zeigen die Bilder
+  eine ältere Version (Entwurf danach geändert) oder fehlen sie, verliert die live Karte ihre Bilder wie früher, und
+  der Editor lädt sie nach dem Veröffentlichen hoch.
+- Speicher: Pro live Karte bleibt ein Satz Bilder (ein WebP pro Ebene mit Elementen plus Hintergrund, je nach Inhalt
+  etwa 0,1 bis 2 MB bei 4096 px). Während des Veröffentlichens liegen kurz zwei Sätze vor. Schlägt das
+  Veröffentlichen nach dem Hochladen fehl (Versionskonflikt, Auftrag läuft), behält der Entwurf seinen Satz, bis ein
+  neues Hochladen ihn ersetzt oder der Entwurf gelöscht wird.
 - Der Editor rendert erst, wenn die Stempelbibliothek und alle Stempelbilder geladen sind. Vorher zeigte das Bild nur
   Platzhalter statt Häusern. Live Karten ohne Bild bekommen es beim nächsten Öffnen im Editor.
-- Veröffentlichen einer Änderung löscht die alten Bilder; der Editor lädt die neuen hoch.
+- Veröffentlichen einer Änderung ersetzt die alten Bilder durch die Bilder des Entwurfs (siehe oben).
+- Ausnahme: Interieurs, die «Alle veröffentlichen» oder der Dialog der Ortskarte gemeinsam veröffentlicht, haben keinen
+  offenen Editor. Ihre Bilder rendert weiter die Warteschlange im Browser (`interiorRenderQueue.js`) nach dem
+  Veröffentlichen; ein Shop, dessen Interieur noch kein Bild hat, zieht es in der Warteschlange vor. Grund: Ein Rendern
+  vor dem Veröffentlichen würde «Alle veröffentlichen» bei vielen Interieurs um Minuten verzögern.
 - Die Ortskarte legt die Bilder übereinander. Das Panel «Kartenebenen» blendet jede Ebene einzeln ein und aus, zum
   Beispiel Kanäle oder Geheimgänge. Ebenen, die im Editor ausgeblendet sind oder nicht auf Ebene 0 liegen, sind zu Beginn
   aus. Die Wahl gilt pro Benutzer und Browser (localStorage `map.drawnLayers`).
@@ -235,6 +249,17 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
 ## Editor-Werkzeuge (Stand 2026-12-11)
 
 - Layout: der Editor füllt den Bildschirm; Bibliothek, Ebenen, Elemente und Eigenschaften scrollen im eigenen Panel.
+- Linke Seitenleiste: 340 px breit; der rechte Rand zieht sie zwischen 260 und 560 px (Pfeiltasten in 20-px-Schritten,
+  Doppelklick oder Pos1: Standard). Die Breite gilt für alle Karten in diesem Browser (localStorage
+  `mapMaker.sidePanelWidth`, `usecase/sidePanelWidth.js`). Kein seitliches Scrollen; lange Namen enden mit «…».
+  Die Bibliothek zeigt so viele Spalten, wie Platz haben. Auf dem Handy bleibt alles wie bisher.
+- Reiter «Ebenen»: eine Gruppe pro Höhenstufe (oberste zuerst) mit Kopfzeile: Pfeil zum Zuklappen, Auge für alle
+  Ebenen der Stufe, Name und Zahl der Ebenen. Klick auf den Namen macht die Stufe aktiv; die aktive Stufe ist
+  hervorgehoben. Die Ebenen stehen eingerückt darunter mit Auge, Schloss und Pfeilen wie bisher; die Pfeile tauschen mit
+  der nächsten Ebene derselben Stufe. Raster-Ebenen stehen ausserhalb der Gruppen (sie gelten für die ganze Karte).
+  Ausgeblendete Stufen speichert das Dokument (`levels.hidden`, Liste der Stufen; fehlt = keine) und sind wie eine
+  ausgeblendete Ebene nicht bearbeitbar und auf der Ortskarte anfangs aus (`usecase/levels.js`). Zugeklappte Gruppen
+  merkt sich nur das Panel.
 - Reiter «Elemente»: Liste der Elemente der aktiven Ebene mit Suche und Filter nach Art; Klick wählt und zeigt das
   Element, Strg/Shift wählt mehrere.
 - Reihenfolge in «Elemente»: der Griff einer Zeile zieht das Element (oder alle gewählten sichtbaren Zeilen) vor oder
@@ -280,6 +305,13 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
 - Gruppen: «Gruppieren» gibt den Elementen eine gemeinsame `groupId` (`usecase/groups.js`). Klick wählt die ganze Gruppe,
   Alt+Klick ein einzelnes Element; jedes behält sein Aussehen. «Verschmelzen» bleibt für eine Fläche mit einem Aussehen.
   Duplikate bilden eigene Gruppen.
+- Mit Gebäuden füllen (Haus bei einer gewählten Fläche, `generation/buildingFill.js`): Reihen in «Richtung der Reihen»,
+  die Häuser einer Reihe nebeneinander mit dem Abstand dazwischen; die nächste Reihe beginnt nach dem tiefsten Haus
+  der Reihe plus Abstand. Am Rand sucht die Füllung in Schritten von 1 m weiter. Ein Haus steht ganz in der Fläche
+  (Ecken drin, keine Kante quert den Umriss) und hält den Abstand. Jede zweite Reihe zeigt in die Gegenrichtung.
+  «Dichte»: Dicht (jeder Platz), Normal (85 %), Locker (60 %). Vorher ein Raster aus Bauplätzen in der Grösse des
+  grössten Hauses plus Abstand: ein 10 × 5 m Haus belegte einen 13 × 13 m Platz, Plätze über dem Rand blieben leer
+  (Test: 120 × 120 m, 10 × 5 m, 3 m Abstand: vorher 57, jetzt etwa 130 von höchstens 138 Häusern).
 - Mit Feldern füllen (Ähre bei einer gewählten Fläche): Raster mit Zufall wie der Generator, gedreht nach «Richtung»,
   an der Fläche zugeschnitten (`generation/fieldFill.js`). Zellen über einer Einbuchtung werden geviertelt (höchstens
   zweimal), damit keine Hecke über die Bucht läuft; dort bleibt eine kleine Lücke. Die Felder liegen direkt über der

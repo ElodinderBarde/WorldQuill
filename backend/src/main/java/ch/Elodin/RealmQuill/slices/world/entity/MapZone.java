@@ -25,7 +25,7 @@ public class MapZone implements MapScoped {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int id;
-    // Exactly one of location, campaign and imageId names the map that holds the zone (see MapScope).
+    // Exactly one of location, campaign, imageId and drawnMapId names the map that holds the zone (see MapScope).
     @ManyToOne
     @JoinColumn(name = "location_id")
     private Location location;
@@ -34,6 +34,8 @@ public class MapZone implements MapScoped {
     private Campaign campaign;
     @Column(name = "image_id")
     private Long imageId;
+    @Column(name = "drawn_map_id")
+    private Long drawnMapId;
     /** Layer of the map that shows or hides it with others; null: no layer. */
     @ManyToOne
     @JoinColumn(name = "layer_id")

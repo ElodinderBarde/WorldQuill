@@ -33,7 +33,7 @@ public class NoticeJobController {
         return jobs.jobs();
     }
 
-    /** Body {"placeKind": "CITY"|"VILLAGE"|"SITE"|null, "title", "text"}. */
+    /** Body {"placeKind": "CITY"|"VILLAGE"|"HAMLET"|"SITE"|null, "title", "text"}. */
     @PostMapping
     public NoticeJobDTO create(@RequestBody JobRequest request) {
         return jobs.create(request.placeKind(), request.title(), request.text());

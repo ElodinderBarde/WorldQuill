@@ -10,6 +10,7 @@ import { arrowStep, DEFAULT_TOOL_SETTINGS, duplicateElements, moveElement } from
 import { cellLabel } from '../../usecase/grid.js';
 import { addElements, batch, changeElements, deleteElements } from '../../usecase/history.js';
 import { isEditable } from '../../usecase/levels.js';
+import { clampSidePanelWidth } from '../../usecase/sidePanelWidth.js';
 import { formatDateTime, formatMeters } from '../../usecase/mapLabels.js';
 import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE, layerOfElement, MAP_TYPE, mirrorStamps } from '../../usecase/mapDocument.js';
 import { mapTypeInfo } from '../../usecase/mapWizard.js';
@@ -46,6 +47,8 @@ import LibraryPanel from './LibraryPanel.jsx';
 import PropertiesPanel from './PropertiesPanel.jsx';
 import '../MapMaker.css';
 import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
+import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
+import SidePanelResizer from './SidePanelResizer.jsx';
 
 const TOOLS = [
     { id: TOOL.SELECT, label: 'Auswählen', key: 'v', icon: MousePointer2 },
@@ -65,6 +68,8 @@ const LEFT_TABS = [
     { id: 'elements', label: 'Elemente' },
 ];
 const BUTTON_ZOOM = 1.4;
+// Width of the left side panel, the same for all maps of this browser (see sidePanelWidth.js).
+const SIDE_PANEL_WIDTH_KEY = 'mapMaker.sidePanelWidth';
 // Phone (narrow screen): the map uses the whole width, a bar switches to the left or the right panel over it.
 const PHONE_PANES = [
     { id: 'map', label: 'Karte' },
@@ -95,6 +100,8 @@ export default function MapEditorPage() {
     const [toolSettings, setToolSettings] = useState(DEFAULT_TOOL_SETTINGS);
     const [armedAsset, setArmedAsset] = useState(null);
     const [leftTab, setLeftTab] = useState('library');
+    const [storedSideWidth, setStoredSideWidth] = usePersistedState(SIDE_PANEL_WIDTH_KEY);
+    const sideWidth = clampSidePanelWidth(storedSideWidth);
     const [phonePane, setPhonePane] = useState('map');
     const [dialog, setDialog] = useState(null);
     const [message, setMessage] = useState(null);
@@ -261,13 +268,14 @@ export default function MapEditorPage() {
         try {
             // The render must not show the selection glow.
             editor.setSelection([]);
-            const { liveId, publication, jobId } = await editor.publish(publicationChoice);
+            // The pictures of the draft are rendered and uploaded before the publish call (useMapEditor.publish).
+            const { liveId, publication, jobId, rendered } = await editor.publish(publicationChoice);
             setDialog(null);
             if (jobId != null) publicationJob.track(jobId);
             const interiorText = await publishTownInteriors(interiorDrafts);
             const publicationText = [publicationReportText(publication), interiorText].filter(Boolean).join(' ');
             try {
-                await editor.saveRender(liveId);
+                if (!rendered) await editor.saveRender(liveId);
                 if (publicationText) showMessage(publicationText);
             } catch (err) {
                 showMessage(`Veröffentlicht. Das Kartenbild für die Ortschaft fehlt noch: ${err.message} ${publicationText}`);
@@ -395,8 +403,9 @@ export default function MapEditorPage() {
                 ))}
             </div>
 
-            <div className={`mm-editor__body mm-editor__body--${phonePane}`}>
+            <div className={`mm-editor__body mm-editor__body--${phonePane}`} style={{ '--mm-left-width': `${sideWidth}px` }}>
                 <aside className="mm-editor__left">
+                    <SidePanelResizer width={sideWidth} onWidth={setStoredSideWidth} />
                     <div className="mm-tabs mm-tabs--panel" role="tablist">
                         {LEFT_TABS.map((tab) => (
                             <button key={tab.id} type="button" role="tab" aria-selected={leftTab === tab.id} className={leftTab === tab.id ? 'is-active' : ''} onClick={() => setLeftTab(tab.id)}>{tab.label}</button>

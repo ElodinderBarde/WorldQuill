@@ -242,12 +242,17 @@ a.mm-button { text-decoration: none; }
 .mm-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 12px; background: color-mix(in srgb, var(--rq-accent-color) 15%, var(--rq-surface-color)); font-size: var(--rq-control-font-size); }
 .mm-banner--warning { background: color-mix(in srgb, #d9a400 25%, var(--rq-surface-color)); }
 .mm-banner__progress { width: 160px; accent-color: var(--rq-accent-color); }
-.mm-editor__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); }
+.mm-editor__body { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--mm-left-width, 340px) minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); }
 .mm-editor__left, .mm-editor__right { min-height: 0; overflow-y: auto; padding: 10px; background: var(--rq-surface-color); box-sizing: border-box; }
 /* Left panel: tabs stay, the content of the tab scrolls (library: only the assets, see .mm-library__scroll). */
-.mm-editor__left { display: flex; flex-direction: column; overflow: hidden; }
+.mm-editor__left { position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .mm-editor__left > .mm-tabs--panel, .mm-editor__left > .mm-message { flex: none; }
-.mm-editor__scroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* No sideways scrolling: long names are cut with an ellipsis, selects shrink to the panel. */
+.mm-editor__scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.mm-editor__left select { max-width: 100%; min-width: 0; }
+/* Drag handle on the right edge (SidePanelResizer): width between 260 and 560 px, remembered per browser. */
+.mm-editor__resizer { position: absolute; top: 0; right: 0; bottom: 0; width: 6px; z-index: 2; cursor: col-resize; touch-action: none; }
+.mm-editor__resizer:hover, .mm-editor__resizer:focus-visible { background: color-mix(in srgb, var(--rq-accent-color) 45%, transparent); outline: none; }
 .mm-editor__left { border-right: 1px solid var(--rq-border-color); }
 .mm-editor__right { border-left: 1px solid var(--rq-border-color); }
 .mm-tabs--panel { display: flex; margin-bottom: 8px; }
@@ -269,8 +274,8 @@ a.mm-button { text-decoration: none; }
 .mm-library__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; flex: none; }
 .mm-library { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mm-library > * { flex: none; }
-.mm-library > .mm-library__scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.mm-asset-grid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mm-library > .mm-library__scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.mm-asset-grid { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
 .mm-asset-grid__divider { grid-column: 1 / -1; padding: 4px 0 2px; border-bottom: 1px solid var(--rq-border-color); font-size: var(--rq-label-size); color: var(--rq-text-muted-color); }
 .mm-asset { position: relative; }
 .mm-asset__button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; border: 2px solid transparent; border-radius: var(--rq-radius); background: var(--rq-grid-item-bg); color: var(--rq-text-color); cursor: pointer; font: inherit; }
@@ -294,6 +299,15 @@ a.mm-button { text-decoration: none; }
 .mm-layer__name span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mm-layer__count { margin-left: auto; color: var(--rq-text-muted-color); font-size: 0.75rem; }
 .mm-layers__add { margin-top: 8px; }
+/* Level groups of the layer list: header with collapse arrow, eye of the level and name; layers indented below. */
+.mm-level-group { display: flex; flex-direction: column; gap: 2px; }
+.mm-level-header { display: flex; align-items: center; gap: 2px; margin-top: 4px; border-radius: 6px; border: 1px solid var(--rq-border-color); background: color-mix(in srgb, var(--rq-text-color) 6%, transparent); }
+.mm-level-header.is-active { border-color: var(--rq-accent-color); background: color-mix(in srgb, var(--rq-accent-color) 22%, transparent); }
+.mm-level-header.is-hidden .mm-level-header__name { color: var(--rq-text-muted-color); }
+.mm-level-header__name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px; border: none; background: none; color: var(--rq-text-color); cursor: pointer; font: inherit; font-size: var(--rq-control-font-size); font-weight: 600; text-align: left; }
+.mm-level-header__name span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-layer-list--nested { padding-left: 14px; }
+.mm-layer.is-level-hidden .mm-layer__name { color: var(--rq-text-muted-color); text-decoration: line-through; }
 .is-partial { opacity: 0.5; }
 
 /* Element list */
@@ -301,7 +315,7 @@ a.mm-button { text-decoration: none; }
 .mm-elements__head { flex: none; display: flex; flex-direction: column; gap: 6px; }
 .mm-elements__head .mm-search--small { margin: 0; }
 .mm-elements__head .mm-hint { margin: 0 0 4px; }
-.mm-elements__scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.mm-elements__scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .mm-elements__list { position: relative; list-style: none; margin: 0; padding: 0; }
 .mm-element { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 2px; box-sizing: border-box; border-radius: 6px; border: 1px solid transparent; }
 .mm-element.is-selected { border-color: var(--rq-accent-color); background: color-mix(in srgb, var(--rq-accent-color) 18%, transparent); }
@@ -329,7 +343,7 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 0 5px; border: 1px soli
 .mm-brush-import__pick img { width: 96px; height: 96px; object-fit: contain; background: #e8e2d4; border-radius: 4px; }
 
 @media (max-width: 1100px) {
-    .mm-editor__body { grid-template-columns: 240px minmax(0, 1fr) 250px; }
+    .mm-editor__body { grid-template-columns: min(var(--mm-left-width, 340px), 40vw) minmax(0, 1fr) 250px; }
     .mm-wizard__split, .mm-wizard__split--wide-left { grid-template-columns: 1fr; }
 }
 

@@ -11,17 +11,20 @@ import org.springframework.stereotype.Component;
 
 /**
  * Checks and assigns the map and the layer of markers and zones. A map must belong to the current user: the place and the world
- * through their owner column, the floor through the gallery (InteriorFloorCheck). Else NotFoundException.
+ * through their owner column, the floor through the gallery (InteriorFloorCheck), the drawn floor through the Map Maker
+ * (DrawnFloorCheck). Else NotFoundException.
  */
 @Component
 public class MapScopes {
 
     private final EntityGatewayCatalog gatewayCatalog;
     private final InteriorFloorCheck floorCheck;
+    private final DrawnFloorCheck drawnFloorCheck;
 
-    public MapScopes(EntityGatewayCatalog gatewayCatalog, InteriorFloorCheck floorCheck) {
+    public MapScopes(EntityGatewayCatalog gatewayCatalog, InteriorFloorCheck floorCheck, DrawnFloorCheck drawnFloorCheck) {
         this.gatewayCatalog = gatewayCatalog;
         this.floorCheck = floorCheck;
+        this.drawnFloorCheck = drawnFloorCheck;
     }
 
     public void requireVisible(MapScope scope) {
@@ -29,6 +32,7 @@ public class MapScopes {
             case MapScope.Place place -> location(place.locationId());
             case MapScope.World world -> campaign(world.campaignId());
             case MapScope.Floor floor -> floorCheck.requireFloor(floor.imageId());
+            case MapScope.DrawnFloor drawnFloor -> drawnFloorCheck.requireDrawnFloor(drawnFloor.drawnMapId());
         }
     }
 
@@ -37,12 +41,17 @@ public class MapScopes {
         target.setLocation(null);
         target.setCampaign(null);
         target.setImageId(null);
+        target.setDrawnMapId(null);
         switch (scope) {
             case MapScope.Place place -> target.setLocation(location(place.locationId()));
             case MapScope.World world -> target.setCampaign(campaign(world.campaignId()));
             case MapScope.Floor floor -> {
                 floorCheck.requireFloor(floor.imageId());
                 target.setImageId(floor.imageId());
+            }
+            case MapScope.DrawnFloor drawnFloor -> {
+                drawnFloorCheck.requireDrawnFloor(drawnFloor.drawnMapId());
+                target.setDrawnMapId(drawnFloor.drawnMapId());
             }
         }
     }

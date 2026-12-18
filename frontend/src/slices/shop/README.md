@@ -7,7 +7,7 @@ Die alte Bedienungsanleitung [Bedienungsanleitung ShopSeite.md](../../../../Doku
 
 ### Zweck
 
-Der Spielleiter sieht alle Shops seiner Welt in einer Liste. Er filtert die Liste nach Welt, Fraktion, Art und Ortschaft sowie nach Shoptyp, legt neue Shops an und bearbeitet die Notiz eines Shops. Ein Doppelklick öffnet die Detailseite des Shops.
+Der Spielleiter sieht alle Shops seiner Welt in einer Tabelle mit Anzahl Mitarbeiter, Kunden und Items. Er filtert die Liste nach Welt, Fraktion, Art und Ortschaft sowie nach Shoptyp, sortiert sie, legt neue Shops an, löscht Shops (einzeln oder mehrere) und bearbeitet die Notiz eines Shops. Ein Doppelklick öffnet die Detailseite des Shops.
 
 ### User Stories
 
@@ -19,29 +19,36 @@ Der Spielleiter sieht alle Shops seiner Welt in einer Liste. Er filtert die List
 | SHOP-4 | Als Spielleiter möchte ich die Notiz eines ausgewählten Shops direkt in der Übersicht bearbeiten, damit ich keine Seite wechseln muss. | umgesetzt |
 | SHOP-5 | Als Spielleiter möchte ich mit einem Doppelklick die Detailseite eines Shops öffnen, damit ich Bestand und Personal sehe. | umgesetzt |
 | SHOP-6 | Als Spielleiter möchte ich einen Shop in einem Dorf anlegen, damit auch kleine Ortschaften Läden haben. | umgesetzt |
-| SHOP-7 | Als Spielleiter möchte ich einen Shop löschen, damit ich alte Läden entfernen kann. | offen |
+| SHOP-7 | Als Spielleiter möchte ich einen Shop löschen, damit ich alte Läden entfernen kann. | umgesetzt |
+| SHOP-17 | Als Spielleiter möchte ich mehrere (generierte) Shops auf einmal löschen, damit ich eine Ortschaft schnell aufräume. | umgesetzt |
+| SHOP-18 | Als Spielleiter möchte ich je Shop die Anzahl Mitarbeiter, Kunden und Items sehen, damit ich leere Läden erkenne. | umgesetzt |
 
 Hinweise zu den Stories:
 - SHOP-3 "teilweise": Der neue Shop erscheint erst nach einem Neuladen der Seite in der Liste (`useShops().reload` wird nach dem Anlegen nicht aufgerufen).
 - SHOP-6: Filter und Formular bieten alle Ortschaften an (Städte, Dörfer, andere Orte und neue Arten), Quelle `GET /api/maps/places`.
-- SHOP-7: Das Backend hat `DELETE /api/shops/{id}`. Die Seite verwendet diesen Endpunkt nicht.
+- SHOP-7, SHOP-17: Löschen nimmt Bestand (`shop_items`), Personal- und Kunden-Beziehungen (`shop_relations`), Interieur-Bilder (Galerie `SHOP_INTERIOR` mit Stockwerk-Markierungen) und die Notiz mit. Die NPCs bleiben; sie verlieren den Arbeitsplatz. Tagesablauf, Kartenmarkierungen und Veröffentlichungs-Links (`drawn_map_publication_link`) verlieren nur den Verweis. Ein erneutes Veröffentlichen der Ortskarte legt für das Gebäude wieder einen Shop an.
+- SHOP-18: "Items" ist die Summe der Mengen an Lager (Menge über 0); der Tooltip nennt die Anzahl verschiedener Items (Zeilen in `shop_items`).
 
 ### Bedienung
 
 Filter (oben links):
-- Vier Auswahlfelder grenzen den Ort ein, in dieser Reihenfolge: "Welt", "Fraktion", "Art", "Ortschaft". Die leere Wahl ("Alle Welten", "Alle Fraktionen", "Alle Arten", "Alle Ortschaften") schränkt nicht ein.
+- Vier Auswahlfelder grenzen den Ort ein, in dieser Reihenfolge: "Welt", "Fraktion", "Art", "Ortschaft". Die leere Wahl ("Alle Welten", "Alle Fraktionen", "Alle Arten", "Alle Ortschaften") schränkt nicht ein. "Art" kennt Stadt, Dorf, Weiler, Anderer Ort und Battlemap; "Ortschaft" zeigt die Orte in Gruppen nach Art ("Städte", "Dörfer", "Weiler", "Andere Orte", "Battlemaps"; Reihenfolge und Bezeichnungen aus `maps/adapter/placeGroups.js`).
 - Jedes Feld zeigt nur Werte, die nach den Feldern davor noch vorkommen. Beispiel: Nach der Wahl einer Welt zeigt "Fraktion" nur Fraktionen mit Ortschaften in dieser Welt.
 - Ändert sich ein Feld, setzt die Seite jedes spätere Feld zurück, dessen Wert nicht mehr passt. Passende Werte bleiben.
 - "Ohne Welt" und "Ohne Fraktion" wählen Ortschaften ohne Welt oder ohne Fraktion. Sie stehen am Ende der Liste.
 - "Art": Stadt, Dorf, Anderer Ort, Battlemap. Eine unbekannte Art erscheint mit ihrem Rohwert aus dem Backend.
 - Ein Shop ohne Ortschaft erscheint nur, wenn kein Ortsfeld gewählt ist.
 - "Shoptyp" wählt einen Typ. "Alle Typen" zeigt alle Shops.
+- "Sortierung": "Gruppe und Name" (leer, Standard), "Name", "Ortschaft" (ohne Ortschaft zuletzt), Mitarbeiter, Kunden oder Items (meiste zuerst, Wohnhäuser zuletzt). Die Sortierung bleibt mit den Filtern erhalten (Feld `sort` in `EMPTY_SHOP_FILTERS`).
 - Der Filter arbeitet im Browser auf der geladenen Liste. Die reine Logik liegt in `usecase/placeFilter.js` und `adapter/placeFilterOptions.js`.
 
-Shopliste (rechts):
-- Jede Zeile zeigt Name, Typ in Klammern und Ortschaft (jede Art). Der Name kommt aus der Ortsliste, sonst aus `cityName`. `ShopDTO.locationName` ist ungeeignet: Das Backend liefert dort die URL der Ortskarte, wenn eine Karte hinterlegt ist.
-- Klick wählt einen Shop. Die Notiz des Shops erscheint unten links.
+Shoptabelle (rechts, `ui/board/ShopTable.jsx` mit `core/ui/list/EntityList.jsx` wie die NPC-Liste):
+- Spalten: Checkbox, Name, Typ, Ortschaft, Mitarbeiter, Kunden, Items. Der Ortsname kommt aus der Ortsliste, sonst aus `cityName`. `ShopDTO.locationName` ist ungeeignet: Das Backend liefert dort die URL der Ortskarte, wenn eine Karte hinterlegt ist.
+- Die Anzahlen kommen in einer Anfrage `GET /api/shops/counts` (eine Abfrage im Backend). Ohne Anzahlen (Fehler, neuer Shop vor dem Neuladen) steht "-".
+- Wohnhäuser (Gruppe «Wohnen») stehen in der Tabelle ohne Anzahlen und ohne Checkbox.
+- Klick wählt einen Shop. Unten links erscheinen "Shop löschen" und die Notiz des Shops.
 - Doppelklick öffnet die Detailseite `/shops/{id}`.
+- Über der Tabelle: "n ausgewählt", "Ausgewählte löschen", "Alle gefilterten löschen" (alle Shops der Tabelle, ohne Wohnhäuser). Jede Löschung fragt mit `window.confirm` nach und meldet das Ergebnis mit `alert` (wie die NPC-Liste). Ein Filterwechsel leert die Auswahl, damit keine ausgeblendeten Shops gelöscht werden. Nach dem Löschen laden Shops und Anzahlen neu.
 
 Formular "Shop erstellen" (Mitte links):
 - Pflichtfelder: Shopname, Ortschaft, Typ. Fehlt ein Feld, erscheint eine Meldung.
@@ -113,6 +120,7 @@ Interieur: Das Panel "Interieur" der Detailseite zeigt die Stockwerke des Shops 
 - "▲" und "▼" ändern die Reihenfolge. Sie gilt auch für die Reiter der Karte. Das erste Stockwerk ist das Stockwerk, das die Karte ohne Auswahl zeigt (Doppelklick auf eine Markierung mit Shop).
 - "✎" benennt ein Stockwerk um (leer: "Stockwerk n" nach der Position). "✕" löscht es mit Rückfrage; seine Markierungen und Gebiete gehen mit.
 - "+ Stockwerk" lädt Bilder hoch, mit optionalem Namen. Ein neues Stockwerk kommt ans Ende.
+- Das Karten-Stockwerk «Erdgeschoss (Karte)» (live Interieur aus dem Map Maker, vor den hochgeladenen Stockwerken) hat eigene Markierungen und Gebiete (`/api/drawn-floors/{mapId}/markers`, V86). Sie hängen an der Interieur-Karte und bleiben beim erneuten Veröffentlichen; solange das Kartenbild noch entsteht, sind „+ Markierung“ und „+ Gebiet“ gesperrt.
 
 ## Aufbau im Frontend
 
@@ -123,6 +131,10 @@ Interieur: Das Panel "Interieur" der Detailseite zeigt die Stockwerke des Shops 
 | `adapter/shopConverter.js` | Adapter | ShopDTO zu ViewModel, Ortsname eines Shops, Optionen für Typ, Menge |
 | `adapter/placeFilterOptions.js` | Adapter | Optionen der Felder Welt, Fraktion, Art, Ortschaft; Bezeichnung der Art (rein) |
 | `usecase/useShops.js` | UseCase | Lädt alle Shops |
+| `usecase/useShopCounts.js` | UseCase | Lädt Mitarbeiter, Kunden und Items aller Shops (`GET /api/shops/counts`) |
+| `usecase/shopTable.js` | UseCase | Anzahlen je Zeile, Sortierung, Häkchen für das Löschen (rein) |
+| `usecase/useShopRemoval.js` | UseCase | Einen, die gewählten oder alle gefilterten Shops löschen (Rückfrage, Meldung) |
+| `ui/board/ShopTable.jsx` | UI | Shoptabelle mit Checkboxen und Leiste für das Löschen |
 | `usecase/useShopLookups.js` | UseCase | Lädt Welten, Ortschaften und Shoptypen |
 | `usecase/placeFilter.js` | UseCase | Eingrenzung Welt, Fraktion, Art, Ortschaft; Zurücksetzen nicht passender Werte (rein) |
 | `usecase/shopFilter.js` | UseCase | Reiner Filter nach erlaubten Ortschaften und Typ |
@@ -157,12 +169,15 @@ Fremde Slices: `item` (Katalog, Filter), `maps` (`getMapWorlds`, `getMapPlaces`,
 
 ## Backend und API
 
-Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Interactors: `ShopInteractor`, `ShopItemInteractor`, `ShopPositionInteractor` (Positionen; Port `ShopPositionAccess` prüft für den Slice `npc`, ob der Benutzer eine Position zuordnen darf). Mitarbeitende und Kund:innen liefert `NpcQueryInteractor` (Slice `npc`).
+Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Interactors: `ShopInteractor`, `ShopRemovalInteractor` (Löschen; Port `ShopRemovalStore` mit reinem SQL in `JdbcShopRemovalStore`, Port `ShopRemovalListener` für andere Slices, z. B. `GalleryShopRemoval`), `ShopItemInteractor`, `ShopPositionInteractor` (Positionen; Port `ShopPositionAccess` prüft für den Slice `npc`, ob der Benutzer eine Position zuordnen darf). Mitarbeitende und Kund:innen liefert `NpcQueryInteractor` (Slice `npc`).
 
 | Methode | Pfad | Zweck |
 |---|---|---|
 | GET | `/api/shops` | Alle Shops des Benutzers |
+| GET | `/api/shops/counts` | Je Shop `{ shopId, employees, customers, itemEntries, itemQuantity }` (eine Abfrage) |
 | GET | `/api/shops/{id}` | Ein Shop (Kopf und Notiz der Detailseite) |
+| DELETE | `/api/shops/{id}` | Shop löschen (200; 404 bei fremdem oder unbekanntem Shop) |
+| POST | `/api/shops/bulk-delete` | Body `{ shopIds }`, Antwort `{ count }`; fremde IDs zählen nicht |
 | POST | `/api/shops` | Shop anlegen (Name, Typ, Ort, Notiz) |
 | PUT | `/api/shops/{id}/notes` | Notiz speichern, Antwort ShopDTO |
 | GET | `/api/shops/{id}/employees` | Mitarbeitende |
@@ -177,7 +192,7 @@ Backend-Slice: `backend/src/main/java/ch/Elodin/RealmQuill/slices/shop/`. Intera
 | PUT | `/api/shop-items/{id}/quantity` | Menge setzen |
 | GET | `/api/items`, `/api/items/resources`, `/types`, `/rarities` | Katalog und Filterwerte im Dialog (Slice `item`) |
 
-Nicht verwendet: `DELETE /api/shops/{id}`, `/api/shops/by-campaign/{id}`, `/api/shops/by-location/{id}`, `/api/shop-relations`.
+Nicht verwendet: `/api/shops/by-campaign/{id}`, `/api/shops/by-location/{id}`, `/api/shop-relations`.
 
 Siehe [API.md](../../../../docs/API.md).
 
@@ -195,13 +210,19 @@ Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 
 ## Tests
 
+- `backend/src/test/java/ch/Elodin/RealmQuill/slices/shop/usecase/ShopRemovalInteractorTest.java`: nur eigene Shops, Notiz und Interieur gehen mit, geladene Shops bleiben unverändert, leere und doppelte IDs.
+- `backend/src/test/java/ch/Elodin/RealmQuill/slices/shop/adapter/persistence/JdbcShopRemovalStoreTest.java`: Reihenfolge der Statements (Fremdschlüssel), NPCs werden nie gelöscht, Blöcke zu 500 IDs. `JpaShopGatewayTest`: Zeilen der Zähl-Abfrage.
 - `backend/src/test/java/ch/Elodin/RealmQuill/slices/shop/usecase/ShopItemInteractorTest.java`: ein Shop-Item je Request; unbekannter Shop wirft NotFound und speichert nichts.
 - `backend/database/migration-test/run-tenant-test.sh`: Mandantentrennung für `/api/shops`, Shop-Notiz, `/api/shop-items/by-shop`, `/api/shop-relations`.
 - `backend/database/migration-test/run-migration-test.sh`: ruft alle GET-Endpunkte ohne Pfadvariable auf.
 - `backend/src/test/java/ch/Elodin/RealmQuill/slices/shop/usecase/ShopPositionInteractorTest.java`: Sichtbarkeit, eigene Positionen anlegen, umbenennen, löschen, fremde und allgemeine Positionen gesperrt, Löschen einer zugeordneten Position abgelehnt.
-- Frontend (`npm test`): `usecase/shopPositions.test.js` (Bezeichnung, eigene Positionen, Namensprüfung), `usecase/placeFilter.test.js` (Eingrenzung, Zurücksetzen, Shopfilter, Shops ohne Ortschaft), `adapter/placeFilterOptions.test.js` (Optionen, Reihenfolge, Bezeichnung der Art, Ortsname des Shops). Keine Tests für `presetItemPicker.js`, obwohl die Funktion für Tests vorbereitet ist.
+- Frontend (`npm test`): `usecase/shopPositions.test.js` (Bezeichnung, eigene Positionen, Namensprüfung), `usecase/placeFilter.test.js` (Eingrenzung, Zurücksetzen, Shopfilter, Shops ohne Ortschaft), `adapter/placeFilterOptions.test.js` (Optionen, Reihenfolge, Bezeichnung der Art, Ortsname des Shops), `usecase/shopTable.test.js` (Anzahlen, Sortierung, Häkchen). Keine Tests für `presetItemPicker.js`, obwohl die Funktion für Tests vorbereitet ist.
 
 ## Offene Punkte
+
+- Die Zähl-Abfrage (`ShopRepository.countStaffAndStock`) und das Löschen per SQL sind nicht gegen MySQL geprüft (nur Unit-Tests).
+- Die Detailseite hat keinen Button "Shop löschen".
+- Gelöschte Interieur-Dateien sind sofort weg, auch wenn die Transaktion danach scheitert (wie beim Löschen eines Clans).
 
 - Nach "Erstellen" lädt die Shopliste nicht neu.
 - Gleiches Item zweimal hinzufügen erzeugt zwei Zeilen in `shop_items`. `ShopItemInteractor.addItemToShop` fasst Mengen nicht zusammen.

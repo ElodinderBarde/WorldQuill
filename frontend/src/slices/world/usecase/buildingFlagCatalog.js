@@ -73,6 +73,11 @@ export const MAP_BUILDINGS = [
     // Settlements: for the world map (a double click opens the map of the linked place).
     { key: 'stadt', label: 'Stadt', file: 'stadt.webp' },
     { key: 'dorf', label: 'Dorf', file: 'dorf.webp' },
+    // Small settlement and special places (site types of the backend): SVG tokens in the same style.
+    { key: 'weiler', label: 'Weiler', file: 'weiler.svg' },
+    { key: 'einsiedelei', label: 'Einsiedelei', file: 'einsiedelei.svg' },
+    { key: 'mine', label: 'Mine', file: 'mine.svg' },
+    { key: 'wegkreuzung', label: 'Wegkreuzung', file: 'wegkreuzung.svg' },
     { key: 'burg', label: 'Burg / Festung', file: 'burg.svg' },
     { key: 'ruine', label: 'Ruine', file: 'ruine.webp' },
     // Battlemap: a place of its own (kind BATTLEMAP), linked from the place or world map.

@@ -132,7 +132,7 @@ Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 ## Anschlagsbrett
 
 - Knopf «Anschlagsbrett» in der Leiste der Ortskarte (Startseite, Welt), nur bei Stadt, Dorf und Ort; eine Battlemap hat kein Brett.
-- Reiter «Brett»: ausgehängte, offene Quests der Ortschaft als Pergamente, dazu zufällig drei Nonsense-Aufträge für die Art der Ortschaft (bei jedem Öffnen neu). Für einen zweiten Bildschirm der Spieler gedacht.
+- Reiter «Brett»: ausgehängte, offene Quests der Ortschaft als Pergamente, dazu zufällig drei Nonsense-Aufträge für die Art der Ortschaft (Stadt, Dorf, Weiler, Ort; bei jedem Öffnen neu). Für einen zweiten Bildschirm der Spieler gedacht.
 - Reiter «Verwaltung»: Checkbox «ausgehängt» pro Quest der Ortschaft; Liste der Nonsense-Aufträge (ändern, löschen, neu). Ohne eigene Aufträge gelten die Vorlagen der Anwendung (`backend/src/main/resources/quest/notice-jobs.json`); «Vorlagen übernehmen» oder der erste eigene Auftrag kopiert sie in die eigene Liste.
 - Die Detailseite zeigt «Am Anschlagsbrett» auch als Checkbox. Eine Quest ohne Ortschaft lässt sich nicht aushängen.
 - API: `PUT /api/quests/{id}/posted` (Body `{ posted }`), `GET/POST /api/notice-jobs`, `PUT/DELETE /api/notice-jobs/{id}`, `POST /api/notice-jobs/adopt`. Migration V75 (`quest.posted`, `notice_job_template`).

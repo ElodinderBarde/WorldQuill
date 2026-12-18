@@ -6,8 +6,11 @@ import { toLocationDisplayName } from './locationConverter.js';
 
 export const FRAME_KIND = { PLACE: 'place', WORLD: 'world', SHOP: 'shop' };
 
-/** Scope of the markers (backend): a place, a world, or one floor of a shop interior. */
-export const SCOPE_KIND = { PLACE: 'place', WORLD: 'world', FLOOR: 'floor' };
+/**
+ * Scope of the markers (backend): a place, a world, one floor of a shop interior (gallery image), or the drawn floor
+ * of a shop interior (id: the live Map Maker interior map).
+ */
+export const SCOPE_KIND = { PLACE: 'place', WORLD: 'world', FLOOR: 'floor', DRAWN_FLOOR: 'drawnFloor' };
 
 /** Gallery subject of the map image of a frame. A shop has one image per floor. */
 export const FRAME_IMAGE_SUBJECT = {
@@ -28,11 +31,15 @@ export const shopFrame = (shopId, shopName, floorId = null) => ({ kind: FRAME_KI
 /** Stable key of a frame; the floor is not part of it, so a change of the floor keeps the frame. */
 export const frameKey = (frame) => (frame ? `${frame.kind}:${frame.id}` : 'none');
 
-/** Scope of the markers of a frame; a shop holds its markers per floor (floorId: shown image). */
-export function markerScope(frame, floorId) {
+/**
+ * Scope of the markers of a frame; a shop holds its markers per floor (floorId: shown image, or DRAWN_FLOOR_ID with
+ * drawnMapId: the live interior map shown on the drawn floor).
+ */
+export function markerScope(frame, floorId, drawnMapId = null) {
     if (!frame) return null;
-    if (frame.kind === FRAME_KIND.SHOP) return floorId == null ? null : { kind: SCOPE_KIND.FLOOR, id: floorId };
-    return { kind: frame.kind, id: frame.id };
+    if (frame.kind !== FRAME_KIND.SHOP) return { kind: frame.kind, id: frame.id };
+    if (floorId === DRAWN_FLOOR_ID) return drawnMapId == null ? null : { kind: SCOPE_KIND.DRAWN_FLOOR, id: drawnMapId };
+    return floorId == null ? null : { kind: SCOPE_KIND.FLOOR, id: floorId };
 }
 
 /** A marker opens a map: the linked place first, else the interior of the linked shop. */

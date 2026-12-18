@@ -105,18 +105,18 @@ Die Felder liegen direkt über der Fläche und bilden eine Gruppe.
 ---
 
 ## Mit Gebäuden füllen
-Wähle eine Fläche und klicke im Eigenschaften-Panel auf das Haus. Der Dialog setzt Häuser des Generators in Reihen in die Fläche.
+Wähle eine Fläche und klicke im Eigenschaften-Panel auf das Haus. Der Dialog setzt Häuser des Generators in Reihen dicht nebeneinander in die Fläche.
 
 - "Stil": Stil der Stempel, zum Beispiel "Standard"
 - "Gebäudeart": "Wohnhäuser", "Reihenhäuser", "Stadthäuser" oder "Höfe"
 - "Richtung der Reihen": Vorschlag ist die längste Kante der Fläche
 - "Abstand zwischen Häusern"
-- "Dichte": Anteil der Bauplätze mit einem Haus
+- Auswahlfeld "Dichte": "Dicht" (jeder freie Platz bekommt ein Haus), "Normal" oder "Locker" (lassen Plätze leer)
 - "Startwert": gleicher Startwert, gleiche Häuser
 - Button "Füllen"
 - Button "Abbrechen"
 
-Ein Haus steht ganz in der Fläche und hält den Abstand zu den anderen Häusern. Jede zweite Reihe zeigt in die Gegenrichtung, so liegen die Fronten zweier Reihen an derselben Gasse. Die Häuser liegen direkt über der Fläche und bilden eine Gruppe.
+Die Häuser einer Reihe stehen mit dem gewählten Abstand nebeneinander, die nächste Reihe folgt mit demselben Abstand. Am Rand der Fläche sucht der Dialog jeden Platz, auf den noch ein Haus passt. Ein Haus steht ganz in der Fläche und hält den Abstand zu den anderen Häusern. Jede zweite Reihe zeigt in die Gegenrichtung, so liegen die Fronten zweier Reihen an derselben Gasse. Die Häuser liegen direkt über der Fläche und bilden eine Gruppe.
 
 **Gebäude mit Zweck (Taverne, Schmiede, ...) setzt "Mit Gebäuden füllen" nicht. Setze sie von Hand oder mit "Ortschaft generieren".**
 
@@ -134,6 +134,8 @@ Hat die Karte eine Ortschaft, fragt der Dialog, was der Map Maker auf der Ortska
 - Eingabefeld "Einwohner für die Wohnhäuser (leer: keine Familien)": verteilt Familien auf die leeren Wohnhäuser
 - Button "Veröffentlichen"
 - Button "Abbrechen"
+
+Vor dem Veröffentlichen erstellt der Map Maker die Kartenbilder (ein Bild pro Ebene). Die Ortskarte zeigt die neue Karte darum sofort, ohne Wartezeit. Bei einer Änderung einer live Karte ersetzen die neuen Bilder die alten.
 
 Die Karte ist sofort live. Markierungen, Shops und NPCs entstehen danach im Hintergrund. Über der Karte zeigt ein Balken den Stand, zum Beispiel "20 von 45 Gebäude erledigt". Danach erscheint ein Bericht.
 

@@ -18,6 +18,7 @@ import ch.Elodin.RealmQuill.slices.settlement.usecase.model.GeneratedNameDTO;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.NameCheckDTO;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.NameRequest;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.OptionDTO;
+import ch.Elodin.RealmQuill.slices.settlement.usecase.model.PlaceOptionDTO;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.PlanRequest;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.PlannedShopDTO;
 import ch.Elodin.RealmQuill.slices.settlement.usecase.model.RuleOptionsDTO;
@@ -55,7 +56,7 @@ public class SettlementRuleInteractor {
     private static final String PLACE_NAME = "Ortschaft";
     private static final String SHOP_TYPE_NAME = "Ladentyp";
     private static final Map<PlaceKind, String> PLACE_KIND_LABELS =
-            Map.of(PlaceKind.CITY, "Stadt", PlaceKind.VILLAGE, "Dorf", PlaceKind.SITE, "Ort",
+            Map.of(PlaceKind.CITY, "Stadt", PlaceKind.VILLAGE, "Dorf", PlaceKind.HAMLET, "Weiler", PlaceKind.SITE, "Ort",
                     PlaceKind.BATTLEMAP, "Battlemap");
 
     private final SettlementRuleGateway gateway;
@@ -128,8 +129,9 @@ public class SettlementRuleInteractor {
                 .map(kind -> new OptionDTO(kind.name(), PLACE_KIND_LABELS.get(kind), null)).toList();
         final List<OptionDTO> mapTypes = Arrays.stream(MapType.values())
                 .map(type -> new OptionDTO(type.name(), type.name(), null)).toList();
-        final List<OptionDTO> places = placeDirectory.places().stream()
-                .map(place -> new OptionDTO(String.valueOf(place.id()), place.name(), place.worldId())).toList();
+        final List<PlaceOptionDTO> places = placeDirectory.places().stream()
+                .map(place -> new PlaceOptionDTO(String.valueOf(place.id()), place.name(), place.worldId(), place.factionId(),
+                        place.kind().name())).toList();
         return new RuleOptionsDTO(worlds, factions, kinds, mapTypes, catalog.shopTypes(), places);
     }
 

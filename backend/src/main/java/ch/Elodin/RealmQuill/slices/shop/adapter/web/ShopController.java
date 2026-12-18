@@ -6,6 +6,8 @@ import ch.Elodin.RealmQuill.slices.npc.usecase.NpcQueryInteractor;
 import ch.Elodin.RealmQuill.slices.npc.usecase.model.response.NpcReadDTO;
 import ch.Elodin.RealmQuill.slices.shop.adapter.mapper.ShopMapper;
 import ch.Elodin.RealmQuill.slices.shop.usecase.ShopInteractor;
+import ch.Elodin.RealmQuill.slices.shop.usecase.ShopRemovalInteractor;
+import ch.Elodin.RealmQuill.slices.shop.usecase.model.response.ShopCountsDTO;
 import ch.Elodin.RealmQuill.slices.shop.usecase.model.response.ShopDTO;
 
 import org.springframework.http.ResponseEntity;
@@ -19,13 +21,15 @@ import java.util.List;
 public class ShopController {
 
     private final ShopInteractor shopInteractor;
+    private final ShopRemovalInteractor shopRemovalInteractor;
     private final NpcQueryInteractor npcQueryInteractor;
     private final ShopMapper shopMapper;
     private final NpcMapper npcMapper;
 
-    public ShopController(ShopInteractor shopInteractor, NpcQueryInteractor npcQueryInteractor,
-                          ShopMapper shopMapper, NpcMapper npcMapper) {
+    public ShopController(ShopInteractor shopInteractor, ShopRemovalInteractor shopRemovalInteractor,
+                          NpcQueryInteractor npcQueryInteractor, ShopMapper shopMapper, NpcMapper npcMapper) {
         this.shopInteractor = shopInteractor;
+        this.shopRemovalInteractor = shopRemovalInteractor;
         this.npcQueryInteractor = npcQueryInteractor;
         this.shopMapper = shopMapper;
         this.npcMapper = npcMapper;
@@ -34,6 +38,12 @@ public class ShopController {
     @GetMapping
     public List<ShopDTO> getAll() {
         return shopMapper.toDTOList(shopInteractor.getAll());
+    }
+
+    /** Staff, customers and stock of every shop (table of the shop list), one row per shop. */
+    @GetMapping("/counts")
+    public List<ShopCountsDTO> getCounts() {
+        return shopInteractor.getCounts();
     }
 
     @GetMapping("/{id}")
@@ -51,11 +61,24 @@ public class ShopController {
         return shopMapper.toDTOList(shopInteractor.getByLocation(locationId));
     }
 
+    /** Deletes the shop with stock, relations and interior; its NPCs stay. 404 for unknown or foreign shops. */
     @DeleteMapping("/{id}")
-    public HttpEntity<Object> deleteShop(@PathVariable Integer id) {
-        return shopInteractor.delete(id)
-                .map(deleted -> ResponseEntity.ok().build())
-                .orElse(ResponseEntity.notFound().build());
+    public HttpEntity<Object> deleteShop(@PathVariable int id) {
+        return shopRemovalInteractor.removeOne(id) ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+    }
+
+    /** Ids of chosen shops (bulk delete of the shop list). */
+    public record ShopIdsRequest(List<Integer> shopIds) {
+    }
+
+    /** Number of shops that an action on many shops changed. */
+    public record BulkResult(int count) {
+    }
+
+    /** Deletes the chosen shops of the current user; ids of other users are ignored. */
+    @PostMapping("/bulk-delete")
+    public BulkResult deleteChosen(@RequestBody ShopIdsRequest request) {
+        return new BulkResult(shopRemovalInteractor.remove(request.shopIds() == null ? List.of() : request.shopIds()));
     }
 
     @PutMapping("/{id}/notes")

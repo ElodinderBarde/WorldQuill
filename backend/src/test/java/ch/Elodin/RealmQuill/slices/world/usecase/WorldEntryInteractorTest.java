@@ -13,6 +13,8 @@ import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.City;
 import ch.Elodin.RealmQuill.slices.world.entity.Faction;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
+import ch.Elodin.RealmQuill.slices.world.entity.Site;
+import ch.Elodin.RealmQuill.slices.world.entity.SiteType;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldEntryRequest;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldMoveRequest;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeDTO;
@@ -109,6 +111,25 @@ class WorldEntryInteractorTest {
         location.setParentLocation(cityLocation);
         when(locationGateway.findByCampaignId(CAMPAIGN_ID)).thenReturn(List.of(cityLocation, location));
         return location;
+    }
+
+    @Test
+    void siteWithTypeHamlet_isStoredAsHamletInTheFaction() {
+        @SuppressWarnings("unchecked")
+        final EntityGateway<Site, Integer> siteGateway = mock(EntityGateway.class);
+        when(catalog.<Site, Integer>gatewayFor(Site.class)).thenReturn(siteGateway);
+        when(siteGateway.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        final WorldNodeDTO node = interactor.create(CAMPAIGN_ID, new WorldEntryRequest(WorldNodeType.SITE, "Hofstatt",
+                WorldNodeType.FACTION, FACTION_ID, null, SiteType.HAMLET));
+
+        assertEquals(WorldNodeType.SITE, node.type());
+        final ArgumentCaptor<Site> site = ArgumentCaptor.forClass(Site.class);
+        verify(siteGateway).save(site.capture());
+        assertEquals(SiteType.HAMLET, site.getValue().getSiteType());
+        final ArgumentCaptor<Location> location = ArgumentCaptor.forClass(Location.class);
+        verify(locationGateway).save(location.capture());
+        assertSame(faction, location.getValue().getFaction());
     }
 
     @Test

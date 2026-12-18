@@ -15,7 +15,7 @@ const NO_FLOORS = [];
  * (DRAWN_FLOOR), then one gallery image per floor; frame.floorId chooses it (null: the first floor).
  * @returns {{ gallery: object, floors: Array, floorId: number|string|null, imagePath: string|null, hasUploadedImage: boolean, scope: object|null }}
  *   gallery: images of the frame (upload, status); hasUploadedImage: false also when only the old file is shown;
- *   scope: null while there is no image, and on the drawn floor (its markers would need a scope of their own);
+ *   scope: null while there is no image; on the drawn floor the live interior map holds the markers;
  *   drawnMapId: live Map Maker map of the place or of the drawn floor (also while its pictures are missing);
  *   drawnMapShown: the ground picture of that map is the image; drawnLayers: its other layer pictures (bottom first,
  *   with url); drawnGrid: grid settings of that map or null; renderPending: the drawn floor waits for its pictures
@@ -50,7 +50,7 @@ export function useMapSource(frame) {
 
     return {
         gallery, floors, floorId, imagePath, hasUploadedImage: image != null,
-        scope: imagePath && !onDrawnFloor ? markerScope(frame, floorId) : null,
+        scope: imagePath ? markerScope(frame, floorId, onDrawnFloor ? interior.mapId : null) : null,
         drawnMapId: drawnMap.mapId, drawnMapShown: ground != null,
         drawnLayers: ground ? drawnLayers : NO_FLOORS, drawnGrid: ground ? drawnMap.grid : null, renderPending,
     };

@@ -10,6 +10,7 @@ import {
     flagLabel,
 } from '../adapter/mapMarkerView.js';
 import { toLocationDisplayName } from '../adapter/locationConverter.js';
+import LocationOptions from './LocationOptions.jsx';
 import MapColorPicker from './MapColorPicker.jsx';
 import { LayerSelect } from './MapLayerPanel.jsx';
 
@@ -216,7 +217,10 @@ function NoteSourceChoice({ draft, onChange }) {
     );
 }
 
-/** Place whose map opens on a double click (for example a city on the world map). */
+/**
+ * Place whose map opens on a double click (for example a city on the world map or a battlemap in a tavern). The places
+ * are grouped like every place list: faction, kind, all battlemaps in their own group.
+ */
 function LinkedLocationChoice({ value, locations, onChange }) {
     return (
         <select value={value ?? ''} aria-label="Führt zu Ort"
@@ -228,9 +232,7 @@ function LinkedLocationChoice({ value, locations, onChange }) {
                     });
                 }}>
             <option value="">Keine Karte</option>
-            {locations.map((location) => (
-                <option key={location.locationId} value={location.locationId}>{toLocationDisplayName(location)}</option>
-            ))}
+            <LocationOptions locations={locations} />
         </select>
     );
 }

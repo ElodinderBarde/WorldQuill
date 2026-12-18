@@ -1,6 +1,6 @@
 // Maps location responses of /api/locations to view data.
 
-import { groupPlaces, placeLabel } from '../../maps/adapter/placeGroups.js';
+import { groupPlaces, placeKindOfLocation, placeLabel } from '../../maps/adapter/placeGroups.js';
 
 export function splitLocations(locations) {
     const safeLocations = Array.isArray(locations) ? locations : [];
@@ -38,19 +38,11 @@ export function locationOfSettlement(locations, node) {
     return locations.find((location) => location[field] === node.id) ?? null;
 }
 
-/** Kind of the place for grouped lists (see maps/adapter/placeGroups.groupPlaces). */
-function placeKindOf(location) {
-    if (location.cityName) return 'CITY';
-    if (location.villageName) return 'VILLAGE';
-    if (location.battlemapName) return 'BATTLEMAP';
-    return 'SITE';
-}
-
 /** A location as place of groupPlaces: grouped by faction and kind like the place list of "Shop erstellen". */
 export const toGroupablePlace = (location) => ({
     id: location.locationId,
     name: location.cityName ?? location.villageName ?? location.siteName ?? location.battlemapName,
-    kind: placeKindOf(location),
+    kind: placeKindOfLocation(location),
     factionName: location.factionName ?? null,
     parentName: location.battlemapName ? location.parentName ?? null : null,
 });
@@ -59,7 +51,8 @@ const byId = (place) => place.id;
 
 /**
  * Select options { value, label, group } of the locations, grouped by faction and kind like LocationOptions (for the
- * FilterPanel with keepOrder). valueOf: value of a place (default its location id).
+ * FilterPanel with keepOrder); all battlemaps in the group "Battlemaps". valueOf: value of a place (default its
+ * location id).
  */
 export function toGroupedLocationOptions(locations, valueOf = byId) {
     return groupPlaces((locations ?? []).map(toGroupablePlace)).flatMap((group) => group.places

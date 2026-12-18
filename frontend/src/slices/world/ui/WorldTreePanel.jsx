@@ -3,7 +3,7 @@ import TreeView from '@/core/ui/tree/TreeView.jsx';
 import ContextMenu from '@/core/ui/menu/ContextMenu.jsx';
 import {
     NODE_TYPE, RELIGION, canMoveInto, countEntities, entryMoveTarget, hasNoteSlot, isContainer, isEditableEntry, isMovableEntry,
-    isOpenable, isOwnItem, rootSectionTitle, typeLabel, worldCategoryOf,
+    isOpenable, isOwnItem, nodeTypeLabel, rootSectionTitle, typeLabel, worldCategoryOf,
 } from '../adapter/worldTreeConverter.js';
 import { menuTitleOf, worldTreeMenuItems } from '../adapter/worldTreeMenu.js';
 import { useWorlds } from '../usecase/worldsContext.js';
@@ -41,10 +41,10 @@ function NodeLabel({ node }) {
         return <span title={node.name}>{typeLabel(node.type)}{hasNoteSlot(node) && node.noteId && <span className="world-has-note" title="Hat eine Notiz"> ✎</span>}</span>;
     }
     const lineMark = node.type === NODE_TYPE.QUEST && node.subtype;
-    // Government type of a faction, kind of another place ("Ruine").
-    const kindMark = (node.type === NODE_TYPE.FACTION || node.type === NODE_TYPE.SITE) && node.subtype;
+    // Government type of a faction, kind of another place ("Ruine", "Mine"), place of a battlemap.
+    const kindMark = [NODE_TYPE.FACTION, NODE_TYPE.SITE, NODE_TYPE.BATTLEMAP].includes(node.type) && node.subtype;
     return (
-        <span title={typeLabel(node.type)}>
+        <span title={nodeTypeLabel(node)}>
             {node.name ?? '-'}
             {hasNoteSlot(node) && node.noteId && <span className="world-has-note" title="Hat eine Notiz"> ✎</span>}
             {kindMark && <span className="world-kind-mark"> · {node.subtype === RELIGION ? 'Religion' : node.subtype}</span>}

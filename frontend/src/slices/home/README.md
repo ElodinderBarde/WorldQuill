@@ -18,6 +18,7 @@ Die Startseite ist die Arbeitsfläche des Spielleiters während einer Spielsitzu
 | HOME-8 | Als Spielleiter möchte ich Schaden und Heilung eintragen, damit die Trefferpunkte der Spieler auch auf der Spielerseite stimmen. | umgesetzt |
 | HOME-9 | Als Spielleiter möchte ich Werte von Monstern (RK, TP) aus der Monsterliste übernehmen, damit ich sie nicht abtippen muss. | offen |
 | HOME-10 | Als Spielleiter möchte ich einen laufenden Kampf auf einem anderen Gerät fortsetzen, damit ich das Gerät wechseln kann. | offen |
+| HOME-11 | Als Spielleiter möchte ich in der grossen Karte eine Markierung oder ein Gebiet in der Liste links anklicken und es auf der Karte hervorgehoben sehen, damit ich es auf einer vollen Karte sofort finde. | umgesetzt |
 
 ## Bedienung
 
@@ -48,6 +49,7 @@ Modus Rollenspiel, Karte (Komponente aus dem Slice `world`, Details in [KARTE.md
 - Die kleine Karte zeigt die Markierungen der Ortschaft. Ein Klick auf eine Markierung mit Shop wählt Shop-Typ und Shop. Ein Klick auf eine Markierung mit NPC zeigt den NPC im Steckbrief.
 - **+ Markierung** und danach ein Klick auf die Karte setzt eine neue Markierung. Die grosse Karte öffnet sich mit dem Formular.
 - **Grosse Karte** und **Details** öffnen die Arbeitsfläche mit Liste, Karte, Details und Formular.
+- Hervorheben (grosse Karte): Ein Klick auf eine Markierung oder ein Gebiet in der Liste links wählt das Element und hebt es auf der Karte hervor (pulsierender Ring, beim Gebiet leuchtender Rand). Die Karte verschiebt sich, bis das Element sichtbar ist, und zoomt bei Bedarf heraus. Ein zweiter Klick auf denselben Eintrag, ein Klick auf die Karte oder Esc beendet das Hervorheben. Auf dem Handy steht die Karte zwischen Details und Liste und rollt nach dem Klick ins Bild.
 - **Namen** blendet die Beschriftungen aus. **Filter: … ✕** hebt einen Filter auf.
 - Zoom: Strg + Mausrad, Knöpfe +, − und ⤢. Eine vergrösserte Karte lässt sich mit gedrückter Maustaste verschieben.
 - Drag and Drop: Im Bearbeiten-Modus und bei einer neuen Markierung lässt sich die Markierung auf der Karte ziehen.

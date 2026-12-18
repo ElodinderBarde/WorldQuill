@@ -23,6 +23,11 @@ Hinweis: Der Slice `world` enthält auch die Karte mit Markierungen. Die Karte e
 | WORLD-11 | Als neuer Spielleiter möchte ich beim ersten Start durch ein Intro geführt werden (Name, Beschreibung, erste Ortschaft, erste Party, Tour), damit ich sofort mit einer Welt arbeiten kann. | umgesetzt |
 | WORLD-12 | Als Spielleiter möchte ich, dass alle Seiten dieselbe aktive Welt verwenden, damit z. B. eine neue Quest in der gewählten Welt landet. | teilweise |
 | WORLD-13 | Als Spielleiter möchte ich die Tageszeit der Welt (Morgen, Mittag, Abend, Nacht) in der Navigationsleiste weiterschalten, damit die NPCs zeigen, wo sie gerade sind. | umgesetzt |
+| WORLD-14 | Als Spielleiter möchte ich die Ortschaften einer Fraktion in jeder Ortsauswahl nach Städten, Dörfern, Weilern und anderen Orten getrennt sehen, damit ich einen Ort schnell finde. | umgesetzt |
+| WORLD-15 | Als Spielleiter möchte ich eine Häusergruppe, ein Zeltlager oder ein abgelegenes Haus als Weiler speichern, damit ein zu kleiner Ort nicht als Dorf gilt. | umgesetzt |
+| WORLD-16 | Als Spielleiter möchte ich einem anderen Ort einen Ortstyp (Einsiedelei, Mine, Wegkreuzung) geben, damit besondere Orte erkennbar sind und ein passendes Kartensymbol haben. | umgesetzt |
+| WORLD-17 | Als Spielleiter möchte ich alle Battlemaps in einer eigenen Gruppe sehen und eine Battlemap mit einer Ortschaft verknüpfen, damit sie sich nicht mit den Orten ohne Fraktion mischen. | umgesetzt |
+| WORLD-18 | Als Spielleiter möchte ich auf dem Karten-Stockwerk eines Shops («Erdgeschoss (Karte)», das Interieur aus dem Map Maker) Markierungen und Gebiete setzen wie auf einem hochgeladenen Stockwerk, damit ich Theke, Lager oder Personen auch dort markiere. | umgesetzt |
 
 WORLD-10 ist teilweise umgesetzt: Löschen gibt es im Baum nur für Fraktionen und Ortschaften (`isEditableEntry`). Für andere Einträge führt das Kontextmenü auf die Detailseite.
 
@@ -35,6 +40,8 @@ Baum (links):
 - Eine gewählte Stadt, ein Dorf oder ein anderer Ort zeigt in der Mitte unter dem Steckbrief die **Karte** des Ortes (wie auf der Startseite, mit Markierungen, Gebieten, Ebenen und „Weltkarte“). Die Karte kennt die Shops des Ortes: Eine Markierung lässt sich mit einem Shop verknüpfen, und ein Doppelklick öffnet dessen Interieur. Auf- und Zuklappen gilt für alle Orte (`world.settlementMapOpen`).
 - Eine Fraktion oder Religion zeigt unter sich „Repräsentanten“ und „Mitglieder“ (NPCs mit Titel in Klammern). Sie sind unabhängig vom Clan: Ein NPC kann im Clan A sein und die Fraktion B vertreten. Gepflegt werden sie in der Mitte unter „Repräsentanten und Mitglieder“ (NPC suchen, Rolle wählen, Titel eintragen).
 - Ein Clan mit „Historisch = Ja“ (Steckbrief) steht in der Gruppe „Historische Clans“ am Ende der Clans.
+- **Ortschaften** zeigt je Fraktion und unter „Ohne Fraktion“ die Gruppen „Städte“, „Dörfer“, „Weiler“ und „Anderes“. Ein Weiler ist ein anderer Ort mit dem Ortstyp „Weiler“ (Häusergruppe, Zeltlager, Gehöft, abgelegenes Haus). Einsiedelei, Mine und Wegkreuzung sind Ortstypen eines anderen Ortes und stehen unter „Anderes“; der Ortstyp steht hinter dem Namen, wenn „Art des Ortes“ leer ist. Der Ortstyp ist im Steckbrief wählbar.
+- **Battlemaps** (nach „Ortschaften“) zeigt alle Battlemaps der Welt; hinter dem Namen steht die Ortschaft, zu der sie gehört. Unter einer Ortschaft stehen ihre Battlemaps zusätzlich in der Gruppe „Battlemaps“. Eine Battlemap auf eine Ortschaft gezogen gehört zu ihr; auf die Hauptgruppe „Battlemaps“ gezogen gehört sie zu keiner Ortschaft. Im Steckbrief der Battlemap wählt „Gehört zu“ die Ortschaft; der Steckbrief einer Ortschaft zeigt ihre Battlemaps.
 - Die Hauptgruppen (Ortschaften, Religionen, Clans, Partys, Alle NPCs, Alle Quests) haben links einen farbigen Balken. Die Farben stehen im Theme-Dialog unter „Welt-Baum: Hauptgruppen“ (`worldCategoryOf`, Tokens `--rq-world-*-color`).
 
 Intro (`WorldIntroDialog`):
@@ -44,7 +51,7 @@ Intro (`WorldIntroDialog`):
 - **Weiter** im Schritt Party legt alles mit einem Request an (`POST /api/campaigns`, eine Transaktion) und macht die Welt aktiv. Die Tour lässt sich später unter ⚙ → **Tutorial wiederholen** öffnen.
 - Klick öffnet einen Eintrag. Strg+Klick (Cmd auf macOS) wählt mehrere Zeilen.
 - Rechtsklick öffnet das Kontextmenü. Je nach Eintrag: Notiz öffnen, Wiki-Link kopieren, Detailseite öffnen (NPC, Shop, Spieler), Questboard, Clan-Seite oder Spielerseite öffnen, neue Einträge anlegen, alles darunter aufklappen oder zusammenklappen, umbenennen, löschen.
-- Neue Einträge: Fraktion, Religion, Stadt, Dorf, anderer Ort, Battlemap, Shop, Clan, Quest. Eine Battlemap gehört zu einer Ortschaft (Gruppe „Battlemaps“ unter der Ortschaft) oder steht ohne Ortschaft in ihrer Fraktion; sie hat wie eine Ortschaft Shops, Bewohner, Quests und eine eigene Karte. Ein Dialog fragt nach dem Namen. Der neue Eintrag öffnet sich im Bearbeiten-Modus.
+- Neue Einträge: Fraktion, Religion, Stadt, Dorf, Weiler, anderer Ort, Battlemap, Shop, Clan, Quest. Eine Fraktion bietet keine Battlemap mehr an: Eine Battlemap entsteht unter einer Ortschaft (gehört zu ihr) oder in der Hauptgruppe „Battlemaps“ (ohne Ortschaft); sie hat wie eine Ortschaft Shops, Bewohner, Quests und eine eigene Karte. Die Gruppe „Weiler“ legt Weiler an. Ein Dialog fragt nach dem Namen. Der neue Eintrag öffnet sich im Bearbeiten-Modus.
 - Shop und Clan: **Neuer NPC hier (zufällig)** beziehungsweise **Neues Mitglied (zufälliger NPC)** erzeugt einen NPC über den Generator und speichert ihn sofort.
 - Gruppe "NPCs": **Neuer NPC im Generator** öffnet `/generator`.
 - Fraktion: **Neuer Ordner**, **Clan zusammenführen …** (Dialog) oder **Kern-Clan lösen**.
@@ -69,7 +76,7 @@ Notiz (Mitte):
 Rechte Spalte:
 
 - **Suche** durchsucht Titel und Text aller Notizen des Benutzers, ab 2 Zeichen.
-- **Notiz hinzufügen**: Auswahllisten von oben nach unten (Ortschaft, Art, Shop-Typ, Shop, NPC; Clan; Quest; eigener Ordner). Der tiefste gewählte Eintrag bekommt die Notiz.
+- **Notiz hinzufügen**: Auswahllisten von oben nach unten (Ortschaft, Art, Shop-Typ, Shop, NPC; Clan; Quest; eigener Ordner). Der tiefste gewählte Eintrag bekommt die Notiz. Die Ortschaften stehen in Gruppen wie im Baum („Fraktion · Städte“ …, „Battlemaps“).
 - **Verweise auf diese Notiz** listet Notizen, die mit `[[Titel]]` auf die offene Notiz zeigen.
 - **Papierkorb** (aufklappbar): **Wiederherstellen** oder **Endgültig löschen**. Einträge laufen nach 24 Stunden ab.
 
@@ -98,6 +105,7 @@ Rechte Spalte:
 | `framework/api/worldGateway.js` | Framework | HTTP-Aufrufe unter `/api/world`, `/api/campaigns`, Suche, Rückverweise |
 | `framework/api/locationGateway.js`, `framework/api/mapMarkerGateway.js` | Framework | Ortschaften und Kartenmarkierungen (verwendet von der Startseite) |
 | `ui/LocationMap.jsx`, `ui/MapView.jsx`, `usecase/useMapMarkers.js`, `usecase/useMapView.js`, `usecase/mapGeometry.js` | UI, UseCase | Karte (verwendet von der Startseite) |
+| `usecase/mapHighlight.js` | UseCase | Hervorheben eines Listeneintrags auf der grossen Karte: Umschalten, Rechteck für das Verschieben, ausgeblendetes Element zeigen (rein, Tests; siehe HOME-11) |
 
 Die Seite verwendet ausserdem `slices/notes/framework/api/notesGateway.js` (eigene Notizen, Ordner, Papierkorb, Notiztypen) und `slices/generator/framework/api/generatorGateway.js` (Zufalls-NPC).
 
@@ -170,3 +178,10 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md), Architektur: [ARC
 - Backend: Tabelle `own_map_symbol` (V78), `/api/own-map-symbols`. Sicherung im Teil «Welten» mit Bilddatei.
 - Dateien: `adapter/ownMapSymbols.js` (Register, Tests), `usecase/useOwnMapSymbols.js` (ein Speicher pro Seite), `framework/canvas/rasterizeSvg.js`, `ui/OwnSymbolManager.jsx`.
 
+
+## Ortsauswahl nach Fraktion und Art
+
+- Eine Funktion gruppiert jede Ortsauswahl: `maps/adapter/placeGroups.js` (`groupPlaces`, `PLACE_KIND`, `placeKindOfLocation`, Bezeichnungen und Reihenfolge der Arten). Reihenfolge: Fraktionen nach Name, „Ohne Fraktion“, zuletzt „Battlemaps“ (alle Battlemaps, ohne Fraktion). Innerhalb einer Fraktion: Städte, Dörfer, Weiler, Andere Orte.
+- Verwendet von: `LocationOptions` (NPC, Quest, Clan, Gegenstände, Markierung „Führt zu Ort“, NPC erstellen), `toGroupedLocationOptions` (Filter NPCs und Quests), Ortsauswahl der Startseite (`toLocationGroups`), Map Maker (Assistent, Karteneinstellungen), „Shop erstellen“, Testlauf der Siedlungsregeln (`settlement/adapter/placeOptions.js`), Shopfilter (Art und Ortschaft in Gruppen nach Art).
+- Der Steckbrief gruppiert die Ortsauswahl im Backend gleich (`PlaceGroups`, `SummaryOption.group`); das Frontend zeigt `group` als `optgroup`.
+- Kartensymbole für Weiler, Einsiedelei, Mine und Wegkreuzung: `public/Flags/Map/*.svg` (`MAP_BUILDINGS`).

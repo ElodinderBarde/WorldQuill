@@ -42,4 +42,6 @@ test('hidden layers and other height levels are hidden by default', () => {
 
     const hidden = Object.fromEntries(pictureLayersOf(document).map((entry) => [entry.key, entry.hiddenByDefault]));
     assert.deepEqual(hidden, { [BACKGROUND_KEY]: false, boden: false, kanal: true, geheim: true });
+    const levelHidden = pictureLayersOf({ ...document, levels: { active: 0, hidden: [0] } });
+    assert.equal(levelHidden.find((entry) => entry.key === 'boden').hiddenByDefault, true, 'eye of the level');
 });

@@ -14,7 +14,7 @@ test('places are grouped by faction and kind like the list of "Shop erstellen"',
     ].map(toGroupablePlace);
     const groups = groupPlaces(places);
     assert.deepEqual(groups.map((group) => group.label),
-        ['Valmor · Städte', 'Valmor · Dörfer', 'Ohne Fraktion · Städte', 'Ohne Fraktion · Battlemaps']);
+        ['Valmor · Städte', 'Valmor · Dörfer', 'Ohne Fraktion · Städte', 'Battlemaps']);
     assert.equal(placeLabel(groups[3].places[0]), 'Taverne (Roach)');
 });
 

@@ -206,3 +206,8 @@ export function noteExcerpt(notes, maxLength = PREVIEW_LENGTH) {
         .trim();
     return plain.length > maxLength ? `${plain.slice(0, maxLength - 1).trimEnd()}…` : plain;
 }
+
+/** Classes of an entry in the lists of the large map (markers and zones): selected and highlighted on the map. */
+export function listEntryClass(selected, highlighted) {
+    return [selected ? 'is-selected' : '', highlighted ? 'is-highlighted' : ''].filter(Boolean).join(' ');
+}

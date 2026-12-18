@@ -12,6 +12,7 @@ import { useNotesTrash } from '../usecase/useNotesTrash.js';
 import { useWorldEntries } from '../usecase/useWorldEntries.js';
 import { useQuestLines } from '../usecase/useQuestLines.js';
 import { NODE_TYPE, clansOf, indexByKey } from '../adapter/worldTreeConverter.js';
+import { newEntryTitle } from '../adapter/worldTreeMenu.js';
 import WorldTreePanel from './WorldTreePanel.jsx';
 import WorldNotePanel from './WorldNotePanel.jsx';
 import NoteHitList from './NoteHitList.jsx';
@@ -33,17 +34,6 @@ import GuidePagePanel from '@/slices/guide/ui/GuidePagePanel.jsx';
 import './WorldPage.css';
 
 const DISCARD_QUESTION = 'Die Änderungen an der offenen Notiz sind nicht gespeichert. Trotzdem wechseln?';
-
-const NEW_ENTRY_TITLES = {
-    [NODE_TYPE.FACTION]: 'Neue Fraktion',
-    [NODE_TYPE.CITY]: 'Neue Stadt',
-    [NODE_TYPE.VILLAGE]: 'Neues Dorf',
-    [NODE_TYPE.SITE]: 'Neuer anderer Ort',
-    [NODE_TYPE.BATTLEMAP]: 'Neue Battlemap',
-    [NODE_TYPE.SHOP]: 'Neuer Shop',
-    [NODE_TYPE.CLAN]: 'Neuer Clan',
-    [NODE_TYPE.QUEST]: 'Neue Quest',
-};
 
 /** Ids of all notes in the nodes and below them (a deleted folder takes its notes with it). */
 const noteIdsIn = (nodes) => [...indexByKey(nodes).values()]
@@ -227,7 +217,7 @@ export default function WorldPage() {
             )}
             {entries.pendingEntry && (
                 <NameDialog
-                    title={entries.pendingEntry.kind === 'RELIGIOUS' ? 'Neue Religion' : NEW_ENTRY_TITLES[entries.pendingEntry.type]}
+                    title={newEntryTitle(entries.pendingEntry.type, entries.pendingEntry.kind)}
                     onConfirm={entries.confirmEntry}
                     onCancel={entries.cancelEntry}
                 />

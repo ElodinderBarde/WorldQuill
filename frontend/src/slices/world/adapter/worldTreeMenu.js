@@ -1,7 +1,7 @@
 // Entries of the context menu in the World tree. Pure function: the page passes the actions.
 import {
-    BATTLEMAP_PARENT_TYPES, NODE_TYPE, RELIGION, SETTLEMENT_TYPES, hasCoreClan, hasNoteSlot, isEditableEntry, isOwnItem,
-    isReligion,
+    BATTLEMAP_PARENT_TYPES, NODE_TYPE, PLACE_ENTRY_TYPES, RELIGION, SETTLEMENT_TYPES, SITE_TYPE, hasCoreClan, hasNoteSlot,
+    isEditableEntry, isOwnItem, isReligion,
 } from './worldTreeConverter.js';
 import { isQuestLine } from './questLineIndex.js';
 
@@ -34,15 +34,25 @@ const NEW_RELIGION = { type: NODE_TYPE.FACTION, parent: null, kind: 'RELIGIOUS' 
 
 export const RELIGIOUS = NEW_RELIGION.kind;
 
+/** kind of a new site that is a hamlet (SiteType HAMLET); the backend gets it as siteType. */
+export const HAMLET = SITE_TYPE.HAMLET;
+
+/** New places of a faction or without faction: city, village, hamlet (site of type HAMLET), other place. */
+function placeOptions(parent) {
+    return PLACE_ENTRY_TYPES.flatMap((type) => (type === NODE_TYPE.SITE
+        ? [{ type, parent, kind: HAMLET }, { type, parent }]
+        : [{ type, parent }]));
+}
+
 /** Kinds of new entries on a node and the place they get: [{ type, parent, kind? }]. */
 export function newEntryOptions(node) {
     const campaignLevel = (types, parent) => types.map((type) => ({ type, parent }));
     switch (node.type) {
         case NODE_TYPE.CAMPAIGN:
-            return [...campaignLevel([NODE_TYPE.FACTION], null), NEW_RELIGION,
-                ...campaignLevel([...SETTLEMENT_TYPES, ...IN_SETTLEMENT], null)];
+            return [...campaignLevel([NODE_TYPE.FACTION], null), NEW_RELIGION, ...placeOptions(null),
+                ...campaignLevel([NODE_TYPE.BATTLEMAP, ...IN_SETTLEMENT], null)];
         case NODE_TYPE.FACTION:
-            return isReligion(node) ? [] : campaignLevel(SETTLEMENT_TYPES, { type: node.type, id: node.id });
+            return isReligion(node) ? [] : placeOptions({ type: node.type, id: node.id });
         case NODE_TYPE.CITY:
         case NODE_TYPE.VILLAGE:
         case NODE_TYPE.SITE:
@@ -52,11 +62,14 @@ export function newEntryOptions(node) {
         case NODE_TYPE.GROUP: {
             if (node.childType === NODE_TYPE.FACTION) return node.subtype === RELIGION ? [NEW_RELIGION] : campaignLevel([NODE_TYPE.FACTION], null);
             if (SETTLEMENT_TYPES.includes(node.childType)) {
-                // "Städte" of a faction: new cities of the faction; "Ohne Fraktion": all kinds without faction.
-                if (node.owner?.type === NODE_TYPE.FACTION) return campaignLevel([node.childType], node.owner);
+                // "Weiler" (siteType HAMLET): new hamlets; the group stands for its faction or for "without faction".
+                const kind = node.siteType ? { kind: node.siteType } : {};
+                // "Städte" of a faction: new cities of the faction; "Ohne Fraktion": all kinds of places without faction.
+                if (node.owner?.type === NODE_TYPE.FACTION) return [{ type: node.childType, parent: node.owner, ...kind }];
                 // "Battlemaps" of a city, village or other place: new battlemaps of that place.
                 if (BATTLEMAP_PARENT_TYPES.includes(node.owner?.type)) return campaignLevel([node.childType], node.owner);
-                return campaignLevel(node.childType === NODE_TYPE.CITY ? SETTLEMENT_TYPES : [node.childType], null);
+                if (node.childType === NODE_TYPE.CITY && !node.siteType) return placeOptions(null);
+                return [{ type: node.childType, parent: null, ...kind }];
             }
             if (!IN_SETTLEMENT.includes(node.childType)) return [];
             const inSettlement = node.owner && node.owner.type !== NODE_TYPE.CAMPAIGN;
@@ -67,10 +80,20 @@ export function newEntryOptions(node) {
     }
 }
 
+const NEW_HAMLET = 'Neuer Weiler';
+
+/** Title of the name dialog of a new entry. */
+export function newEntryTitle(type, kind) {
+    if (kind === RELIGIOUS) return 'Neue Religion';
+    return kind === HAMLET ? NEW_HAMLET : NEW_LABELS[type];
+}
+
 function newEntryLabel(type, parent, kind) {
     if (kind === RELIGIOUS) return 'Neue Religion';
-    if (parent || type === NODE_TYPE.FACTION) return NEW_LABELS[type];
-    return SETTLEMENT_TYPES.includes(type) ? `${NEW_LABELS[type]} (ohne Fraktion)` : `${NEW_LABELS[type]} (ohne Ort)`;
+    const label = kind === HAMLET ? NEW_HAMLET : NEW_LABELS[type];
+    if (parent || type === NODE_TYPE.FACTION) return label;
+    if (type === NODE_TYPE.BATTLEMAP) return `${label} (ohne Ortschaft)`;
+    return SETTLEMENT_TYPES.includes(type) ? `${label} (ohne Fraktion)` : `${label} (ohne Ort)`;
 }
 
 function createItems(node, actions) {

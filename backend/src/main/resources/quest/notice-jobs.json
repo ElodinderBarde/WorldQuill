@@ -13,6 +13,9 @@
     { "placeKind": "VILLAGE", "title": "Kürbiswettbewerb", "text": "Richter für den grössten Kürbis gesucht. Bestechung mit Kuchen wird erwartet." },
     { "placeKind": "VILLAGE", "title": "Zaun streichen", "text": "Langer Zaun, wenig Farbe, viel Geduld nötig. Limonade inklusive." },
     { "placeKind": "VILLAGE", "title": "Dorfnarr gesucht", "text": "Der alte Narr ist in Rente. Bewerbung mit einem Witz beim Schulzen." },
+    { "placeKind": "HAMLET", "title": "Ziege entlaufen", "text": "Hört auf «Frau Meckerlein». Frisst Zäune, Hüte und Ausreden. Finderlohn: ein Laib Käse (von ihr)." },
+    { "placeKind": "HAMLET", "title": "Nachbar gesucht", "text": "Haus Nummer drei ist frei. Brunnen inklusive, Gespenst nur an Feiertagen. Ruhige Lage, sehr ruhige Lage." },
+    { "placeKind": "HAMLET", "title": "Helfer für die Ernte", "text": "Drei Felder, zwei Hände, ein Rücken. Bezahlung in Suppe. Wer singt, darf früher gehen." },
     { "placeKind": "SITE", "title": "Hier war Grimbold", "text": "Grimbold war hier. Grimbold kommt wieder. Grimbold sucht seinen Helm." },
     { "placeKind": "SITE", "title": "Pilze sammeln", "text": "Nur die blauen. Nicht die gelben. Auf keinen Fall die singenden." },
     { "placeKind": "SITE", "title": "Echo zu verkaufen", "text": "Gut erhaltenes Echo, kaum benutzt. Preis Verhandlungssache ... Verhandlungssache ..." }

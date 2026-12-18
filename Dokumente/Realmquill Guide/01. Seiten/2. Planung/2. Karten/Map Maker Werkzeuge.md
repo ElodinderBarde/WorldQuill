@@ -156,11 +156,25 @@ Eine Karte besteht aus Ebenen. Jede Ebene hat eine Art: "Gelände", "Objekte", "
 
 - Auswahlfeld "Höhenstufe": wählt die Stufe, die du bearbeitest. Brücken, Dächer und Obergeschosse liegen höher, Keller tiefer.
 - Checkbox "Höhere Stufen ausblenden (sonst transparent)"
+- Auswahlfeld Art und Button "Ebene": legt eine neue Ebene an
+
+Die Liste zeigt eine Gruppe pro Höhenstufe, die oberste zuerst, zum Beispiel "Obergeschoss (+1)", "Boden (0)" und "Untergrund (-1)". Die Kopfzeile der aktiven Höhenstufe ist hervorgehoben. In der Kopfzeile:
+
+- Pfeil: klappt die Gruppe zu oder auf
+- Auge: blendet alle Ebenen der Höhenstufe auf einmal aus oder ein
+- Klick auf den Namen: macht die Höhenstufe aktiv
+- Zahl: Anzahl Ebenen der Stufe, "leer" ohne Ebene
+
+Darunter stehen die Ebenen der Höhenstufe, eingerückt:
+
 - Auge: wechselt zwischen "Sichtbar", "Teilweise (transparent)" und "Ausgeblendet"
 - Klick auf den Namen: macht die Ebene aktiv
 - Schloss: sperrt die Ebene gegen Änderungen
-- Pfeile: ändern die Reihenfolge der Ebenen
-- Auswahlfeld Art und Button "Ebene": legt eine neue Ebene an
+- Pfeile: ändern die Reihenfolge der Ebenen innerhalb der Höhenstufe
+
+Raster-Ebenen stehen über den Gruppen, weil das Raster für die ganze Karte gilt.
+
+**Eine ausgeblendete Höhenstufe speichert der Map Maker mit der Karte. Ihre Ebenen lassen sich nicht bearbeiten und sind auf der Ortskarte zu Beginn ausgeblendet.**
 
 Einstellungen der aktiven Ebene:
 

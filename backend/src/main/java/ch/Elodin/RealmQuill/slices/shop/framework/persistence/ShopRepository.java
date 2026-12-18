@@ -16,4 +16,19 @@ public interface ShopRepository extends JpaRepository<Shop, Integer> {
     @Query("SELECT s FROM Shop s WHERE s.location.id = :locationId")
     List<Shop> findByLocationId(@Param("locationId") int locationId);
 
+    /**
+     * One row per shop: shop id, employees, customers (NPCs), item entries and item quantity (stock above 0).
+     * Correlated subqueries instead of joins: two joins (NPCs and items) would multiply the counts.
+     */
+    @Query("""
+            SELECT s.shopId,
+                (SELECT COUNT(n) FROM Npc n WHERE n.shop_relations_ID.shop.shopId = s.shopId
+                    AND n.shop_relations_ID.shopEmployeeRole IS NOT NULL),
+                (SELECT COUNT(n) FROM Npc n WHERE n.shop_relations_ID.shop.shopId = s.shopId
+                    AND n.shop_relations_ID.shopCustomerRole IS NOT NULL),
+                (SELECT COUNT(i) FROM ShopItem i WHERE i.shop.shopId = s.shopId AND i.quantity > 0),
+                (SELECT COALESCE(SUM(i.quantity), 0) FROM ShopItem i WHERE i.shop.shopId = s.shopId AND i.quantity > 0)
+            FROM Shop s""")
+    List<Object[]> countStaffAndStock();
+
 }

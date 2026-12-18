@@ -19,6 +19,14 @@ export function toShopViewModels(shops) {
     return Array.isArray(shops) ? shops.map(toShopViewModel) : [];
 }
 
+/** Map shop id -> counts of GET /api/shops/counts (ShopCountsDTO): employees, customers, itemEntries, itemQuantity. */
+export const toShopCountsById = (rows) => new Map((Array.isArray(rows) ? rows : []).map((row) => [row.shopId, {
+    employees: row.employees ?? 0,
+    customers: row.customers ?? 0,
+    itemEntries: row.itemEntries ?? 0,
+    itemQuantity: row.itemQuantity ?? 0,
+}]));
+
 /** Map location id (as text) -> place name of GET /api/maps/places. */
 export const toPlaceNames = (places) => new Map((places ?? []).filter((place) => place.name).map((place) => [String(place.id), place.name]));
 

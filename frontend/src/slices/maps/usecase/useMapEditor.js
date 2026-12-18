@@ -111,17 +111,41 @@ export function useMapEditor(mapId) {
     }, [mapId]);
 
     /**
+     * Renders the layer pictures of the draft (version: the saved document) and uploads them. Publishing moves them to
+     * the live map in the same transaction: viewers get the new pictures at once. Returns false when not rendered.
+     */
+    const renderDraft = useCallback(async (version) => {
+        const provider = layerPictureProvider.current;
+        if (!map?.placeId || !provider) return false;
+        try {
+            await saveMapRender(mapId, await provider(), version);
+            return true;
+        } catch {
+            // Not blocking: the editor renders the live map again after publishing.
+            return false;
+        }
+    }, [map, mapId]);
+
+    /**
      * Publishes the draft; publication: what the building stamps create on the place map (see publicationReport.js).
-     * Returns { liveId, publication }: liveId differs from mapId for a draft of a live map.
+     * Returns { liveId, publication, jobId, rendered }: liveId differs from mapId for a draft of a live map;
+     * rendered: the live map has its layer pictures (or needs none, no place).
      */
     const publish = useCallback(async (publication) => {
         const version = await autosave.flush();
+        const rendered = await renderDraft(version);
         const result = await publishMap(mapId, version, publication);
         // jobId: markers, shops and NPCs come from a background job; publication is then null.
-        return { liveId: result.map.summary.id, publication: result.publication, jobId: result.jobId ?? null };
-    }, [autosave, mapId]);
+        return {
+            liveId: result.map.summary.id, publication: result.publication, jobId: result.jobId ?? null,
+            rendered: rendered || !map?.placeId,
+        };
+    }, [autosave, map, mapId, renderDraft]);
 
-    /** Uploads one picture per layer of the live map liveId (place map of the world). Only maps with a place need them. */
+    /**
+     * Uploads one picture per layer of the live map liveId (place map of the world). Only maps with a place need them.
+     * Fallback after publishing when the pictures of the draft failed; live maps without pictures (see below).
+     */
     const saveRender = useCallback(async (liveId) => {
         const provider = layerPictureProvider.current;
         if (!map?.placeId || !provider) return;

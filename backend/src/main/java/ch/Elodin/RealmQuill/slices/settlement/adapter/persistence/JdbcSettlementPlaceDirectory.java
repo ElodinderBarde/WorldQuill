@@ -13,7 +13,7 @@ import java.util.Optional;
 
 /**
  * Places of the current user with world, ruling faction and kind (location points to a city, a village, a site or a
- * battlemap),
+ * battlemap; a site of type HAMLET is a hamlet),
  * and the factions of the worlds.
  */
 public class JdbcSettlementPlaceDirectory implements SettlementPlaceDirectory {
@@ -22,7 +22,8 @@ public class JdbcSettlementPlaceDirectory implements SettlementPlaceDirectory {
             SELECT l.id AS id, COALESCE(c.city_name, v.village_name, s.name, b.name) AS name, l.campaign_ID AS world_id,
                    l.faction_id AS faction_id,
                    CASE WHEN l.city_ID IS NOT NULL THEN 'CITY' WHEN l.village_ID IS NOT NULL THEN 'VILLAGE'
-                        WHEN l.battlemap_id IS NOT NULL THEN 'BATTLEMAP' ELSE 'SITE' END AS kind
+                        WHEN l.battlemap_id IS NOT NULL THEN 'BATTLEMAP' WHEN s.site_type = 'HAMLET' THEN 'HAMLET'
+                        ELSE 'SITE' END AS kind
             FROM location l
             LEFT JOIN city c ON c.city_ID = l.city_ID
             LEFT JOIN village v ON v.village_ID = l.village_ID

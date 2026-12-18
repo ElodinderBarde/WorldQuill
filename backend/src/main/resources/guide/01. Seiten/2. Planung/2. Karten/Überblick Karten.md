@@ -82,8 +82,10 @@ Der Editor füllt den ganzen Bildschirm.
 Drei Reiter:
 
 - "Bibliothek": alle Stempel, Texturen und Pinsel
-- "Ebenen": die Ebenen und Höhenstufen der Karte
+- "Ebenen": die Ebenen der Karte, nach Höhenstufe gruppiert
 - "Elemente": alle Elemente der gewählten Ebene als Liste
+
+Ziehe den rechten Rand der linken Seite, um sie breiter oder schmaler zu machen. Ein Doppelklick auf den Rand stellt die Standardbreite wieder her. Der Browser merkt sich die Breite für alle Karten.
 
 ### Mitte
 Die Zeichenfläche. Das Mausrad zoomt, die mittlere Maustaste oder die Leertaste verschiebt die Ansicht.

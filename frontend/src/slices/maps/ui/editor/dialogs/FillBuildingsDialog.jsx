@@ -3,7 +3,9 @@ import { useMemo, useState } from 'react';
 import { loadAspects } from '../../../framework/canvas/assetAspects.js';
 import { newId } from '../../../framework/newId.js';
 import { createAssetCatalog, ROLE } from '../../../usecase/generation/assetRoles.js';
-import { DEFAULT_BUILDING_DENSITY, DEFAULT_BUILDING_GAP_M, fillWithBuildings, MAX_BUILDING_GAP_M } from '../../../usecase/generation/buildingFill.js';
+import {
+    BUILDING_DENSITY, BUILDING_DENSITY_LABEL, DEFAULT_BUILDING_DENSITY, DEFAULT_BUILDING_GAP_M, fillWithBuildings, MAX_BUILDING_GAP_M,
+} from '../../../usecase/generation/buildingFill.js';
 import { longestEdgeAngle } from '../../../usecase/generation/fieldFill.js';
 import { createRandom, randomSeed } from '../../../usecase/generation/random.js';
 import { addElements, batch, moveElementsTo } from '../../../usecase/history.js';
@@ -12,7 +14,6 @@ import { elementParts, roundCorners } from '../../../usecase/shapes.js';
 import { DEFAULT_STYLE } from '../../../usecase/useAssetLibrary.js';
 import { Dialog, Field, Message, NumberInput } from '../../common/Controls.jsx';
 
-const PERCENT = 100;
 const HOUSE_ROLES = [[ROLE.HOUSE, 'Wohnhäuser'], [ROLE.ROW_HOUSE, 'Reihenhäuser'], [ROLE.TOWN_HOUSE, 'Stadthäuser'], [ROLE.FARM, 'Höfe']];
 
 /** Outlines of the area as drawn: rounded corners are cut as they look. */
@@ -33,7 +34,7 @@ export default function FillBuildingsDialog({ editor, area, library, mapType, on
     const [role, setRole] = useState(ROLE.HOUSE);
     const [angleDeg, setAngleDeg] = useState(() => longestEdgeAngle(outlines[0]));
     const [gapM, setGapM] = useState(DEFAULT_BUILDING_GAP_M);
-    const [densityPercent, setDensityPercent] = useState(Math.round(DEFAULT_BUILDING_DENSITY * PERCENT));
+    const [density, setDensity] = useState(DEFAULT_BUILDING_DENSITY);
     const [seed, setSeed] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
@@ -47,7 +48,7 @@ export default function FillBuildingsDialog({ editor, area, library, mapType, on
         const houses = fillWithBuildings(outlines, {
             pickHouse: (random) => catalog.role(role, random),
             aspectOf: (asset) => aspects.get(asset.id) ?? null,
-            angleDeg, gapM, density: densityPercent / PERCENT, random: createRandom(seed === '' ? randomSeed() : Number(seed)), newId,
+            angleDeg, gapM, density, random: createRandom(seed === '' ? randomSeed() : Number(seed)), newId,
         });
         setBusy(false);
         if (!layer || houses.length === 0) {
@@ -75,7 +76,7 @@ export default function FillBuildingsDialog({ editor, area, library, mapType, on
             )}
         >
             <p className="mm-hint">
-                Setzt Häuser des Generators in Reihen in die Fläche. Die Häuser sind eine Gruppe (Alt+Klick wählt ein einzelnes Haus).
+                Setzt Häuser des Generators in Reihen dicht nebeneinander in die Fläche, mit dem Abstand zwischen den Häusern. Die Häuser sind eine Gruppe (Alt+Klick wählt ein einzelnes Haus).
                 Gebäude mit Zweck wie Taverne oder Schmiede setzt du von Hand. Ctrl+Z nimmt alles zurück.
             </p>
             {error && <Message>{error}</Message>}
@@ -96,8 +97,10 @@ export default function FillBuildingsDialog({ editor, area, library, mapType, on
                 <Field label="Abstand zwischen Häusern">
                     <NumberInput value={gapM} min={0} max={MAX_BUILDING_GAP_M} unit="m" onChange={setGapM} />
                 </Field>
-                <Field label="Dichte" hint="Anteil der Bauplätze mit Haus">
-                    <NumberInput value={densityPercent} min={10} max={PERCENT} unit="%" onChange={(value) => setDensityPercent(Math.round(value))} />
+                <Field label="Dichte" hint="Dicht: jeder freie Platz; Normal und Locker lassen Plätze leer.">
+                    <select value={density} onChange={(event) => setDensity(event.target.value)}>
+                        {Object.values(BUILDING_DENSITY).map((id) => <option key={id} value={id}>{BUILDING_DENSITY_LABEL[id]}</option>)}
+                    </select>
                 </Field>
                 <Field label="Startwert" hint="Gleicher Startwert, gleiche Häuser.">
                     <input type="number" min={0} step={1} placeholder="zufällig" value={seed}

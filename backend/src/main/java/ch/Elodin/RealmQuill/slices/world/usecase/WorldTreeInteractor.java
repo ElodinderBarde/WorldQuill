@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionMemberRole;
+import ch.Elodin.RealmQuill.slices.world.entity.SiteType;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.ClanRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionMemberRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionRow;
@@ -30,8 +31,9 @@ import java.util.stream.Stream;
 
 /**
  * Builds the World tree of a campaign:
- * settlements by political faction (cities, villages, other places, battlemaps without parent, each with shops,
- * residents and quests; the battlemaps of a place stand under the place),
+ * settlements by political faction (cities, villages, hamlets, other places, each with shops, residents and quests;
+ * the battlemaps of a place stand under the place), all battlemaps in a group of their own (not among the settlements,
+ * so that they do not mix with the places without faction),
  * religions with their clans, the other clans with their roles and members, the parties with their members
  * (notes, backstory, inventory), all NPCs by assignment and flag, all quests by kind.
  */
@@ -42,6 +44,7 @@ public class WorldTreeInteractor {
     static final String WITHOUT_FACTION = "Ohne Fraktion";
     static final String CITIES = "Städte";
     static final String VILLAGES = "Dörfer";
+    static final String HAMLETS = "Weiler";
     static final String SITES = "Anderes";
     static final String BATTLEMAPS = "Battlemaps";
     static final String SHOPS = "Shops";
@@ -161,7 +164,10 @@ public class WorldTreeInteractor {
         final Map<Integer, String> linePositions = QuestLines.positions(questLines);
 
         final List<WorldNodeDTO> children = new ArrayList<>();
-        addGroup(children, WorldNodeDTO.group(SETTLEMENTS, WorldNodeType.FACTION, settlementsByFaction(rows, linePositions)));
+        final SettlementNodes settlementNodes = new SettlementNodes(rows, linePositions);
+        addGroup(children, WorldNodeDTO.group(SETTLEMENTS, WorldNodeType.FACTION, settlementsByFaction(rows, settlementNodes)));
+        addGroup(children, WorldNodeDTO.group(BATTLEMAPS, WorldNodeType.BATTLEMAP, WITHOUT_PLACE,
+                settlementNodes.allBattlemaps()));
         final Set<Integer> religionIds = rows.religionIds();
         final Set<Integer> coreClanIds = rows.coreClanIds();
         addGroup(children, WorldNodeDTO.group(RELIGIONS, WorldNodeType.FACTION, RELIGION, religions(rows)));
@@ -180,58 +186,100 @@ public class WorldTreeInteractor {
 
     // Settlements
 
+    /** Builds the nodes of places: each with shops, residents, quests and (for a city, village or site) battlemaps. */
+    private final class SettlementNodes {
+
+        private final WorldRows rows;
+        private final Map<Integer, String> linePositions;
+        private final Map<Integer, List<WorldNodeDTO>> npcsByShop;
+        private final Map<Integer, List<WorldNodeDTO>> residents;
+        private final Map<Integer, LocationRow> locationById;
+        private final Map<Integer, List<LocationRow>> battlemapsByParent;
+
+        SettlementNodes(WorldRows rows, Map<Integer, String> linePositions) {
+            this.rows = rows;
+            this.linePositions = linePositions;
+            this.npcsByShop = npcNodesBy(rows.npcs(), NpcRow::shopId);
+            this.residents = npcNodesBy(rows.npcs(), NpcRow::locationId);
+            this.locationById = rows.locations().stream()
+                    .collect(Collectors.toMap(LocationRow::locationId, Function.identity(), (first, second) -> first));
+            this.battlemapsByParent = rows.locations().stream()
+                    .filter(location -> location.battlemapId() != null && location.parentLocationId() != null)
+                    .collect(Collectors.groupingBy(LocationRow::parentLocationId));
+        }
+
+        /** City, village or site with its battlemaps. */
+        WorldNodeDTO place(LocationRow location) {
+            final List<WorldNodeDTO> battlemaps = battlemapsByParent.getOrDefault(location.locationId(), List.of()).stream()
+                    .map(battlemap -> settlement(battlemap, List.of()))
+                    .sorted(BY_NAME)
+                    .toList();
+            return settlement(location, battlemaps);
+        }
+
+        /**
+         * Every battlemap of the campaign; the hint behind the name (subtype) is the place it belongs to.
+         * A battlemap whose parent is not in the tree stands only here, so that it does not get lost.
+         */
+        List<WorldNodeDTO> allBattlemaps() {
+            return rows.locations().stream()
+                    .filter(location -> location.battlemapId() != null)
+                    .map(location -> {
+                        final LocationRow parent = location.parentLocationId() == null ? null
+                                : locationById.get(location.parentLocationId());
+                        final WorldNodeDTO node = settlement(location, List.of());
+                        return new WorldNodeDTO(node.type(), node.id(), node.name(), node.noteId(), null,
+                                parent == null ? null : parent.name(), node.children());
+                    })
+                    .sorted(BY_NAME)
+                    .toList();
+        }
+
+        private WorldNodeDTO settlement(LocationRow location, List<WorldNodeDTO> battlemaps) {
+            return WorldTreeInteractor.this.settlement(location, rows.shops(), rows.quests(), npcsByShop, residents,
+                    linePositions, battlemaps);
+        }
+    }
+
     /**
      * Every political faction (also without settlement, so that settlements can be dropped on it), then "Ohne Fraktion"
-     * with the settlements without political faction.
+     * with the settlements without political faction. Battlemaps stand under their place and in their own group.
      */
-    private List<WorldNodeDTO> settlementsByFaction(WorldRows rows, Map<Integer, String> linePositions) {
-        final Map<Integer, List<WorldNodeDTO>> npcsByShop = npcNodesBy(rows.npcs(), NpcRow::shopId);
-        final Map<Integer, List<WorldNodeDTO>> residents = npcNodesBy(rows.npcs(), NpcRow::locationId);
-        final Set<Integer> locationIds = rows.locations().stream().map(LocationRow::locationId).collect(Collectors.toSet());
-        final Map<Integer, List<LocationRow>> battlemapsByParent = rows.locations().stream()
-                .filter(location -> location.battlemapId() != null && location.parentLocationId() != null)
-                .collect(Collectors.groupingBy(LocationRow::parentLocationId));
-        final Function<LocationRow, WorldNodeDTO> battlemap = location ->
-                settlement(location, rows.shops(), rows.quests(), npcsByShop, residents, linePositions, List.of());
-        final Function<LocationRow, WorldNodeDTO> settlement = location ->
-                settlement(location, rows.shops(), rows.quests(), npcsByShop, residents, linePositions,
-                        settlements(battlemapsByParent.getOrDefault(location.locationId(), List.of()), any -> true, battlemap));
-        // A battlemap whose parent is not in the tree stands alone, so that it does not get lost.
-        final Predicate<LocationRow> alone = location -> location.battlemapId() != null
-                && (location.parentLocationId() == null || !locationIds.contains(location.parentLocationId()));
-
+    private List<WorldNodeDTO> settlementsByFaction(WorldRows rows, SettlementNodes nodes) {
         final Set<Integer> religionIds = rows.religionIds();
-        final List<WorldNodeDTO> nodes = new ArrayList<>(rows.factions().stream()
+        final List<WorldNodeDTO> result = new ArrayList<>(rows.factions().stream()
                 .filter(faction -> !faction.religious())
                 .map(faction -> {
                     final List<WorldNodeDTO> children = new ArrayList<>(rows.factionPeople(faction));
                     children.addAll(placeGroups(rows.locations(), location -> Objects.equals(location.factionId(), faction.id()),
-                            settlement, alone, null));
+                            nodes::place, null));
                     return new WorldNodeDTO(WorldNodeType.FACTION, faction.id(), faction.name(), faction.noteId(),
                             null, faction.governmentType(), children);
                 })
                 .sorted(BY_NAME)
                 .toList());
         final List<WorldNodeDTO> withoutFaction = placeGroups(rows.locations(),
-                location -> location.factionId() == null || religionIds.contains(location.factionId()), settlement, alone,
+                location -> location.factionId() == null || religionIds.contains(location.factionId()), nodes::place,
                 WITHOUT_PLACE);
-        addGroup(nodes, WorldNodeDTO.group(WITHOUT_FACTION, WorldNodeType.CITY, WITHOUT_PLACE, withoutFaction));
-        return nodes;
+        addGroup(result, WorldNodeDTO.group(WITHOUT_FACTION, WorldNodeType.CITY, WITHOUT_PLACE, withoutFaction));
+        return result;
     }
 
-    /** "Städte", "Dörfer", "Anderes" and the battlemaps without parent of the locations that pass the filter. */
+    /**
+     * "Städte", "Dörfer", "Weiler" and "Anderes" of the locations that pass the filter. "Weiler" holds the sites of type
+     * HAMLET; its siteType tells the tree that new entries of the group are hamlets.
+     */
     private static List<WorldNodeDTO> placeGroups(List<LocationRow> locations, Predicate<LocationRow> filter,
-                                                  Function<LocationRow, WorldNodeDTO> settlement,
-                                                  Predicate<LocationRow> aloneBattlemap, String subtype) {
+                                                  Function<LocationRow, WorldNodeDTO> settlement, String subtype) {
         final List<WorldNodeDTO> groups = new ArrayList<>();
         addGroup(groups, WorldNodeDTO.group(CITIES, WorldNodeType.CITY, subtype,
                 settlements(locations, filter.and(location -> location.cityId() != null), settlement)));
         addGroup(groups, WorldNodeDTO.group(VILLAGES, WorldNodeType.VILLAGE, subtype,
                 settlements(locations, filter.and(location -> location.villageId() != null), settlement)));
-        addGroup(groups, WorldNodeDTO.group(SITES, WorldNodeType.SITE, subtype,
-                settlements(locations, filter.and(location -> location.siteId() != null), settlement)));
-        addGroup(groups, WorldNodeDTO.group(BATTLEMAPS, WorldNodeType.BATTLEMAP, subtype,
-                settlements(locations, filter.and(aloneBattlemap), settlement)));
+        addGroup(groups, new WorldNodeDTO(WorldNodeType.GROUP, null, HAMLETS, null, WorldNodeType.SITE, subtype,
+                settlements(locations, filter.and(LocationRow::hamlet), settlement), SiteType.HAMLET.name()));
+        addGroup(groups, WorldNodeDTO.group(SITES, WorldNodeType.SITE, subtype, settlements(locations,
+                filter.and(location -> location.siteId() != null && !location.hamlet()), settlement)));
         return groups;
     }
 
@@ -263,10 +311,18 @@ public class WorldTreeInteractor {
         }
         if (location.siteId() != null) {
             return new WorldNodeDTO(WorldNodeType.SITE, location.siteId(), location.siteName(), location.siteNoteId(), null,
-                    location.siteKind(), children);
+                    siteHint(location), children, location.siteType() == null ? null : location.siteType().name());
         }
         return WorldNodeDTO.entity(WorldNodeType.BATTLEMAP, location.battlemapId(), location.battlemapName(),
                 location.battlemapNoteId(), children);
+    }
+
+    /** Hint behind the name of a site: its kind in words ("Ruine"), else the name of its type ("Mine"). */
+    static String siteHint(LocationRow location) {
+        if (location.siteKind() != null && !location.siteKind().isBlank()) {
+            return location.siteKind();
+        }
+        return location.siteType() == null ? null : location.siteType().label();
     }
 
     private List<WorldNodeDTO> shopNodes(List<ShopRow> shops, Predicate<ShopRow> filter,

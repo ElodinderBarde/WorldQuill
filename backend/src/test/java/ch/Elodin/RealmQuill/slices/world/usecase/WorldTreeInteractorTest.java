@@ -7,6 +7,7 @@ import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionMemberR
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.FactionRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.LocationRow;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
+import ch.Elodin.RealmQuill.slices.world.entity.SiteType;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.NpcRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.PartyRow;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway.PlayerRow;
@@ -191,7 +192,7 @@ class WorldTreeInteractorTest {
     }
 
     @Test
-    void build_battlemapStandsUnderItsPlace_orAloneInItsFaction() {
+    void build_battlemapsStandUnderTheirPlace_andAllInTheirOwnGroup() {
         final WorldRows base = rows();
         final List<LocationRow> locations = new java.util.ArrayList<>(base.locations());
         locations.add(battlemap(4, 70, "Taverne", FACTION_ID, CITY_LOCATION));
@@ -200,15 +201,12 @@ class WorldTreeInteractorTest {
         final WorldRows rows = new WorldRows(base.factions(), locations, base.shops(), base.clans(), base.quests(),
                 List.of(new NpcRow(8, "Eda", null, null, null, null, null, false, 4)), base.parties(), base.players());
 
-        final WorldNodeDTO settlements = interactor.build(campaign(), rows).children().get(0);
+        final WorldNodeDTO tree = interactor.build(campaign(), rows);
+        final WorldNodeDTO settlements = tree.children().get(0);
 
         final WorldNodeDTO faction = settlements.children().get(0);
-        assertEquals(List.of(WorldTreeInteractor.CITIES, WorldTreeInteractor.SITES, WorldTreeInteractor.BATTLEMAPS),
-                names(faction.children()));
-        final WorldNodeDTO alone = faction.children().get(2);
-        assertEquals(WorldNodeType.BATTLEMAP, alone.childType());
-        assertEquals(List.of("Wegkreuzung"), names(alone.children()));
-
+        assertEquals(List.of(WorldTreeInteractor.CITIES, WorldTreeInteractor.SITES), names(faction.children()),
+                "battlemaps do not stand among the places of a faction");
         final WorldNodeDTO city = faction.children().get(0).children().get(0);
         assertEquals(List.of(WorldTreeInteractor.SHOPS, WorldTreeInteractor.QUESTS, WorldTreeInteractor.BATTLEMAPS),
                 names(city.children()));
@@ -219,9 +217,46 @@ class WorldTreeInteractorTest {
         assertEquals(List.of("Eda"), names(tavern.children().get(0).children()));
 
         final WorldNodeDTO withoutFaction = settlements.children().get(2);
-        assertEquals(List.of(WorldTreeInteractor.VILLAGES, WorldTreeInteractor.BATTLEMAPS), names(withoutFaction.children()));
-        assertEquals(WorldTreeInteractor.WITHOUT_PLACE, withoutFaction.children().get(1).subtype());
-        assertEquals(List.of("Lichtung"), names(withoutFaction.children().get(1).children()));
+        assertEquals(List.of(WorldTreeInteractor.VILLAGES), names(withoutFaction.children()),
+                "battlemaps without faction do not mix with the places without faction");
+
+        final WorldNodeDTO battlemaps = tree.children().get(1);
+        assertEquals(WorldTreeInteractor.BATTLEMAPS, battlemaps.name());
+        assertEquals(WorldNodeType.BATTLEMAP, battlemaps.childType());
+        assertEquals(WorldTreeInteractor.WITHOUT_PLACE, battlemaps.subtype());
+        assertEquals(List.of("Lichtung", "Taverne", "Wegkreuzung"), names(battlemaps.children()));
+        assertEquals("Zeta", battlemaps.children().get(1).subtype(), "the hint names the place of the battlemap");
+        assertEquals(null, battlemaps.children().get(0).subtype());
+    }
+
+    @Test
+    void build_hamletsHaveTheirOwnGroup_specialPlacesStayUnderOther() {
+        final WorldRows base = rows();
+        final List<LocationRow> locations = new java.util.ArrayList<>(base.locations());
+        locations.add(site(7, 26, "Hofstatt", SiteType.HAMLET, null));
+        locations.add(site(8, 27, "Silberstollen", SiteType.MINE, null));
+        locations.add(site(9, 28, "Klause", SiteType.HERMITAGE, "Höhle"));
+        final WorldRows rows = new WorldRows(base.factions(), locations, base.shops(), base.clans(), base.quests(),
+                base.npcs(), base.parties(), base.players());
+
+        final WorldNodeDTO faction = interactor.build(campaign(), rows).children().get(0).children().get(0);
+
+        assertEquals(List.of(WorldTreeInteractor.CITIES, WorldTreeInteractor.HAMLETS, WorldTreeInteractor.SITES),
+                names(faction.children()));
+        final WorldNodeDTO hamlets = faction.children().get(1);
+        assertEquals(WorldNodeType.SITE, hamlets.childType());
+        assertEquals(SiteType.HAMLET.name(), hamlets.siteType(), "new entries of the group are hamlets");
+        final WorldNodeDTO hamlet = hamlets.children().get(0);
+        assertEquals(WorldNodeType.SITE, hamlet.type());
+        assertEquals(26, hamlet.id());
+        assertEquals("Weiler", hamlet.subtype());
+        assertEquals(SiteType.HAMLET.name(), hamlet.siteType());
+
+        final WorldNodeDTO others = faction.children().get(2);
+        assertEquals(null, others.siteType());
+        assertEquals(List.of("Alte Feste", "Klause", "Silberstollen"), names(others.children()));
+        assertEquals(List.of("Ruine", "Höhle", "Mine"), others.children().stream().map(WorldNodeDTO::subtype).toList(),
+                "the kind in words wins over the name of the type");
     }
 
     @Test
@@ -263,6 +298,11 @@ class WorldTreeInteractorTest {
     private static LocationRow battlemap(int locationId, int battlemapId, String name, Integer factionId, Integer parentId) {
         return new LocationRow(locationId, null, null, null, null, null, null, null, null, null, null, factionId,
                 battlemapId, name, null, parentId);
+    }
+
+    private static LocationRow site(int locationId, int siteId, String name, SiteType type, String kind) {
+        return new LocationRow(locationId, null, null, null, null, null, null, siteId, name, null, kind, FACTION_ID,
+                null, null, null, null, type);
     }
 
     private static Campaign campaign() {

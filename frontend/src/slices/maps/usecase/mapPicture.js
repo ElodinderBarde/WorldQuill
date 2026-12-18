@@ -1,3 +1,4 @@
+import { isLevelHidden } from './levels.js';
 import { LAYER_KIND, VISIBILITY } from './mapDocument.js';
 
 // Pictures of the whole map. Preview: small PNG for the map list (autosave).
@@ -19,8 +20,8 @@ export function pictureRatio(picture, width, height) {
 
 /**
  * Layer pictures of a document, bottom first: the ground, then every terrain or object layer with elements.
- * Notes stay in the editor; the grid is drawn by the place map itself. Hidden layers and layers on other height
- * levels (sewers, upper floors) are hidden by default on the place map; the user can show them there.
+ * Notes stay in the editor; the grid is drawn by the place map itself. Hidden layers, layers of a hidden level and
+ * layers on other height levels (sewers, upper floors) are hidden by default on the place map; the user can show them there.
  */
 export function pictureLayersOf(document) {
     const layers = document.layers
@@ -30,7 +31,7 @@ export function pictureLayersOf(document) {
             name: layer.name,
             kind: layer.kind,
             level: layer.level,
-            hiddenByDefault: layer.visibility === VISIBILITY.HIDDEN || layer.level !== 0,
+            hiddenByDefault: layer.visibility === VISIBILITY.HIDDEN || layer.level !== 0 || isLevelHidden(document.levels, layer.level),
         }));
     return [{ key: BACKGROUND_KEY, name: 'Untergrund', kind: 'BACKGROUND', level: 0, hiddenByDefault: false }, ...layers];
 }

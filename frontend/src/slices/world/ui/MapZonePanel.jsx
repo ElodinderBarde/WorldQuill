@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { markerColor } from '../adapter/mapMarkerView.js';
+import { listEntryClass, markerColor } from '../adapter/mapMarkerView.js';
 import { MIN_ZONE_POINTS, ZONE_OPACITY_PERCENT, fromPercent, toPercent } from '../adapter/mapZoneView.js';
 import { groupByLayer, layerNameOf } from '../adapter/mapLayerView.js';
 import MapColorPicker from './MapColorPicker.jsx';
@@ -78,8 +78,11 @@ export function ZoneDetails({ zone, layers = [], onEdit, onRedraw, onRemove }) {
     );
 }
 
-/** Zones of the map in the list of the large map, grouped by layer (for example districts apart from realms). */
-export function MapZoneList({ zones, layers = [], selectedZoneId, onSelect }) {
+/**
+ * Zones of the map in the list of the large map, grouped by layer (for example districts apart from realms).
+ * highlightedZoneId: the zone highlighted on the map (a second click ends the highlight).
+ */
+export function MapZoneList({ zones, layers = [], selectedZoneId, highlightedZoneId = null, onSelect }) {
     if (zones.length === 0) return null;
     return (
         <>
@@ -91,7 +94,9 @@ export function MapZoneList({ zones, layers = [], selectedZoneId, onSelect }) {
                         <ul className="map-marker-list">
                             {group.items.map((zone) => (
                                 <li key={zone.id}>
-                                    <button type="button" className={zone.id === selectedZoneId ? 'is-selected' : ''} onClick={() => onSelect(zone)}>
+                                    <button type="button" className={listEntryClass(zone.id === selectedZoneId, zone.id === highlightedZoneId)}
+                                            aria-pressed={zone.id === highlightedZoneId} title="Auf der Karte hervorheben (nochmals: aufheben)"
+                                            onClick={() => onSelect(zone)}>
                                         <span className="map-zone-list__swatch" style={{ background: markerColor(zone.color) }} />
                                         {zone.name}
                                     </button>

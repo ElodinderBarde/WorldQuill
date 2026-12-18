@@ -29,7 +29,7 @@ Mit dem Filter grenzt du die Liste ein. Mehrere Filter wirken zusammen.
 - Auswahlfeld "Eigene und generierte": "Nur eigene" oder "Nur generierte" NPCs
 - Auswahlfeld "Familie?": Ja / Nein, NPC mit oder ohne Verwandte
 - Auswahlfeld "Älteste zuerst": Sortierung, auch "Neueste zuerst" oder "Nach Familie"
-- Auswahlfeld "Alle Ortschaften": nach Ortschaft filtern (gruppiert nach Fraktion und Art: Städte, Dörfer, Orte, Battlemaps)
+- Auswahlfeld "Alle Ortschaften": nach Ortschaft filtern (gruppiert nach Fraktion und Art: Städte, Dörfer, Weiler, Andere Orte; alle Battlemaps in der Gruppe "Battlemaps")
 - Button "NPC erstellen": öffnet das Formular für einen neuen NPC (siehe unten)
 
 ### NPC-Liste

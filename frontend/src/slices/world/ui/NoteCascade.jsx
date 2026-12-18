@@ -2,6 +2,15 @@ import { useMemo, useState } from 'react';
 import { NODE_TYPE } from '../adapter/worldTreeConverter.js';
 import { buildNoteCascade, changeChoice } from '../adapter/noteTargetCascade.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
+import { optionGroups } from '@/core/ui/filter/optionGroups.js';
+
+const toOption = (option) => <option key={option.value} value={option.value}>{option.label}</option>;
+
+/** Options with a group (places) come ordered and stand in optgroups; other options are sorted by label. */
+function LevelOptions({ options }) {
+    if (!options.some((option) => option.group)) return sortedByLabel(options, (option) => option.label).map(toOption);
+    return optionGroups(options).map(({ group, items }) => <optgroup key={group} label={group}>{items.map(toOption)}</optgroup>);
+}
 
 /**
  * "Notiz hinzufügen": selection lists from top to bottom (Ortschaft -> Art -> Shop-Typ -> Shop -> NPC,
@@ -34,7 +43,7 @@ export default function NoteCascade({ nodes, onOpen, onCreateInFolder }) {
                         <span>{level.label}</span>
                         <select value={level.value} onChange={(event) => setChoices(changeChoice(choices, index, event.target.value))}>
                             <option value="">{index === 0 ? 'Bitte wählen' : 'bis hier'}</option>
-                            {sortedByLabel(level.options, (option) => option.label).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                            <LevelOptions options={level.options} />
                         </select>
                     </label>
                 ))}

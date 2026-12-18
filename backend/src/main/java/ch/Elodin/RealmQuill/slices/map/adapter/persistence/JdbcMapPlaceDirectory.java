@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Worlds (campaign) and places (location with city, village, site or battlemap) of the current user. Plain SQL: the map slice
+ * Worlds (campaign) and places (location with city, village, site or battlemap; a site of type HAMLET has the kind
+ * HAMLET) of the current user. Plain SQL: the map slice
  * reads only ids and names and stays independent of the JPA entities of the world slice.
  */
 public class JdbcMapPlaceDirectory implements MapPlaceDirectory {
@@ -24,7 +25,8 @@ public class JdbcMapPlaceDirectory implements MapPlaceDirectory {
     private static final String PLACES = """
             SELECT l.id AS id, COALESCE(c.city_name, v.village_name, s.name, b.name) AS name, l.campaign_ID AS world_id,
                    CASE WHEN l.city_ID IS NOT NULL THEN 'CITY' WHEN l.village_ID IS NOT NULL THEN 'VILLAGE'
-                        WHEN l.battlemap_id IS NOT NULL THEN 'BATTLEMAP' ELSE 'SITE' END AS kind,
+                        WHEN l.battlemap_id IS NOT NULL THEN 'BATTLEMAP' WHEN s.site_type = 'HAMLET' THEN 'HAMLET'
+                        ELSE 'SITE' END AS kind,
                    f.name AS faction_name, COALESCE(pc.city_name, pv.village_name, ps.name) AS parent_name
             FROM location l
             LEFT JOIN city c ON c.city_ID = l.city_ID

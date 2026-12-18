@@ -47,7 +47,10 @@ Oben im Panel wählst du die Welt und stellst die Preise ein.
 
 #### Baum
 
-Der Baum zeigt die Welt in Gruppen, zum Beispiel "Ortschaften", "Städte", "Dörfer", "Battlemaps", "Shops", "Clans", "Quests", "Religionen", "Partys" und "Alle NPCs". Die Zahl in Klammern zählt die Einträge einer Gruppe. Ganz unten steht der Ordner "Eigene Notizen" mit Ordnern (📁) und Notizen (📄).
+Der Baum zeigt die Welt in Gruppen, zum Beispiel "Ortschaften", "Städte", "Dörfer", "Weiler", "Battlemaps", "Shops", "Clans", "Quests", "Religionen", "Partys" und "Alle NPCs". Die Zahl in Klammern zählt die Einträge einer Gruppe. Ganz unten steht der Ordner "Eigene Notizen" mit Ordnern (📁) und Notizen (📄).
+
+- "Ortschaften": je Fraktion und unter "Ohne Fraktion" die Gruppen "Städte", "Dörfer", "Weiler" und "Anderes". Ein Weiler ist ein kleiner Ort: eine Häusergruppe, ein Zeltlager, ein Gehöft oder ein abgelegenes Haus. Einsiedelei, Mine und Wegkreuzung stehen unter "Anderes"; ihr Ortstyp steht hinter dem Namen.
+- "Battlemaps": alle Battlemaps der Welt, getrennt von den Ortschaften. Hinter dem Namen steht die Ortschaft, zu der die Battlemap gehört. Unter einer Ortschaft stehen ihre Battlemaps zusätzlich in der Gruppe "Battlemaps".
 
 - Klick: öffnet die Notiz des Eintrags in der Mitte
 - Strg + Klick: wählt mehrere Einträge
@@ -58,7 +61,7 @@ Der Baum zeigt die Welt in Gruppen, zum Beispiel "Ortschaften", "Städte", "Dör
 
 Ein ✎ hinter dem Namen zeigt: Dieser Eintrag hat schon eine Notiz.
 
-**Ziehen und Ablegen: Eigene Notizen und Ordner ziehst du in einen anderen Ordner. Einträge der Welt ziehst du an einen passenden neuen Platz, zum Beispiel eine Stadt auf eine Fraktion. Ziehst du einen Eintrag in das Textfeld einer Notiz, entsteht ein Wiki-Link.**
+**Ziehen und Ablegen: Eigene Notizen und Ordner ziehst du in einen anderen Ordner. Einträge der Welt ziehst du an einen passenden neuen Platz, zum Beispiel eine Stadt auf eine Fraktion oder eine Battlemap auf eine Ortschaft. Eine Battlemap auf der Gruppe "Battlemaps" gehört zu keiner Ortschaft mehr. Ziehst du einen Eintrag in das Textfeld einer Notiz, entsteht ein Wiki-Link.**
 
 #### Kontextmenü
 
@@ -67,7 +70,7 @@ Das Kontextmenü zeigt nur die Aktionen, die zum Eintrag passen.
 - "Notiz öffnen" / "Öffnen": öffnet die Notiz in der Mitte
 - "Wiki-Link kopieren": kopiert [[Name]] in die Zwischenablage
 - "Detailseite öffnen", "Clan-Seite öffnen", "Questboard öffnen", "Spielerseite öffnen": wechselt auf die passende Seite
-- "Neue Fraktion", "Neue Religion", "Neue Stadt", "Neues Dorf", "Neuer anderer Ort", "Neue Battlemap", "Neuer Shop", "Neuer Clan", "Neue Quest": legt einen neuen Eintrag an. Ein Dialog fragt nach dem Namen, der Button "Anlegen" bestätigt.
+- "Neue Fraktion", "Neue Religion", "Neue Stadt", "Neues Dorf", "Neuer Weiler", "Neuer anderer Ort", "Neue Battlemap", "Neuer Shop", "Neuer Clan", "Neue Quest": legt einen neuen Eintrag an. Ein Dialog fragt nach dem Namen, der Button "Anlegen" bestätigt. Eine Battlemap legst du bei einer Ortschaft (sie gehört dann zu ihr) oder bei der Gruppe "Battlemaps" an.
 - "Neuer NPC hier (zufällig)" (bei einem Shop) und "Neues Mitglied (zufälliger NPC)" (bei einem Clan): erzeugt sofort einen zufälligen NPC an dieser Stelle
 - "Neuer NPC im Generator": öffnet den [[Überblick Generator]]
 - "Neue Notiz" und "Neuer Ordner": legt in einem Ordner eine eigene Notiz oder einen Unterordner an
@@ -108,7 +111,10 @@ Im Schreibmodus hilft eine Werkzeugleiste beim Formatieren: Überschriften, Fett
 
 Je nach Eintrag zeigt das Panel über dem Text zusätzliche Bereiche:
 
-- "Steckbrief": die wichtigsten Felder des Eintrags. Du änderst sie direkt hier. Ein Wert wird gespeichert, wenn du Enter drückst oder das Feld verlässt.
+- "Steckbrief": die wichtigsten Felder des Eintrags. Du änderst sie direkt hier. Ein Wert wird gespeichert, wenn du Enter drückst oder das Feld verlässt. Auswahlfelder mit Ortschaften zeigen Gruppen nach Fraktion und Art, zum Beispiel "Konföderation · Städte"; alle Battlemaps stehen in der Gruppe "Battlemaps".
+  - Bei einem anderen Ort: Auswahlfeld "Ortstyp" ("Anderer Ort", "Weiler", "Einsiedelei", "Mine", "Wegkreuzung") und Eingabefeld "Art des Ortes" (freier Text, zum Beispiel "Ruine").
+  - Bei einer Stadt, einem Dorf oder einem anderen Ort: "Battlemaps" zeigt die Battlemaps, die zu diesem Ort gehören.
+  - Bei einer Battlemap: Auswahlfeld "Gehört zu" verknüpft die Battlemap mit einer Ortschaft.
 - "Karte" (bei Städten, Dörfern, anderen Orten und Battlemaps): die Karte der Ortschaft mit Markierungen. Die Bedienung beschreibt [[Überblick Karte]].
 - "Repräsentanten und Mitglieder" (bei Fraktionen und Religionen): NPCs der Fraktion mit Rolle ("Repräsentant" oder "Mitglied") und Titel. Im Feld "NPC suchen" findest du weitere NPCs; ein Klick fügt sie hinzu. Der Button "✕" entfernt einen NPC aus der Fraktion.
 - Bei einem Inventar (Party oder Spieler) zeigt das Panel statt einer Notiz die Gegenstände.
@@ -125,7 +131,7 @@ Unten rechts bei einer eigenen Notiz:
 - Eingabefeld "In allen Notizen suchen": durchsucht alle Notizen. Ein Klick auf einen Treffer öffnet die Notiz.
 
 #### Notiz hinzufügen
-Hier legst du eine Notiz an, ohne im Baum zu suchen. Du wählst von oben nach unten, zum Beispiel Ortschaft, Shop-Typ, Shop und NPC. Der tiefste gewählte Eintrag bekommt die Notiz.
+Hier legst du eine Notiz an, ohne im Baum zu suchen. Du wählst von oben nach unten, zum Beispiel Ortschaft, Shop-Typ, Shop und NPC. Der tiefste gewählte Eintrag bekommt die Notiz. Die Ortschaften stehen in Gruppen nach Fraktion und Art wie im Baum.
 
 - Auswahlfelder: "Bitte wählen" beim ersten Feld; "bis hier" bei den weiteren Feldern beendet die Auswahl auf dieser Stufe
 - Eingabefeld "Titel": nur bei einem eigenen Ordner, Titel der neuen Notiz

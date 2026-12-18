@@ -27,7 +27,8 @@ public class LocationMapper {
                 location.getBattlemap() != null ? location.getBattlemap().getName() : null,
                 location.getBattlemap() != null ? location.getBattlemap().getId() : null,
                 location.getParentLocation() != null ? location.getParentLocation().getId() : null,
-                location.getParentLocation() != null ? location.getParentLocation().toString() : null);
+                location.getParentLocation() != null ? location.getParentLocation().toString() : null,
+                location.getSite() != null && location.getSite().getSiteType() != null ? location.getSite().getSiteType().name() : null);
     }
 
     public List<LocationDTO> toLocationDTOs(List<Location> locations) {

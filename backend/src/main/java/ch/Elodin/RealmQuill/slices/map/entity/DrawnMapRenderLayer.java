@@ -10,6 +10,7 @@ import jakarta.persistence.Table;
 /**
  * Picture of one layer of a live map (or of its background) in the map file storage. The place map of the world
  * slice stacks the pictures by sortOrder. layerKey: id of the layer in the document, "background" for the ground.
+ * mapVersion: version of the draft document the editor rendered before publishing; null for pictures of a live map.
  */
 @Entity @Table(name = "drawn_map_render_layer")
 public class DrawnMapRenderLayer {
@@ -40,6 +41,9 @@ public class DrawnMapRenderLayer {
 
     @Column(name = "file_key", nullable = false, length = 80)
     private String fileKey;
+
+    @Column(name = "map_version")
+    private Long mapVersion;
 
     public Long getId() {
         return id;
@@ -107,5 +111,13 @@ public class DrawnMapRenderLayer {
 
     public void setFileKey(String fileKey) {
         this.fileKey = fileKey;
+    }
+
+    public Long getMapVersion() {
+        return mapVersion;
+    }
+
+    public void setMapVersion(Long mapVersion) {
+        this.mapVersion = mapVersion;
     }
 }

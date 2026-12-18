@@ -8,6 +8,7 @@ import { positionLabel } from '@/slices/shop/usecase/shopPositions.js';
 import { useAddedPositions } from '@/slices/shop/usecase/useAddedPositions.js';
 import SymbolPicker from '../flag/SymbolPicker.jsx';
 import ShopTypeOptions from '@/slices/shop/ui/ShopTypeOptions.jsx';
+import LocationOptions from '@/slices/world/ui/LocationOptions.jsx';
 import EmptyFieldsDialog from './EmptyFieldsDialog.jsx';
 import './CreateNpc.css';
 
@@ -151,12 +152,6 @@ function AppearanceAndPlaceColumn({ npcCreate }) {
         employeeRoles.add(position);
         handleChange({ target: { name: 'employeePosition', value: String(position.id) } });
     };
-    const locationOptions = lookups.locations.map((location) => ({
-        key: location.locationId,
-        value: location.locationId,
-        label: location.cityName || location.villageName,
-    }));
-
     return (
         <div className="right-column">
             <div>
@@ -165,7 +160,9 @@ function AppearanceAndPlaceColumn({ npcCreate }) {
                 <br />
 
                 <SelectRow label="Aufenthaltsort:" name="location" value={form.location} onChange={handleChange}
-                    emptyLabel="Wähle eine Ortschaft" options={locationOptions} />
+                    emptyLabel="Wähle eine Ortschaft">
+                    <LocationOptions locations={lookups.locations} />
+                </SelectRow>
                 <SelectRow label="Gebäudetyp:" name="shopType" value={form.shopType} onChange={handleChange}
                     emptyLabel="Wähle einen Shoptyp" disabled={!form.location}>
                     <ShopTypeOptions shopTypes={availableShopTypes} />

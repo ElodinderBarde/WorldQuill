@@ -1,4 +1,4 @@
-import { flagIcon, groupMarkersBySymbol, linkText, markerColor } from '../adapter/mapMarkerView.js';
+import { flagIcon, groupMarkersBySymbol, linkText, listEntryClass, markerColor } from '../adapter/mapMarkerView.js';
 
 function GroupIcon({ flag }) {
     const icon = flagIcon(flag);
@@ -11,8 +11,11 @@ function ColorDot({ color }) {
     return hex ? <span className="map-marker-list__color" style={{ background: hex }} aria-hidden="true" /> : null;
 }
 
-/** Markers grouped and sorted by symbol (buildings, NPC symbols, pins); each group can be closed. */
-export default function MapMarkerList({ markers, selectedId, onSelect }) {
+/**
+ * Markers grouped and sorted by symbol (buildings, NPC symbols, pins); each group can be closed.
+ * highlightedId: the marker highlighted on the map (aria-pressed: a second click ends the highlight).
+ */
+export default function MapMarkerList({ markers, selectedId, highlightedId = null, onSelect }) {
     const groups = groupMarkersBySymbol(markers);
     if (groups.length === 0) return <p className="map-panel__hint">Keine Markierungen für diesen Filter.</p>;
 
@@ -28,7 +31,9 @@ export default function MapMarkerList({ markers, selectedId, onSelect }) {
                     <ul className="map-marker-list">
                         {group.markers.map((marker) => (
                             <li key={marker.id}>
-                                <button type="button" className={marker.id === selectedId ? 'is-selected' : ''} onClick={() => onSelect(marker)}>
+                                <button type="button" className={listEntryClass(marker.id === selectedId, marker.id === highlightedId)}
+                                        aria-pressed={marker.id === highlightedId} title="Auf der Karte hervorheben (nochmals: aufheben)"
+                                        onClick={() => onSelect(marker)}>
                                     <span>
                                         <strong><ColorDot color={marker.color} />{marker.label}</strong>
                                         {linkText(marker) && <small>{linkText(marker)}</small>}

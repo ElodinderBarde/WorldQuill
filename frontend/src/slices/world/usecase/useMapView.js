@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { INITIAL_VIEW, ZOOM_STEP, clampView, fitSize, panBy, zoomAround } from './mapGeometry.js';
+import { INITIAL_VIEW, ZOOM_STEP, clampView, fitSize, focusView, panBy, zoomAround } from './mapGeometry.js';
 
 /**
  * Zoom and pan of the map view. Ctrl + mouse wheel zooms around the pointer; the page itself neither scrolls
@@ -55,6 +55,10 @@ export function useMapView(src) {
 
     const pan = useCallback((startView, deltaX, deltaY) => setView(panBy(startView, deltaX, deltaY, fitted, box)), [box, fitted]);
 
+    // Brings an element (bounds as shares of the image) into view; see focusView.
+    const focusOn = useCallback((bounds) => setView((current) =>
+        focusView(current, bounds, geometry.current.fitted, geometry.current.box)), []);
+
     const onImageLoad = useCallback((event) =>
         setNatural({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight }), []);
 
@@ -76,6 +80,7 @@ export function useMapView(src) {
         zoomOut: () => zoomBy(1 / ZOOM_STEP),
         reset: () => setView(INITIAL_VIEW),
         pan,
+        focusOn,
         onImageLoad,
     };
 }

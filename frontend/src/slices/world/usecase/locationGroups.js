@@ -1,28 +1,13 @@
-// Location selection of the home page: locations grouped by faction, then by kind. Pure functions.
-
-export const LOCATION_KIND = {
-    CITY: 'city',
-    VILLAGE: 'village',
-    SITE: 'site',
-    BATTLEMAP: 'battlemap',
-};
-
-const KIND_ORDER = [
-    { kind: LOCATION_KIND.CITY, label: 'Städte' },
-    { kind: LOCATION_KIND.VILLAGE, label: 'Dörfer' },
-    { kind: LOCATION_KIND.SITE, label: 'Andere Orte' },
-    { kind: LOCATION_KIND.BATTLEMAP, label: 'Battlemaps' },
-];
+// Location selection of the home page: locations grouped by faction, then by kind; all battlemaps in one group after
+// the factions (they do not mix with the places without faction). Pure functions; kinds and labels come from the
+// shared place groups (maps/adapter/placeGroups.js).
+import {
+    PLACE_KIND, PLACE_KIND_ORDER, placeKindGroupLabel, placeKindOfLocation,
+} from '../../maps/adapter/placeGroups.js';
 
 export const WITHOUT_FACTION_LABEL = 'Ohne Fraktion';
 const WITHOUT_FACTION_KEY = 'none';
-
-export function locationKindOf(location) {
-    if (location.cityName) return LOCATION_KIND.CITY;
-    if (location.villageName) return LOCATION_KIND.VILLAGE;
-    if (location.battlemapName) return LOCATION_KIND.BATTLEMAP;
-    return LOCATION_KIND.SITE;
-}
+const BATTLEMAPS_KEY = 'battlemaps';
 
 export const locationNameOf = (location) => location.cityName ?? location.villageName ?? location.siteName
     ?? location.battlemapName ?? '';
@@ -31,34 +16,49 @@ const matches = (location, searchText) => locationNameOf(location).toLowerCase()
 
 const byName = (left, right) => locationNameOf(left).localeCompare(locationNameOf(right), 'de');
 
+function groupKeyOf(location) {
+    if (placeKindOfLocation(location) === PLACE_KIND.BATTLEMAP) {
+        return { key: BATTLEMAPS_KEY, label: placeKindGroupLabel(PLACE_KIND.BATTLEMAP) };
+    }
+    if (location.factionId == null) return { key: WITHOUT_FACTION_KEY, label: WITHOUT_FACTION_LABEL };
+    return { key: String(location.factionId), label: location.factionName ?? WITHOUT_FACTION_LABEL };
+}
+
 /**
  * [{ key, label, count, kinds: [{ kind, label, locations }] }]
- * Factions by name, "Ohne Fraktion" last; empty kinds and factions drop out. searchText filters by name.
+ * Factions by name, then "Ohne Fraktion", then "Battlemaps"; empty kinds and groups drop out. searchText filters by name.
  */
 export function toLocationGroups(locations, searchText = '') {
     const visible = (locations ?? []).filter((location) => matches(location, searchText));
-    const byFaction = new Map();
+    const byGroup = new Map();
     visible.forEach((location) => {
-        const key = location.factionId == null ? WITHOUT_FACTION_KEY : String(location.factionId);
-        if (!byFaction.has(key)) byFaction.set(key, { key, label: location.factionName ?? WITHOUT_FACTION_LABEL, locations: [] });
-        byFaction.get(key).locations.push(location);
+        const { key, label } = groupKeyOf(location);
+        if (!byGroup.has(key)) byGroup.set(key, { key, label, locations: [] });
+        byGroup.get(key).locations.push(location);
     });
-    return [...byFaction.values()]
-        .sort((left, right) => compareFactions(left, right))
-        .map((faction) => ({
-            key: faction.key,
-            label: faction.label,
-            count: faction.locations.length,
-            kinds: KIND_ORDER
-                .map(({ kind, label }) => ({ kind, label, locations: faction.locations.filter((location) => locationKindOf(location) === kind).sort(byName) }))
-                .filter((group) => group.locations.length > 0),
+    return [...byGroup.values()]
+        .sort(compareGroups)
+        .map((group) => ({
+            key: group.key,
+            label: group.label,
+            count: group.locations.length,
+            kinds: PLACE_KIND_ORDER
+                .map((kind) => ({
+                    kind,
+                    label: placeKindGroupLabel(kind),
+                    locations: group.locations.filter((location) => placeKindOfLocation(location) === kind).sort(byName),
+                }))
+                .filter((kind) => kind.locations.length > 0),
         }));
 }
 
-function compareFactions(left, right) {
-    if (left.key === WITHOUT_FACTION_KEY) return 1;
-    if (right.key === WITHOUT_FACTION_KEY) return -1;
-    return left.label.localeCompare(right.label, 'de');
+const groupRank = (group) => {
+    if (group.key === BATTLEMAPS_KEY) return 2;
+    return group.key === WITHOUT_FACTION_KEY ? 1 : 0;
+};
+
+function compareGroups(left, right) {
+    return groupRank(left) - groupRank(right) || left.label.localeCompare(right.label, 'de');
 }
 
 /**

@@ -18,6 +18,7 @@ import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.entity.MapMarker;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.entity.Site;
+import ch.Elodin.RealmQuill.slices.world.entity.SiteType;
 import ch.Elodin.RealmQuill.slices.world.entity.Village;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldEntryRequest;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldMoveRequest;
@@ -84,7 +85,8 @@ public class WorldEntryInteractor {
             case FACTION -> createFaction(campaign, name, request.kind() == null ? FactionKind.POLITICAL : request.kind());
             case CITY -> createCity(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
             case VILLAGE -> createVillage(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
-            case SITE -> createSite(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+            case SITE -> createSite(campaign, name, request.siteType(),
+                    settlementFactionOf(campaignId, request.parentType(), request.parentId()));
             case BATTLEMAP -> createBattlemap(campaign, name, request.parentType(), request.parentId());
             case SHOP -> createShop(campaign, name, settlementOf(campaignId, request));
             case CLAN -> createClan(campaign, name, settlementOf(campaignId, request));
@@ -177,10 +179,11 @@ public class WorldEntryInteractor {
         return leaf(WorldNodeType.VILLAGE, saved.getId(), name, saved);
     }
 
-    private WorldNodeDTO createSite(Campaign campaign, String name, Faction faction) {
+    private WorldNodeDTO createSite(Campaign campaign, String name, SiteType type, Faction faction) {
         requireUnused(name, gateway(Site.class).findAll(), Site::getName, "Ein Ort");
         final Site site = new Site();
         site.setName(name);
+        site.setSiteType(type);
         final Site saved = gateway(Site.class).save(site);
         final Location location = new Location();
         location.setSite(saved);

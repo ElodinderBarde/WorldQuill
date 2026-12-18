@@ -3,6 +3,7 @@ package ch.Elodin.RealmQuill.slices.world.usecase;
 import ch.Elodin.RealmQuill.slices.world.entity.EnumRegierungsform;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.entity.FactionMemberRole;
+import ch.Elodin.RealmQuill.slices.world.entity.SiteType;
 
 import java.util.List;
 
@@ -40,19 +41,35 @@ public interface WorldTreeGateway {
 
     /**
      * A location is a city, a village, another place (site) or a battlemap; the other parts are null.
-     * parentLocationId: place that a battlemap belongs to (null = none).
+     * parentLocationId: place that a battlemap belongs to (null = none). siteType: type of a site (null = none).
      */
     record LocationRow(int locationId, Integer cityId, String cityName, Long cityNoteId,
                        Integer villageId, String villageName, Long villageNoteId,
                        Integer siteId, String siteName, Long siteNoteId, String siteKind, Integer factionId,
-                       Integer battlemapId, String battlemapName, Long battlemapNoteId, Integer parentLocationId) {
+                       Integer battlemapId, String battlemapName, Long battlemapNoteId, Integer parentLocationId,
+                       SiteType siteType) {
+
+        /** A place without site type. */
+        public LocationRow(int locationId, Integer cityId, String cityName, Long cityNoteId,
+                           Integer villageId, String villageName, Long villageNoteId,
+                           Integer siteId, String siteName, Long siteNoteId, String siteKind, Integer factionId,
+                           Integer battlemapId, String battlemapName, Long battlemapNoteId, Integer parentLocationId) {
+            this(locationId, cityId, cityName, cityNoteId, villageId, villageName, villageNoteId,
+                    siteId, siteName, siteNoteId, siteKind, factionId, battlemapId, battlemapName, battlemapNoteId,
+                    parentLocationId, null);
+        }
 
         /** A city, village or site. */
         public LocationRow(int locationId, Integer cityId, String cityName, Long cityNoteId,
                            Integer villageId, String villageName, Long villageNoteId,
                            Integer siteId, String siteName, Long siteNoteId, String siteKind, Integer factionId) {
             this(locationId, cityId, cityName, cityNoteId, villageId, villageName, villageNoteId,
-                    siteId, siteName, siteNoteId, siteKind, factionId, null, null, null, null);
+                    siteId, siteName, siteNoteId, siteKind, factionId, null, null, null, null, null);
+        }
+
+        /** A site of type HAMLET: a small settlement, listed in a group of its own. */
+        public boolean hamlet() {
+            return siteId != null && siteType == SiteType.HAMLET;
         }
 
         /** Name of the city, village, site or battlemap. */
