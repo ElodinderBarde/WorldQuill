@@ -12,9 +12,17 @@ So bleiben geheime Absprachen geheim, und du musst keine Zettel mehr verteilen.
 
 ![Chat-Seite des Spielleiters](/guide/chat-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Chaträume | Deine Chaträume. Hier öffnest du einen neuen Raum. |
+| ② | Chat | Die Nachrichten des gewählten Raums. |
+| ③ | Support | Hilfe und Hinweise zum Chat. |
+
 ## Elemente
 
-### Chaträume
+### ① Chaträume
 Links verwaltest du deine Chaträume.
 
 - Eingabefeld "Name": Name des Raums, z. B. "Sitzung 12"
@@ -27,7 +35,7 @@ Unter der Liste steht der Code für die Spieler und der Link für das Handy.
 
 **Gib den Spielern den Code oder den Link. Mit dem Link ist der Code schon eingetragen.**
 
-### Chat
+### ② Chat
 In der Mitte siehst du den gewählten Raum.
 
 - Reiter: der Raum (an alle) und die privaten Chats. Eine Zahl zeigt neue Nachrichten.
@@ -44,7 +52,7 @@ Der Button "Teilnehmer" zeigt alle Spieler im Raum.
 - Button "Entfernen": entfernt den Spieler aus dem Raum. Mit dem Code kann er wieder beitreten.
 - Button "Zurück zum Chat": schliesst die Liste
 
-### Support
+### ③ Support
 Rechts steht das Panel "Support-Nachrichten". Hier schreibst du dem Betreiber von Realmquill.
 
 - Eingabefeld "Nachricht an den Betreiber"

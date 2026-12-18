@@ -4,7 +4,7 @@ import Modal from '@/core/ui/modal/Modal.jsx';
 import { usePersistedState } from '@/core/adapter/hooks/usePersistedState.js';
 import { useResource } from '@/core/adapter/hooks/useResource.js';
 import {
-    DEFAULT_ICON_SCALE, ICON_SCALES, MARKER_FILTER_ALL, filterMarkers, flagLabel, isFiltered, linkText, withFilterGroup,
+    DEFAULT_ICON_SCALE, ICON_SCALES, MARKER_FILTER_ALL, filterMarkers, flagLabel, groupMarkersBySymbol, isFiltered, linkText, withFilterGroup,
 } from '../adapter/mapMarkerView.js';
 import {
     FRAME_KIND, floorLabel, frameKey, leadsToMap, placeFrame, shopFrame, targetFrame, worldFrame,
@@ -15,9 +15,12 @@ import { useMapMarkers } from '../usecase/useMapMarkers.js';
 import { useMapZones } from '../usecase/useMapZones.js';
 import { useMapFilterGroups } from '../usecase/useMapFilterGroups.js';
 import { useMapLayers } from '../usecase/useMapLayers.js';
+import { useMapViewState } from '../usecase/useMapViewState.js';
+import { countByLayer, symbolGroupsByLayer } from '../adapter/mapLayerView.js';
 import {
-    countByLayer, hiddenLayerKeys, knownHiddenKeys, showAllToggles, symbolGroupsByLayer, toggleLayer, visibleOnLayers, visibleOnSymbols,
-} from '../adapter/mapLayerView.js';
+    hiddenSummary, isMarkerShown, isZoneShown, markerListTree, resolveVisibility, showAllViewState, toggleLayerInViewState,
+    toggleViewState, zoneListTree,
+} from '../adapter/mapVisibility.js';
 import { GRID_LAYER, drawnLayerShown, toggleDrawnLayer } from '../adapter/drawnMapLayerView.js';
 import { useMapSource } from '../usecase/useMapSource.js';
 import {
@@ -47,10 +50,6 @@ const FILTER_KEY = 'map.filter';
 const LABELS_KEY = 'map.showLabels';
 const ICON_SCALE_KEY = 'map.iconScale';
 const ZONES_KEY = 'map.showZones';
-// Hidden layers (keys, see mapLayerView.js): the same on every map, like the layers themselves.
-const HIDDEN_LAYERS_KEY = 'map.hiddenLayers';
-// Hidden sub-groups (layer and symbol, symbolKeyOf); like the layers the same on every map.
-const HIDDEN_SYMBOLS_KEY = 'map.hiddenLayerSymbols';
 // Shown layers of Map Maker maps (overrides of the default per map, see drawnMapLayerView.js).
 const DRAWN_LAYERS_KEY = 'map.drawnLayers';
 // Markers and zones need a shown map picture (also on the drawn floor of a shop interior, while it is rendered).
@@ -184,13 +183,16 @@ function MapFrame({
     const [storedIconScale, setIconScale] = usePersistedState(ICON_SCALE_KEY);
     const [storedShowZones, setShowZones] = usePersistedState(ZONES_KEY);
     const showZones = storedShowZones ?? true;
-    const [storedHiddenLayers, setHiddenLayers] = usePersistedState(HIDDEN_LAYERS_KEY);
-    const layerToggles = knownHiddenKeys(storedHiddenLayers, layerApi.layers);
-    const hiddenLayers = hiddenLayerKeys(layerToggles, layerApi.layers);
-    const changeLayer = (key) => setHiddenLayers(toggleLayer(layerToggles, key));
-    const [storedHiddenSymbols, setHiddenSymbols] = usePersistedState(HIDDEN_SYMBOLS_KEY);
-    const hiddenSymbols = storedHiddenSymbols ?? [];
-    const changeSymbol = (key) => setHiddenSymbols(toggleLayer(hiddenSymbols, key));
+    // Hidden layers, sub-groups, markers and zones of this map, per user in the database (adapter/mapVisibility.js).
+    const viewState = useMapViewState(source.scope);
+    const visibility = resolveVisibility(viewState.state, layerApi.layers);
+    const hiddenLayers = visibility.layerKeys;
+    const hiddenSymbols = viewState.state.hiddenSymbols;
+    const changeLayer = (key) => viewState.change((state) => toggleLayerInViewState(state, key, layerApi.layers));
+    const changeSymbol = (key) => viewState.change((state) => toggleViewState(state, 'hiddenSymbols', key));
+    const changeMarkerShown = (markerId) => viewState.change((state) => toggleViewState(state, 'hiddenMarkers', markerId));
+    const changeZoneShown = (zoneId) => viewState.change((state) => toggleViewState(state, 'hiddenZones', zoneId));
+    const showAll = () => viewState.change(() => showAllViewState(layerApi.layers));
     const [drawnOverrides, setDrawnOverrides] = usePersistedState(DRAWN_LAYERS_KEY);
     const drawnPanelLayers = source.drawnGrid ? [...source.drawnLayers, GRID_LAYER] : source.drawnLayers;
     const drawnShown = (layer) => drawnLayerShown(drawnOverrides, source.drawnMapId, layer);
@@ -269,13 +271,17 @@ function MapFrame({
     const drawing = mode === MODE.DRAW_ZONE;
     // The zone in the form shows its new color and opacity at once; a new zone appears once it has its corners.
     const previewZone = mode === MODE.ZONE_FORM && zoneDraft?.points.length >= MIN_ZONE_POINTS ? zoneDraft : null;
-    // Zones and markers of hidden layers are not on the map; the zone in the form stays visible.
-    const layerZones = visibleOnLayers(zoneApi.zones, hiddenLayers);
+    // Hidden layers, sub-groups and elements are not on the map; the zone in the form stays visible.
+    const layerZones = zoneApi.zones.filter((zone) => isZoneShown(zone, visibility));
     const shownZones = previewZone
         ? [...layerZones.filter((zone) => zone.id !== previewZone.id), { ...previewZone, id: previewZone.id ?? DRAFT_ID }]
         : layerZones;
-    const layerMarkers = visibleOnSymbols(visibleOnLayers(markerApi.markers, hiddenLayers), hiddenSymbols);
+    const layerMarkers = markerApi.markers.filter((marker) => isMarkerShown(marker, visibility));
     const visibleMarkers = filterMarkers(layerMarkers, filter);
+    // The lists show hidden elements too (greyed, with their eye), so that they can be shown again; the filter applies.
+    const markerTree = markerListTree(filterMarkers(markerApi.markers, filter), layerApi.layers, visibility, groupMarkersBySymbol);
+    const zoneTree = zoneListTree(zoneApi.zones, layerApi.layers, visibility);
+    const hiddenText = hiddenSummary(visibility, markerApi.markers, zoneApi.zones);
     const layerCounts = countByLayer([...markerApi.markers, ...zoneApi.zones]);
     // A deleted layer leaves its markers and zones without layer, here as in the database.
     const layerPanelApi = {
@@ -538,10 +544,13 @@ function MapFrame({
                 <h3>Markierungen ({visibleMarkers.length}{visibleMarkers.length !== markerApi.markers.length ? ` von ${markerApi.markers.length}` : ''})</h3>
                 <MapMarkerFilter markers={markerApi.markers} filter={filter} onChange={changeFilter}
                                  showLabels={showLabels} onToggleLabels={setShowLabels} filterGroups={filterGroups} />
-                <MapMarkerList markers={visibleMarkers} selectedId={selectedId} highlightedId={highlightedMarker?.id ?? null}
-                               onSelect={selectMarkerFromList} />
-                <MapZoneList zones={layerZones} layers={layerApi.layers} selectedZoneId={selectedZoneId}
-                             highlightedZoneId={highlightedZone?.id ?? null} onSelect={selectZoneFromList} />
+                <MapMarkerList tree={markerTree} selectedId={selectedId} highlightedId={highlightedMarker?.id ?? null}
+                               onSelect={selectMarkerFromList} onToggleLayer={changeLayer} onToggleSymbol={changeSymbol}
+                               onToggleMarker={changeMarkerShown} />
+                <MapZoneList tree={zoneTree} shownCount={layerZones.length} selectedZoneId={selectedZoneId}
+                             highlightedZoneId={highlightedZone?.id ?? null} onSelect={selectZoneFromList}
+                             onToggleLayer={changeLayer} onToggleZone={changeZoneShown} />
+                {viewState.message && <p className="map-panel__error">{viewState.message}</p>}
             </aside>
             <div className="map-workspace__map">{workspaceMapView()}</div>
             <aside className="map-workspace__panel">
@@ -586,13 +595,10 @@ function MapFrame({
                     <button type="button" className="map-toolbar__filter" onClick={() => changeFilter(MARKER_FILTER_ALL)}
                             title="Filter aufheben">Filter: {filterText(filter)} ✕</button>
                 )}
-                {(hiddenLayers.length > 0 || hiddenSymbols.length > 0) && (
-                    <button type="button" className="map-toolbar__filter" title="Alle Ebenen und Untergruppen zeigen"
-                            onClick={() => { setHiddenLayers(showAllToggles(layerApi.layers)); setHiddenSymbols([]); }}>
-                        Ebenen: {[
-                            hiddenLayers.length > 0 ? `${hiddenLayers.length} ausgeblendet` : null,
-                            hiddenSymbols.length > 0 ? `${hiddenSymbols.length} Untergruppe(n) aus` : null,
-                        ].filter(Boolean).join(', ')} ✕
+                {hiddenText && (
+                    <button type="button" className="map-toolbar__filter"
+                            title="Alle Ebenen, Untergruppen und Elemente dieser Karte zeigen" onClick={showAll}>
+                        Ausgeblendet: {hiddenText} ✕
                     </button>
                 )}
             </div>

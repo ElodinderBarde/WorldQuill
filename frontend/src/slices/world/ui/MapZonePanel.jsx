@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { listEntryClass, markerColor } from '../adapter/mapMarkerView.js';
 import { MIN_ZONE_POINTS, ZONE_OPACITY_PERCENT, fromPercent, toPercent } from '../adapter/mapZoneView.js';
-import { groupByLayer, layerNameOf } from '../adapter/mapLayerView.js';
+import { layerNameOf } from '../adapter/mapLayerView.js';
+import { useFoldedLayers } from '../usecase/useFoldedLayers.js';
 import MapColorPicker from './MapColorPicker.jsx';
 import { LayerSelect } from './MapLayerPanel.jsx';
+import { EyeToggle, LayerHeader } from './MapListLayer.jsx';
 
 const MAX_NAME_LENGTH = 60;
 
@@ -79,31 +81,42 @@ export function ZoneDetails({ zone, layers = [], onEdit, onRedraw, onRemove }) {
 }
 
 /**
- * Zones of the map in the list of the large map, grouped by layer (for example districts apart from realms).
- * highlightedZoneId: the zone highlighted on the map (a second click ends the highlight).
+ * Zones of the map in the list of the large map, grouped by layer (zoneListTree; for example districts apart from
+ * realms). Each layer and zone has an eye switch; a hidden zone stays in the list (greyed). shownCount: zones on the
+ * map. highlightedZoneId: the zone highlighted on the map (a second click ends the highlight).
  */
-export function MapZoneList({ zones, layers = [], selectedZoneId, highlightedZoneId = null, onSelect }) {
-    if (zones.length === 0) return null;
+export function MapZoneList({
+    tree, shownCount, selectedZoneId, highlightedZoneId = null, onSelect, onToggleLayer, onToggleZone,
+}) {
+    const folds = useFoldedLayers();
+    const total = tree.reduce((sum, layer) => sum + layer.count, 0);
+    if (total === 0) return null;
     return (
         <>
-            <h3>Gebiete ({zones.length})</h3>
+            <h3>Gebiete ({shownCount}{shownCount !== total ? ` von ${total}` : ''})</h3>
             <div className="map-marker-groups map-zone-groups">
-                {groupByLayer(zones, layers).map((group) => (
-                    <details key={group.key} open className="map-marker-group">
-                        <summary><span>{group.name}</span><small>({group.items.length})</small></summary>
-                        <ul className="map-marker-list">
-                            {group.items.map((zone) => (
-                                <li key={zone.id}>
-                                    <button type="button" className={listEntryClass(zone.id === selectedZoneId, zone.id === highlightedZoneId)}
-                                            aria-pressed={zone.id === highlightedZoneId} title="Auf der Karte hervorheben (nochmals: aufheben)"
-                                            onClick={() => onSelect(zone)}>
-                                        <span className="map-zone-list__swatch" style={{ background: markerColor(zone.color) }} />
-                                        {zone.name}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </details>
+                {tree.map((layer) => (
+                    <section key={layer.key} className="map-list-layer">
+                        <LayerHeader layer={layer} open={folds.isOpen(layer.key)} onFold={() => folds.toggle(layer.key)}
+                                     onToggle={() => onToggleLayer(layer.key)} />
+                        {folds.isOpen(layer.key) && (
+                            <ul className="map-marker-list">
+                                {layer.entries.map(({ zone, hidden, shown }) => (
+                                    <li key={zone.id} className={shown ? undefined : 'is-hidden'}>
+                                        <EyeToggle hidden={hidden} what={`Gebiet „${zone.name}“`} onToggle={() => onToggleZone(zone.id)} />
+                                        <button type="button" className={listEntryClass(zone.id === selectedZoneId, zone.id === highlightedZoneId)}
+                                                aria-pressed={zone.id === highlightedZoneId}
+                                                title={shown ? 'Auf der Karte hervorheben (nochmals: aufheben)'
+                                                    : 'Ausgeblendet: nur hervorgehoben sichtbar (nochmals: aufheben)'}
+                                                onClick={() => onSelect(zone)}>
+                                            <span className="map-zone-list__swatch" style={{ background: markerColor(zone.color) }} />
+                                            {zone.name}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
                 ))}
             </div>
         </>

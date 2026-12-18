@@ -38,13 +38,17 @@ export function locationOfSettlement(locations, node) {
     return locations.find((location) => location[field] === node.id) ?? null;
 }
 
-/** A location as place of groupPlaces: grouped by faction and kind like the place list of "Shop erstellen". */
+/**
+ * A location as place of groupPlaces: grouped by faction and kind like the place list of "Shop erstellen"; a sub-place
+ * (site with parent) stands under its city or village.
+ */
 export const toGroupablePlace = (location) => ({
     id: location.locationId,
     name: location.cityName ?? location.villageName ?? location.siteName ?? location.battlemapName,
     kind: placeKindOfLocation(location),
     factionName: location.factionName ?? null,
     parentName: location.battlemapName ? location.parentName ?? null : null,
+    parentId: location.siteName ? location.parentLocationId ?? null : null,
 });
 
 const byId = (place) => place.id;

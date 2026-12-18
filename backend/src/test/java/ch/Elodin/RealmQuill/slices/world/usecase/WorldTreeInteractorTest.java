@@ -260,6 +260,39 @@ class WorldTreeInteractorTest {
     }
 
     @Test
+    void build_subPlacesStandOnlyUnderTheirParent_twoLevels() {
+        final WorldRows base = rows();
+        final List<LocationRow> locations = new java.util.ArrayList<>(base.locations());
+        locations.add(subPlace(7, 26, "Silberstollen", SiteType.MINE, CITY_LOCATION));
+        locations.add(subPlace(8, 27, "Kreuzweg", SiteType.CROSSROADS, 7));
+        locations.add(battlemap(9, 73, "Schacht", FACTION_ID, 8));
+        locations.add(subPlace(10, 28, "Waisenhof", SiteType.HAMLET, 99));
+        final WorldRows rows = new WorldRows(base.factions(), locations, base.shops(), base.clans(), base.quests(),
+                base.npcs(), base.parties(), base.players());
+
+        final WorldNodeDTO faction = interactor.build(campaign(), rows).children().get(0).children().get(0);
+
+        assertEquals(List.of(WorldTreeInteractor.CITIES, WorldTreeInteractor.HAMLETS, WorldTreeInteractor.SITES),
+                names(faction.children()), "the sub-place with a missing parent stays in its faction");
+        assertEquals(List.of("Waisenhof"), names(faction.children().get(1).children()));
+        assertEquals(List.of("Alte Feste"), names(faction.children().get(2).children()),
+                "the mine stands only under its city");
+        final WorldNodeDTO city = faction.children().get(0).children().get(0);
+        assertEquals(List.of(WorldTreeInteractor.SHOPS, WorldTreeInteractor.QUESTS, WorldTreeInteractor.SUB_PLACES),
+                names(city.children()));
+        final WorldNodeDTO subPlaces = city.children().get(2);
+        assertEquals(WorldNodeType.SITE, subPlaces.childType());
+        assertEquals(WorldTreeInteractor.SUB_PLACE, subPlaces.subtype());
+        final WorldNodeDTO mine = subPlaces.children().get(0);
+        assertEquals(26, mine.id());
+        final WorldNodeDTO crossroads = mine.children().get(0).children().get(0);
+        assertEquals(WorldTreeInteractor.SUB_PLACES, mine.children().get(0).name());
+        assertEquals(27, crossroads.id());
+        assertEquals(List.of(WorldTreeInteractor.BATTLEMAPS), names(crossroads.children()),
+                "a battlemap hangs on the second level as well");
+    }
+
+    @Test
     void build_withoutEntries_hasNoGroups() {
         final WorldNodeDTO tree = interactor.build(campaign(),
                 new WorldRows(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
@@ -303,6 +336,11 @@ class WorldTreeInteractorTest {
     private static LocationRow site(int locationId, int siteId, String name, SiteType type, String kind) {
         return new LocationRow(locationId, null, null, null, null, null, null, siteId, name, null, kind, FACTION_ID,
                 null, null, null, null, type);
+    }
+
+    private static LocationRow subPlace(int locationId, int siteId, String name, SiteType type, int parentId) {
+        return new LocationRow(locationId, null, null, null, null, null, null, siteId, name, null, null, FACTION_ID,
+                null, null, null, parentId, type);
     }
 
     private static Campaign campaign() {

@@ -5,12 +5,16 @@ import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
 // Same limit as the backend (WorldEntryInteractor.MAX_NAME_LENGTH).
 const MAX_NAME_LENGTH = 50;
 
-/** Asks for the name of a new entry. Enter confirms, Escape cancels. */
-export default function NameDialog({ title, onConfirm, onCancel }) {
+/**
+ * Asks for the name of a new entry. Enter confirms, Escape cancels.
+ * typeOptions ([{ value, label }], optional): a choice "Ortstyp" (new sub-place); onConfirm(name, type).
+ */
+export default function NameDialog({ title, typeOptions = null, onConfirm, onCancel }) {
     const [name, setName] = useState('');
+    const [type, setType] = useState(typeOptions?.[0]?.value ?? null);
     const submit = (event) => {
         event.preventDefault();
-        if (name.trim()) onConfirm(name.trim());
+        if (name.trim()) onConfirm(name.trim(), type);
     };
 
     return (
@@ -21,6 +25,14 @@ export default function NameDialog({ title, onConfirm, onCancel }) {
                     Name
                     <input value={name} onChange={(event) => setName(event.target.value)} autoFocus maxLength={MAX_NAME_LENGTH} />
                 </label>
+                {typeOptions && (
+                    <label>
+                        Ortstyp
+                        <select value={type ?? ''} onChange={(event) => setType(event.target.value)}>
+                            {typeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                        </select>
+                    </label>
+                )}
                 <div className="world-dialog__buttons">
                     <button type="button" onClick={onCancel}>Abbrechen</button>
                     <button type="submit" disabled={!name.trim()}>Anlegen</button>

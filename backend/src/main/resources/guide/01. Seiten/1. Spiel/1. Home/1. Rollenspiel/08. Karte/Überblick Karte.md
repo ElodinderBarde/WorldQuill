@@ -84,13 +84,15 @@ Die Ebenen gelten für alle deine Karten (wie die Filtergruppen).
 
 ## Zuordnen: 
 Im Formular einer Markierung und eines Gebiets wählt "Ebene" eine Ebene oder "Ohne Ebene".
-Ein- und ausblenden: Die grosse Karte zeigt links oben "Ebenen" mit einer Checkbox pro Ebene und "Ohne Ebene". Die Zahl in Klammern zählt die Markierungen und Gebiete dieser Karte. Mehrere Ebenen sind gleichzeitig sichtbar. Die Wahl bleibt im Browser gespeichert und gilt für alle Karten. Ein ausgeblendetes Gebiet erscheint auch nicht in der Liste "Gebiete"; die Liste der Markierungen zählt "n von m".
+Ein- und ausblenden: Die grosse Karte zeigt links oben "Ebenen" mit einer Checkbox pro Ebene und "Ohne Ebene". Die Zahl in Klammern zählt die Markierungen und Gebiete dieser Karte. Mehrere Ebenen sind gleichzeitig sichtbar. Die Wahl gilt für diese Karte und bleibt gespeichert, auch auf einem anderen Gerät. Jede Karte hat ihre eigene Wahl.
 
-Untergruppen: Hat eine Ebene Markierungen mit mehreren Symbolen, klappt der Pfeil ▶ vor der Ebene eine Checkbox pro Symbol auf (zum Beispiel "Gebäude" > "Barbier", "Bibliothek"). So blendest du einzelne Gebäudetypen aus. Die Untergruppen sind gesperrt, solange die ganze Ebene ausgeblendet ist. Der Button "Ebenen: … ✕" über der Karte zeigt wieder alle Ebenen und Untergruppen.
+Untergruppen: Hat eine Ebene Markierungen mit mehreren Symbolen, klappt der Pfeil ▶ vor der Ebene eine Checkbox pro Symbol auf (zum Beispiel "Gebäude" > "Barbier", "Bibliothek"). So blendest du einzelne Gebäudetypen aus. Die Untergruppen sind gesperrt, solange die ganze Ebene ausgeblendet ist. Der Button "Ausgeblendet: … ✕" über der Karte zeigt wieder alle Ebenen, Untergruppen und Elemente.
+
+Listen nach Ebenen: Die Listen "Markierungen" und "Gebiete" links sind nach Ebenen gruppiert, die Markierungen darin nach Symbol. Jede Ebene hat einen Pfeil zum Zuklappen, ein Auge 👁 und die Anzahl. Auch jede Untergruppe, jede Markierung und jedes Gebiet hat ein Auge: ein Klick blendet das Element auf der Karte aus (⊘), ein zweiter zeigt es wieder. Ein ausgeblendetes Element bleibt grau in der Liste. Klickst du auf seinen Namen, wird es hervorgehoben und ist so lange sichtbar, mit einem Hinweis oben links.
 
 # Kleine Karte: 
 ## Ebenen: 
-"Ebenen: n ausgeblendet ✕" zeigt alle Ebenen wieder.
+"Ausgeblendet: … ✕" zeigt alle Ebenen, Untergruppen und Elemente wieder.
 
 ## Gruppiert: 
 Die Liste "Gebiete" ist nach Ebenen gruppiert, "Ohne Ebene" zuletzt.

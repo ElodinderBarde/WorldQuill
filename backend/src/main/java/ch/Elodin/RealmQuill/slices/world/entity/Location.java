@@ -36,7 +36,7 @@ public class Location {
     @Fetch(FetchMode.SELECT)
     @JoinColumn(name = "battlemap_id", unique = true)
     private Battlemap battlemap;
-    /** Place that a battlemap belongs to (city, village or site); null for every other place. */
+    /** Place that a battlemap or a sub-place belongs to (PlaceAttachment, PlaceNesting); null for every other place. */
     @JsonIgnore
     @ManyToOne
     @Fetch(FetchMode.SELECT)

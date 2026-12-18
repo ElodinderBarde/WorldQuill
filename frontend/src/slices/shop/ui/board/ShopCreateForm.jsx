@@ -1,5 +1,5 @@
 import { useShopCreate } from '../../usecase/useShopCreate.js';
-import { groupPlaces } from '@/slices/maps/adapter/placeGroups.js';
+import { groupPlaces, placeLabel } from '@/slices/maps/adapter/placeGroups.js';
 import ShopTypeOptions from '../ShopTypeOptions.jsx';
 
 /** Compact form: fits a panel of two grid rows; the notes take the remaining height. */
@@ -22,7 +22,7 @@ export default function ShopCreateForm({ places, worldNames, shopTypes, onCreate
                         <option value="">Ortschaft wählen</option>
                         {groupPlaces(places, worldNames).map((group) => (
                             <optgroup key={group.label} label={group.label}>
-                                {group.places.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
+                                {group.places.map((place) => <option key={place.id} value={place.id}>{placeLabel(place)}</option>)}
                             </optgroup>
                         ))}
                     </select>

@@ -15,9 +15,10 @@ import ch.Elodin.RealmQuill.slices.world.entity.FactionKind;
 import ch.Elodin.RealmQuill.slices.world.entity.GovernmentType;
 import ch.Elodin.RealmQuill.slices.world.entity.Location;
 import ch.Elodin.RealmQuill.slices.world.entity.SiteType;
-import ch.Elodin.RealmQuill.slices.world.usecase.BattlemapPlacement;
+import ch.Elodin.RealmQuill.slices.world.usecase.PlaceAttachment;
 import ch.Elodin.RealmQuill.slices.world.usecase.NpcWorkplace;
 import ch.Elodin.RealmQuill.slices.world.usecase.PlaceGroups;
+import ch.Elodin.RealmQuill.slices.world.usecase.PlaceNesting;
 import ch.Elodin.RealmQuill.slices.world.usecase.SettlementLocator;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldTreeGateway;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldNodeType;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -56,16 +58,16 @@ public class EntitySummaryInteractor {
     private final WorldTreeGateway treeGateway;
     private final SettlementLocator settlementLocator;
     private final NpcWorkplace npcWorkplace;
-    private final BattlemapPlacement battlemapPlacement;
+    private final PlaceAttachment placeAttachment;
 
     public EntitySummaryInteractor(EntityGatewayCatalog gatewayCatalog, WorldTreeGateway treeGateway,
                                    SettlementLocator settlementLocator, NpcWorkplace npcWorkplace,
-                                   BattlemapPlacement battlemapPlacement) {
+                                   PlaceAttachment placeAttachment) {
         this.gatewayCatalog = gatewayCatalog;
         this.treeGateway = treeGateway;
         this.settlementLocator = settlementLocator;
         this.npcWorkplace = npcWorkplace;
-        this.battlemapPlacement = battlemapPlacement;
+        this.placeAttachment = placeAttachment;
     }
 
     @Transactional(readOnly = true)
@@ -263,7 +265,15 @@ public class EntitySummaryInteractor {
 
     private List<SummaryField> settlementFields(int campaignId, Location location) {
         final List<SummaryField> fields = new ArrayList<>();
-        fields.add(SummaryField.select("faction", "Fraktion", factionKey(location.getFaction()), politicalFactionOptions(campaignId)));
+        final Location parent = location.getParentLocation();
+        if (PlaceNesting.canBeSubPlace(location) || PlaceNesting.isSubPlace(location)) {
+            fields.add(SummaryField.select("parent", "Gehört zu", SettlementLocator.keyOf(parent),
+                    subPlaceParentOptions(campaignId, location)));
+        }
+        // A sub-place keeps the faction of its parent (PlaceAttachment): shown, not chosen.
+        fields.add(PlaceNesting.isSubPlace(location)
+                ? SummaryField.readOnly("faction", "Fraktion", location.getFaction() == null ? NONE : location.getFaction().getName())
+                : SummaryField.select("faction", "Fraktion", factionKey(location.getFaction()), politicalFactionOptions(campaignId)));
         if (location.getSite() != null) {
             fields.add(SummaryField.select("siteType", "Ortstyp", siteTypeKey(location.getSite().getSiteType()), SITE_TYPES));
             fields.add(SummaryField.text("siteKind", "Art des Ortes", Objects.toString(location.getSite().getKind(), NONE)));
@@ -271,13 +281,16 @@ public class EntitySummaryInteractor {
         fields.add(SummaryField.select("government", "Regierungsform", governmentKey(location.getGovernmentType()),
                 governmentOptions()));
         fields.add(SummaryField.number("reputation", "Ansehen der Gruppe", location.getSettlementReputation()));
-        fields.add(SummaryField.readOnly("battlemaps", "Battlemaps", battlemapNames(campaignId, location)));
+        if (location.getSite() == null || PlaceNesting.isSubPlace(location)) {
+            fields.add(SummaryField.readOnly("subPlaces", "Unterortschaften", names(placeAttachment.subPlacesOf(campaignId, location))));
+        }
+        fields.add(SummaryField.readOnly("battlemaps", "Battlemaps", names(placeAttachment.battlemapsOf(campaignId, location))));
         return fields;
     }
 
-    /** Names of the battlemaps that belong to the place, by name ("" = none). */
-    private String battlemapNames(int campaignId, Location place) {
-        return battlemapPlacement.battlemapsOf(campaignId, place).stream()
+    /** Names of the places, by name ("" = none). */
+    private static String names(List<Location> places) {
+        return places.stream()
                 .map(Location::toString)
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .collect(Collectors.joining(", "));
@@ -298,10 +311,23 @@ public class EntitySummaryInteractor {
 
     private void setSettlement(int campaignId, Location location, String key, String value) {
         switch (key) {
-            case "faction" -> battlemapPlacement.assignFaction(campaignId, location,
+            case "faction" -> placeAttachment.assignFaction(campaignId, location,
                     isEmpty(value) ? null : politicalFaction(campaignId, Integer.parseInt(value)));
+            case "parent" -> {
+                if (isEmpty(value)) {
+                    placeAttachment.detachSubPlace(campaignId, location, location.getFaction());
+                } else {
+                    placeAttachment.attachSubPlace(campaignId, location, settlementLocator.locate(campaignId, value));
+                }
+            }
             case "siteKind" -> location.getSite().setKind(isEmpty(value) ? null : value.trim());
-            case "siteType" -> location.getSite().setSiteType(siteTypeOf(value));
+            case "siteType" -> {
+                final SiteType type = siteTypeOf(value);
+                if (type == null) {
+                    PlaceNesting.requireTypeKept(location);
+                }
+                location.getSite().setSiteType(type);
+            }
             case "government" -> location.setGovernmentType(governmentOf(value));
             case "reputation" -> location.setSettlementReputation(Objects.requireNonNullElse(number(value), 0));
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
@@ -324,9 +350,9 @@ public class EntitySummaryInteractor {
         switch (key) {
             case "parent" -> {
                 if (isEmpty(value)) {
-                    battlemapPlacement.detach(location, location.getFaction());
+                    placeAttachment.detach(location, location.getFaction());
                 } else {
-                    battlemapPlacement.attach(location, settlementLocator.locate(campaignId, value));
+                    placeAttachment.attach(location, settlementLocator.locate(campaignId, value));
                 }
             }
             case "faction" -> location.setFaction(isEmpty(value) ? null : politicalFaction(campaignId, Integer.parseInt(value)));
@@ -394,8 +420,36 @@ public class EntitySummaryInteractor {
         return placeOptions(campaignId, row -> row.battlemapId() == null);
     }
 
+    /**
+     * Places that the sub-place can belong to: cities, villages and sub-places of the first level (PlaceNesting), not
+     * the place itself; a place with sub-places of its own only below a city or village (two levels at most).
+     */
+    private List<SummaryOption> subPlaceParentOptions(int campaignId, Location location) {
+        final Map<Integer, WorldTreeGateway.LocationRow> byId = rowsById(treeGateway.findLocations(campaignId));
+        final boolean hasSubPlaces = !placeAttachment.subPlacesOf(campaignId, location).isEmpty();
+        return placeOptions(campaignId, row -> {
+            if (row.locationId() == location.getId()) {
+                return false;
+            }
+            if (row.cityId() != null || row.villageId() != null) {
+                return true;
+            }
+            final WorldTreeGateway.LocationRow parent = row.parentLocationId() == null ? null : byId.get(row.parentLocationId());
+            final boolean firstLevel = row.siteId() != null && parent != null
+                    && (parent.cityId() != null || parent.villageId() != null);
+            return firstLevel && !hasSubPlaces;
+        });
+    }
+
+    private static Map<Integer, WorldTreeGateway.LocationRow> rowsById(List<WorldTreeGateway.LocationRow> rows) {
+        return rows.stream().collect(Collectors.toMap(WorldTreeGateway.LocationRow::locationId, row -> row,
+                (first, second) -> first));
+    }
+
+    /** Places that pass the filter, grouped like the place lists; a sub-place follows its parent with its path. */
     private List<SummaryOption> placeOptions(int campaignId, Predicate<WorldTreeGateway.LocationRow> filter) {
         final List<WorldTreeGateway.LocationRow> rows = treeGateway.findLocations(campaignId);
+        final Map<Integer, WorldTreeGateway.LocationRow> byId = rowsById(rows);
         final Map<Integer, String> placeNames = rows.stream()
                 .collect(Collectors.toMap(WorldTreeGateway.LocationRow::locationId, row -> Objects.toString(row.name(), NONE),
                         (first, second) -> first));
@@ -403,11 +457,13 @@ public class EntitySummaryInteractor {
                 .filter(row -> !row.religious())
                 .collect(Collectors.toMap(WorldTreeGateway.FactionRow::id,
                         row -> Objects.toString(row.name(), "Fraktion " + row.id())));
+        final Function<WorldTreeGateway.LocationRow, String> nameOf = row -> settlementOption(row, placeNames).label();
         final List<SummaryOption> result = new ArrayList<>();
         result.add(new SummaryOption(NONE, "-"));
-        PlaceGroups.sorted(rows.stream().filter(filter).toList(), factionNames, row -> settlementOption(row, placeNames).label()).forEach(row -> {
+        PlaceGroups.sorted(rows.stream().filter(filter).toList(), factionNames, nameOf, byId).forEach(row -> {
             final SummaryOption option = settlementOption(row, placeNames);
-            result.add(new SummaryOption(option.value(), option.label(), PlaceGroups.label(row, factionNames)));
+            result.add(new SummaryOption(option.value(), PlaceGroups.pathOf(row, byId, nameOf),
+                    PlaceGroups.label(row, factionNames, byId)));
         });
         return result;
     }

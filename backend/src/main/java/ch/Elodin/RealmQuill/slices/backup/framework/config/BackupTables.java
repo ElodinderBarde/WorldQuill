@@ -40,7 +40,8 @@ final class BackupTables {
     static final Set<String> EXCLUDED = Set.of(
             "chat_session",      // live sessions with join codes of other people
             "notes_trash_item",   // trash, deleted after 24 hours
-            "user_guide_hidden"); // display switch "guide hidden", no game data
+            "user_guide_hidden",  // display switch "guide hidden", no game data
+            "map_view_state");    // hidden layers and elements per map: a display switch, its ids would not match after an import
 
     private BackupTables() {
     }

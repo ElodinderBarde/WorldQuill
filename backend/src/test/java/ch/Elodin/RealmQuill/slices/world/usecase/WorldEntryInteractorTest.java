@@ -48,6 +48,8 @@ class WorldEntryInteractorTest {
     private static final int CITY_LOCATION_ID = 40;
     private static final int BATTLEMAP_ID = 6;
     private static final int BATTLEMAP_LOCATION_ID = 41;
+    private static final int SITE_ID = 5;
+    private static final int SITE_LOCATION_ID = 50;
 
     private final CampaignGateway campaignGateway = mock(CampaignGateway.class);
     private final LocationGateway locationGateway = mock(LocationGateway.class);
@@ -67,7 +69,7 @@ class WorldEntryInteractorTest {
     private final EntityNoteUpdater noteUpdater = mock(EntityNoteUpdater.class);
     private final WorldEntryInteractor interactor = new WorldEntryInteractor(campaignGateway, locationGateway, catalog,
             new SettlementLocator(locationGateway), new NpcWorkplace(catalog), markerGateway, noteUpdater,
-            new BattlemapPlacement(locationGateway));
+            new PlaceAttachment(locationGateway));
     private final Location cityLocation = new Location();
 
     @BeforeEach
@@ -130,6 +132,74 @@ class WorldEntryInteractorTest {
         final ArgumentCaptor<Location> location = ArgumentCaptor.forClass(Location.class);
         verify(locationGateway).save(location.capture());
         assertSame(faction, location.getValue().getFaction());
+    }
+
+    /** Mine with location id 50 as sub-place of the city; the campaign has both locations (and the battlemap, if given). */
+    private Location mineInCity(Location... others) {
+        final Site site = new Site();
+        site.setId(SITE_ID);
+        site.setName("Silberstollen");
+        site.setSiteType(SiteType.MINE);
+        final Location mine = new Location();
+        mine.setId(SITE_LOCATION_ID);
+        mine.setSite(site);
+        mine.setParentLocation(cityLocation);
+        final List<Location> all = new java.util.ArrayList<>(List.of(cityLocation, mine));
+        all.addAll(List.of(others));
+        when(locationGateway.findByCampaignId(CAMPAIGN_ID)).thenReturn(all);
+        return mine;
+    }
+
+    @Test
+    void subPlaceInCity_takesItsFaction_andNeedsASiteType() {
+        @SuppressWarnings("unchecked")
+        final EntityGateway<Site, Integer> siteGateway = mock(EntityGateway.class);
+        when(catalog.<Site, Integer>gatewayFor(Site.class)).thenReturn(siteGateway);
+        when(siteGateway.save(any())).thenAnswer(call -> call.getArgument(0));
+        cityLocation.setFaction(faction);
+
+        interactor.create(CAMPAIGN_ID, new WorldEntryRequest(WorldNodeType.SITE, "Silberstollen",
+                WorldNodeType.CITY, CITY_ID, null, SiteType.MINE));
+
+        final ArgumentCaptor<Location> location = ArgumentCaptor.forClass(Location.class);
+        verify(locationGateway).save(location.capture());
+        assertSame(cityLocation, location.getValue().getParentLocation());
+        assertSame(faction, location.getValue().getFaction());
+
+        assertThrows(IllegalArgumentException.class, () -> interactor.create(CAMPAIGN_ID, new WorldEntryRequest(
+                WorldNodeType.SITE, "Ruine", WorldNodeType.CITY, CITY_ID, null, null)));
+        verify(siteGateway).save(any());
+    }
+
+    @Test
+    void siteMovesIntoCityAndBackIntoFaction_followsTheFactionOfTheCity() {
+        final Location mine = mineInCity();
+        mine.setParentLocation(null);
+        cityLocation.setFaction(faction);
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.SITE, SITE_ID, new WorldMoveRequest(WorldNodeType.CITY, CITY_ID));
+        assertSame(cityLocation, mine.getParentLocation());
+        assertSame(faction, mine.getFaction());
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID, new WorldMoveRequest(WorldNodeType.CAMPAIGN, null));
+        assertNull(mine.getFaction(), "the sub-place follows the faction of its city");
+
+        interactor.move(CAMPAIGN_ID, WorldNodeType.SITE, SITE_ID, new WorldMoveRequest(WorldNodeType.FACTION, FACTION_ID));
+        assertNull(mine.getParentLocation());
+        assertSame(faction, mine.getFaction());
+    }
+
+    @Test
+    void deleteCityKeepsItsSubPlacesWithoutParent() {
+        final Location mine = mineInCity();
+        mine.setFaction(faction);
+
+        interactor.delete(CAMPAIGN_ID, WorldNodeType.CITY, CITY_ID);
+
+        assertNull(mine.getParentLocation());
+        assertSame(faction, mine.getFaction());
+        verify(locationGateway).save(mine);
+        verify(locationGateway, never()).delete(mine);
     }
 
     @Test
@@ -378,6 +448,10 @@ class WorldEntryInteractorTest {
         assertTrue(WorldMoveRule.allows(WorldNodeType.SHOP, WorldNodeType.BATTLEMAP));
         assertTrue(WorldMoveRule.allows(WorldNodeType.QUEST, WorldNodeType.BATTLEMAP));
         assertTrue(WorldMoveRule.allows(WorldNodeType.CLAN, WorldNodeType.BATTLEMAP));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.SITE, WorldNodeType.CITY));
+        assertTrue(WorldMoveRule.allows(WorldNodeType.SITE, WorldNodeType.SITE));
+        assertFalse(WorldMoveRule.allows(WorldNodeType.CITY, WorldNodeType.CITY));
+        assertFalse(WorldMoveRule.allows(WorldNodeType.SITE, WorldNodeType.BATTLEMAP));
         assertThrows(IllegalArgumentException.class, () -> interactor.move(CAMPAIGN_ID, WorldNodeType.SHOP, 3,
                 new WorldMoveRequest(WorldNodeType.CLAN, 1)));
     }

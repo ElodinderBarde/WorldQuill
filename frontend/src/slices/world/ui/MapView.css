@@ -1102,3 +1102,99 @@
         order: 3;
     }
 }
+
+/*
+ * Lists of the large map grouped by layer: header with fold arrow, eye, name and count; every sub-group and element
+ * has its own eye. A hidden row stays in the list, greyed, so that it can be shown again.
+ */
+.map-list-layer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.map-list-layer__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+    border-bottom: 1px solid var(--rq-border-color);
+}
+
+.map-list-layer__head small {
+    color: var(--rq-text-muted-color);
+}
+
+.map-list-layer__fold {
+    width: 24px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    flex-shrink: 0;
+}
+
+.map-list-layer .map-marker-group {
+    margin-left: 12px;
+}
+
+.map-list-layer > .map-marker-list {
+    margin-left: 30px;
+}
+
+.map-marker-list li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.map-marker-list li > button:last-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.map-eye,
+.map-marker-list .map-eye {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+    background: none;
+    color: inherit;
+    line-height: 1;
+}
+
+.map-eye:hover,
+.map-eye:focus-visible {
+    border-color: var(--rq-border-color);
+}
+
+.map-eye.is-off {
+    color: var(--rq-text-muted-color);
+}
+
+.map-list-layer__head.is-hidden strong,
+.map-marker-group.is-hidden > summary > span,
+.map-marker-list li.is-hidden > button:last-child {
+    opacity: 0.55;
+}
+
+.map-marker-list li.is-hidden > button:last-child {
+    text-decoration: line-through;
+    text-decoration-color: var(--rq-text-muted-color);
+}
+
+/* Phone: larger targets for the eyes. */
+@media (max-width: 700px) {
+    .map-eye,
+    .map-marker-list .map-eye {
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+    }
+}

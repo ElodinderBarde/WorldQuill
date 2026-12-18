@@ -10,12 +10,21 @@ Neue Clans legst du in der [[Überblick Welt]] an (Rechtsklick, "Neuer Clan"). D
 
 ![Clan-Seite mit Clanliste](/guide/clan-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Clans | Alle Clans. Ein Klick wählt einen Clan. |
+| ② | Wappen | Das Wappen des gewählten Clans. |
+| ③ | Clandetails | Name, Art und Anzahl Mitglieder. |
+| ④ | Clanmitglieder | Die NPCs, die zum Clan gehören. |
+
 ## Elemente
 
-### Clans
+### ① Clans
 Die Liste links zeigt alle Clans der aktiven Welt. Ein Klick wählt einen Clan. Alle anderen Panels zeigen danach diesen Clan.
 
-### Clandetails
+### ③ Clandetails
 Ohne Auswahl steht hier "Wähle einen Clan aus der Liste."
 
 - Name
@@ -27,7 +36,7 @@ Ohne Auswahl steht hier "Wähle einen Clan aus der Liste."
 - Button "Notizen vergrössern": öffnet die Notiz in einem grossen Fenster. Dort schreibst du die Notiz und speicherst sie mit "Speichern".
 - Button "Bearbeiten": öffnet den Dialog "Clan bearbeiten" (siehe unten)
 
-### Wappen
+### ② Wappen
 Das Wappen des Clans. Ein Clanhaus auf der Karte zeigt dieses Wappen (siehe [[Überblick Karte]]).
 
 - Button "Bild hinzufügen": lädt ein Wappen hoch
@@ -35,7 +44,7 @@ Das Wappen des Clans. Ein Clanhaus auf der Karte zeigt dieses Wappen (siehe [[Ü
 - Button "✕": löscht das Wappen
 - Doppelklick auf das Bild: zeigt es gross
 
-### Clanmitglieder
+### ④ Clanmitglieder
 Die Liste ist als folgende Tabelle unterteilt:
 
 | Name | Level | Position | Volk | Arbeit / Aufenthaltsort | Notizen |

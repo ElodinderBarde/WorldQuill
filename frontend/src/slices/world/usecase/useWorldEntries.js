@@ -4,6 +4,7 @@ import {
     createWorldEntry, deleteWorldEntry, mergeClanIntoFaction, moveWorldEntry, releaseCoreClan, renameWorldEntry,
 } from '../framework/api/worldGateway.js';
 import { NODE_TYPE, entryMoveTarget } from '../adapter/worldTreeConverter.js';
+import { NEW_SUB_PLACE } from '../adapter/worldTreeMenu.js';
 
 /**
  * Entries of the campaign in the World tree: create with a name (dialog), random NPC for a shop or clan
@@ -33,15 +34,17 @@ export function useWorldEntries(world, onCreated, { onRenamed, onDeleted } = {})
     /** Opens the name dialog; confirm() creates the entry. */
     const createEntry = useCallback((type, parent, kind) => setPendingEntry({ type, parent, kind }), []);
 
-    const confirmEntry = useCallback((name) => {
+    /** siteType: chosen in the name dialog of a new sub-place (the kind NEW_SUB_PLACE is no site type). */
+    const confirmEntry = useCallback((name, siteType = null) => {
         const entry = pendingEntry;
         setPendingEntry(null);
+        const entrySiteType = entry.kind === NEW_SUB_PLACE ? siteType : entry.kind ?? null;
         return run(async () => {
             const node = await createWorldEntry(world.campaignId, {
                 type: entry.type, name, parentType: entry.parent?.type ?? null, parentId: entry.parent?.id ?? null,
                 // kind: faction kind of a new faction, site type of a new site (HAMLET = Weiler).
                 kind: entry.type === NODE_TYPE.FACTION ? entry.kind ?? null : null,
-                siteType: entry.type === NODE_TYPE.SITE ? entry.kind ?? null : null,
+                siteType: entry.type === NODE_TYPE.SITE ? entrySiteType : null,
             });
             world.reveal(node.type, node.id);
             onCreated?.(node);

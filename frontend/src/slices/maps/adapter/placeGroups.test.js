@@ -51,3 +51,14 @@ test('the kind of a location: a site of type HAMLET is a hamlet', () => {
     assert.equal(placeKindOfLocation({ siteName: 'D', siteType: 'MINE' }), 'SITE');
     assert.equal(placeKindOfLocation({ battlemapName: 'E' }), 'BATTLEMAP');
 });
+
+test('a sub-place stands in the group of its city, right after it, with its path', () => {
+    const city = place(1, 'Zeta', 'CITY', 'Aurelia');
+    const mine = { ...place(2, 'Stollen', 'SITE', 'Aurelia'), parentId: 1, parentName: 'Zeta' };
+    const crossroads = { ...place(3, 'Kreuzweg', 'SITE', 'Aurelia'), parentId: 2, parentName: 'Stollen' };
+    const groups = groupPlaces([crossroads, place(4, 'Ahorn', 'CITY', 'Aurelia'), mine, city]);
+
+    assert.deepEqual(groups.map((group) => group.label), ['Aurelia · Städte']);
+    assert.deepEqual(groups[0].places.map(placeLabel), ['Ahorn', 'Zeta', 'Zeta › Stollen', 'Zeta › Stollen › Kreuzweg']);
+    assert.equal(placeLabel(mine), 'Zeta › Stollen', 'without groupPlaces the direct parent');
+});

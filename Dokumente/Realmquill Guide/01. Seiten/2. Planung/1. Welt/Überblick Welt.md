@@ -50,6 +50,7 @@ Oben im Panel wählst du die Welt und stellst die Preise ein.
 Der Baum zeigt die Welt in Gruppen, zum Beispiel "Ortschaften", "Städte", "Dörfer", "Weiler", "Battlemaps", "Shops", "Clans", "Quests", "Religionen", "Partys" und "Alle NPCs". Die Zahl in Klammern zählt die Einträge einer Gruppe. Ganz unten steht der Ordner "Eigene Notizen" mit Ordnern (📁) und Notizen (📄).
 
 - "Ortschaften": je Fraktion und unter "Ohne Fraktion" die Gruppen "Städte", "Dörfer", "Weiler" und "Anderes". Ein Weiler ist ein kleiner Ort: eine Häusergruppe, ein Zeltlager, ein Gehöft oder ein abgelegenes Haus. Einsiedelei, Mine und Wegkreuzung stehen unter "Anderes"; ihr Ortstyp steht hinter dem Namen.
+- "Unterortschaften": unter einer Stadt oder einem Dorf die Weiler, Einsiedeleien, Minen und Wegkreuzungen, die dazu gehören. Du trägst so einen Ort ein, auch wenn du ihn auf der Karte der Stadt nicht einzeichnen kannst. Eine Unterortschaft steht nur unter ihrer Ortschaft und übernimmt deren Fraktion. Eine Unterortschaft kann selbst Unterortschaften haben (zum Beispiel Stadt > Mine > Wegkreuzung), aber nicht mehr Ebenen. Städte, Dörfer und andere Orte ohne Ortstyp sind keine Unterortschaften.
 - "Battlemaps": alle Battlemaps der Welt, getrennt von den Ortschaften. Hinter dem Namen steht die Ortschaft, zu der die Battlemap gehört. Unter einer Ortschaft stehen ihre Battlemaps zusätzlich in der Gruppe "Battlemaps".
 
 - Klick: öffnet die Notiz des Eintrags in der Mitte
@@ -61,7 +62,7 @@ Der Baum zeigt die Welt in Gruppen, zum Beispiel "Ortschaften", "Städte", "Dör
 
 Ein ✎ hinter dem Namen zeigt: Dieser Eintrag hat schon eine Notiz.
 
-**Ziehen und Ablegen: Eigene Notizen und Ordner ziehst du in einen anderen Ordner. Einträge der Welt ziehst du an einen passenden neuen Platz, zum Beispiel eine Stadt auf eine Fraktion oder eine Battlemap auf eine Ortschaft. Eine Battlemap auf der Gruppe "Battlemaps" gehört zu keiner Ortschaft mehr. Ziehst du einen Eintrag in das Textfeld einer Notiz, entsteht ein Wiki-Link.**
+**Ziehen und Ablegen: Eigene Notizen und Ordner ziehst du in einen anderen Ordner. Einträge der Welt ziehst du an einen passenden neuen Platz, zum Beispiel eine Stadt auf eine Fraktion oder eine Battlemap auf eine Ortschaft. Eine Battlemap auf der Gruppe "Battlemaps" gehört zu keiner Ortschaft mehr. Einen Weiler, eine Einsiedelei, eine Mine oder eine Wegkreuzung ziehst du auf eine Stadt oder ein Dorf: Der Ort wird zur Unterortschaft. Auf eine Fraktion gezogen steht er wieder allein. Ziehst du einen Eintrag in das Textfeld einer Notiz, entsteht ein Wiki-Link.**
 
 #### Kontextmenü
 
@@ -71,6 +72,7 @@ Das Kontextmenü zeigt nur die Aktionen, die zum Eintrag passen.
 - "Wiki-Link kopieren": kopiert [[Name]] in die Zwischenablage
 - "Detailseite öffnen", "Clan-Seite öffnen", "Questboard öffnen", "Spielerseite öffnen": wechselt auf die passende Seite
 - "Neue Fraktion", "Neue Religion", "Neue Stadt", "Neues Dorf", "Neuer Weiler", "Neuer anderer Ort", "Neue Battlemap", "Neuer Shop", "Neuer Clan", "Neue Quest": legt einen neuen Eintrag an. Ein Dialog fragt nach dem Namen, der Button "Anlegen" bestätigt. Eine Battlemap legst du bei einer Ortschaft (sie gehört dann zu ihr) oder bei der Gruppe "Battlemaps" an.
+- "Neue Unterortschaft" (bei einer Stadt, einem Dorf, einer Unterortschaft und bei der Gruppe "Unterortschaften"): Der Dialog fragt nach Name und Ortstyp (Weiler, Einsiedelei, Mine, Wegkreuzung).
 - "Neuer NPC hier (zufällig)" (bei einem Shop) und "Neues Mitglied (zufälliger NPC)" (bei einem Clan): erzeugt sofort einen zufälligen NPC an dieser Stelle
 - "Neuer NPC im Generator": öffnet den [[Überblick Generator]]
 - "Neue Notiz" und "Neuer Ordner": legt in einem Ordner eine eigene Notiz oder einen Unterordner an
@@ -115,6 +117,9 @@ Je nach Eintrag zeigt das Panel über dem Text zusätzliche Bereiche:
   - Bei einem anderen Ort: Auswahlfeld "Ortstyp" ("Anderer Ort", "Weiler", "Einsiedelei", "Mine", "Wegkreuzung") und Eingabefeld "Art des Ortes" (freier Text, zum Beispiel "Ruine").
   - Bei einer Stadt, einem Dorf oder einem anderen Ort: "Battlemaps" zeigt die Battlemaps, die zu diesem Ort gehören.
   - Bei einer Battlemap: Auswahlfeld "Gehört zu" verknüpft die Battlemap mit einer Ortschaft.
+  - Bei einem Ort mit Ortstyp (Weiler, Einsiedelei, Mine, Wegkreuzung): Auswahlfeld "Gehört zu" macht ihn zur Unterortschaft einer Stadt, eines Dorfes oder einer Unterortschaft. Leer: Der Ort steht allein. Die Fraktion einer Unterortschaft kommt von ihrer Ortschaft.
+  - Bei einer Stadt, einem Dorf oder einer Unterortschaft: "Unterortschaften" zeigt die Orte, die dazu gehören.
+  - Löschst du eine Ortschaft, bleiben ihre Unterortschaften erhalten und stehen danach allein in ihrer Fraktion. Unter einer gelöschten Unterortschaft steigen ihre Unterortschaften eine Ebene auf.
 - "Karte" (bei Städten, Dörfern, anderen Orten und Battlemaps): die Karte der Ortschaft mit Markierungen. Die Bedienung beschreibt [[Überblick Karte]].
 - "Repräsentanten und Mitglieder" (bei Fraktionen und Religionen): NPCs der Fraktion mit Rolle ("Repräsentant" oder "Mitglied") und Titel. Im Feld "NPC suchen" findest du weitere NPCs; ein Klick fügt sie hinzu. Der Button "✕" entfernt einen NPC aus der Fraktion.
 - Bei einem Inventar (Party oder Spieler) zeigt das Panel statt einer Notiz die Gegenstände.

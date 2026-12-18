@@ -66,7 +66,7 @@ export const PLACE_ENTRY_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.S
 
 /** Types of a site (SiteType of the backend) with their names; a site without type is an "Anderer Ort". */
 export const SITE_TYPE = Object.freeze({ HAMLET: 'HAMLET', HERMITAGE: 'HERMITAGE', MINE: 'MINE', CROSSROADS: 'CROSSROADS' });
-const SITE_TYPE_LABELS = {
+export const SITE_TYPE_LABELS = {
     [SITE_TYPE.HAMLET]: 'Weiler',
     [SITE_TYPE.HERMITAGE]: 'Einsiedelei',
     [SITE_TYPE.MINE]: 'Mine',
@@ -75,6 +75,22 @@ const SITE_TYPE_LABELS = {
 
 /** Places that a battlemap can belong to (WorldMoveRule in the backend). */
 export const BATTLEMAP_PARENT_TYPES = [NODE_TYPE.CITY, NODE_TYPE.VILLAGE, NODE_TYPE.SITE];
+
+/** subtype of the group "Unterortschaften" below a city, village or sub-place (WorldTreeInteractor.SUB_PLACE). */
+export const SUB_PLACE = 'SUB_PLACE';
+const SUB_PLACES_GROUP_KEY = 'group:Unterortschaften';
+/** Levels of sub-places below a city or village (PlaceNesting.MAX_DEPTH in the backend). */
+export const MAX_SUB_PLACE_DEPTH = 2;
+
+/** Level of a node below the groups "Unterortschaften": 0 for a city or village, 1 for a sub-place, 2 below it. */
+export const subPlaceLevel = (node) => (node?.key ?? '').split('/').filter((part) => part === SUB_PLACES_GROUP_KEY).length;
+
+/**
+ * Places that can take a new sub-place: cities, villages and sub-places of the first level (PlaceNesting in the
+ * backend checks the same).
+ */
+export const canHoldSubPlaces = (node) => node?.type === NODE_TYPE.CITY || node?.type === NODE_TYPE.VILLAGE
+    || (node?.type === NODE_TYPE.SITE && subPlaceLevel(node) > 0 && subPlaceLevel(node) < MAX_SUB_PLACE_DEPTH);
 const SETTLEMENT_TYPES_FOR_EDIT = SETTLEMENT_TYPES;
 
 const OWN_NOTES_TITLE = 'Eigene Notizen';
@@ -260,7 +276,8 @@ const ENTRY_TARGETS = {
     [NODE_TYPE.QUEST]: PLACE_TYPES,
     [NODE_TYPE.CITY]: FACTION_OR_NONE,
     [NODE_TYPE.VILLAGE]: FACTION_OR_NONE,
-    [NODE_TYPE.SITE]: FACTION_OR_NONE,
+    // A site with a site type can be a sub-place of a city, village or sub-place (checked in entryMoveTarget).
+    [NODE_TYPE.SITE]: [...BATTLEMAP_PARENT_TYPES, ...FACTION_OR_NONE],
     [NODE_TYPE.BATTLEMAP]: [...BATTLEMAP_PARENT_TYPES, ...FACTION_OR_NONE],
 };
 
@@ -286,6 +303,9 @@ export function entryMoveTarget(entries, target) {
     if (!ENTRY_TARGETS[type].includes(place.type)) return null;
     // A religion has clans, not settlements.
     if (SETTLEMENT_TYPES.includes(type) && isReligion(place)) return null;
+    // Only a hamlet or special place (site type) becomes a sub-place; the backend checks levels and cycles.
+    if (type === NODE_TYPE.SITE && BATTLEMAP_PARENT_TYPES.includes(place.type)
+        && (entries.some((entry) => !entry.siteType) || (place.type === NODE_TYPE.SITE && !place.siteType))) return null;
     if (entries.some((entry) => entry.type === place.type && entry.id === place.id)) return null;
     return { parentType: place.type, parentId: place.id };
 }

@@ -27,7 +27,8 @@ public class JdbcMapPlaceDirectory implements MapPlaceDirectory {
                    CASE WHEN l.city_ID IS NOT NULL THEN 'CITY' WHEN l.village_ID IS NOT NULL THEN 'VILLAGE'
                         WHEN l.battlemap_id IS NOT NULL THEN 'BATTLEMAP' WHEN s.site_type = 'HAMLET' THEN 'HAMLET'
                         ELSE 'SITE' END AS kind,
-                   f.name AS faction_name, COALESCE(pc.city_name, pv.village_name, ps.name) AS parent_name
+                   f.name AS faction_name, COALESCE(pc.city_name, pv.village_name, ps.name) AS parent_name,
+                   l.parent_location_id AS parent_id
             FROM location l
             LEFT JOIN city c ON c.city_ID = l.city_ID
             LEFT JOIN village v ON v.village_ID = l.village_ID
@@ -43,7 +44,8 @@ public class JdbcMapPlaceDirectory implements MapPlaceDirectory {
     private static final RowMapper<MapPlaceDTO> WORLD_ROW = (row, index) -> new MapPlaceDTO(row.getLong("id"), row.getString("name"), null);
     private static final RowMapper<MapPlaceDTO> PLACE_ROW = (row, index) ->
             new MapPlaceDTO(row.getLong("id"), row.getString("name"), row.getObject("world_id", Long.class),
-                    row.getString("kind"), row.getString("faction_name"), row.getString("parent_name"));
+                    row.getString("kind"), row.getString("faction_name"), row.getString("parent_name"),
+                    row.getObject("parent_id", Long.class));
 
     private final JdbcTemplate jdbc;
     private final MapOwnerProvider owner;

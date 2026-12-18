@@ -12,7 +12,7 @@ import { useNotesTrash } from '../usecase/useNotesTrash.js';
 import { useWorldEntries } from '../usecase/useWorldEntries.js';
 import { useQuestLines } from '../usecase/useQuestLines.js';
 import { NODE_TYPE, clansOf, indexByKey } from '../adapter/worldTreeConverter.js';
-import { newEntryTitle } from '../adapter/worldTreeMenu.js';
+import { NEW_SUB_PLACE, SUB_PLACE_TYPE_OPTIONS, newEntryTitle } from '../adapter/worldTreeMenu.js';
 import WorldTreePanel from './WorldTreePanel.jsx';
 import WorldNotePanel from './WorldNotePanel.jsx';
 import NoteHitList from './NoteHitList.jsx';
@@ -218,6 +218,7 @@ export default function WorldPage() {
             {entries.pendingEntry && (
                 <NameDialog
                     title={newEntryTitle(entries.pendingEntry.type, entries.pendingEntry.kind)}
+                    typeOptions={entries.pendingEntry.kind === NEW_SUB_PLACE ? SUB_PLACE_TYPE_OPTIONS : null}
                     onConfirm={entries.confirmEntry}
                     onCancel={entries.cancelEntry}
                 />

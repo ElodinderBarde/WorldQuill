@@ -1,7 +1,8 @@
 // Entries of the context menu in the World tree. Pure function: the page passes the actions.
 import {
-    BATTLEMAP_PARENT_TYPES, NODE_TYPE, PLACE_ENTRY_TYPES, RELIGION, SETTLEMENT_TYPES, SITE_TYPE, hasCoreClan, hasNoteSlot,
-    isEditableEntry, isOwnItem, isReligion,
+    BATTLEMAP_PARENT_TYPES, NODE_TYPE, PLACE_ENTRY_TYPES, RELIGION, SETTLEMENT_TYPES, SITE_TYPE, SITE_TYPE_LABELS, SUB_PLACE,
+    canHoldSubPlaces,
+    hasCoreClan, hasNoteSlot, isEditableEntry, isOwnItem, isReligion,
 } from './worldTreeConverter.js';
 import { isQuestLine } from './questLineIndex.js';
 
@@ -37,6 +38,12 @@ export const RELIGIOUS = NEW_RELIGION.kind;
 /** kind of a new site that is a hamlet (SiteType HAMLET); the backend gets it as siteType. */
 export const HAMLET = SITE_TYPE.HAMLET;
 
+/** kind of a new sub-place: the name dialog asks for its site type (Weiler, Einsiedelei, Mine, Wegkreuzung). */
+export const NEW_SUB_PLACE = SUB_PLACE;
+
+/** Choice "Ortstyp" of a new sub-place: every site type (only sites with a type can be sub-places), Weiler first. */
+export const SUB_PLACE_TYPE_OPTIONS = Object.values(SITE_TYPE).map((value) => ({ value, label: SITE_TYPE_LABELS[value] }));
+
 /** New places of a faction or without faction: city, village, hamlet (site of type HAMLET), other place. */
 function placeOptions(parent) {
     return PLACE_ENTRY_TYPES.flatMap((type) => (type === NODE_TYPE.SITE
@@ -55,8 +62,11 @@ export function newEntryOptions(node) {
             return isReligion(node) ? [] : placeOptions({ type: node.type, id: node.id });
         case NODE_TYPE.CITY:
         case NODE_TYPE.VILLAGE:
-        case NODE_TYPE.SITE:
-            return campaignLevel([...IN_SETTLEMENT, NODE_TYPE.BATTLEMAP], { type: node.type, id: node.id });
+        case NODE_TYPE.SITE: {
+            const parent = { type: node.type, id: node.id };
+            const subPlace = canHoldSubPlaces(node) ? [{ type: NODE_TYPE.SITE, parent, kind: NEW_SUB_PLACE }] : [];
+            return [...campaignLevel(IN_SETTLEMENT, parent), ...subPlace, ...campaignLevel([NODE_TYPE.BATTLEMAP], parent)];
+        }
         case NODE_TYPE.BATTLEMAP:
             return campaignLevel(IN_SETTLEMENT, { type: node.type, id: node.id });
         case NODE_TYPE.GROUP: {
@@ -64,6 +74,8 @@ export function newEntryOptions(node) {
             if (SETTLEMENT_TYPES.includes(node.childType)) {
                 // "Weiler" (siteType HAMLET): new hamlets; the group stands for its faction or for "without faction".
                 const kind = node.siteType ? { kind: node.siteType } : {};
+                // "Unterortschaften" of a city, village or sub-place: new sub-places of that place.
+                if (node.subtype === SUB_PLACE) return [{ type: NODE_TYPE.SITE, parent: node.owner, kind: NEW_SUB_PLACE }];
                 // "Städte" of a faction: new cities of the faction; "Ohne Fraktion": all kinds of places without faction.
                 if (node.owner?.type === NODE_TYPE.FACTION) return [{ type: node.childType, parent: node.owner, ...kind }];
                 // "Battlemaps" of a city, village or other place: new battlemaps of that place.
@@ -81,15 +93,18 @@ export function newEntryOptions(node) {
 }
 
 const NEW_HAMLET = 'Neuer Weiler';
+const NEW_SUB_PLACE_LABEL = 'Neue Unterortschaft';
 
 /** Title of the name dialog of a new entry. */
 export function newEntryTitle(type, kind) {
     if (kind === RELIGIOUS) return 'Neue Religion';
+    if (kind === NEW_SUB_PLACE) return NEW_SUB_PLACE_LABEL;
     return kind === HAMLET ? NEW_HAMLET : NEW_LABELS[type];
 }
 
 function newEntryLabel(type, parent, kind) {
     if (kind === RELIGIOUS) return 'Neue Religion';
+    if (kind === NEW_SUB_PLACE) return NEW_SUB_PLACE_LABEL;
     const label = kind === HAMLET ? NEW_HAMLET : NEW_LABELS[type];
     if (parent || type === NODE_TYPE.FACTION) return label;
     if (type === NODE_TYPE.BATTLEMAP) return `${label} (ohne Ortschaft)`;

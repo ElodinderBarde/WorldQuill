@@ -1,7 +1,9 @@
 // Options of the place dropdowns of the shop board (Welt, Fraktion, Art, Ortschaft). Pure functions.
 // Relative imports: node --test does not know the Vite alias "@".
 import { compareLabels } from '../../../core/usecase/sorting.js';
-import { NO_FACTION, placeKindGroupLabel, placeKindName, placeKindRank } from '../../maps/adapter/placeGroups.js';
+import {
+    NO_FACTION, placeKindGroupLabel, placeKindName, placeKindRank, placeLabel,
+} from '../../maps/adapter/placeGroups.js';
 import { candidatePlaces, NO_VALUE, PLACE_FILTER_FIELDS, placeKey } from '../usecase/placeFilter.js';
 
 const NO_WORLD = 'Ohne Welt';
@@ -20,7 +22,8 @@ const LABEL_OF = {
     worldId: (place, worldNames) => (place.worldId == null ? NO_WORLD : worldNames.get(place.worldId) ?? String(place.worldId)),
     factionName: (place) => place.factionName ?? NO_FACTION,
     kind: (place) => placeKindLabel(place.kind),
-    placeId: (place) => placeName(place),
+    // A sub-place shows its parent ("Hafenstadt › Mine"), a battlemap its place.
+    placeId: (place) => placeLabel({ ...place, name: placeName(place) }),
 };
 
 // Known kinds keep their order (shared with every place list); unknown kinds follow alphabetically. Entries without

@@ -8,7 +8,7 @@ import jakarta.persistence.Converter;
 
 import java.util.List;
 
-/** Flag keys of a filter group as JSON array (column map_filter_group.flags). */
+/** List of keys as JSON array of strings: flags of a filter group (map_filter_group.flags), hidden keys of a map (map_view_state). */
 @Converter
 public class FlagListConverter implements AttributeConverter<List<String>, String> {
 
@@ -21,7 +21,7 @@ public class FlagListConverter implements AttributeConverter<List<String>, Strin
         try {
             return JSON.writeValueAsString(flags == null ? List.of() : flags);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Symbole der Filtergruppe nicht lesbar", e);
+            throw new IllegalStateException("Liste von Schluesseln nicht lesbar", e);
         }
     }
 
@@ -33,7 +33,7 @@ public class FlagListConverter implements AttributeConverter<List<String>, Strin
         try {
             return List.copyOf(JSON.readValue(column, FLAGS));
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Symbole der Filtergruppe nicht lesbar", e);
+            throw new IllegalStateException("Liste von Schluesseln nicht lesbar", e);
         }
     }
 }

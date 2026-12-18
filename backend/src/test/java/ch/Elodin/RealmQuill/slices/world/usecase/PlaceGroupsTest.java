@@ -49,4 +49,22 @@ class PlaceGroupsTest {
         assertEquals(List.of("Zeta", "Alpha", "Hofstatt", "Stollen", "Tempelstadt", "Beta", "Taverne"),
                 sorted.stream().map(LocationRow::name).toList());
     }
+
+    @Test
+    void subPlace_standsInTheGroupOfItsCity_rightAfterIt_withItsPath() {
+        final LocationRow mineOfCity = new LocationRow(8, null, null, null, null, null, null,
+                32, "Erzgrube", null, null, FACTION_ID, null, null, null, CITY.locationId(), SiteType.MINE);
+        final LocationRow crossroadsOfMine = new LocationRow(9, null, null, null, null, null, null,
+                33, "Kreuzweg", null, null, FACTION_ID, null, null, null, mineOfCity.locationId(), SiteType.CROSSROADS);
+        final Map<Integer, LocationRow> byId = Map.of(CITY.locationId(), CITY, VILLAGE.locationId(), VILLAGE,
+                mineOfCity.locationId(), mineOfCity, crossroadsOfMine.locationId(), crossroadsOfMine);
+
+        final List<LocationRow> sorted = PlaceGroups.sorted(List.of(crossroadsOfMine, VILLAGE, mineOfCity, CITY),
+                FACTIONS, LocationRow::name, byId);
+
+        assertEquals(List.of("Zeta", "Erzgrube", "Kreuzweg", "Alpha"), sorted.stream().map(LocationRow::name).toList());
+        assertEquals("Konföderation · Städte", PlaceGroups.label(crossroadsOfMine, FACTIONS, byId));
+        assertEquals("Zeta › Erzgrube › Kreuzweg", PlaceGroups.pathOf(crossroadsOfMine, byId, LocationRow::name));
+        assertEquals("Taverne", PlaceGroups.pathOf(BATTLEMAP, byId, LocationRow::name), "a battlemap is no sub-place");
+    }
 }

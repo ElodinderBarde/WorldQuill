@@ -1,7 +1,8 @@
 // Chain of selection lists "Notiz hinzufügen": always from top to bottom, e.g.
 // Ortschaft -> Art (Shops) -> Shop-Typ -> Shop -> NPC, or Clan -> NPC, or Fraktion, or Eigener Ordner.
 // Pure function over the view model of the World tree; the deepest chosen entry is the target of the note.
-import { NODE_TYPE, SETTLEMENT_TYPES, WITHOUT_PLACE, indexByKey } from './worldTreeConverter.js';
+import { NODE_TYPE, SETTLEMENT_TYPES, SUB_PLACE, WITHOUT_PLACE, indexByKey } from './worldTreeConverter.js';
+import { PATH_SEPARATOR } from '../../maps/adapter/placeGroups.js';
 
 export const AREA = { FACTION: 'faction', SETTLEMENT: 'settlement', CLAN: 'clan', QUEST: 'quest', FOLDER: 'folder' };
 
@@ -38,30 +39,44 @@ const BATTLEMAPS = 'Battlemaps';
 /**
  * One option per place with its group like every place list: "Konföderation · Städte", "Ohne Fraktion · Weiler",
  * all battlemaps in "Battlemaps". Groups in the order of the tree (factions, "Ohne Fraktion", battlemaps), places by
- * name inside a group.
+ * name inside a group. A sub-place stands in the group of its city or village with its path ("Zeta › Mine").
  */
 export function settlementOptions(nodes) {
     const groups = new Map();
     const seen = new Set();
-    const add = (group, node) => {
+    const add = (group, node, label) => {
         const id = `${node.type}:${node.id}`;
         if (seen.has(id)) return;
         seen.add(id);
         if (!groups.has(group)) groups.set(group, []);
-        groups.get(group).push({ value: id, label: node.name ?? '-', node, group });
+        groups.get(group).push({ value: id, label, node, group });
     };
-    const visit = (node, owner) => {
+    // place: { group, path } of the nearest place above (for the sub-places), null outside a place.
+    const visit = (node, owner, place = null) => {
         if (node.type === NODE_TYPE.FACTION) {
             (node.children ?? []).forEach((child) => visit(child, node.name));
             return;
         }
         const isPlaceGroup = node.type === NODE_TYPE.GROUP && SETTLEMENT_TYPES.includes(node.childType);
+        const isSubPlaces = isPlaceGroup && node.subtype === SUB_PLACE && place;
         // "Ohne Fraktion" holds the groups of the places without faction.
         const groupOwner = isPlaceGroup && node.subtype === WITHOUT_PLACE && node.childType === NODE_TYPE.CITY ? node.name : owner;
         (node.children ?? []).forEach((child) => {
-            if (child.type === NODE_TYPE.BATTLEMAP) add(BATTLEMAPS, child);
-            else if (isPlaceGroup && SETTLEMENT_TYPES.includes(child.type)) add(`${groupOwner} · ${node.name}`, child);
-            visit(child, groupOwner);
+            const name = child.name ?? '-';
+            if (child.type === NODE_TYPE.BATTLEMAP) {
+                add(BATTLEMAPS, child, name);
+                visit(child, groupOwner);
+            } else if (isSubPlaces && SETTLEMENT_TYPES.includes(child.type)) {
+                const path = `${place.path}${PATH_SEPARATOR}${name}`;
+                add(place.group, child, path);
+                visit(child, groupOwner, { group: place.group, path });
+            } else if (isPlaceGroup && SETTLEMENT_TYPES.includes(child.type)) {
+                const group = `${groupOwner} · ${node.name}`;
+                add(group, child, name);
+                visit(child, groupOwner, { group, path: name });
+            } else {
+                visit(child, groupOwner, place);
+            }
         });
     };
     (nodes ?? []).forEach((node) => visit(node, null));

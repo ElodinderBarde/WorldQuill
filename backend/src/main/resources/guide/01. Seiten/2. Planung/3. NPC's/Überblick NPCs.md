@@ -12,9 +12,18 @@ Neue NPCs legst du hier von Hand an. Zufällige NPCs erzeugt der [[Überblick Ge
 
 ![NPC-Liste mit Filter](/guide/npcs-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Filter | Hier suchst du NPCs, zum Beispiel nach Volk oder Name. |
+| ② | Steckbrief | Kurzinfo zum NPC, den du in der Liste anklickst. |
+| ③ | NPC-Liste | Alle NPCs, die zum Filter passen. |
+| ④ | Notiz | Deine Notiz zum gewählten NPC. |
+
 ## Elemente
 
-### Filter
+### ① Filter
 Mit dem Filter grenzt du die Liste ein. Mehrere Filter wirken zusammen.
 
 - Eingabefeld "Vor- oder Nachname": sucht nach dem Namen
@@ -32,7 +41,7 @@ Mit dem Filter grenzt du die Liste ein. Mehrere Filter wirken zusammen.
 - Auswahlfeld "Alle Ortschaften": nach Ortschaft filtern (gruppiert nach Fraktion und Art: Städte, Dörfer, Weiler, Andere Orte; alle Battlemaps in der Gruppe "Battlemaps")
 - Button "NPC erstellen": öffnet das Formular für einen neuen NPC (siehe unten)
 
-### NPC-Liste
+### ③ NPC-Liste
 Der Titel zeigt, wie viele NPCs geladen sind und wie viele der Filter findet, zum Beispiel "NPC-Liste (50 von 320)". Beim Scrollen lädt die Liste weitere NPCs nach.
 
 Die Liste ist als folgende Tabelle unterteilt:
@@ -54,10 +63,10 @@ Die Liste ist als folgende Tabelle unterteilt:
 
 **Gelöschte NPCs sind mit Familie, Werten und Notiz endgültig weg. Die Seite fragt vorher nach. Prüfe den Filter, bevor du "Alle gefilterten löschen" wählst.**
 
-### Steckbrief
+### ② Steckbrief
 Der Steckbrief zeigt den gewählten NPC kurz: Name, Geschlecht, Alter, Volk, Klasse, Hintergrund, Persönlichkeit, Clan und Optik. Ohne Auswahl steht hier "Wähle einen NPC aus".
 
-### Notiz
+### ④ Notiz
 Ein freies Textfeld für den gewählten NPC.
 
 - Button "Speichern": speichert die Notiz
@@ -71,20 +80,35 @@ Ein Doppelklick in der NPC-Liste öffnet die Detailseite. Hier änderst du jeden
 
 ![Detailseite eines NPCs](/guide/npc-detail.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Identität | Name, Volk, Geschlecht und Alter. |
+| ② | Tagesablauf | Wo der NPC zu welcher Tageszeit ist. |
+| ③ | Bild | Das Bild des NPCs. |
+| ④ | Persönlichkeit | Wie der NPC denkt und spricht. |
+| ⑤ | Kampfwerte | Werte für einen Kampf. |
+| ⑥ | Ort und Arbeitsplatz | Wo der NPC wohnt und arbeitet. |
+| ⑦ | Notizen | Deine Notizen zum NPC. |
+| ⑧ | Optik | Wie der NPC aussieht. |
+| ⑨ | Quests | Quests, zu denen der NPC gehört. |
+| ⑩ | Stammbaum | Die Familie des NPCs. |
+
 ## Elemente
 
-### Identität
+### ① Identität
 Name, Geschlecht, Rasse, Hintergrund sowie Alter, Symbol, Clan und Position im Clan.
 
 - Button "Alter, Symbol, Clan ändern": öffnet ein Formular mit Eingabefeld "Alter", Symbolauswahl, Auswahlfeld "Clan" und Eingabefeld "Position im Clan"
 
-### Persönlichkeit
+### ④ Persönlichkeit
 Persönlichkeit, Mag, Abneigungen, Ideale, Schwächen, Gesprächsstil, Betonung und Weitere Beschreibung. Jeder Wert ist einzeln änderbar.
 
-### Bild
+### ③ Bild
 Das Bild des NPC. Ein Klick vergrössert das Bild.
 
-### Ort und Arbeitsplatz
+### ⑥ Ort und Arbeitsplatz
 Zeigt, wo der NPC sich aufhält und wo er arbeitet. Ein Link "Zum Shop ..." öffnet seinen Shop.
 
 - Button "Ändern": öffnet das Formular
@@ -95,16 +119,16 @@ Zeigt, wo der NPC sich aufhält und wo er arbeitet. Ein Link "Zum Shop ..." öff
   - Button "+ eigene Position": legt eine eigene Position an. Nur du siehst sie.
 - Button "Wohnort ändern": wählt den Wohnort und optional eine Markierung auf der Karte dieses Ortes
 
-### Kampfwerte
+### ⑤ Kampfwerte
 Stufe, Klasse, Subklasse und Rüstungsklasse sind einzeln änderbar. Darunter stehen die sechs Attributwerte.
 
 - Button "Attributwerte ändern": öffnet die Eingabefelder für ATK, GES, CON, INT, WIS und CHA
 - Button "Neu würfeln": würfelt neue Werte. Erst "Speichern" übernimmt sie.
 
-### Optik
+### ⑧ Optik
 Kleidungsqualität, Oberteil, Beinkleid, Schmuck, Haarstil, Haarfarbe und (bei männlichen NPCs) Bartstil.
 
-### Stammbaum
+### ⑩ Stammbaum
 Zeigt die Familie des NPC als Diagramm. Ein Klick auf einen Verwandten öffnet dessen Seite.
 
 - "Verwandtschaft bearbeiten": klappt das Formular auf
@@ -114,13 +138,13 @@ Zeigt die Familie des NPC als Diagramm. Ein Klick auf einen Verwandten öffnet d
   - Button "Verwandten hinzufügen"
   - Zahl und Button "Familie generieren": legt so viele neue Verwandte an (1 bis 20). Sie kommen in die Welt und an den Ort dieses NPC
 
-### Quests
+### ⑨ Quests
 Zeigt die Quests, in denen der NPC vorkommt, mit seiner Funktion. Ein Klick öffnet die Quest.
 
 - Auswahlfeld "Quest wählen …", Feld "Funktion" (zum Beispiel Auftraggeber) und Button "Zur Quest hinzufügen"
 - Button "✕": entfernt den NPC aus der Quest. Quest und NPC bleiben
 
-### Tagesablauf
+### ② Tagesablauf
 Die Tabelle zeigt, wo der NPC am Morgen, am Mittag, am Abend und in der Nacht ist. Die aktuelle Tageszeit ist mit "(jetzt)" markiert.
 
 | Zeit | Ort | Wo genau | Art | Position |
@@ -129,7 +153,7 @@ Die Tabelle zeigt, wo der NPC am Morgen, am Mittag, am Abend und in der Nacht is
 
 **Die Auswahlfelder speichern sofort. Das Feld "Position" speichert, wenn du es verlässt.**
 
-### Notizen
+### ⑦ Notizen
 Ein freies Textfeld für den NPC. Button "Speichern" speichert die Notiz.
 
 ---

@@ -12,9 +12,16 @@ So weisst du auch nach einer langen Pause, wo die Gruppe steht.
 
 ![Spiel-Log mit Statistik](/guide/log-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Spiel-Log | Das Tagebuch deiner Runde: Was ist wann passiert. |
+| ② | Statistik | Zahlen zu deinen Sitzungen. |
+
 ## Elemente
 
-### Spiel-Log
+### ① Spiel-Log
 Die Liste zeigt alle Einträge mit Zeit, Art und Text.
 
 - Eingabefeld "Was ist passiert?": Text für einen eigenen Eintrag
@@ -24,7 +31,7 @@ Die Liste zeigt alle Einträge mit Zeit, Art und Text.
 
 **Das Log gehört zur aktiven Welt. Wenn du die Welt wechselst, siehst du ein anderes Log.**
 
-### Statistik
+### ② Statistik
 Die Statistik zeigt, wie viel in einem Zeitraum passiert ist.
 
 - Auswahlfeld "Zeitraum": letzte 7, 30 oder 90 Tage

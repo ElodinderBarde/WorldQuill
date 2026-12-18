@@ -37,6 +37,7 @@ import java.util.function.Function;
  * Creates an entry of the World tree with only a name (the details follow on the pages of the entry):
  * faction; city, village or other place (with its location, in a faction or without one);
  * battlemap (with its location, part of a city, village or other place, or alone in a faction or without one);
+ * sub-place: a site with a site type below a city, a village or a sub-place (rules: {@link PlaceNesting});
  * shop, clan or quest, in a settlement or without one.
  * NPCs are not created here: the tree uses the NPC generator for them.
  * move() gives an entry a new place (rules: {@link WorldMoveRule}).
@@ -48,7 +49,7 @@ public class WorldEntryInteractor {
     static final int MAX_NAME_LENGTH = 50;
     /** city.citymap is NOT NULL (default ''); the map follows on the city page. */
     private static final String NO_MAP = "";
-    /** Parents of a battlemap that mean "without parent". */
+    /** Parents of a battlemap or sub-place that mean "without parent". */
     private static final Set<WorldNodeType> FACTION_OR_CAMPAIGN = Set.of(WorldNodeType.FACTION, WorldNodeType.CAMPAIGN);
 
     private final CampaignGateway campaignGateway;
@@ -58,12 +59,12 @@ public class WorldEntryInteractor {
     private final NpcWorkplace npcWorkplace;
     private final MapMarkerGateway markerGateway;
     private final EntityNoteUpdater noteUpdater;
-    private final BattlemapPlacement battlemapPlacement;
+    private final PlaceAttachment placeAttachment;
 
     public WorldEntryInteractor(CampaignGateway campaignGateway, LocationGateway locationGateway,
                                 EntityGatewayCatalog gatewayCatalog, SettlementLocator settlementLocator,
                                 NpcWorkplace npcWorkplace, MapMarkerGateway markerGateway, EntityNoteUpdater noteUpdater,
-                                BattlemapPlacement battlemapPlacement) {
+                                PlaceAttachment placeAttachment) {
         this.campaignGateway = campaignGateway;
         this.locationGateway = locationGateway;
         this.gatewayCatalog = gatewayCatalog;
@@ -71,7 +72,7 @@ public class WorldEntryInteractor {
         this.npcWorkplace = npcWorkplace;
         this.markerGateway = markerGateway;
         this.noteUpdater = noteUpdater;
-        this.battlemapPlacement = battlemapPlacement;
+        this.placeAttachment = placeAttachment;
     }
 
     @Transactional
@@ -85,8 +86,7 @@ public class WorldEntryInteractor {
             case FACTION -> createFaction(campaign, name, request.kind() == null ? FactionKind.POLITICAL : request.kind());
             case CITY -> createCity(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
             case VILLAGE -> createVillage(campaign, name, settlementFactionOf(campaignId, request.parentType(), request.parentId()));
-            case SITE -> createSite(campaign, name, request.siteType(),
-                    settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+            case SITE -> createSite(campaign, name, request.siteType(), request.parentType(), request.parentId());
             case BATTLEMAP -> createBattlemap(campaign, name, request.parentType(), request.parentId());
             case SHOP -> createShop(campaign, name, settlementOf(campaignId, request));
             case CLAN -> createClan(campaign, name, settlementOf(campaignId, request));
@@ -107,9 +107,11 @@ public class WorldEntryInteractor {
             case SHOP -> gateway(Shop.class).modify(id, shop -> shop.setLocation(placeOf(campaignId, request)));
             case CLAN -> gateway(Clan.class).modify(id, clan -> moveClan(campaignId, clan, request));
             case QUEST -> gateway(Quest.class).modify(id, quest -> quest.setQuestlocation(placeOf(campaignId, request)));
-            case CITY, VILLAGE, SITE -> battlemapPlacement.assignFaction(campaignId,
+            case CITY, VILLAGE -> placeAttachment.assignFaction(campaignId,
                     settlementLocator.locate(campaignId, type, id),
                     settlementFactionOf(campaignId, request.parentType(), request.parentId()));
+            case SITE -> placeSite(campaignId, settlementLocator.locate(campaignId, type, id), request.parentType(),
+                    request.parentId());
             case BATTLEMAP -> {
                 final Location location = settlementLocator.locate(campaignId, type, id);
                 placeBattlemap(campaignId, location, request.parentType(), request.parentId());
@@ -179,18 +181,50 @@ public class WorldEntryInteractor {
         return leaf(WorldNodeType.VILLAGE, saved.getId(), name, saved);
     }
 
-    private WorldNodeDTO createSite(Campaign campaign, String name, SiteType type, Faction faction) {
+    /**
+     * A site in a faction or without one; with a city, village or sub-place as parent a sub-place (needs a site type,
+     * checked before anything is stored).
+     */
+    private WorldNodeDTO createSite(Campaign campaign, String name, SiteType type, WorldNodeType parentType,
+                                    Integer parentId) {
         requireUnused(name, gateway(Site.class).findAll(), Site::getName, "Ein Ort");
+        final boolean subPlace = parentType != null && !FACTION_OR_CAMPAIGN.contains(parentType);
+        final Location parent = subPlace ? settlementLocator.locate(campaign.getId(), parentType, parentId) : null;
+        final Faction faction = subPlace ? null : settlementFactionOf(campaign.getId(), parentType, parentId);
         final Site site = new Site();
         site.setName(name);
         site.setSiteType(type);
-        final Site saved = gateway(Site.class).save(site);
         final Location location = new Location();
-        location.setSite(saved);
+        location.setSite(site);
         location.setCampaign(campaign);
-        location.setFaction(faction);
+        if (subPlace) {
+            PlaceNesting.requireAllowed(location, parent, locationGateway.findByCampaignId(campaign.getId()));
+            location.setParentLocation(parent);
+            location.setFaction(parent.getFaction());
+        } else {
+            location.setFaction(faction);
+        }
+        final Site saved = gateway(Site.class).save(site);
+        location.setSite(saved);
         locationGateway.save(location);
         return leaf(WorldNodeType.SITE, saved.getId(), name, saved);
+    }
+
+    /**
+     * Site moved in the tree: onto a city, village or sub-place = sub-place of it; onto a faction or the campaign =
+     * alone in that faction or without faction. A site without parent and without sub-places only changes its faction.
+     */
+    private void placeSite(int campaignId, Location site, WorldNodeType parentType, Integer parentId) {
+        if (parentType != null && !FACTION_OR_CAMPAIGN.contains(parentType)) {
+            placeAttachment.attachSubPlace(campaignId, site, settlementLocator.locate(campaignId, parentType, parentId));
+            return;
+        }
+        final Faction faction = settlementFactionOf(campaignId, parentType, parentId);
+        if (site.getParentLocation() == null) {
+            placeAttachment.assignFaction(campaignId, site, faction);
+        } else {
+            placeAttachment.detachSubPlace(campaignId, site, faction);
+        }
     }
 
     private WorldNodeDTO createBattlemap(Campaign campaign, String name, WorldNodeType parentType, Integer parentId) {
@@ -211,9 +245,9 @@ public class WorldEntryInteractor {
     /** Under a city, village or other place: part of it; under a faction or the campaign: without parent. */
     private void placeBattlemap(int campaignId, Location battlemap, WorldNodeType parentType, Integer parentId) {
         if (parentType == null || FACTION_OR_CAMPAIGN.contains(parentType)) {
-            battlemapPlacement.detach(battlemap, settlementFactionOf(campaignId, parentType, parentId));
+            placeAttachment.detach(battlemap, settlementFactionOf(campaignId, parentType, parentId));
         } else {
-            battlemapPlacement.attach(battlemap, settlementLocator.locate(campaignId, parentType, parentId));
+            placeAttachment.attach(battlemap, settlementLocator.locate(campaignId, parentType, parentId));
         }
     }
 
@@ -373,7 +407,8 @@ public class WorldEntryInteractor {
     /**
      * Deletes a faction (settlements and clans stay without faction) or a settlement. The shops, clans and quests
      * of a settlement stay without place; its map markers and all notes go with it. Its battlemaps stay without
-     * parent in the faction of the settlement.
+     * parent in the faction of the settlement. Its sub-places stay: below a deleted sub-place they move up to its
+     * parent; below a deleted city, village or other place every sub-place below it stands alone in its faction.
      */
     @Transactional
     public void delete(int campaignId, WorldNodeType type, int id) {
@@ -396,17 +431,36 @@ public class WorldEntryInteractor {
             noteUpdater.remove(marker);
             markerGateway.delete(marker);
         }
-        // The database clears the parent as well; done here so that no loaded battlemap points to a deleted row.
-        for (Location battlemap : battlemapPlacement.battlemapsOf(campaignId, location)) {
-            battlemapPlacement.detach(battlemap, battlemap.getFaction());
+        // The database clears the parent as well; done here so that no loaded place points to a deleted row.
+        for (Location battlemap : placeAttachment.battlemapsOf(campaignId, location)) {
+            placeAttachment.detach(battlemap, battlemap.getFaction());
             locationGateway.save(battlemap);
         }
+        releaseSubPlaces(campaignId, location);
         noteUpdater.remove(noteOwnerOf(location));
         locationGateway.delete(location);
         if (location.getCity() != null) gateway(City.class).delete(location.getCity());
         if (location.getVillage() != null) gateway(Village.class).delete(location.getVillage());
         if (location.getSite() != null) gateway(Site.class).delete(location.getSite());
         if (location.getBattlemap() != null) gateway(Battlemap.class).delete(location.getBattlemap());
+    }
+
+    /** Sub-places of a deleted place: up to its parent (a deleted sub-place), else alone with their sub-places. */
+    private void releaseSubPlaces(int campaignId, Location deleted) {
+        final Location grandparent = deleted.getParentLocation();
+        for (Location subPlace : placeAttachment.subPlacesOf(campaignId, deleted)) {
+            if (grandparent != null) {
+                subPlace.setParentLocation(grandparent);
+                locationGateway.save(subPlace);
+                continue;
+            }
+            for (Location below : placeAttachment.subPlacesOf(campaignId, subPlace)) {
+                below.setParentLocation(null);
+                locationGateway.save(below);
+            }
+            subPlace.setParentLocation(null);
+            locationGateway.save(subPlace);
+        }
     }
 
     private static NoteOwner noteOwnerOf(Location location) {

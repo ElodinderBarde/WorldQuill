@@ -108,10 +108,17 @@ Alle Karten nutzen dieselben Funktionen: Markierungen, Symbole, Farben, Filter u
 - **Zuordnen:** Im Formular einer Markierung und eines Gebiets wählt "Ebene" eine Ebene oder "Ohne Ebene".
 - **Ein- und ausblenden:** Die grosse Karte zeigt links oben "Ebenen" mit einer Checkbox pro Ebene und "Ohne Ebene".
   Die Zahl in Klammern zählt die Markierungen und Gebiete dieser Karte. Mehrere Ebenen sind gleichzeitig sichtbar.
-  Die Wahl bleibt im Browser (`map.hiddenLayers`) und gilt für alle Karten. Ein ausgeblendetes Gebiet erscheint auch
-  nicht in der Liste "Gebiete"; die Liste der Markierungen zählt "n von m".
-- **Kleine Karte:** "Ebenen: n ausgeblendet ✕" zeigt alle Ebenen wieder.
-- **Gruppiert:** Die Liste "Gebiete" ist nach Ebenen gruppiert, "Ohne Ebene" zuletzt.
+  Seit Schritt 210 gilt die Wahl pro Benutzer und Karte und bleibt in der Datenbank (`map_view_state`, V88). Eine
+  Karte ohne gespeicherte Wahl startet mit den alten Browser-Werten (`map.hiddenLayers`, `map.hiddenLayerSymbols`).
+- **Listen nach Ebenen:** Die Listen "Markierungen" und "Gebiete" der grossen Karte sind nach Ebenen gruppiert
+  ("Ohne Ebene" zuletzt), die Markierungen in der Ebene nach Symbol (Untergruppe). Jeder Ebenenkopf hat einen Pfeil
+  zum Zuklappen, ein Auge und die Anzahl ("gezeigt/alle", wenn etwas ausgeblendet ist). Auch jede Untergruppe, jede
+  Markierung und jedes Gebiet hat ein Auge. Ein ausgeblendetes Element bleibt grau in der Liste, damit es wieder
+  eingeblendet werden kann. Das Auge der Ebene und die Checkbox im Bereich "Ebenen" schalten dasselbe.
+- **Kleine Karte:** "Ausgeblendet: … ✕" zählt Ebenen, Untergruppen und Elemente und zeigt alles wieder (Ebenen mit
+  "anfangs ausgeblendet" bleiben aus).
+- **Hervorheben:** Ein Klick auf ein ausgeblendetes Element in der Liste hebt es hervor; es erscheint mit dem Hinweis
+  oben links, solange es hervorgehoben ist (wie in Schritt 206).
 - **Ändern:** "+ Ebene" legt eine an, ✎ benennt um, ✕ löscht. Der Name ist pro Benutzer eindeutig (bis 40 Zeichen).
   Eine gelöschte Ebene lässt ihre Markierungen und Gebiete bestehen, ohne Ebene (`ON DELETE SET NULL`).
 - Filter (Art, Symbol, Filtergruppe) und Ebenen wirken zusammen: Eine Markierung erscheint nur, wenn beide sie zeigen.
@@ -159,6 +166,12 @@ der Name hängt darunter. Darum wandert ein Symbol beim Zoomen nicht.
   `GET/POST /api/map-layers`, `PUT/DELETE /api/map-layers/{id}`; Markierung und Gebiet nehmen `layerId` an (eine Ebene
   eines anderen Benutzers: 404). Frontend: `adapter/mapLayerView.js` (Sichtbarkeit, Gruppen, Zähler),
   `usecase/useMapLayers.js`, `ui/MapLayerPanel.jsx`.
+- Ausgeblendetes pro Karte (V88): Tabelle `map_view_state` (eine Zeile pro Benutzer und Karte, Kartenspalten wie
+  `map_zone`, Listen als JSON: `hidden_layers`, `hidden_symbols`, `hidden_markers`, `hidden_zones`). Endpunkte
+  `GET/PUT /api/{locations|worlds|floors|drawn-floors}/{id}/view-state`; `GET` ohne Zeile: `stored: false`. Nicht in
+  der Sicherung (Anzeigeschalter; die Ids im JSON passen nach einem Import nicht). Backend: `MapViewStateInteractor`.
+  Frontend: `adapter/mapVisibility.js` (Baum der Listen, Sichtbarkeit), `usecase/useMapViewState.js` (Laden,
+  verzögertes Speichern), `ui/MapListLayer.jsx` (Auge, Ebenenkopf).
 - Gebiete: Tabelle `map_zone` (V30), Eckpunkte als JSON-Array `[{x, y}]` (Anteile 0 bis 1). Endpunkte
   `GET/POST /api/{locations|worlds|floors}/{id}/zones`, `PUT/DELETE /api/zones/{id}`. `MapScopes` prüft und
   setzt die Karte für Markierungen und Gebiete. Frontend: `adapter/mapZoneView.js` (Geometrie, Treffer per

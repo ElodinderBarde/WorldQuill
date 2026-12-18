@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/core/ui/shadcn/dialog';
 import { useLocations } from '../usecase/useLocations.js';
-import { isFactionOpenByDefault, locationNameOf, toLocationGroups } from '../usecase/locationGroups.js';
+import {
+    isFactionOpenByDefault, locationLabelOf, locationNameOf, toLocationGroups,
+} from '../usecase/locationGroups.js';
 import './LocationSelector.css';
 
 function LocationButton({ location, selectedId, onSelect }) {
@@ -10,7 +12,7 @@ function LocationButton({ location, selectedId, onSelect }) {
         <li>
             <button type="button" className={`location-selector__entry${selected ? ' is-selected' : ''}`}
                 aria-current={selected ? 'true' : undefined} onClick={() => onSelect(location)}>
-                {locationNameOf(location)}
+                {locationLabelOf(location)}
                 {selected && <span className="location-selector__check" aria-label="gewählt">✓</span>}
             </button>
         </li>
