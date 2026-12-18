@@ -12,9 +12,17 @@ Du bestimmst selbst, wie viel Zufall du willst: Leere Felder füllt der Generato
 
 ![NPC-Generator](/guide/generator-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Optionen | Hier legst du fest, was für einen NPC du willst. |
+| ② | Vorschau | Der neue NPC, bevor du ihn speicherst. |
+| ③ | Familie | Verwandte, die der Generator mit erzeugt. |
+
 ## Elemente
 
-### Optionen
+### ① Optionen
 Jedes Feld zeigt "zufällig", solange es leer ist. Ein ausgefülltes Feld ist mit "fest" markiert und bleibt bei jedem neuen Generieren gleich.
 
 #### Person
@@ -52,7 +60,7 @@ Neben jedem Textfeld steht ein Button "…". Er öffnet eine Liste mit Vorschlä
 
 ---
 
-### Vorschau
+### ② Vorschau
 Rechts steht der erzeugte NPC als Charakterblatt: Name, Alter, Volk, Geschlecht, Clan, Hintergrund, Klasse, Persönlichkeit, Sprechstil, Aussehen und eine Tabelle mit den Werten (STR bis CHA, AC und Stufe).
 
 - Button "KI-Porträt": erzeugt ein Bild des NPC. Der Button ist nur aktiv, wenn ein KI-Bildgenerator eingerichtet ist.
@@ -64,7 +72,7 @@ Nach dem Speichern zeigt der Button "Gespeichert". Der NPC erscheint danach auf 
 
 ---
 
-### Familie
+### ③ Familie
 Dieses Panel erscheint, wenn "Hat Familie" aktiv ist und ein NPC generiert ist. Es zeigt die Verwandten in Gruppen (zum Beispiel Eltern, Geschwister, Kinder) und als Stammbaum.
 
 - Klick auf einen Verwandten: zeigt sein Charakterblatt in der Vorschau

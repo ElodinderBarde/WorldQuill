@@ -11,7 +11,7 @@ Ein gemeinsamer Guide für alle Benutzer: FAQ und Beschreibung jeder Seite. Er e
 | GUIDE-1 | Als Benutzer möchte ich einen Guide mit FAQ und Seitenbeschreibungen in den Weltnotizen lesen. | umgesetzt |
 | GUIDE-2 | Als Betreiber möchte ich die Seiten des Guides in der App bearbeiten, anlegen und löschen. | umgesetzt |
 | GUIDE-3 | Als Benutzer möchte ich den Guide in meinem Ordnerbaum ausblenden und wieder einblenden. | umgesetzt |
-| GUIDE-4 | Als Betreiber möchte ich Tutorials mit Screenshots im Guide zeigen. | offen (Bilder: `![[bild.webp]]` gehören heute dem Benutzer, nicht dem Guide) |
+| GUIDE-4 | Als Betreiber möchte ich Tutorials mit Screenshots im Guide zeigen. | umgesetzt (Ordner `02. Tutorials`, Bilder als `![Text](/guide/name.webp)` aus `frontend/public/guide`, nummeriert mit Legende) |
 
 ## Bedienung
 

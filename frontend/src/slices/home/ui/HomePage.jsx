@@ -179,7 +179,8 @@ function RoleplayGrid({ gridRef, at }) {
 
             <GridItem {...at('locationMap')}>
                 <LocationMap selectedLocation={home.location} shops={home.shopsAtLocation} allShops={home.allShops}
-                             onSelectShop={home.selectShopById} onSelectNpc={home.selectNpcById} />
+                             onSelectShop={home.selectShopById} onSelectNpc={home.selectNpcById}
+                             onSelectLocation={chooseLocation} />
             </GridItem>
 
             <GridItem {...at('activeQuestNotes')}>

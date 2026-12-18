@@ -17,16 +17,28 @@ Mehr Details findest du auf diesen Seiten:
 
 ![Kartenliste mit Neue Karte, Entwürfe und Siedlungsregeln](/guide/karten-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Neue Karte | Startet einen Assistenten für eine neue Karte. |
+| ② | Entwürfe anpassen | Angefangene Karten weiterzeichnen. |
+| ③ | Siedlungsregeln | Vorgaben für Ortschaften, die RealmQuill erzeugt. |
+| ④ | Vorhandene Karten | Zeigt die fertigen Karten. |
+| ⑤ | Entwürfe | Zeigt die Karten, die noch nicht fertig sind. |
+| ⑥ | Suche | Findet eine Karte nach Name, Typ oder Ort. |
+| ⑦ | Bearbeiten | Öffnet die Karte im Map Maker. |
+
 ## Elemente
 
-### Einstieg
+### ①②③ Einstieg
 Oben stehen drei grosse Buttons:
 
 - Button "Neue Karte": startet den Assistenten für eine neue Karte (siehe unten)
 - Button "Entwürfe anpassen": zeigt die angefangenen Karten und offene Änderungen an live Karten. Die Zahl zeigt die Anzahl Entwürfe.
 - Button "Siedlungsregeln": öffnet die Regeln für generierte Ortschaften (siehe [[Map Maker Generator]])
 
-### Kartenliste
+### ④⑤⑥⑦ Kartenliste
 - Reiter "Vorhandene Karten (n)": alle live Karten
 - Reiter "Entwürfe (n)": alle Entwürfe
 - Eingabefeld "Name, Typ oder Ort": sucht in der Liste

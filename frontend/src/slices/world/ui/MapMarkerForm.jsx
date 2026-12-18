@@ -136,6 +136,17 @@ function ClanChoice({ value, onChange }) {
     );
 }
 
+/** Etage of the marker on a Map Maker map with several height levels; "Alle Etagen": always visible. */
+function LevelSelect({ value, levels, onChange }) {
+    return (
+        <select value={value ?? ''} aria-label="Etage der Markierung"
+                onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}>
+            <option value="">Alle Etagen</option>
+            {levels.map((group) => <option key={group.level} value={group.level}>{group.name}</option>)}
+        </select>
+    );
+}
+
 const SHOP_RESULTS = 8;
 
 /**
@@ -242,7 +253,7 @@ function LinkedLocationChoice({ value, locations, onChange }) {
  * note only after saving; until then the note field is locked, so no note is overwritten by mistake.
  */
 export default function MapMarkerForm({
-    marker, locationId, shops, allShops = shops, locations = [], layers = [], busy, onSave, onCancel,
+    marker, locationId, shops, allShops = shops, locations = [], layers = [], levels = [], busy, onSave, onCancel,
 }) {
     const [draft, setDraft] = useState(marker);
     const [notes, setNotes] = useState(marker.notes ?? '');
@@ -272,6 +283,12 @@ export default function MapMarkerForm({
             <MapColorPicker value={draft.color} label="Farbe der Markierung" onChange={(color) => change({ color })} />
             <span className="map-marker-form__caption">Ebene</span>
             <LayerSelect value={draft.layerId} layers={layers} onChange={(layerId) => change({ layerId })} />
+            {levels.length > 0 && (
+                <>
+                    <span className="map-marker-form__caption">Etage</span>
+                    <LevelSelect value={draft.level ?? null} levels={levels} onChange={(level) => change({ level })} />
+                </>
+            )}
             <span className="map-marker-form__caption">{draft.flag === CLAN_HOUSE_FLAG ? 'Clan (Wappen auf der Karte)' : 'Clan'}</span>
             <ClanChoice value={draft.clanId} onChange={change} />
             <span className="map-marker-form__caption">Führt zu Ort (Doppelklick öffnet seine Karte; ohne Ort: Interieur des verknüpften Shops)</span>

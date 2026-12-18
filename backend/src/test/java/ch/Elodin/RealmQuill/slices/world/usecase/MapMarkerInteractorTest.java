@@ -119,7 +119,7 @@ class MapMarkerInteractorTest {
 
     @Test
     void colorIsAKeyOfThePalette() {
-        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "A", null, null, null, null, "red", null, null, null));
+        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "A", null, null, null, null, "red", null, null, null, null));
 
         final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);
         verify(markerGateway).save(saved.capture());
@@ -132,7 +132,7 @@ class MapMarkerInteractorTest {
     @Test
     void aCityOnTheWorldMapLeadsToItsPlaceMap() {
         interactor.create(new MapScope.World(CAMPAIGN_ID),
-                new MapMarkerRequest(0.5, 0.5, "Hafenstadt", null, null, null, null, null, null, CITY_ID, null));
+                new MapMarkerRequest(0.5, 0.5, "Hafenstadt", null, null, null, null, null, null, CITY_ID, null, null));
 
         final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);
         verify(markerGateway).save(saved.capture());
@@ -142,8 +142,21 @@ class MapMarkerInteractorTest {
     }
 
     @Test
+    void aMarkerLiesOnALevelOrOnAll() {
+        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Kanal", null, null, null, null, null, null, null, null, -1));
+        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Brunnen", null, null, null));
+
+        final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);
+        verify(markerGateway, times(2)).save(saved.capture());
+        assertEquals(-1, saved.getAllValues().get(0).getLevel());
+        assertNull(saved.getAllValues().get(1).getLevel());
+        assertThrows(IllegalArgumentException.class,
+                () -> interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Turm", null, null, null, null, null, null, null, null, 4)));
+    }
+
+    @Test
     void aMarkerLiesOnALayerOrOnNone() {
-        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Wache", null, null, null, null, null, null, null, LAYER_ID));
+        interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Wache", null, null, null, null, null, null, null, LAYER_ID, null));
         interactor.create(PLACE, new MapMarkerRequest(0.5, 0.5, "Brunnen", null, null, null));
 
         final ArgumentCaptor<MapMarker> saved = ArgumentCaptor.forClass(MapMarker.class);

@@ -17,9 +17,17 @@ Das ist die Schnittstelle zwischen dem Entwicklerteam und dem Benutzer.
 
 ![Info-Seite mit In Arbeit, Patchnotes und Vorschlägen](/guide/info-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | In Arbeit | Woran gerade gearbeitet wird. |
+| ② | Vorschläge und Fehler | Hier meldest du Ideen oder Fehler. |
+| ③ | Patchnotes | Was sich in den letzten Versionen geändert hat. |
+
 ## Elemente
 
-### In Arbeit
+### ① In Arbeit
 Hier steht, woran zurzeit gearbeitet wird. Unter dem Titel steht der Stand (Datum der letzten Änderung).
 
 **Nur der Betreiber kann diesen Text bearbeiten.** Er hat dafür zusätzlich:
@@ -27,12 +35,12 @@ Hier steht, woran zurzeit gearbeitet wird. Unter dem Titel steht der Stand (Datu
 - Button "Einsortieren": verschiebt die Punkte der älteren Abschnitte "Bug" (nach High Priority), "Erweiterung" und "System" (nach Mid Priority) unter ihre Seite. "**Seite**:" am Anfang eines Punktes wird zur Überschrift. Leere Abschnitte verschwinden.
 - Button "Erledigte entfernen": löscht alle abgehakten Punkte mit ihren Unterpunkten (nach einer Rückfrage)
 
-### Patchnotes
+### ③ Patchnotes
 Hier steht, was die letzten Updates gebracht haben. Die neuesten Einträge stehen oben. Ein Klick auf eine Überschrift klappt den Abschnitt darunter auf oder zu.
 
 **Hat der Betreiber keine Patchnotes eingetragen, siehst du diesen Abschnitt nicht.**
 
-### Vorschläge und Fehler
+### ② Vorschläge und Fehler
 Hier meldest du, was dir fehlt oder was nicht funktioniert.
 
 - Auswahl "Vorschlag" / "Fehler": wählt die Art der Meldung

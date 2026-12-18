@@ -38,7 +38,7 @@ public class WorldPlaceMarkers implements PlaceMarkers {
     @Override
     public int create(long placeId, MarkerDraft marker) {
         final MapMarkerRequest request = new MapMarkerRequest(marker.x(), marker.y(), marker.label(), marker.flag(),
-                marker.shopId(), null, null, null, null, null, marker.layerId());
+                marker.shopId(), null, null, null, null, null, marker.layerId(), null);
         return interactor.create(new MapScope.Place(Math.toIntExact(placeId)), request).getId();
     }
 

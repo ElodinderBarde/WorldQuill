@@ -15,9 +15,20 @@ Clans können verbündet oder verfeindet sein. Wenn du den Ruf bei einem Clan ä
 
 ![Rufseite mit Ruf-Tabelle](/guide/ruf-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Clans und Fraktionen | Alle Clans und Fraktionen deiner Welt. |
+| ② | Ruf | Tabelle: Wie beliebt ist jede Figur bei jedem Clan. |
+| ③ | Ruf ändern | Hier erhöhst oder senkst du einen Ruf. |
+| ④ | Verlauf | Alle bisherigen Änderungen am Ruf. |
+| ⑤ | Beziehungen zwischen Clans | Welche Clans befreundet oder verfeindet sind. |
+| ⑥ | Beziehungen als Grafik | Dieselben Beziehungen als Bild mit Linien. |
+
 ## Elemente
 
-### Clans und Fraktionen
+### ① Clans und Fraktionen
 Hier ordnest du jeden Clan einer Fraktion oder Religion zu. Eine Änderung gilt sofort.
 
 - Spalte "Clan": Name des Clans
@@ -26,7 +37,7 @@ Hier ordnest du jeden Clan einer Fraktion oder Religion zu. Eine Änderung gilt 
 
 **Bei "Gleich" wird die Notiz des Clans an die Notiz der Fraktion angehängt. Wenn du das Häkchen wieder entfernst, kommt die Notiz nicht zurück.**
 
-### Ruf
+### ② Ruf
 Die Tabelle zeigt den Ruf jeder Partei. Jede Zeile ist ein Clan, eine Fraktion oder eine Religion. Die Spalte "Gruppe" zeigt den Ruf der ganzen Gruppe, die weiteren Spalten den Ruf der einzelnen Charaktere.
 
 - Eingabefeld "Name suchen": sucht nach dem Namen der Partei
@@ -39,7 +50,7 @@ Jede Zelle zeigt die Punkte, die Farbe zeigt die Stufe. Ein Punkt "·" bedeutet:
 
 **Mit einem Klick auf eine Zelle wählst du sie. Danach kannst du den Ruf im Panel "Ruf ändern" anpassen und im Panel "Verlauf" nachlesen.**
 
-### Ruf ändern
+### ③ Ruf ändern
 Hier änderst du den Ruf der gewählten Zelle.
 
 - Buttons "-100", "-50", "-10", "-1", "+1", "+10", "+50", "+100": setzen die Änderung
@@ -51,13 +62,13 @@ Hier änderst du den Ruf der gewählten Zelle.
 
 **Die Änderung erscheint auch im Log. Siehe [[Überblick Log]]**
 
-### Verlauf
+### ④ Verlauf
 Der Verlauf zeigt alle Änderungen der gewählten Zelle, die neueste zuoberst. Jede Zeile zeigt die Änderung, den neuen Wert, den Grund und die Zeit.
 
 - Button "✕": löscht eine einzelne Buchung
 - Button "Eintrag entfernen": löscht den ganzen Ruf dieser Zelle mit allen Punkten und dem Verlauf
 
-### Beziehungen zwischen Clans
+### ⑤ Beziehungen zwischen Clans
 Hier legst du fest, wie die Clans zueinander stehen. Die Beziehung bestimmt, wie stark eine Rufänderung auf den anderen Clan übergeht.
 
 - Auswahlfeld "Beziehung" in der Tabelle: Verbündet, Freundlich, Neutral, Rivalisierend oder Verfeindet. Eine Änderung gilt sofort.
@@ -71,7 +82,7 @@ Neue Beziehung:
 - Eingabefeld "Notiz": optionale Notiz
 - Button "Hinzufügen": speichert die Beziehung
 
-### Beziehungen als Grafik
+### ⑥ Beziehungen als Grafik
 Die Grafik zeigt alle Clans, Fraktionen und Religionen mit ihren Beziehungen.
 
 - Kreis: Clan, grosser Kreis: Fraktion, Raute: Religion

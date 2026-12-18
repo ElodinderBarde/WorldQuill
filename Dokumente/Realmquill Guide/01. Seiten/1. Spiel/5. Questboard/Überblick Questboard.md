@@ -12,9 +12,18 @@ Bis zu zwei Quests können gleichzeitig aktiv sein. Die aktiven Quests erscheine
 
 ![Questboard mit Questliste und Questreihen](/guide/questboard-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Neue Quest erstellen | Formular für eine neue Quest. |
+| ② | Questfilter | Zeigt nur bestimmte Quests, zum Beispiel nur aktive. |
+| ③ | Questreihen | Quests, die nacheinander kommen. |
+| ④ | Questliste | Alle Quests als Tabelle. |
+
 ## Elemente
 
-### Neue Quest erstellen
+### ① Neue Quest erstellen
 Mit diesem Formular legst du eine neue Quest an.
 
 - Eingabefeld "Questname": Name der Quest
@@ -33,7 +42,7 @@ Mit diesem Formular legst du eine neue Quest an.
 
 **Wenn du eine Quest bearbeitest, heisst das Formular "Quest bearbeiten". Dann gibt es die Buttons "Änderungen speichern" und "Abbrechen".**
 
-### Questfilter
+### ② Questfilter
 Mit dem Filter findest du Quests schnell wieder.
 
 - Auswahlfeld "Name": nach Questname filtern
@@ -42,7 +51,7 @@ Mit dem Filter findest du Quests schnell wieder.
 - Auswahlfeld "Ort": nach Ortschaft filtern (nur Ortschaften mit Quests, gruppiert nach Fraktion und Art)
 - Auswahlfeld "Status": Offen oder Abgeschlossen
 
-### Questliste
+### ④ Questliste
 Die Liste zeigt alle Quests, die zum Filter passen.
 
 | Status | Aktiv | Questname | Reihe | Gruppe | Gold | Item | Beschreibung | Notizen | Ort |
@@ -61,7 +70,7 @@ Die Liste zeigt alle Quests, die zum Filter passen.
 
 **Das Löschen kann nicht rückgängig gemacht werden.**
 
-### Questreihen
+### ③ Questreihen
 Hier siehst du alle Questreihen als Baum. Die erste Quest steht oben, die Folgequests stehen darunter.
 
 - ✓: die Quest ist abgeschlossen

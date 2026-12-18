@@ -22,6 +22,9 @@ import {
     toggleViewState, zoneListTree,
 } from '../adapter/mapVisibility.js';
 import { GRID_LAYER, drawnLayerShown, toggleDrawnLayer } from '../adapter/drawnMapLayerView.js';
+import {
+    defaultMarkerLevel, hiddenLevels, isOnShownLevel, levelGroups, levelShown, toggleLevel,
+} from '../adapter/drawnMapLevels.js';
 import { useMapSource } from '../usecase/useMapSource.js';
 import {
     HIGHLIGHT_KIND, highlightBounds, highlightedItem, toggleHighlight, withHighlighted,
@@ -67,6 +70,13 @@ const UPLOAD_LABELS = {
     [FRAME_KIND.SHOP]: { first: 'Stockwerk hochladen', next: '+ Stockwerk' },
 };
 
+/** Markers per Etage: { level: count }. */
+function markerCountsByLevel(markers) {
+    return markers.reduce((counts, marker) => (marker.level == null
+        ? counts
+        : { ...counts, [marker.level]: (counts[marker.level] ?? 0) + 1 }), {});
+}
+
 function filterText(filter) {
     return [filter.groupName, KIND_LABELS[filter.kind], filter.flag ? flagLabel(filter.flag) : null].filter(Boolean).join(' · ');
 }
@@ -90,15 +100,17 @@ function FloorTabs({ floors, floorId, onSelect }) {
  * Map of the selected location with markers. On the home page: small view; a click on a marker with a shop or
  * NPC selects it at once. The large view: marker list (left, by symbol, with filter), map, details and form (right).
  * A double click on a marker opens the map behind it (linked place or shop interior with floors); "Zurück" returns.
+ * With onSelectLocation (home page) a linked place becomes the selected place of the page, and its map the start map.
  * "Weltkarte" opens the world map of the active world.
  */
-export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc }) {
+export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc, onSelectLocation }) {
     const [expanded, setExpanded] = useState(false);
     const locationId = selectedLocation?.locationId ?? null;
     return (
         <MapNavigator rootKey={`place:${locationId}`} rootFrame={selectedLocation ? placeFrame(selectedLocation) : null}
                       rootLocationId={locationId} expanded={expanded} onExpand={setExpanded}
-                      shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc} />
+                      shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
+                      onSelectLocation={onSelectLocation} />
     );
 }
 
@@ -117,6 +129,7 @@ export function ShopInteriorMap({ shopId, shopName, floorId, locationId, shops =
 /** Start map with the maps opened from it ("Zurück", "Weltkarte"). */
 function MapNavigator({
     rootKey, rootFrame, rootLocationId, workspaceOnly = false, expanded, onExpand, shops, allShops, onSelectShop, onSelectNpc,
+    onSelectLocation,
 }) {
     const worlds = useWorlds();
     const { data: locations } = useResource(getLocations, NO_LOCATIONS);
@@ -149,7 +162,7 @@ function MapNavigator({
                       locations={Array.isArray(locations) ? locations : NO_LOCATIONS} navigationBar={navigationBar}
                       workspaceOnly={workspaceOnly} expanded={expanded} onExpand={onExpand} onOpen={open} onSelectFloor={selectFloor}
                       shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
-                      filterGroups={filterGroups} layerApi={layerApi} />
+                      onSelectLocation={onSelectLocation} filterGroups={filterGroups} layerApi={layerApi} />
         </>
     );
 }
@@ -160,7 +173,7 @@ function MapNavigator({
  */
 function MapFrame({
     frame, nested, rootLocationId, locations, navigationBar, workspaceOnly, expanded, onExpand, onOpen, onSelectFloor,
-    shops, allShops, onSelectShop, onSelectNpc, filterGroups, layerApi,
+    shops, allShops, onSelectShop, onSelectNpc, onSelectLocation, filterGroups, layerApi,
 }) {
     const source = useMapSource(frame);
     const navigate = useNavigate();
@@ -199,6 +212,11 @@ function MapFrame({
     const changeDrawnLayer = (layer) => setDrawnOverrides(toggleDrawnLayer(drawnOverrides, source.drawnMapId, layer));
     const overlays = source.drawnLayers.filter(drawnShown).map((layer) => ({ key: layer.key, src: layer.url }));
     const shownGrid = source.drawnGrid && drawnShown(GRID_LAYER) ? source.drawnGrid : null;
+    // Etagen of the Map Maker map: a hidden level hides its layers and its markers.
+    const levels = levelGroups(source.drawnLayers);
+    const levelsHidden = hiddenLevels(drawnOverrides, source.drawnMapId, source.drawnLayers);
+    const onShownLevel = (marker) => isOnShownLevel(marker, levelsHidden);
+    const changeLevel = (group) => setDrawnOverrides(toggleLevel(drawnOverrides, source.drawnMapId, group));
     const filter = withFilterGroup({ ...MARKER_FILTER_ALL, ...storedFilter }, filterGroups.groups);
     // Only the choice is stored; the name and the symbols of the group come from the database.
     const changeFilter = (next) => setFilter({ kind: next.kind, flag: next.flag, groupId: next.groupId ?? null });
@@ -276,10 +294,11 @@ function MapFrame({
     const shownZones = previewZone
         ? [...layerZones.filter((zone) => zone.id !== previewZone.id), { ...previewZone, id: previewZone.id ?? DRAFT_ID }]
         : layerZones;
-    const layerMarkers = markerApi.markers.filter((marker) => isMarkerShown(marker, visibility));
+    const levelMarkers = markerApi.markers.filter(onShownLevel);
+    const layerMarkers = levelMarkers.filter((marker) => isMarkerShown(marker, visibility));
     const visibleMarkers = filterMarkers(layerMarkers, filter);
     // The lists show hidden elements too (greyed, with their eye), so that they can be shown again; the filter applies.
-    const markerTree = markerListTree(filterMarkers(markerApi.markers, filter), layerApi.layers, visibility, groupMarkersBySymbol);
+    const markerTree = markerListTree(filterMarkers(levelMarkers, filter), layerApi.layers, visibility, groupMarkersBySymbol);
     const zoneTree = zoneListTree(zoneApi.zones, layerApi.layers, visibility);
     const hiddenText = hiddenSummary(visibility, markerApi.markers, zoneApi.zones);
     const layerCounts = countByLayer([...markerApi.markers, ...zoneApi.zones]);
@@ -329,7 +348,14 @@ function MapFrame({
     const openBehind = (marker) => {
         if (marker.id === DRAFT_ID || mode !== MODE.VIEW) return;
         const next = targetFrame(marker, locations);
-        if (next) onOpen(next);
+        if (!next) return;
+        // The page follows the map: a place becomes the selected place, a shop the selected shop.
+        if (next.kind === FRAME_KIND.PLACE && onSelectLocation) {
+            onSelectLocation(next.location);
+            return;
+        }
+        if (next.kind === FRAME_KIND.SHOP) onSelectShop?.(marker.shopId);
+        onOpen(next);
     };
 
     const selectFloor = (floorId) => {
@@ -412,7 +438,10 @@ function MapFrame({
             return;
         }
         setPlacing(false);
-        setDraft({ ...share, label: '', flag: null, shopId: null, npcId: null, notes: '', layerId: null });
+        setDraft({
+            ...share, label: '', flag: null, shopId: null, npcId: null, notes: '', layerId: null,
+            level: defaultMarkerLevel(drawnOverrides, source.drawnMapId, source.drawnLayers),
+        });
         setMode(MODE.NEW);
         onExpand(true);
     };
@@ -445,7 +474,7 @@ function MapFrame({
 
     const form = (marker, onSave) => (
         <MapMarkerForm marker={marker} locationId={searchLocationId} shops={shops} allShops={allShops}
-                       locations={locations} layers={layerApi.layers} busy={markerApi.status.busy} onSave={onSave} onCancel={cancel} />
+                       locations={locations} layers={layerApi.layers} levels={levels} busy={markerApi.status.busy} onSave={onSave} onCancel={cancel} />
     );
 
     const panel = () => {
@@ -537,7 +566,9 @@ function MapFrame({
     const workspace = expanded && (
         <Modal onClose={() => onExpand(false)} contentClassName="map-workspace" lockBodyScroll>
             <aside className="map-workspace__list">
-                <DrawnLayerPanel layers={drawnPanelLayers} isShown={drawnShown} onToggle={changeDrawnLayer} />
+                <DrawnLayerPanel layers={drawnPanelLayers} isShown={drawnShown} onToggle={changeDrawnLayer} levels={levels}
+                                 isLevelShown={(group) => levelShown(drawnOverrides, source.drawnMapId, group)}
+                                 onToggleLevel={changeLevel} markerCounts={markerCountsByLevel(markerApi.markers)} />
                 <MapLayerPanel layerApi={layerPanelApi} hiddenKeys={hiddenLayers} counts={layerCounts} onToggle={changeLayer}
                                symbolGroups={symbolGroupsByLayer(markerApi.markers)} hiddenSymbolKeys={hiddenSymbols}
                                onToggleSymbol={changeSymbol} />

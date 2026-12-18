@@ -14,3 +14,10 @@ export function drawnLayerShown(overrides, mapId, layer) {
 export function toggleDrawnLayer(overrides, mapId, layer) {
     return { ...(overrides ?? {}), [overrideKey(mapId, layer)]: !drawnLayerShown(overrides, mapId, layer) };
 }
+
+/** New overrides with all given layers shown or hidden. */
+export function setDrawnLayers(overrides, mapId, layers, shown) {
+    const next = { ...(overrides ?? {}) };
+    layers.forEach((layer) => { next[overrideKey(mapId, layer)] = shown; });
+    return next;
+}

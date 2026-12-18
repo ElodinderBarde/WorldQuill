@@ -53,6 +53,9 @@ public class MapMarker implements NoteOwner, MapScoped {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "layer_id")
     private MapLayer layer;
+    /** Height level of a Map Maker map (Etage, -1 sewers, 0 ground, +1 upper floor); null: on every level. */
+    @Column(name = "level_no")
+    private Integer level;
     @Column(name = "pos_x", nullable = false)
     private double x;
     @Column(name = "pos_y", nullable = false)

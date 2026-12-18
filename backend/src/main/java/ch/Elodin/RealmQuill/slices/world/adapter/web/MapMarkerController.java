@@ -107,6 +107,6 @@ public class MapMarkerController {
                 marker.getLinkedLocation() == null ? null : marker.getLinkedLocation().getId(),
                 marker.getLinkedLocation() == null ? null : marker.getLinkedLocation().getLocationName(),
                 marker.shownNoteOwner().getNoteId(), marker.shownNotes(), marker.getNoteSource().name(),
-                marker.getLayer() == null ? null : marker.getLayer().getId());
+                marker.getLayer() == null ? null : marker.getLayer().getId(), marker.getLevel());
     }
 }

@@ -10,6 +10,21 @@ Die meisten Zahlen zählt Realmquill selbst. Du kannst jede Zahl von Hand korrig
 
 ![Dashboard mit den Kennzahlen der Welt](/guide/dashboard-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Sessions | Wie viele Spielabende ihr hattet. |
+| ② | Aktive Quests | Quests, die gerade laufen. |
+| ③ | Abgeschlossene Quests | Quests, die fertig sind. |
+| ④ | NPCs getroffen | NPCs, die die Gruppe schon kennt. |
+| ⑤ | Besiegte Gegner | Gegner, die die Gruppe besiegt hat. |
+| ⑥ | Bekämpfte Monster | Monsterarten, gegen die die Gruppe gekämpft hat. |
+| ⑦ | Gestorbene Spieler | Spielfiguren, die gestorben sind. |
+| ⑧ | Übergebene Items | Items, die die Gruppe bekommen hat. |
+| ⑨ | Notizen | Wie viele Notizen du geschrieben hast. |
+| ⑩ | Wörter in Notizen | Wie viele Wörter in deinen Notizen stehen. |
+
 ## Elemente
 
 ### Obere Leiste
@@ -28,7 +43,7 @@ Jede Kachel zeigt eine Kennzahl:
 - Quelle: woher die Zahl kommt
 - Button "−1" / "+1": korrigiert die Zahl von Hand
 
-## Kennzahlen
+## ①②③④⑤⑥⑦⑧⑨⑩ Kennzahlen
 
 | Kennzahl | Quelle |
 | --- | --- |

@@ -10,9 +10,17 @@ Das Itemboard ist die Quelle für den Warenbestand der Shops (siehe [[Überblick
 
 ![Itemboard mit Itemliste](/guide/itemboard-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Neues Item | Formular für ein eigenes Item. |
+| ② | Filter | Zeigt nur bestimmte Items, zum Beispiel nur seltene. |
+| ③ | Itemliste | Alle Items. Ein Klick zeigt die Details. |
+
 ## Elemente
 
-### Neues Item
+### ① Neues Item
 Links oben legst du ein eigenes Item an.
 
 - Eingabefeld "Name"
@@ -27,7 +35,7 @@ Links oben legst du ein eigenes Item an.
 
 **Wie die Preise angezeigt werden, stellst du auf der [[Überblick Welt]] ein (Auswahlfeld "Preise").**
 
-### Filter
+### ② Filter
 Auswahlfelder für
 
 - Buch
@@ -40,7 +48,7 @@ Checkbox:
 
 - Ausgeblendete zeigen
 
-### Itemliste
+### ③ Itemliste
 Die Liste ist als folgende Tabelle unterteilt:
 
 | Bezeichnung | Typ | Seltenheit | Wert |

@@ -7,8 +7,17 @@ Der Zweck dieser Seite ist es einen Überblick über die Monster zu erhalten und
 
 ![Monsterliste mit Filter und Formular für neue Monster](/guide/monster-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Neues Monster | Formular für ein eigenes Monster. |
+| ② | Filter | Zeigt nur bestimmte Monster, zum Beispiel aus einem Buch. |
+| ③ | Monsterliste | Alle Monster. Ein Klick zeigt die Details rechts. |
+| ④ | Monsterinformation | Details zum gewählten Monster mit Bildern und Buchseiten. |
+
 ## Gridelemente
-### Monsterliste
+### ③ Monsterliste
 
 Die Liste ist als folgende Tabelle unterteilt: 
 
@@ -61,7 +70,7 @@ Die Liste ist als folgende Tabelle unterteilt:
 
 ---
 
-### Neue Monster erstellen
+### ① Neue Monster erstellen
 Hier kannst du deine eigenen Monster aus deiner Feder oder aus deinen eingescannten und hinterlegten Quellbüchern händisch nachtragen. 
 In diesem Panel findest du Eingabefelder für:
 - Name
@@ -87,7 +96,7 @@ Checkboxen:
 
 
 
-### Liste Filtern
+### ② Liste Filtern
 
 Auswahlfelder für 
 - Buch

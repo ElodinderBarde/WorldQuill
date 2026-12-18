@@ -21,6 +21,12 @@ Der Hauptzweck ist noch immer das Leiten von D&D-Runden. Du kannst aber auch gan
 
 Die Welt «Deine erste Welt» zeigt, wie die Elemente zusammenarbeiten. Nutze sie als Nachschlagewerk und zum Experimentieren.
 
+## Neu hier?
+
+Die Tutorials führen dich Schritt für Schritt durch die wichtigsten Aufgaben: Seite kennenlernen, Shop anlegen, NPC finden, Quest anlegen, Spielabend, Chat, Aussehen und Sicherung. Jedes Tutorial hat ein Bild mit Zahlen; die Zahlen sind die Schritte.
+
+[[Übersicht Tutorials]]
+
 # ***Navbar***
 Die Navigationsleiste ist der Schlüssel um schnell auf der Seite zwischen den Wichtigsten Seiten zu wechseln
 

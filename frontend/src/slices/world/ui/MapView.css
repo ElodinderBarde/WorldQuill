@@ -308,9 +308,13 @@
     position: relative;
 }
 
-/* Left column of the large map: filter and marker list by symbol. */
+/* Left column of the large map: filter and marker list by symbol. Wider on large screens; the user can drag the
+   lower right corner to change the width. */
 .map-workspace__list {
-    width: 280px;
+    width: clamp(320px, 26vw, 460px);
+    min-width: 260px;
+    max-width: 45vw;
+    resize: horizontal;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -1084,6 +1088,8 @@
     .map-workspace__list,
     .map-workspace__panel {
         width: auto;
+        max-width: none;
+        resize: none;
         flex-shrink: 0;
         overflow-y: visible;
     }
@@ -1197,4 +1203,24 @@
         min-width: 36px;
         height: 36px;
     }
+}
+
+/* Etage of a Map Maker map in the large map: switch of the level, its layers below. */
+.map-level-group summary {
+    cursor: pointer;
+}
+
+.map-level-group summary label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.map-level-group__count {
+    font-size: 0.85em;
+    opacity: 0.75;
+}
+
+.map-level-group .map-layer-list {
+    margin-left: 1.4rem;
 }

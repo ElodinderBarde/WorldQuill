@@ -11,10 +11,17 @@ Dies dient dazu die Spieler und Gruppen zu überblicken und die Welt Mehrfachver
 
 ![Spielerseite mit Spielerkacheln](/guide/players-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Spieler | Alle Spielfiguren als Kacheln, mit Filter und dem Knopf "+". |
+| ② | Partys | Die Gruppen, zu denen du Spielfiguren zusammenfasst. |
+
 
 ## Elemente
 
-### Filter:
+### ① Filter
 Um Mehrere Spieler innerhalb dieser Welt übersichtlich zu halten gibt es hier die möglichkeit nach seinen Spielern zu suchen oder nach seinen Partys sowie aktiven Partys zu Filtern. 
 
 - Eingabefeld: Erlaubt nach Spielernamen zu suchen
@@ -45,7 +52,7 @@ Um Mehrere Spieler innerhalb dieser Welt übersichtlich zu halten gibt es hier d
 **PDF's dürfen keine Bilder oder Scans sein und sind nur mit den DnD Beyond Charactersheets getestet**
 
 ---
-## Party
+## ② Party
 - Eingabefeld: Erlaubt das erstellen neuer Gruppen mit dem eingegebenen Gruppennamen
 - Button "Party anlegen": bestätigt den eingegeben Namen und erstellt eine Party
 

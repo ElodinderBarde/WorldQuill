@@ -14,6 +14,14 @@ Hier wählst du auch die aktive Welt und legst eine neue Welt an.
 
 ![Welt-Seite mit Welt-Baum und geöffneter Notiz](/guide/welt-uebersicht.webp)
 
+**So liest du das Bild:** Die Zahlen im Bild zeigen die Bereiche der Seite. Die Tabelle sagt, wofür jeder Bereich da ist. Weiter unten findest du jeden Bereich mit derselben Zahl genauer erklärt.
+
+| Nr. | Bereich | Wofür |
+| --- | --- | --- |
+| ① | Welt-Baum | Alle Einträge deiner Welt: Orte, Clans, NPCs, Quests und eigene Notizen. |
+| ② | Notiz | Der Text des Eintrags, den du links anklickst. |
+| ③ | Suche und Verweise | Suchen, neue Notiz anlegen, sehen wer auf die Notiz zeigt, Papierkorb. |
+
 ## Elemente
 
 Die Seite hat drei Spalten:
@@ -22,7 +30,7 @@ Die Seite hat drei Spalten:
 - Mitte: Notiz
 - Rechts: Suche und Verweise
 
-### Welt-Baum
+### ① Welt-Baum
 
 Oben im Panel wählst du die Welt und stellst die Preise ein.
 
@@ -96,7 +104,7 @@ Sind mehrere Einträge gewählt, zeigt das Menü nur "In den Papierkorb" und "Au
 
 ---
 
-### Notiz
+### ② Notiz
 
 In der Mitte steht die Notiz des gewählten Eintrags. Ohne Auswahl steht hier ein kurzer Hinweis.
 
@@ -130,7 +138,7 @@ Unten rechts bei einer eigenen Notiz:
 
 ---
 
-### Suche und Verweise
+### ③ Suche und Verweise
 
 #### Suche
 - Eingabefeld "In allen Notizen suchen": durchsucht alle Notizen. Ein Klick auf einen Treffer öffnet die Notiz.

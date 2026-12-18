@@ -23,6 +23,9 @@ public class MapMarkerInteractor {
     static final int MAX_LABEL_LENGTH = 60;
     private static final double MIN_POSITION = 0.0;
     private static final double MAX_POSITION = 1.0;
+    // Same range as the levels of the Map Maker (mapDocument.js MIN_LEVEL, MAX_LEVEL).
+    private static final int MIN_LEVEL = -3;
+    private static final int MAX_LEVEL = 3;
     /**
      * Flag of a marker: an NPC symbol (key such as "katze"; before V69 one letter a ... z) or a building (key such as
      * "taverne"). The frontend knows the images; the backend only checks the form, so a new building image needs no backend change.
@@ -99,6 +102,7 @@ public class MapMarkerInteractor {
         marker.setNoteSource(request.noteSource() == null ? MarkerNoteSource.OWN : request.noteSource());
         marker.setLinkedLocation(request.linkedLocationId() == null ? null : mapScopes.location(request.linkedLocationId()));
         marker.setLayer(mapScopes.layer(request.layerId()));
+        marker.setLevel(validLevel(request.level()));
     }
 
     static double position(Double value, String axis) {
@@ -106,6 +110,13 @@ public class MapMarkerInteractor {
             throw new IllegalArgumentException("Position " + axis + " muss zwischen 0 und 1 liegen.");
         }
         return value;
+    }
+
+    static Integer validLevel(Integer level) {
+        if (level != null && (level < MIN_LEVEL || level > MAX_LEVEL)) {
+            throw new IllegalArgumentException("Die Etage muss zwischen " + MIN_LEVEL + " und " + MAX_LEVEL + " liegen.");
+        }
+        return level;
     }
 
     static String validLabel(String label) {
