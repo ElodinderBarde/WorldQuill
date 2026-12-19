@@ -151,3 +151,7 @@
 .quest-row:hover {
     background: color-mix(in srgb, var(--rq-accent-color, currentColor) 8%, transparent);
 }
+
+/* Grid version: the panels bring their own frame. */
+.quest-detail--grid { padding: 0; }
+.quest-detail--grid .quest-detail__head { padding: 0; background: none; border: 0; }

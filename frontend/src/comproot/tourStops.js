@@ -10,7 +10,7 @@ const EXPLANATION_BY_PATH = {
     '/players': 'Charaktere der Spieler: aus D&D Beyond importieren, Trefferpunkte führen, Partys verwalten.',
     '/reputation': 'Ruf der Gruppe bei Clans, Fraktionen und Religionen. Eine Änderung zeigt vorher alle Wirkungen.',
     '/quests': 'Alle Quests der aktiven Welt. Bis zu zwei aktive Quests erscheinen auf der Startseite.',
-    '/dashboard': 'Kennzahlen der Welt oder aller Welten: Sessions, Quests, Kämpfe, getroffene NPCs, Notizen. Kacheln anordnen und ausblenden.',
+    '/dashboard': 'Kennzahlen der Welt oder aller Welten mit Kacheln zum Anordnen und Ausblenden, darunter das Spiel-Log mit Statistik.',
     '/NpcBoard': 'Alle NPCs als Liste mit Filter, Steckbrief und Notiz.',
     '/Itemboard': 'Item-Katalog: filtern, sortieren, neue Items anlegen. Quelle für den Warenbestand der Shops.',
     '/maps': 'Eigene Karten zeichnen: Ortschaften, Battlemaps, Höhlen. Mit Stempeln, Pinseln und Ebenen; der Zauberstab generiert eine Ortschaft.',

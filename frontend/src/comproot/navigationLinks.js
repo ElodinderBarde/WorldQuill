@@ -18,7 +18,6 @@ export const NAVIGATION_LINKS = [
     { to: '/monster', label: 'Monster', group: 'play', feature: FEATURE.MONSTER_BOARD },
     { to: '/reputation', label: 'Ruf', group: 'play' },
     { to: '/quests', label: 'Questboard', group: 'play' },
-    { to: '/log', label: 'Log', group: 'play' },
     { to: '/dashboard', label: 'Dashboard', group: 'play' },
     { to: '/chat-manager', label: 'Chat', group: 'play' },
     { to: '/World', label: 'Welt', group: 'planning' },

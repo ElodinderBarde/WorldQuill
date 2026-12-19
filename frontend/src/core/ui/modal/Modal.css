@@ -10,3 +10,22 @@
     justify-content: center;
     z-index: 2000;
 }
+
+/* Soft blur behind every dialog, so the eye stays on the dialog. Also for the overlays with their own class. */
+.modal-overlay,
+.mm-dialog-overlay,
+.npc-modal-backdrop,
+.pdf-modal-overlay {
+    -webkit-backdrop-filter: blur(var(--rq-overlay-blur, 3px));
+    backdrop-filter: blur(var(--rq-overlay-blur, 3px));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .modal-overlay,
+    .mm-dialog-overlay,
+    .npc-modal-backdrop,
+    .pdf-modal-overlay {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}

@@ -31,7 +31,7 @@ export default function ItemPriceEditor({ item, pricing }) {
                     Katalogpreis
                 </button>
             )}
-            <span className="rq-hint"> Nur für dich; gilt auch in Shops.</span>
+            <span className="rq-hint">Gilt auch in Shops.</span>
             {(inputError || pricing.error) && <p style={ERROR_STYLE} role="alert">{inputError || pricing.error}</p>}
         </form>
     );

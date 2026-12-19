@@ -1,5 +1,5 @@
-import DashboardPage from '../ui/DashboardPage.jsx';
+import DashboardWithLog from './DashboardWithLog.jsx';
 
 export const dashboardRoutes = [
-    { path: '/dashboard', element: <DashboardPage /> },
+    { path: '/dashboard', element: <DashboardWithLog /> },
 ];

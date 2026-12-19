@@ -1,5 +1,4 @@
 [
-  { "name": "Standard", "file": "standard.json" },
   { "name": "Glamorous", "file": "glamorous.json" },
   { "name": "Cold As Ice", "file": "cold-as-ice.json" },
   { "name": "Autumn Leaves", "file": "autumn-leaves.json" },

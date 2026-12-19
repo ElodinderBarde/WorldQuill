@@ -387,3 +387,7 @@ kbd { font-family: inherit; font-size: 0.75rem; padding: 0 5px; border: 1px soli
 .mm-generated__actions { display: flex; justify-content: flex-end; margin: 6px 0; }
 .mm-generated__notice { margin: 6px 0; color: var(--rq-success-color); }
 .mm-generated__notice--failed { color: var(--rq-danger-color); }
+
+/* Maps page ("Karten") on the board grid: the grid item gives the frame, the panel fills it and scrolls. */
+.mm-grid-panel { overflow-y: auto; }
+.mm-grid-panel > .mm-panel { min-height: 100%; box-sizing: border-box; border: 0; background: transparent; }

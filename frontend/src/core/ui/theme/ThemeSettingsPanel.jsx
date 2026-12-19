@@ -19,8 +19,8 @@ function ThemeChoice({ standardThemes, savedThemes, chosen, onChoose }) {
     return (
         <select value={chosen} onChange={(event) => onChoose(event.target.value)} aria-label="Theme wählen">
             <option value="">Theme wählen …</option>
-            {dark.length > 0 && <optgroup label="Standard: Dark">{dark.map(presetOption)}</optgroup>}
-            {light.length > 0 && <optgroup label="Standard: Light">{light.map(presetOption)}</optgroup>}
+            {dark.length > 0 && <optgroup label="Vorlagen: Dark">{dark.map(presetOption)}</optgroup>}
+            {light.length > 0 && <optgroup label="Vorlagen: Light">{light.map(presetOption)}</optgroup>}
             <optgroup label="Eigene">
                 {savedThemes.length === 0 && <option disabled value="">(noch keine – unten speichern)</option>}
                 {savedThemes.map((saved) => <option key={saved.id} value={SAVED_PREFIX + saved.id}>{saved.name}</option>)}

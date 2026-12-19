@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Copy, FilePlus2, Map as MapIcon, PencilRuler, ScrollText, Search, Trash2 } from 'lucide-react';
 
@@ -11,6 +11,11 @@ import { useMapPreviewUrl } from '../../usecase/useMapPreviewUrl.js';
 import { ConfirmDialog, Message } from '../common/Controls.jsx';
 import '../MapMaker.css';
 import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
+import GridItem from '@/core/ui/layout/GridItem.jsx';
+import { useGridStack, VIEWPORT_GRID_OPTIONS } from '@/core/ui/layout/useGridStack.js';
+
+// Like the other boards: entries on the left, map list on the right; each panel scrolls inside.
+const PANEL_CONTENT = 'mm-grid-panel';
 
 const VIEW = { LIVE: 'live', DRAFTS: 'drafts' };
 
@@ -20,6 +25,8 @@ const VIEW = { LIVE: 'live', DRAFTS: 'drafts' };
  */
 export default function MapsPage() {
     const navigate = useNavigate();
+    const gridRef = useRef(null);
+    useGridStack(gridRef, VIEWPORT_GRID_OPTIONS);
     const [params, setParams] = useSearchParams();
     const view = params.get('ansicht') === 'entwuerfe' ? VIEW.DRAFTS : VIEW.LIVE;
     const { live, drafts, loading, error, reload, editMap, duplicate, remove } = useMapList();
@@ -83,90 +90,96 @@ export default function MapsPage() {
     );
 
     return (
-        <div className="mm-page mm-layout">
-            <header className="mm-panel mm-page__header">
-                <div className="mm-page__heading">
-                    <div>
-                        <h1 className="mm-page__title">Karten</h1>
-                        <p className="mm-page__lead">Eigene Karten zeichnen: Dörfer, Städte, Battlemaps, Interieurs und Höhlen.</p>
-                    </div>
-                </div>
+        <div className="mm-layout mm-maps-grid">
+            <div className="grid-stack" ref={gridRef}>
+                <GridItem id="mapsEntries" title="Einstieg" x="0" y="0" w="3" h="13" contentClassName={PANEL_CONTENT}>
+                    <header className="mm-panel mm-page__header">
+                        <div className="mm-page__heading">
+                            <div>
+                                <h1 className="mm-page__title">Karten</h1>
+                                <p className="mm-page__lead">Eigene Karten zeichnen: Dörfer, Städte, Battlemaps, Interieurs und Höhlen.</p>
+                            </div>
+                        </div>
 
-                <div className="mm-entry-actions">
-                    <button type="button" className="mm-entry" onClick={() => navigate('/maps/new')}>
-                        <FilePlus2 size={28} aria-hidden="true" />
-                        <span className="mm-entry__title">Neue Karte</span>
-                        <span className="mm-entry__text">Ein Assistent fragt Kartentyp, Ort, Grösse, Raster und Untergrund. Danach öffnet sich der Editor.</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={`mm-entry ${view === VIEW.DRAFTS ? 'is-active' : ''}`}
-                        onClick={() => showView(view === VIEW.DRAFTS ? VIEW.LIVE : VIEW.DRAFTS)}
-                    >
-                        <PencilRuler size={28} aria-hidden="true" />
-                        <span className="mm-entry__title">Entwürfe anpassen {drafts.length > 0 && <span className="mm-badge">{drafts.length}</span>}</span>
-                        <span className="mm-entry__text">Angefangene Karten und Änderungen an live Karten. Ein Entwurf speichert automatisch.</span>
-                    </button>
-                    <button type="button" className="mm-entry" onClick={() => navigate('/maps/regeln')}>
-                        <ScrollText size={28} aria-hidden="true" />
-                        <span className="mm-entry__title">Siedlungsregeln</span>
-                        <span className="mm-entry__text">Feste Läden und Vorgaben für generierte Ortschaften, Positionen je Ladentyp.</span>
-                    </button>
-                </div>
-            </header>
+                        <div className="mm-entry-actions">
+                            <button type="button" className="mm-entry" onClick={() => navigate('/maps/new')}>
+                                <FilePlus2 size={28} aria-hidden="true" />
+                                <span className="mm-entry__title">Neue Karte</span>
+                                <span className="mm-entry__text">Ein Assistent fragt Kartentyp, Ort, Grösse, Raster und Untergrund. Danach öffnet sich der Editor.</span>
+                            </button>
+                            <button
+                                type="button"
+                                className={`mm-entry ${view === VIEW.DRAFTS ? 'is-active' : ''}`}
+                                onClick={() => showView(view === VIEW.DRAFTS ? VIEW.LIVE : VIEW.DRAFTS)}
+                            >
+                                <PencilRuler size={28} aria-hidden="true" />
+                                <span className="mm-entry__title">Entwürfe anpassen {drafts.length > 0 && <span className="mm-badge">{drafts.length}</span>}</span>
+                                <span className="mm-entry__text">Angefangene Karten und Änderungen an live Karten. Ein Entwurf speichert automatisch.</span>
+                            </button>
+                            <button type="button" className="mm-entry" onClick={() => navigate('/maps/regeln')}>
+                                <ScrollText size={28} aria-hidden="true" />
+                                <span className="mm-entry__title">Siedlungsregeln</span>
+                                <span className="mm-entry__text">Feste Läden und Vorgaben für generierte Ortschaften, Positionen je Ladentyp.</span>
+                            </button>
+                        </div>
+                    </header>
+                </GridItem>
 
-            <section className="mm-panel" aria-label="Kartenliste">
-                <div className="mm-list-toolbar">
-                    <div className="mm-tabs" role="tablist">
-                        <button type="button" role="tab" aria-selected={view === VIEW.LIVE} className={view === VIEW.LIVE ? 'is-active' : ''} onClick={() => showView(VIEW.LIVE)}>
-                            Vorhandene Karten ({live.length})
-                        </button>
-                        <button type="button" role="tab" aria-selected={view === VIEW.DRAFTS} className={view === VIEW.DRAFTS ? 'is-active' : ''} onClick={() => showView(VIEW.DRAFTS)}>
-                            Entwürfe ({drafts.length})
-                        </button>
-                    </div>
-                    <label className="mm-search">
-                        <Search size={16} aria-hidden="true" />
-                        <input type="search" placeholder="Name, Typ oder Ort" value={search} onChange={(event) => setSearch(event.target.value)} />
-                    </label>
-                </div>
+                <GridItem id="mapsList" title="Kartenliste" x="3" y="0" w="9" h="13" contentClassName={PANEL_CONTENT}>
+                    <section className="mm-panel" aria-label="Kartenliste">
+                        <div className="mm-list-toolbar">
+                            <div className="mm-tabs" role="tablist">
+                                <button type="button" role="tab" aria-selected={view === VIEW.LIVE} className={view === VIEW.LIVE ? 'is-active' : ''} onClick={() => showView(VIEW.LIVE)}>
+                                    Vorhandene Karten ({live.length})
+                                </button>
+                                <button type="button" role="tab" aria-selected={view === VIEW.DRAFTS} className={view === VIEW.DRAFTS ? 'is-active' : ''} onClick={() => showView(VIEW.DRAFTS)}>
+                                    Entwürfe ({drafts.length})
+                                </button>
+                            </div>
+                            <label className="mm-search">
+                                <Search size={16} aria-hidden="true" />
+                                <input type="search" placeholder="Name, Typ oder Ort" value={search} onChange={(event) => setSearch(event.target.value)} />
+                            </label>
+                        </div>
 
-                <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
-                {notice && <p className={`mm-generated__notice${notice.failed ? ' mm-generated__notice--failed' : ''}`} role="status">{notice.text}</p>}
+                        <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
+                        {notice && <p className={`mm-generated__notice${notice.failed ? ' mm-generated__notice--failed' : ''}`} role="status">{notice.text}</p>}
 
-                {loading && <Skeleton lines={4} label="Karten werden geladen …" />}
-                {!loading && cards.length === 0 && (
-                    <EmptyList view={view} hasSearch={search.trim() !== ''} onNew={() => navigate('/maps/new')} onShowDrafts={() => showView(VIEW.DRAFTS)} draftCount={drafts.length} />
-                )}
+                        {loading && <Skeleton lines={4} label="Karten werden geladen …" />}
+                        {!loading && cards.length === 0 && (
+                            <EmptyList view={view} hasSearch={search.trim() !== ''} onNew={() => navigate('/maps/new')} onShowDrafts={() => showView(VIEW.DRAFTS)} draftCount={drafts.length} />
+                        )}
 
-                <ul className="mm-card-grid">
-                    {own.map((card) => renderCard(card))}
-                </ul>
+                        <ul className="mm-card-grid">
+                            {own.map((card) => renderCard(card))}
+                        </ul>
 
-                {generated.length > 0 && (
-                    <section className="mm-generated" aria-label="Generierte Interieurs">
-                        <h2 className="mm-generated__title">Generierte Interieurs</h2>
-                        {generated.map((group) => (
-                            <details key={group.sourceMapId} className="mm-generated__group">
-                                <summary>Interieurs von «{group.sourceName}» ({group.cards.length})</summary>
-                                {view === VIEW.DRAFTS && (
-                                    <div className="mm-generated__actions">
-                                        <button type="button" className="mm-button mm-button--primary" disabled={busy} onClick={() => publishGroup(group)}
-                                                title="Alle Interieurs dieser Gruppe live schalten; jeder Shop zeigt dann sein Interieur">
-                                            {publishing?.sourceMapId === group.sourceMapId
-                                                ? `Veröffentliche ${publishing.done} von ${publishing.total} …`
-                                                : 'Alle veröffentlichen'}
-                                        </button>
-                                    </div>
-                                )}
-                                <ul className="mm-card-grid">
-                                    {group.cards.map((card) => renderCard(card))}
-                                </ul>
-                            </details>
-                        ))}
+                        {generated.length > 0 && (
+                            <section className="mm-generated" aria-label="Generierte Interieurs">
+                                <h2 className="mm-generated__title">Generierte Interieurs</h2>
+                                {generated.map((group) => (
+                                    <details key={group.sourceMapId} className="mm-generated__group">
+                                        <summary>Interieurs von «{group.sourceName}» ({group.cards.length})</summary>
+                                        {view === VIEW.DRAFTS && (
+                                            <div className="mm-generated__actions">
+                                                <button type="button" className="mm-button mm-button--primary" disabled={busy} onClick={() => publishGroup(group)}
+                                                        title="Alle Interieurs dieser Gruppe live schalten; jeder Shop zeigt dann sein Interieur">
+                                                    {publishing?.sourceMapId === group.sourceMapId
+                                                        ? `Veröffentliche ${publishing.done} von ${publishing.total} …`
+                                                        : 'Alle veröffentlichen'}
+                                                </button>
+                                            </div>
+                                        )}
+                                        <ul className="mm-card-grid">
+                                            {group.cards.map((card) => renderCard(card))}
+                                        </ul>
+                                    </details>
+                                ))}
+                            </section>
+                        )}
                     </section>
-                )}
-            </section>
+                </GridItem>
+            </div>
 
             {toDelete && (
                 <ConfirmDialog

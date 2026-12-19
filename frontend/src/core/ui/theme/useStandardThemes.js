@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { apiUrl } from '@/core/framework/http/apiClient.js';
+import { INITIAL_THEME } from './initialTheme.js';
 import { getStandardThemes } from '@/core/framework/theme/themeGateway.js';
 
 const BACKGROUND_KEY = 'page-bg-image';
 
-// Without backend the choice still offers the default theme (values of DEFAULT_THEME).
-const OFFLINE_THEMES = [{ id: 'standard', name: 'Standard', values: {} }];
+// Without backend the choice still offers the initial theme Autumn Leaves.
+const OFFLINE_THEMES = [{ id: 'autumn-leaves', name: 'Autumn Leaves', values: INITIAL_THEME }];
 
 /**
  * Stored background of the backend instead of the link of the theme file. Without a stored copy (download

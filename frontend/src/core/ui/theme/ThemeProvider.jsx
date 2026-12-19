@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ThemeContext } from './themeContext.js';
 import { DEFAULT_THEME } from './themeTokens.js';
+import { INITIAL_THEME } from './initialTheme.js';
 import { applyTheme, loadTheme, saveTheme } from './themeStore.js';
 
 /**
@@ -18,7 +19,7 @@ export default function ThemeProvider({ children }) {
 
     const setToken = useCallback((key, value) => setTheme((current) => ({ ...current, [key]: value })), []);
     const applyValues = useCallback((values) => setTheme({ ...DEFAULT_THEME, ...values }), []);
-    const reset = useCallback(() => setTheme(DEFAULT_THEME), []);
+    const reset = useCallback(() => setTheme(INITIAL_THEME), []);
 
     const value = useMemo(
         () => ({ theme, setToken, applyValues, reset, storageFull }),

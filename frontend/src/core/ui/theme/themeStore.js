@@ -1,5 +1,6 @@
 import { loadJson, saveJson } from '@/core/framework/storage/localStore.js';
 import { DEFAULT_THEME, THEME_TOKENS, cssVariableName } from './themeTokens.js';
+import { INITIAL_THEME } from './initialTheme.js';
 
 // The version in the key allows a later change of the format without reading old, incompatible data.
 const THEME_STORAGE_KEY = 'rq.theme.v1';
@@ -17,7 +18,11 @@ function sanitize(values) {
         .filter(([key, value]) => KNOWN_KEYS.has(key) && typeof value === 'string'));
 }
 
-export const loadTheme = () => ({ ...DEFAULT_THEME, ...sanitize(loadJson(THEME_STORAGE_KEY)) });
+// Nothing stored (or only the old standard theme, stored as no difference): the initial theme Autumn Leaves.
+export function loadTheme() {
+    const stored = sanitize(loadJson(THEME_STORAGE_KEY));
+    return Object.keys(stored).length === 0 ? INITIAL_THEME : { ...DEFAULT_THEME, ...stored };
+}
 
 /** Only the values that differ from the standard theme (stored in the browser and in own themes). */
 export const changedValues = (theme) => Object.fromEntries(Object.entries(theme).filter(([key, value]) => DEFAULT_THEME[key] !== value));
