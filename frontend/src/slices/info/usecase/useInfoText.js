@@ -22,13 +22,15 @@ export function useInfoText(key) {
         }
     };
 
-    /** Saves a changed text without the form (for example a ticked checkbox). */
+    /** Saves a changed text without the form (for example a ticked checkbox). Returns whether it was saved. */
     const saveContent = async (content) => {
         try {
             setData(await updateInfoText(key, content));
             setError(null);
+            return true;
         } catch (err) {
             setError(err.message);
+            return false;
         }
     };
 

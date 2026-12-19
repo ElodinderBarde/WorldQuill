@@ -23,7 +23,6 @@ export const NAVIGATION_LINKS = [
     { to: '/World', label: 'Welt', group: 'planning' },
     { to: '/maps', label: 'Karten', group: 'planning' },
     { to: '/NpcBoard', label: "NPC's", group: 'planning', activeFor: ['/npc'] },
-    { to: '/generator', label: 'Generator', group: 'planning' },
     { to: '/clan', label: 'Clan', group: 'planning' },
     { to: '/shops', label: 'Shops', group: 'planning' },
     { to: '/Itemboard', label: 'Itemboard', group: 'planning', feature: FEATURE.ITEM_BOARD },

@@ -43,7 +43,7 @@ Die Slices melden über den Port `core/usecase/gamelog/GameLog` (Backend). Sie h
 | `usecase/gameLogKinds.js` | Use Case | Arten, Beschriftung, Filter (rein) |
 | `usecase/useGameLog.js` | Use Case | Liste, Statistik, Eintragen, Löschen |
 | `usecase/recordCombatEnd.js` | Use Case | Kampfende melden (vom Kampf-Slice genutzt) |
-| `ui/GameLogPage.jsx`, `ui/GameLogStatistics.jsx`, `ui/GameLog.css` | UI | Seite mit zwei Raster-Kacheln (`gameLogEntries`, `gameLogStatistics`), Statistik |
+| `ui/GameLogPanels.jsx`, `ui/GameLogStatistics.jsx`, `ui/GameLog.css` | UI | Panels "Spiel-Log" und "Statistik" mit gemeinsamem Zustand (`useGameLogBoard`); sie stehen im Raster der Dashboardseite (`dashboard/comproot/DashboardWithLog.jsx`) |
 
 ## Backend
 

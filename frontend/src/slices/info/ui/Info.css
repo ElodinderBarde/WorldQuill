@@ -176,3 +176,12 @@
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--rq-border-color);
 }
+
+/* Patch notes: one element per update. */
+.patch-note { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem 0.8rem; border: 1px solid var(--rq-border-color); border-left: 3px solid var(--rq-accent-color); border-radius: var(--rq-radius); background: var(--rq-surface-color); }
+.patch-note--new { border-left-style: dashed; }
+.patch-note h4 { margin: 0; }
+.patch-note__fields { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.patch-note__fields input { flex: 1 1 8rem; min-width: 0; }
+.patch-note textarea { width: 100%; box-sizing: border-box; }
+.patch-note__actions { display: flex; justify-content: flex-end; gap: 0.5rem; }

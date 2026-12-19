@@ -27,6 +27,7 @@ import { useInfoText } from '@/slices/info/usecase/useInfoText.js';
 import { INFO_TEXT_KEY } from '@/slices/info/framework/api/infoGateway.js';
 import { operatorText } from '@/slices/notes/usecase/operatorTexts.js';
 import PatchNoteVersionPanel from '@/slices/info/ui/PatchNoteVersionPanel.jsx';
+import PatchNotesPanel from '@/slices/info/ui/PatchNotesPanel.jsx';
 import { useGuide } from '@/slices/guide/usecase/useGuide.js';
 import { findGuidePage } from '@/slices/guide/usecase/guideTree.js';
 import { getGuidePageByTitle } from '@/slices/guide/framework/api/guideGateway.js';
@@ -160,6 +161,10 @@ export default function WorldPage() {
                     ) : operatorEntry && fixed.version !== null ? (
                         <div className="world-operator-text">
                             <PatchNoteVersionPanel versionIndex={fixed.version} />
+                        </div>
+                    ) : operatorEntry?.key === INFO_TEXT_KEY.PATCH_NOTES ? (
+                        <div className="world-operator-text">
+                            <PatchNotesPanel title={operatorEntry.title} />
                         </div>
                     ) : operatorEntry ? (
                         <div className="world-operator-text">

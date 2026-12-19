@@ -15,7 +15,7 @@ export default function PatchNoteVersionPanel({ versionIndex }) {
             {version
                 ? <MarkdownView value={version.content} />
                 : (loading ? <Skeleton lines={4} /> : <p className="info-panel__muted">Diese Version gibt es nicht mehr.</p>)}
-            <p className="info-panel__muted">Bearbeiten: Eintrag "Patchnotes" darüber.</p>
+            <p className="info-panel__muted">Bearbeiten: Eintrag "Patchnotes" darüber, dort hat jedes Update eigene Knöpfe.</p>
         </section>
     );
 }

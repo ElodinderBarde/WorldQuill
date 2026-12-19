@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { PANEL_MARGIN, singleColumnOnNarrowScreens, useGridStack } from '@/core/ui/layout/useGridStack.js';
 import { LAYOUT_PAGE } from '@/slices/layout/framework/api/layoutGateway.js';
@@ -14,12 +14,18 @@ const DASHBOARD_GRID_OPTIONS = {
     columnOpts: singleColumnOnNarrowScreens(DASHBOARD_COLUMNS),
 };
 const NUMBER_FORMAT = new Intl.NumberFormat('de-CH');
+const NO_PANELS = [];
+const SCROLLING = { overflowY: 'auto' };
 const SCOPES = [[DASHBOARD_SCOPE.WORLD, 'Diese Welt'], [DASHBOARD_SCOPE.ALL, 'Alle Welten']];
 
-/** Figures of the game: one tile per figure, arranged and hidden per user. */
-export default function DashboardPage() {
+/**
+ * Figures of the game: one tile per figure, arranged and hidden per user.
+ * extraPanels: [{ id, label, x, w, h, render }] of other slices below the tiles (comproot); render(panelProps) gives the content.
+ */
+export default function DashboardPage({ extraPanels = NO_PANELS, panelProps }) {
     const gridRef = useRef(null);
-    const layout = useGridLayout(LAYOUT_PAGE.DASHBOARD, DASHBOARD_LAYOUT, DASHBOARD_COLUMNS, gridRef);
+    const defaultLayout = useMemo(() => withPanelsBelow(DASHBOARD_LAYOUT, extraPanels), [extraPanels]);
+    const layout = useGridLayout(LAYOUT_PAGE.DASHBOARD, defaultLayout, DASHBOARD_COLUMNS, gridRef);
     const dashboard = useDashboard();
 
     return (
@@ -38,12 +44,19 @@ export default function DashboardPage() {
                 {!layout.arranging && <button type="button" onClick={layout.startArranging}>Anordnen</button>}
             </div>
             {(layout.arranging || layout.status.error) && <GridLayoutToolbar layout={layout} />}
-            {layout.ready && <DashboardGrid key={layout.gridKey} gridRef={gridRef} at={layout.positionOf} dashboard={dashboard} />}
+            {layout.ready && <DashboardGrid key={layout.gridKey} gridRef={gridRef} at={layout.positionOf} dashboard={dashboard}
+                                             extraPanels={extraPanels} panelProps={panelProps} />}
         </main>
     );
 }
 
-function DashboardGrid({ gridRef, at, dashboard }) {
+/** The extra panels start in the first free row below the tiles. */
+function withPanelsBelow(tiles, panels) {
+    const firstFreeRow = Math.max(0, ...tiles.map((tile) => tile.y + tile.h));
+    return [...tiles, ...panels.map(({ id, label, x, w, h }) => ({ id, label, x, y: firstFreeRow, w, h }))];
+}
+
+function DashboardGrid({ gridRef, at, dashboard, extraPanels, panelProps }) {
     useGridStack(gridRef, DASHBOARD_GRID_OPTIONS);
     const valueOf = (figure) => dashboard.values.find((value) => value.figure === figure);
 
@@ -52,6 +65,11 @@ function DashboardGrid({ gridRef, at, dashboard }) {
             {FIGURES.map((entry) => (
                 <GridItem key={entry.figure} {...at(entry.figure)} title={entry.label}>
                     <FigureTile entry={entry} value={valueOf(entry.figure)} dashboard={dashboard} />
+                </GridItem>
+            ))}
+            {extraPanels.map(({ id, label, render }) => (
+                <GridItem key={id} {...at(id)} title={label} contentStyle={SCROLLING}>
+                    {render(panelProps)}
                 </GridItem>
             ))}
         </div>

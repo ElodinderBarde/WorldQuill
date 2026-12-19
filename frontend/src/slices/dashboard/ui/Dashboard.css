@@ -56,5 +56,3 @@
     margin-top: auto;
 }
 
-/* Game log below the figure tiles (one page, routes.jsx). */
-.dashboard-log { margin-top: var(--rq-panel-gap, 8px); }

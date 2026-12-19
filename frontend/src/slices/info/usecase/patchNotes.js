@@ -36,3 +36,41 @@ export function patchNoteVersions(markdown, fallbackTitle = 'Patchnotes') {
     });
     return versions.map(({ index, title, lines: versionLines }) => ({ index, title, content: versionLines.join('\n').trim() }));
 }
+
+const NEW_VERSION_PREFIX = '## ';
+
+/**
+ * { intro, versions: [content] }: text before the first version heading and the versions (content with heading).
+ * A text without a heading is only intro. joinPatchNotes is the inverse.
+ */
+export function splitPatchNotes(markdown) {
+    const lines = linesOf(markdown);
+    const levels = lines.map((line) => line.level).filter((level) => level > 0);
+    if (levels.length === 0) return { intro: (markdown ?? '').trim(), versions: [] };
+    const first = lines.findIndex((line) => line.level === Math.min(...levels));
+    const intro = lines.slice(0, first).map((line) => line.text).join('\n').trim();
+    return { intro, versions: patchNoteVersions(markdown).map((version) => version.content) };
+}
+
+export const joinPatchNotes = ({ intro, versions }) => [intro, ...versions].filter((part) => part.trim()).join('\n\n') + '\n';
+
+/** Heading of a new update: "## 1.4 – 2026-12-19"; without version only the date. */
+export const versionHeading = (version, date) => NEW_VERSION_PREFIX + [version.trim(), date].filter(Boolean).join(' – ');
+
+/** The new update stands first (newest first), below the intro. */
+export function withNewVersion(markdown, { version, date, text }) {
+    const notes = splitPatchNotes(markdown);
+    const entry = `${versionHeading(version, date)}\n\n${text.trim()}`;
+    return joinPatchNotes({ intro: notes.intro, versions: [entry, ...notes.versions] });
+}
+
+/** content: whole version with heading, as the form shows it. */
+export function withVersionReplaced(markdown, index, content) {
+    const notes = splitPatchNotes(markdown);
+    return joinPatchNotes({ intro: notes.intro, versions: notes.versions.map((old, at) => (at === index ? content.trim() : old)) });
+}
+
+export function withoutVersion(markdown, index) {
+    const notes = splitPatchNotes(markdown);
+    return joinPatchNotes({ intro: notes.intro, versions: notes.versions.filter((_, at) => at !== index) });
+}

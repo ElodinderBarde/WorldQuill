@@ -14,18 +14,25 @@ export default function NpcBoardPage() {
     const gridRef = useRef(null);
     useGridStack(gridRef);
     const board = useNpcBoard();
-    const { openNpc, openNpcCreate } = useNpcNavigation();
+    const { openNpc, openNpcCreate, openGenerator } = useNpcNavigation();
 
     return (
         <div ref={gridRef} className="grid-stack">
-            <GridItem id="npcDetail" x="9" y="0" w="3" h="6">
+            <GridItem id="npcActions" title="Neuer NPC" x="9" y="0" w="3" h="1">
+                <div className="npc-actions">
+                    <button type="button" onClick={openNpcCreate}>NPC erstellen</button>
+                    <button type="button" onClick={openGenerator}>Generator</button>
+                </div>
+            </GridItem>
+
+            <GridItem id="npcDetail" x="9" y="1" w="3" h="5">
                 <PhoneSheet open={Boolean(board.selected)} onClose={() => board.select(null)}>
                     <NpcDetail npc={board.selected} />
                 </PhoneSheet>
             </GridItem>
 
             <GridItem id="npcFilter" x="0" y="0" w="9" h="1">
-                <NpcFilterPanel filters={board.filters} onChange={board.changeFilter} onCreateNpc={openNpcCreate} />
+                <NpcFilterPanel filters={board.filters} onChange={board.changeFilter} />
             </GridItem>
 
             <GridItem id="npcList" x="0" y="1" w="9" h="10">

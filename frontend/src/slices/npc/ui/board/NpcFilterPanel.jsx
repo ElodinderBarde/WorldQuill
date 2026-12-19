@@ -26,7 +26,7 @@ const ORIGIN_OPTIONS = [
 
 const toSelectValue = (value) => (typeof value === 'boolean' ? String(value) : value);
 
-export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
+export default function NpcFilterPanel({ filters, onChange }) {
     const options = useNpcFilterOptions(filters.npcClass);
 
     const fields = [
@@ -72,8 +72,6 @@ export default function NpcFilterPanel({ filters, onChange, onCreateNpc }) {
             onChange={onChange}
             className="npc-filter"
             style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}
-        >
-            <button type="button" onClick={onCreateNpc}>NPC erstellen</button>
-        </FilterPanel>
+        />
     );
 }

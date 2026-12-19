@@ -14,13 +14,16 @@ const PREVIEW_GAP_PX = 14;
 // Duration of the soft move to a highlighted element; the same value as the transition in MapView.css.
 const GLIDE_MS = 400;
 
+const PIN_BODY_STYLE = { transform: 'translate(-50%, -50%)' };
+
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /**
  * Marker: the centre of the icon lies exactly on the position, the name hangs below it outside the layout.
- * So neither the zoom nor a shown or hidden name moves the icon away from its place on the map.
+ * So neither the zoom nor a shown or hidden name moves the icon away from its place on the map. The pin grows and
+ * shrinks with the zoom like the buildings of the map (no counter scale).
  */
-function MarkerPin({ marker, position, zoom, selected, highlighted, movable, stageRef, onSelect, onOpen, onDrag, onDrop, onHover }) {
+function MarkerPin({ marker, position, selected, highlighted, movable, stageRef, onSelect, onOpen, onDrag, onDrop, onHover }) {
     const drag = useRef(null);
     // The browser sends a click after a drag; it must not select the marker again (that ends the editing).
     const justDragged = useRef(false);
@@ -70,7 +73,7 @@ function MarkerPin({ marker, position, zoom, selected, highlighted, movable, sta
                 onOpen?.(marker);
             }}
         >
-            <span className="map-pin__body" style={{ transform: `translate(-50%, -50%) scale(${1 / zoom})` }}>
+            <span className="map-pin__body" style={PIN_BODY_STYLE}>
                 {highlighted && <span className="map-pin__halo" aria-hidden="true" />}
                 <MarkerIcon marker={marker} />
                 <span className="map-pin__label">{marker.label}</span>
@@ -291,7 +294,6 @@ export default function MapView({
                             key={marker.id}
                             marker={marker}
                             position={dragged?.id === marker.id ? dragged : marker}
-                            zoom={map.view.zoom}
                             selected={marker.id === selectedId}
                             highlighted={marker.id === highlightedId}
                             movable={marker.id === movableId}

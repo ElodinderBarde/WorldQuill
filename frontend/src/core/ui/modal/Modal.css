@@ -11,8 +11,9 @@
     z-index: 2000;
 }
 
-/* Soft blur behind every dialog, so the eye stays on the dialog. Also for the overlays with their own class. */
+/* Soft blur behind every dialog, so the eye stays on the dialog. Also for the overlays with their own class and the shadcn dialogs (rq-dialog-overlay, for example "Ortschaft wählen"). */
 .modal-overlay,
+.rq-dialog-overlay,
 .mm-dialog-overlay,
 .npc-modal-backdrop,
 .pdf-modal-overlay {
@@ -22,6 +23,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
     .modal-overlay,
+    .rq-dialog-overlay,
     .mm-dialog-overlay,
     .npc-modal-backdrop,
     .pdf-modal-overlay {
