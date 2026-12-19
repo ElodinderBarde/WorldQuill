@@ -56,3 +56,10 @@
     outline: 2px solid var(--rq-accent-color);
     outline-offset: 1px;
 }
+
+/* List variant (NPC erstellen): image and name per entry, as many columns as fit. */
+.npc-symbol-picker--list { flex-direction: column; align-items: stretch; }
+.npc-symbol-picker--list .npc-symbol-picker__grid { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); max-height: 22rem; overflow-y: auto; }
+.npc-symbol-picker--list .npc-symbol-picker__grid button { justify-content: flex-start; gap: 0.5rem; height: 36px; padding: 2px 8px; text-align: left; }
+.npc-symbol-picker--list .npc-symbol-picker__grid button img { width: 26px; height: 26px; flex: none; }
+.npc-symbol-picker--list .npc-symbol-picker__grid button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

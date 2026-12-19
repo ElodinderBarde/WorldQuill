@@ -202,7 +202,7 @@ function AppearanceAndPlaceColumn({ npcCreate }) {
 
                 <div className="field-row">
                     <label>Symbol:</label>
-                    <SymbolPicker keys={lookups.symbols} value={form.symbol}
+                    <SymbolPicker keys={lookups.symbols} value={form.symbol} list
                         onChange={(symbol) => handleChange({ target: { name: 'symbol', value: symbol } })} />
                 </div>
 
