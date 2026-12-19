@@ -71,6 +71,7 @@ Jede Seite hat eine eigene README mit Zweck, User Stories, Bedienung, Aufbau, AP
 | Anmeldung | `/login` | keine | [auth](frontend/src/slices/auth/README.md) |
 | Einstellungen und Themes | kein Pfad, Zahnrad in der Navbar | Zahnrad | [settings](frontend/src/core/ui/settings/README.md) |
 | Fehlerseite | alle unbekannten Pfade | keine | [error](frontend/src/slices/error/README.md) |
+| Foundry VTT (Vorbereitung) | kein Pfad, Einstellungen und Knopf in der Navbar | Foundry VTT ▶ (nur bei Verbindung) | [foundry](frontend/src/slices/foundry/README.md) |
 
 ## User Stories (Übersicht)
 
@@ -128,6 +129,7 @@ Details: [ARCHITEKTUR.md](ARCHITEKTUR.md). Konvention und Pfade der API: [docs/A
 | `frontend/public` | Karten, Flaggen, NPC-Bilder, Web-Manifest |
 | `docs` | Fachliche und technische Dokumentation |
 | `deploy` | Server-Betrieb: Docker Compose, Nginx, systemd, Skripte für Einrichtung, Aktualisierung und Sicherung |
+| `tools/docs` | Erzeugt die arc42-Codedokumentation (`gen-code-docs.py <Zielordner>`) und prüft ihre Links (`check-doc-links.py`) |
 | `tools/endpoints.mjs` | Prüft, ob jeder Aufruf im Frontend einen Endpunkt im Backend hat |
 | `install.bat`, `run.bat` | Einrichtung und Start unter Windows |
 
@@ -219,6 +221,8 @@ Die Liste der Migrationen und die Regeln stehen in [docs/DATENBANK.md](docs/DATE
 - Vertrag zwischen Frontend und Backend: `node tools/endpoints.mjs .`
 
 ## Weitere Dokumentation
+
+> **Regel:** Jede Codeänderung passt auch die Dokumentation an: Slice-README, betroffene Dateien in `docs/` und die arc42-Codedokumentation (`tools/docs/gen-code-docs.py`).
 
 | Datei | Inhalt |
 |---|---|

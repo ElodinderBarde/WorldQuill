@@ -32,6 +32,10 @@ import BackupPanel from '@/slices/backup/ui/BackupPanel.jsx';
 import OwnSourceBooksPanel from '@/slices/monster/ui/OwnSourceBooksPanel.jsx';
 import OwnShopPositionsPanel from '@/slices/shop/ui/OwnShopPositionsPanel.jsx';
 import AppDownloadsPanel from '@/slices/apps/ui/AppDownloadsPanel.jsx';
+import FoundryProvider from '@/slices/foundry/ui/FoundryProvider.jsx';
+import FoundryHost from '@/slices/foundry/ui/FoundryHost.jsx';
+import FoundryNavButton from '@/slices/foundry/ui/FoundryNavButton.jsx';
+import FoundrySettingsPanel from '@/slices/foundry/ui/FoundrySettingsPanel.jsx';
 import { NAVIGATION_GROUPS, NAVIGATION_LINKS } from './navigationLinks.js';
 import { APP_ROUTES } from './appRoutes.js';
 import ReadOnlyBanner from '@/slices/landing/ui/ReadOnlyBanner.jsx';
@@ -54,6 +58,7 @@ const SETTINGS_PANELS = [
     { id: 'sourceBooks', label: 'Quellbücher', Panel: OwnSourceBooksPanel, tab: true },
     { id: 'shopPositions', label: 'Positionen', Panel: OwnShopPositionsPanel, tab: true },
     { id: 'apps', label: 'Android-Apps (BETA)', Panel: AppDownloadsPanel, tab: true },
+    { id: 'foundry', label: 'Foundry VTT', Panel: FoundrySettingsPanel, tab: true },
     { id: 'tour', label: 'Tutorial wiederholen', Panel: TourPanel },
 ];
 
@@ -75,33 +80,38 @@ function AppShell() {
     const tourStops = useTourStops();
     return (
         <WorldsProvider tourStops={tourStops}>
-            <Navbar
-                groups={NAVIGATION_GROUPS}
-                links={links}
-                badges={NAVIGATION_BADGES}
-                actions={(
-                    <>
-                        <JobsNavIndicator />
-                        <PanelTabsMenu />
-                        <SupportNavButton />
-                        <NewWorldNavButton />
-                        <span className="navbar-action-group" role="group" aria-label="Spielwerkzeuge">
-                            <HomeModeSwitch /><TimeOfDaySwitch /><DiceNavButton />
-                        </span>
-                        <SettingsMenu extraPanels={settingsEntries} />
-                        <LogoutButton />
-                    </>
-                )}
-            />
-            {access.readOnly && <ReadOnlyBanner />}
-            {pageDraftAllowed && <PageDraftBar />}
-            <div className="app-page">
-                <Outlet />
-            </div>
-            <ChatImageShareMenu />
-            <UnsavedChangesGuard />
-            {/* Layer pictures of published interiors, in the background on every page. */}
-            <InteriorRenderHost />
+            <FoundryProvider>
+                <Navbar
+                    groups={NAVIGATION_GROUPS}
+                    links={links}
+                    badges={NAVIGATION_BADGES}
+                    afterLinks={<FoundryNavButton />}
+                    actions={(
+                        <>
+                            <JobsNavIndicator />
+                            <PanelTabsMenu />
+                            <SupportNavButton />
+                            <NewWorldNavButton />
+                            <span className="navbar-action-group" role="group" aria-label="Spielwerkzeuge">
+                                <HomeModeSwitch /><TimeOfDaySwitch /><DiceNavButton />
+                            </span>
+                            <SettingsMenu extraPanels={settingsEntries} />
+                            <LogoutButton />
+                        </>
+                    )}
+                />
+                {access.readOnly && <ReadOnlyBanner />}
+                {pageDraftAllowed && <PageDraftBar />}
+                <div className="app-page">
+                    <Outlet />
+                </div>
+                <ChatImageShareMenu />
+                <UnsavedChangesGuard />
+                {/* Layer pictures of published interiors, in the background on every page. */}
+                <InteriorRenderHost />
+                {/* Foundry stays in the page while connected; the navbar button only switches what shows. */}
+                <FoundryHost />
+            </FoundryProvider>
         </WorldsProvider>
     );
 }

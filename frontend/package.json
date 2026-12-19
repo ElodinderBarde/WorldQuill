@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test \"src/slices/maps/**/*.test.js\" \"src/slices/settlement/**/*.test.js\" \"src/slices/world/**/*.test.js\" \"src/slices/admin/**/*.test.js\" \"src/slices/auth/**/*.test.js\" \"src/slices/jobs/**/*.test.js\" \"src/slices/shop/**/*.test.js\" \"src/slices/npc/**/*.test.js\" \"src/slices/monster/**/*.test.js\" \"src/slices/quest/**/*.test.js\" \"src/slices/info/**/*.test.js\" \"src/slices/backup/**/*.test.js\" \"src/slices/item/**/*.test.js\" \"src/slices/layout/**/*.test.js\" \"src/slices/dashboard/**/*.test.js\" \"src/slices/guide/**/*.test.js\" \"src/slices/landing/**/*.test.js\" \"src/core/ui/markdown/*.test.js\" \"src/core/ui/update/*.test.js\" \"src/core/ui/theme/*.test.js\""
+    "test": "node --test \"src/slices/maps/**/*.test.js\" \"src/slices/settlement/**/*.test.js\" \"src/slices/world/**/*.test.js\" \"src/slices/admin/**/*.test.js\" \"src/slices/auth/**/*.test.js\" \"src/slices/jobs/**/*.test.js\" \"src/slices/shop/**/*.test.js\" \"src/slices/npc/**/*.test.js\" \"src/slices/monster/**/*.test.js\" \"src/slices/quest/**/*.test.js\" \"src/slices/info/**/*.test.js\" \"src/slices/backup/**/*.test.js\" \"src/slices/item/**/*.test.js\" \"src/slices/layout/**/*.test.js\" \"src/slices/dashboard/**/*.test.js\" \"src/slices/guide/**/*.test.js\" \"src/slices/landing/**/*.test.js\" \"src/slices/foundry/**/*.test.js\" \"src/core/ui/markdown/*.test.js\" \"src/core/ui/update/*.test.js\" \"src/core/ui/theme/*.test.js\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

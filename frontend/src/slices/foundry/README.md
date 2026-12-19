@@ -1,0 +1,77 @@
+# Foundry VTT (Einstellungen > Foundry VTT, Knopf in der Navigationsleiste)
+
+Verwandte Dateien: Foundry-Modul `tools/foundry-module/realmquill-bridge`, [Architektur](../../../../ARCHITEKTUR.md).
+
+## Zweck
+
+RealmQuill zeigt Foundry VTT im selben Browserfenster. Ein Knopf in der Navigationsleiste wechselt ohne Laden zwischen RealmQuill und Foundry. Über eine Schnittstelle sendet RealmQuill Befehle an Foundry. Ziel: Spielleiter und Spieler arbeiten mit einem Werkzeug. Stand: Vorbereitung. Die Use Cases der Steuerung folgen in der Planungsphase.
+
+## User Stories
+
+| ID | Als Spielleiter möchte ich ... | Status |
+|---|---|---|
+| FOUNDRY-1 | ... die Foundry-Verbindung in den Einstellungen mit einer Checkbox ein- und ausschalten. | umgesetzt |
+| FOUNDRY-2 | ... die Verbindung in den Einstellungen herstellen (Adresse, Verbinden, Trennen, Status). | umgesetzt |
+| FOUNDRY-3 | ... bei aktiver Verbindung mit einem Knopf in der Navigationsleiste zwischen RealmQuill und Foundry wechseln. Ohne Verbindung ist der Knopf nicht sichtbar. | umgesetzt |
+| FOUNDRY-4 | ... beim Wechsel keine Ladezeit haben (keine neue Seite). | umgesetzt |
+| FOUNDRY-5 | ... dass die Verbindung bleibt, egal ob Foundry gezeigt oder ausgeblendet ist. | umgesetzt |
+| FOUNDRY-6 | ... Foundry aus RealmQuill steuern. | offen (Use Cases folgen; Befehle `ping` und `getStatus` als Beispiel) |
+
+## Bedienung
+
+1. Zahnrad > „Alle Einstellungen …“ > Reiter „Foundry VTT“.
+2. „Foundry-Verbindung verwenden“ einschalten, Adresse eingeben (zum Beispiel `http://localhost:30000`), „Verbinden“.
+3. Der Status zeigt „Verbunden“ (mit Modul) oder „nur Anzeige“ (ohne Modul).
+4. Rechts neben den Gruppen der Navigationsleiste erscheint „Foundry VTT ▶“. Der Knopf wechselt die Ansicht.
+
+## Aufbau
+
+| Datei | Aufgabe |
+|---|---|
+| `usecase/foundryProtocol.js` | Nachrichtenformat, Befehle, Prüfung der Adresse (rein, getestet) |
+| `usecase/foundrySettings.js` | Schalter und Adresse im Browser (`rq.foundry.v1`), kleiner Store |
+| `usecase/foundryContext.js` | Context, `FOUNDRY_VIEW`, `useFoundry`, `useFoundrySettings` |
+| `adapter/postMessageFoundryBridge.js` | Port „Foundry-Brücke“ über `postMessage`: Handshake, Befehle mit Antwort, Ereignisse, Zeitlimit (getestet) |
+| `ui/FoundryProvider.jsx` | Zustand der Verbindung für die ganze App |
+| `ui/FoundryHost.jsx` | `iframe` mit Foundry unter der Navigationsleiste |
+| `ui/FoundryNavButton.jsx` | Knopf in der Navigationsleiste (`Navbar` Prop `afterLinks`) |
+| `ui/FoundrySettingsPanel.jsx` | Reiter in den Einstellungen |
+
+Entscheidungen:
+- Das `iframe` bleibt in der Seite, solange die Verbindung offen ist. Ausgeblendet wird es mit `visibility: hidden`, nicht mit `display: none`. So behält Foundry Grösse, Canvas und Socket. Der Wechsel lädt nichts.
+- Die Einstellungen liegen im Browser, nicht in der Datenbank: Die Adresse hängt oft vom Gerät ab (`localhost`).
+- Die Brücke ist ein Port. Ein späterer Adapter (zum Beispiel WebSocket über das Backend, für Foundry in einem eigenen Fenster) bietet dieselben Funktionen.
+
+## Protokoll
+
+Nachricht: `{ protocol: 'realmquill-foundry', version: 1, type, requestId, payload }`.
+
+| Typ | Richtung | Inhalt |
+|---|---|---|
+| `hello` | RealmQuill → Foundry | Start des Handshakes, jede Sekunde, höchstens 10-mal |
+| `ready` | Foundry → RealmQuill | `{ foundryVersion, world, user, moduleVersion }` |
+| `command` | RealmQuill → Foundry | `{ command, args }` mit `requestId` |
+| `result` | Foundry → RealmQuill | `{ ok, value }` oder `{ ok: false, error }`, gleiche `requestId` |
+| `event` | Foundry → RealmQuill | `{ event, data }`, zum Beispiel `sceneChanged` |
+
+Sicherheit: RealmQuill nimmt nur Nachrichten vom Origin der eingestellten Adresse und aus dem eigenen `iframe` an. Das Modul nimmt nur Nachrichten von den Adressen in seiner Einstellung „Erlaubte RealmQuill-Adressen“ an.
+
+## Foundry-Modul
+
+Ordner `tools/foundry-module/realmquill-bridge` (Foundry 12 bis 13). Installation: Ordner nach `Data/modules/realmquill-bridge` des Foundry-Servers kopieren, in der Welt aktivieren, in den Moduleinstellungen die Adresse von RealmQuill eintragen. Ein neuer Befehl ist ein Eintrag in `COMMANDS` (`bridge.js`) und in `COMMAND` (`foundryProtocol.js`).
+
+## Voraussetzungen und Grenzen
+
+- Der Browser blockiert ein `iframe` auf `http`, wenn RealmQuill über `https` läuft. Für `realmquill.com` braucht Foundry `https`.
+- Foundry darf das Einbetten nicht sperren (`X-Frame-Options`, `frame-ancestors`). Ein Reverse Proxy vor Foundry darf diese Header nicht setzen. Nicht geprüft.
+- Foundry im `iframe` setzt eigene Cookies (Anmeldung in Foundry). Browser mit strengem Schutz vor Drittanbieter-Cookies können das blockieren, wenn Foundry auf einer anderen Domain läuft.
+
+## Tests
+
+`foundryProtocol.test.js` (3), `postMessageFoundryBridge.test.js` (3).
+
+## Offene Punkte
+
+- Use Cases der Steuerung (Planungsphase).
+- Feature-Flag für Tester.
+- Test mit einem echten Foundry-Server und im Browser.

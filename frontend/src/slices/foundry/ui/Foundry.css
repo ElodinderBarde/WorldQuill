@@ -1,0 +1,71 @@
+/* Frame with Foundry: fills the page below the navbar. Hidden with visibility, so Foundry keeps its size. */
+.foundry-host {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: var(--rq-foundry-top, 3.5rem);
+    width: 100%;
+    height: calc(100vh - var(--rq-foundry-top, 3.5rem));
+    border: 0;
+    z-index: 40;
+    visibility: hidden;
+    pointer-events: none;
+    background: var(--rq-page-bg-color);
+}
+
+.foundry-host.is-shown {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.foundry-nav-button {
+    align-self: center;
+    white-space: nowrap;
+}
+
+.foundry-nav-button.is-active {
+    background: var(--rq-accent-color);
+    color: var(--rq-accent-text-color);
+}
+
+.foundry-nav-button__hint {
+    font-size: 0.75em;
+    opacity: 0.8;
+}
+
+.foundry-settings__beta {
+    font-size: 0.7em;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--rq-border-color);
+}
+
+.foundry-settings__switch,
+.foundry-settings__form label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.5rem 0;
+}
+
+.foundry-settings__form label {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.foundry-settings__buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.foundry-settings__hint,
+.foundry-settings__status {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.foundry-settings__error {
+    color: var(--rq-danger-color);
+}

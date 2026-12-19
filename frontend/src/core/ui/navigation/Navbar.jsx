@@ -40,11 +40,13 @@ const NO_BADGES = {};
  * @param {{ groups: Array<{ id: string, label: string, compact?: boolean }>,
  *           links: Array<{ to: string, label: string, group: string, activeFor?: string[] }>,
  *           badges?: Record<string, import('react').ReactNode>,
+ *           afterLinks?: import('react').ReactNode,
  *           actions?: import('react').ReactNode }} props
  *   badges: element after the label of a link, by its path (e.g. the count of unread chat messages)
+ *   afterLinks: element right after the link groups (e.g. the switch to Foundry)
  *   actions: buttons on the right side (settings, logout)
  */
-export default function Navbar({ groups, links, badges = NO_BADGES, actions }) {
+export default function Navbar({ groups, links, badges = NO_BADGES, afterLinks, actions }) {
     const { pathname } = useLocation();
     const [openOn, setOpenOn] = useState(null);
     const menuOpen = openOn === pathname;
@@ -57,6 +59,7 @@ export default function Navbar({ groups, links, badges = NO_BADGES, actions }) {
             </button>
             <nav id="navbar-links" className={menuOpen ? 'nav is-open' : 'nav'}>
                 {grouped.map((group) => <NavGroup key={group.id} group={group} pathname={pathname} badges={badges} />)}
+                {afterLinks}
             </nav>
             {actions && <div className="navbar-actions">{actions}</div>}
         </header>
