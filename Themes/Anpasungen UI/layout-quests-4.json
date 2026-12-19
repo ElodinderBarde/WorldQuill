@@ -1,17 +1,17 @@
 {
-  "page": "/quests/3",
+  "page": "/quests/4",
   "columns": 12,
   "cellHeight": 100,
-  "viewportWidth": 2752,
-  "createdAt": "2026-12-19T14:48:04.995Z",
+  "viewportWidth": 3413,
+  "createdAt": "2026-12-19T15:08:56.277Z",
   "items": [
     {
       "index": 0,
       "id": "questHead",
-      "label": "Die verlorene Puppe",
+      "label": "Wachsames Auge",
       "x": 0,
       "y": 0,
-      "w": 4,
+      "w": 12,
       "h": 2
     },
     {
@@ -21,23 +21,23 @@
       "x": 0,
       "y": 2,
       "w": 4,
-      "h": 4
+      "h": 5
     },
     {
       "index": 2,
       "id": "questDescription",
       "label": "Beschreibung",
       "x": 4,
-      "y": 0,
+      "y": 2,
       "w": 5,
-      "h": 6
+      "h": 5
     },
     {
       "index": 3,
       "id": "questLine",
       "label": "Questreihe",
       "x": 9,
-      "y": 0,
+      "y": 2,
       "w": 3,
       "h": 2
     },
@@ -46,18 +46,18 @@
       "id": "questNpcs",
       "label": "NPCs",
       "x": 9,
-      "y": 2,
+      "y": 4,
       "w": 3,
-      "h": 4
+      "h": 3
     },
     {
       "index": 5,
       "id": "questNotes",
       "label": "Notiz Bearbeiten",
       "x": 0,
-      "y": 6,
+      "y": 7,
       "w": 12,
-      "h": 5
+      "h": 4
     }
   ]
 }

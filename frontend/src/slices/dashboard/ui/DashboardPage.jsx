@@ -2,13 +2,12 @@ import { useMemo, useRef } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { PANEL_MARGIN, singleColumnOnNarrowScreens, useGridStack } from '@/core/ui/layout/useGridStack.js';
 import { LAYOUT_PAGE } from '@/slices/layout/framework/api/layoutGateway.js';
-import GridLayoutToolbar from '@/slices/layout/ui/GridLayoutToolbar.jsx';
 import { useGridLayout } from '@/slices/layout/usecase/useGridLayout.js';
 import { DASHBOARD_COLUMNS, DASHBOARD_LAYOUT, DASHBOARD_SCOPE, FIGURES } from '../usecase/dashboardFigures.js';
 import { useDashboard } from '../usecase/useDashboard.js';
 import './Dashboard.css';
 
-// Not static: the user arranges the tiles ("Anordnen"); the layout is stored per user (slice layout).
+// Fixed layout without "Anordnen"; a layout stored earlier per user (slice layout) still applies.
 const DASHBOARD_GRID_OPTIONS = {
     column: DASHBOARD_COLUMNS, cellHeight: 100, margin: PANEL_MARGIN, disableResize: true, disableDrag: true,
     columnOpts: singleColumnOnNarrowScreens(DASHBOARD_COLUMNS),
@@ -41,9 +40,7 @@ export default function DashboardPage({ extraPanels = NO_PANELS, panelProps }) {
                 </div>
                 {!dashboard.hasWorld && <span className="dashboard__hint">Keine aktive Welt: Zähler mit Welt lassen sich nicht ändern.</span>}
                 {dashboard.message && <span className="dashboard__error" role="alert">{dashboard.message}</span>}
-                {!layout.arranging && <button type="button" onClick={layout.startArranging}>Anordnen</button>}
             </div>
-            {(layout.arranging || layout.status.error) && <GridLayoutToolbar layout={layout} />}
             {layout.ready && <DashboardGrid key={layout.gridKey} gridRef={gridRef} at={layout.positionOf} dashboard={dashboard}
                                              extraPanels={extraPanels} panelProps={panelProps} />}
         </main>
