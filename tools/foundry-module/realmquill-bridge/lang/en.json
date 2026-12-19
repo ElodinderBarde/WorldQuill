@@ -1,0 +1,14 @@
+{
+  "REALMQUILL.Connected": "RealmQuill is connected ({origin}).",
+  "REALMQUILL.Settings.Origins.Name": "Allowed RealmQuill addresses",
+  "REALMQUILL.Settings.Origins.Hint": "Addresses that may control Foundry, separated by commas. Example: https://realmquill.com, http://localhost:5173",
+  "REALMQUILL.Error.SceneMissing": "The scene does not exist anymore.",
+  "REALMQUILL.Error.UnknownCommand": "Unknown command: {command}",
+  "REALMQUILL.Import.Open": "RealmQuill map",
+  "REALMQUILL.Import.Title": "Import RealmQuill map",
+  "REALMQUILL.Import.Hint": "Choose the files \"<name>.foundry.json\" and \"<name>.webp\" from the unpacked export.",
+  "REALMQUILL.Import.Button": "Import",
+  "REALMQUILL.Import.FilesMissing": "Please choose the .foundry.json file and the picture.",
+  "REALMQUILL.Import.Created": "Scene \"{name}\" created.",
+  "REALMQUILL.Import.Updated": "Scene \"{name}\" updated."
+}

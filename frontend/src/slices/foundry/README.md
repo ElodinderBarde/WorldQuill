@@ -71,7 +71,13 @@ Sicherheit: RealmQuill nimmt nur Nachrichten vom Origin der eingestellten Adress
 
 ## Foundry-Modul
 
-Ordner `tools/foundry-module/realmquill-bridge` (Foundry 12, geprüft für 12.331 nur gegen die Dokumentation). Installation: Ordner nach `Data/modules/realmquill-bridge` des Foundry-Servers kopieren, in der Welt aktivieren, in den Moduleinstellungen die Adresse von RealmQuill eintragen. Ein neuer Befehl ist ein Eintrag in `COMMANDS` (`bridge.js`) und in `COMMAND` (`foundryProtocol.js`).
+Ordner `tools/foundry-module/realmquill-bridge`, Version 0.2.0, Foundry 12 (geprüft für 12.331 nur gegen die Dokumentation). Beschreibung, Installation und Entwicklung: `tools/foundry-module/realmquill-bridge/README.md`.
+
+- Installation in Foundry mit der Manifest-URL `https://realmquill.com/downloads/foundry/module.json`.
+- Paket bauen: `node tools/foundry-module/build.mjs`, danach `dist/module.json` und `dist/realmquill-bridge.zip` nach `/srv/worldquill/assets/downloads/foundry/` kopieren.
+- Befehle nur für den Spielleiter, nur im Fenster von RealmQuill, nur von erlaubten Adressen.
+- Ohne Verbindung: Knopf „RealmQuill-Karte“ im Szenen-Verzeichnis importiert die Dateien des VTT-Exports.
+- Ein neuer Befehl ist eine Funktion in `COMMANDS` (`scripts/commands.js`) und ein Eintrag in `COMMAND` (`foundryProtocol.js`).
 
 ## Voraussetzungen und Grenzen
 
@@ -81,7 +87,7 @@ Ordner `tools/foundry-module/realmquill-bridge` (Foundry 12, geprüft für 12.33
 
 ## Tests
 
-`foundryProtocol.test.js` (3), `postMessageFoundryBridge.test.js` (3), `partyTokens.test.js` (2); Export: `maps/usecase/vtt/vttExport.test.js` (5).
+`foundryProtocol.test.js` (3), `postMessageFoundryBridge.test.js` (3), `partyTokens.test.js` (2), Modul `tools/foundry-module/realmquill-bridge/test/protocol.test.mjs` (4, im Skript `npm test`); Export: `maps/usecase/vtt/vttExport.test.js` (5).
 
 ## Offene Punkte
 

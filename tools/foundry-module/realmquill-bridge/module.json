@@ -1,8 +1,8 @@
 {
   "id": "realmquill-bridge",
   "title": "RealmQuill Bridge",
-  "description": "Verbindet Foundry VTT mit RealmQuill: RealmQuill zeigt Foundry im eigenen Fenster und sendet Befehle an Foundry.",
-  "version": "0.1.0",
+  "description": "Verbindet Foundry VTT mit RealmQuill: Karten mit Mauern, Türen, Fenstern und Lichtern importieren, Tokens der Party setzen, Spieleransicht mit Fog of War. Steuerung aus RealmQuill, wenn Foundry im RealmQuill-Fenster läuft.",
+  "version": "0.2.0",
   "compatibility": {
     "minimum": "12",
     "verified": "12.331",
@@ -12,7 +12,16 @@
     { "name": "RealmQuill" }
   ],
   "esmodules": [
-    "scripts/bridge.js"
+    "scripts/main.js"
   ],
-  "languages": []
+  "styles": [
+    "styles/realmquill.css"
+  ],
+  "languages": [
+    { "lang": "de", "name": "Deutsch", "path": "lang/de.json" },
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
+  ],
+  "url": "https://realmquill.com",
+  "manifest": "https://realmquill.com/downloads/foundry/module.json",
+  "download": "https://realmquill.com/downloads/foundry/realmquill-bridge.zip"
 }

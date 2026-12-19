@@ -306,4 +306,6 @@ scp app\build\outputs\apk\release\app-release.apk elodin@192.168.1.11:/srv/world
 scp app\build\outputs\apk\release\app-release.apk elodin@192.168.1.11:/srv/worldquill/assets/downloads/realmquill-world.apk
 ```
 
+Foundry-Modul: `node tools/foundry-module/build.mjs` auf dem PC, danach `scp tools/foundry-module/dist/* <benutzer>@<server>:/srv/worldquill/assets/downloads/foundry/` (Ordner einmal anlegen: `mkdir -p /srv/worldquill/assets/downloads/foundry`). Foundry installiert das Modul über `https://realmquill.com/downloads/foundry/module.json` und zeigt Updates, sobald `version` steigt.
+
 Der Ordner `downloads` muss einmal angelegt sein: `mkdir -p /srv/worldquill/assets/downloads`. Ein Neustart ist nicht nötig. Der Dateiname bleibt bei jeder Version gleich, damit die Links stimmen. Einstellungen > Android-Apps prüft beim Öffnen, ob die Datei da ist: ohne Datei steht dort "Noch nicht verfügbar", mit Datei der Link. Eine App veröffentlichen heisst also nur: Datei kopieren.

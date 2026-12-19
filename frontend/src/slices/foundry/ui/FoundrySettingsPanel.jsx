@@ -6,6 +6,9 @@ import { useFoundry } from '../usecase/foundryContext.js';
 import { setFoundrySettings } from '../usecase/foundrySettings.js';
 import './Foundry.css';
 
+// Foundry installs and updates the module from this address (tools/foundry-module/build.mjs).
+const MODULE_MANIFEST_URL = 'https://realmquill.com/downloads/foundry/module.json';
+
 const STATUS_TEXT = {
     [BRIDGE_STATUS.OFF]: 'Nicht verbunden',
     [BRIDGE_STATUS.LOADING]: 'Verbinde …',
@@ -60,6 +63,7 @@ export default function FoundrySettingsPanel({ onClose }) {
                     {warning && <p className="foundry-settings__error" role="alert">{warning}</p>}
                     <p className="foundry-settings__hint">
                         Für die Steuerung braucht Foundry das Modul «RealmQuill Bridge». Ohne Modul zeigt RealmQuill Foundry nur an.
+                        Installation in Foundry: «Install Module» mit der Manifest-URL <code>{MODULE_MANIFEST_URL}</code>.
                         Foundry darf sich nicht gegen das Einbetten sperren.
                     </p>
                 </form>

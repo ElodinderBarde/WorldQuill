@@ -244,7 +244,7 @@ add(K5 + 'Bausteinsicht Gesamtsystem.md', 'Bausteinsicht Gesamtsystem', """
 | Backend | `backend/` | REST-API, Fachlogik, Persistenz, Hintergrundaufträge |
 | Frontend | `frontend/` | Single-Page-App im Browser |
 | Datenbank | MySQL `worldquill` | Daten aller Benutzer, getrennt nach `owner_id` |
-| Werkzeuge | `tools/` | Generator der Map-Assets, SRD-Import (Python), Prüfung der Endpunkte |
+| Werkzeuge | `tools/` | Generator der Map-Assets, SRD-Import (Python), Prüfung der Endpunkte, Foundry-Modul `foundry-module/realmquill-bridge` mit Build-Skript, Generator dieser Doku |
 | Betrieb | `deploy/` | Docker Compose, Nginx, systemd, Skripte |
 | Dokumentation | `docs/`, `ARCHITEKTUR.md`, Slice-READMEs | Technische und fachliche Beschreibung |
 
