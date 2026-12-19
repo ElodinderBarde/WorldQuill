@@ -21,16 +21,20 @@ export const FIGURES = [
 ];
 
 export const DASHBOARD_COLUMNS = 12;
-const TILE_WIDTH = 3;
+const TILE_WIDTH = 1;
 const TILE_HEIGHT = 2;
-const TILES_PER_ROW = DASHBOARD_COLUMNS / TILE_WIDTH;
+// Columns from the layout file "layout-dashboard.json" (2026-12-19): one row, columns 8 and 9 stay free.
+const TILE_COLUMN = Object.freeze({
+    SESSIONS: 0, QUESTS_ACTIVE: 1, QUESTS_DONE: 2, ENEMIES_DEFEATED: 3, MONSTERS_FOUGHT: 4,
+    NPCS_MET: 5, PLAYERS_DIED: 6, ITEMS_HANDED_OUT: 7, NOTES: 10, NOTE_WORDS: 11,
+});
 
-/** Default layout: four tiles per row, in the order of FIGURES. */
-export const DASHBOARD_LAYOUT = FIGURES.map((entry, index) => ({
+/** Default layout: all tiles in the first row. */
+export const DASHBOARD_LAYOUT = FIGURES.map((entry) => ({
     id: entry.figure,
     label: entry.label,
-    x: (index % TILES_PER_ROW) * TILE_WIDTH,
-    y: Math.floor(index / TILES_PER_ROW) * TILE_HEIGHT,
+    x: TILE_COLUMN[entry.figure],
+    y: 0,
     w: TILE_WIDTH,
     h: TILE_HEIGHT,
 }));

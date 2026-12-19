@@ -40,7 +40,7 @@ function QuestDetailGrid({ quest, line, detail, rows, onEditQuest, onEditNotes }
     useGridStack(gridRef, DETAIL_GRID_OPTIONS);
     return (
         <div className="grid-stack" ref={gridRef}>
-            <GridItem id="questHead" title="Kopf" x="0" y="0" w="12" h="1" contentStyle={PANEL_STYLE}>
+            <GridItem id="questHead" title="Kopf" x="0" y="0" w="12" h="2" contentStyle={PANEL_STYLE}>
                 <header className="quest-detail__head">
                     <Link to="/quests">← Questboard</Link>
                     <h1>{getQuestDisplayName(quest)}</h1>
@@ -48,7 +48,7 @@ function QuestDetailGrid({ quest, line, detail, rows, onEditQuest, onEditNotes }
                     {detail.message && <p className="quest-detail__error" role="alert">{detail.message}</p>}
                 </header>
             </GridItem>
-            <GridItem id="questData" title="Questdaten" x="0" y="1" w="4" h="6" contentStyle={PANEL_STYLE}>
+            <GridItem id="questData" title="Questdaten" x="0" y="2" w="4" h="5" contentStyle={PANEL_STYLE}>
                 <table className="rq-table">
                     <tbody>
                         {rows.map(([label, value]) => <tr key={label}><th>{label}</th><td>{value}</td></tr>)}
@@ -65,18 +65,18 @@ function QuestDetailGrid({ quest, line, detail, rows, onEditQuest, onEditNotes }
                     </tbody>
                 </table>
             </GridItem>
-            <GridItem id="questDescription" title="Beschreibung" x="4" y="1" w="5" h="6" contentStyle={PANEL_STYLE}>
+            <GridItem id="questDescription" title="Beschreibung" x="4" y="2" w="5" h="5" contentStyle={PANEL_STYLE}>
                 <h2>Beschreibung</h2>
                 <p style={NOTE_STYLE}>{quest.description || <em>Keine Beschreibung.</em>}</p>
             </GridItem>
-            <GridItem id="questLine" title="Questreihe" x="9" y="1" w="3" h="2" contentStyle={PANEL_STYLE}>
+            <GridItem id="questLine" title="Questreihe" x="9" y="2" w="3" h="2" contentStyle={PANEL_STYLE}>
                 <h2>Questreihe</h2>
                 <p>Vorherige Quest: {line.previous ? <QuestLink quest={line.previous} /> : '–'}</p>
                 <p>Folgequests: {line.followUps.length === 0 ? '–' : line.followUps.map((next, index) => (
                     <span key={next.questID}>{index > 0 && ', '}<QuestLink quest={next} /></span>
                 ))}</p>
             </GridItem>
-            <GridItem id="questNpcs" title="NPCs" x="9" y="3" w="3" h="4" contentStyle={PANEL_STYLE}>
+            <GridItem id="questNpcs" title="NPCs" x="9" y="4" w="3" h="3" contentStyle={PANEL_STYLE}>
                 <h2>NPCs</h2>
                 {detail.npcs.length === 0 ? <p>–</p> : (
                     <ul>

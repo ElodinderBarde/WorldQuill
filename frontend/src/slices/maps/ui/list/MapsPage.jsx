@@ -92,7 +92,7 @@ export default function MapsPage() {
     return (
         <div className="mm-layout mm-maps-grid">
             <div className="grid-stack" ref={gridRef}>
-                <GridItem id="mapsEntries" title="Einstieg" x="0" y="0" w="3" h="13" contentClassName={PANEL_CONTENT}>
+                <GridItem id="mapsEntries" title="Einstieg" x="0" y="0" w="2" h="13" contentClassName={PANEL_CONTENT}>
                     <header className="mm-panel mm-page__header">
                         <div className="mm-page__heading">
                             <div>
@@ -125,7 +125,7 @@ export default function MapsPage() {
                     </header>
                 </GridItem>
 
-                <GridItem id="mapsList" title="Kartenliste" x="3" y="0" w="9" h="13" contentClassName={PANEL_CONTENT}>
+                <GridItem id="mapsList" title="Kartenliste" x="2" y="0" w="10" h="13" contentClassName={PANEL_CONTENT}>
                     <section className="mm-panel" aria-label="Kartenliste">
                         <div className="mm-list-toolbar">
                             <div className="mm-tabs" role="tablist">
