@@ -1,7 +1,5 @@
 {
-  "REALMQUILL.Connected": "RealmQuill ist verbunden ({origin}).",
-  "REALMQUILL.Settings.Origins.Name": "Erlaubte RealmQuill-Adressen",
-  "REALMQUILL.Settings.Origins.Hint": "Adressen, die Foundry steuern dürfen, durch Komma getrennt. Beispiel: https://realmquill.com, http://localhost:5173",
+  "REALMQUILL.Connected": "Mit RealmQuill verbunden.",
   "REALMQUILL.Error.SceneMissing": "Die Szene existiert nicht mehr.",
   "REALMQUILL.Error.UnknownCommand": "Unbekannter Befehl: {command}",
   "REALMQUILL.Import.Open": "RealmQuill-Karte",
@@ -10,5 +8,16 @@
   "REALMQUILL.Import.Button": "Importieren",
   "REALMQUILL.Import.FilesMissing": "Bitte die Datei .foundry.json und das Bild wählen.",
   "REALMQUILL.Import.Created": "Szene „{name}“ angelegt.",
-  "REALMQUILL.Import.Updated": "Szene „{name}“ aktualisiert."
+  "REALMQUILL.Import.Updated": "Szene „{name}“ aktualisiert.",
+  "REALMQUILL.Error.FileMissing": "Das Kartenbild ist auf RealmQuill nicht mehr vorhanden. Bitte erneut senden.",
+  "REALMQUILL.Error.LinkInvalid": "Die Kopplung mit RealmQuill ist ungültig. Bitte in den Einstellungen der Erweiterung neu koppeln.",
+  "REALMQUILL.Pair.Title": "Mit RealmQuill koppeln",
+  "REALMQUILL.Pair.Button": "Koppeln",
+  "REALMQUILL.Pair.MenuHint": "Verbindet diese Welt mit Ihrem RealmQuill-Konto. Den Code erzeugen Sie in RealmQuill unter Einstellungen > Foundry VTT.",
+  "REALMQUILL.Pair.Hint": "Code aus RealmQuill (Einstellungen > Foundry VTT > Koppeln) eingeben. Der Code gilt 10 Minuten.",
+  "REALMQUILL.Pair.Url": "RealmQuill-Adresse",
+  "REALMQUILL.Pair.Code": "Code",
+  "REALMQUILL.Pair.UrlInvalid": "Die RealmQuill-Adresse ist ungültig.",
+  "REALMQUILL.Pair.Failed": "Koppeln fehlgeschlagen: Code falsch oder abgelaufen.",
+  "REALMQUILL.Pair.Done": "Gekoppelt. RealmQuill kann diese Welt jetzt steuern."
 }

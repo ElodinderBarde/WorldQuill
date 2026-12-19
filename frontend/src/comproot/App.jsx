@@ -33,7 +33,6 @@ import OwnSourceBooksPanel from '@/slices/monster/ui/OwnSourceBooksPanel.jsx';
 import OwnShopPositionsPanel from '@/slices/shop/ui/OwnShopPositionsPanel.jsx';
 import AppDownloadsPanel from '@/slices/apps/ui/AppDownloadsPanel.jsx';
 import FoundryProvider from '@/slices/foundry/ui/FoundryProvider.jsx';
-import FoundryHost from '@/slices/foundry/ui/FoundryHost.jsx';
 import FoundryNavButton from '@/slices/foundry/ui/FoundryNavButton.jsx';
 import FoundrySettingsPanel from '@/slices/foundry/ui/FoundrySettingsPanel.jsx';
 import { NAVIGATION_GROUPS, NAVIGATION_LINKS } from './navigationLinks.js';
@@ -110,7 +109,6 @@ function AppShell() {
                 {/* Layer pictures of published interiors, in the background on every page. */}
                 <InteriorRenderHost />
                 {/* Foundry stays in the page while connected; the navbar button only switches what shows. */}
-                <FoundryHost />
             </FoundryProvider>
         </WorldsProvider>
     );

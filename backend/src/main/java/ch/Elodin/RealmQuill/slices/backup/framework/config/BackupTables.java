@@ -41,7 +41,8 @@ final class BackupTables {
             "chat_session",      // live sessions with join codes of other people
             "notes_trash_item",   // trash, deleted after 24 hours
             "user_guide_hidden",  // display switch "guide hidden", no game data
-            "map_view_state");    // hidden layers and elements per map: a display switch, its ids would not match after an import
+            "map_view_state",     // hidden layers and elements per map: a display switch, its ids would not match after an import
+            "foundry_link");      // coupling with a Foundry world: a token of this server, worthless on another one
 
     private BackupTables() {
     }

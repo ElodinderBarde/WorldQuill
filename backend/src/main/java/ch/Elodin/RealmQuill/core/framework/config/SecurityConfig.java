@@ -32,6 +32,8 @@ public class SecurityConfig {
             "/api/auth/**",
             // Chat of the players: no user account, access with the token of the chat room.
             "/api/chat/public/**",
+            // Module "RealmQuill Bridge" in Foundry: no login, access with the token of the coupling.
+            "/api/foundry-relay/**",
             // Standard themes: the login page needs them, and CSS url(...) sends no token for the background.
             "/api/themes/standard/**",
             // Status for the automatic update: only from the server itself (InternalUpdateController, nginx blocks it).

@@ -1,18 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MESSAGE, envelope, isProtocolMessage, parseAllowedOrigins } from '../scripts/protocol.js';
+import { createSseParser, normalizeRealmQuillUrl, reconnectDelayMs } from '../scripts/protocol.js';
 import { partyTokenPositions } from '../scripts/placement.js';
 
-test('allowed origins: list of origins, invalid entries drop out', () => {
-    assert.deepEqual(parseAllowedOrigins('https://realmquill.com/, http://localhost:5173, ftp://x, kaputt, '),
-        ['https://realmquill.com', 'http://localhost:5173']);
-    assert.deepEqual(parseAllowedOrigins(undefined), []);
+test('RealmQuill address: origin, https by default, invalid is null', () => {
+    assert.equal(normalizeRealmQuillUrl('realmquill.com/'), 'https://realmquill.com');
+    assert.equal(normalizeRealmQuillUrl(' http://localhost:5173/x '), 'http://localhost:5173');
+    assert.equal(normalizeRealmQuillUrl('ftp://x'), null);
+    assert.equal(normalizeRealmQuillUrl(''), null);
 });
 
-test('protocol messages need protocol, version and a known type', () => {
-    assert.ok(isProtocolMessage(envelope(MESSAGE.HELLO)));
-    assert.ok(!isProtocolMessage({ ...envelope(MESSAGE.HELLO), version: 2 }));
-    assert.ok(!isProtocolMessage({ ...envelope(MESSAGE.HELLO), type: 'x' }));
+test('SSE parser: events over pieces, comments skipped', () => {
+    const events = [];
+    const parser = createSseParser((event) => events.push(event));
+    parser.push('event:ready\ndata:{"ok":true}\n\n: ping\n\nevent:comm');
+    parser.push('and\ndata:{"requestId":"a",\ndata:"command":"ping"}\n\n');
+    assert.deepEqual(events, [
+        { event: 'ready', data: '{"ok":true}' },
+        { event: 'command', data: '{"requestId":"a",\n"command":"ping"}' },
+    ]);
+});
+
+test('reconnect waits longer each time, at most 30 s', () => {
+    assert.equal(reconnectDelayMs(0), 2000);
+    assert.equal(reconnectDelayMs(2), 8000);
+    assert.equal(reconnectDelayMs(10), 30000);
 });
 
 test('party tokens stand in a row in the middle, on the grid, without taken cells', () => {

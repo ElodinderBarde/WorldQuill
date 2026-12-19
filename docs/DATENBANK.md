@@ -81,6 +81,9 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 86 | Markierungen und Gebiete auf dem Karten-Stockwerk eines Shop-Interieurs («Erdgeschoss (Karte)»): `map_marker.drawn_map_id` und `map_zone.drawn_map_id` (BIGINT NULL, FK `drawn_map` ON DELETE CASCADE). Fünfte Kartenspalte neben `location_id`, `campaign_id`, `image_id`; genau eine ist gesetzt (geprüft in `MapScopes`). Die Karte muss live sein und dem Benutzer gehören (`JdbcDrawnFloorCheck`) |
 | 88 | Ausgeblendetes pro Benutzer und Karte (grosse Karte): `map_view_state` (`owner_id` FK `app_users` ON DELETE CASCADE; genau eine Kartenspalte `location_id`, `campaign_id`, `image_id` oder `drawn_map_id`, jeweils FK ON DELETE CASCADE und UNIQUE mit `owner_id`; `hidden_layers`, `hidden_symbols`, `hidden_markers`, `hidden_zones` als JSON-Listen). Nicht in der Sicherung (`BackupTables.EXCLUDED`) |
 | 87 | Ebenenbilder vor dem Veröffentlichen: `drawn_map_render_layer.map_version` (BIGINT NULL) = Version des Entwurfs, den die Bilder zeigen. Veröffentlichen übernimmt die Bilder des Entwurfs nur bei gleicher Version in die live Karte (`MapRenders.adopt`); Bilder einer live Karte haben NULL |
+| 89 | Stockwerk von Markierungen (siehe `V89__map_marker_level.sql`) |
+| 90 | Druckstärke des Pinsels der Map-Assets (siehe `V90__map_asset_brush_pressure.sql`) |
+| 91 | Kopplung mit Foundry VTT: `foundry_link` (`owner_id` FK `app_users` ON DELETE CASCADE, UNIQUE; `token_hash` SHA-256 des Tokens der Erweiterung, UNIQUE; `world`, `linked_at`). Eine Zeile pro Benutzer, eine neue Kopplung ersetzt sie. Nicht in der Sicherung (`BackupTables.EXCLUDED`) |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 

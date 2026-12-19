@@ -186,7 +186,7 @@ add(K3 + 'Fachlicher Kontext.md', 'Fachlicher Kontext', """
 | Spieler (Handy-Browser oder App „RealmQuill Spiel-Chat“) | Chat-Nachrichten | Nachrichten des Spielleiters |
 | Betreiber | Feature-Flags, Guide, Patchnotes, Freigabe der Quellbücher | Statistik, Meldungen |
 | D&D Beyond | Charakterdaten (JSON) | – |
-| Foundry VTT (im iframe, Modul „RealmQuill Bridge“) | Antworten und Ereignisse | Befehle (Vorbereitung) |
+| Foundry VTT (eigenes Fenster, Erweiterung „RealmQuill Bridge“) | Kopplung, Antworten | Befehle über den Push-Kanal |
 | E-Mail-Server | – | Bestätigung der Adresse, Zurücksetzen des Passworts |
 
 Siehe auch: [[Technischer Kontext]].
@@ -200,7 +200,8 @@ add(K3 + 'Technischer Kontext.md', 'Technischer Kontext', """
 | Backend → Browser | Server-Sent Events | Chat-Nachrichten in Echtzeit (`SseChatNotifier`) |
 | Backend → D&D Beyond | HTTPS | Import eines Charakters |
 | Backend → SMTP | SMTP | E-Mails |
-| Frontend ↔ Foundry VTT | `window.postMessage` (Protokoll `realmquill-foundry`, Version 1) | Anzeige und Steuerung von Foundry |
+| Foundry-Erweiterung → Backend | HTTPS, SSE `/api/foundry-relay/stream`, Header `X-Foundry-Token` | Befehle empfangen, Antworten und Bilder |
+| Frontend → Backend | `/api/foundry/*` (Login) | Kopplung, Status, Befehle an Foundry |
 | Backend → Dateisystem | Datei | Bilder, Quellbücher (PDF), Cache der Buchseiten |
 
 Kopplung zwischen Frontend und Backend: nur der HTTP-Vertrag (Pfade und JSON). Die Basis-URL kommt aus `VITE_API_BASE_URL`; ein leerer Wert nutzt den Vite-Proxy.
@@ -359,7 +360,7 @@ SLICES = {
  'dice': ('Spiel', 'Würfel in der Navbar mit 3D-Darstellung (Bibliothek in `public/vendor/dice`, nur Frontend).'),
  'error': ('Betrieb', 'Fehlerseite für unbekannte Pfade (nur Frontend).'),
  'family': ('Planung', 'Verwandtschaft und Stammbaum von NPCs, Altersregeln pro Rolle (nur Backend).'),
- 'foundry': ('Spiel', 'Foundry VTT im selben Fenster (iframe, Wechsel ohne Laden über einen Knopf in der Navbar) und Port „Foundry-Brücke“ über postMessage zum Modul `tools/foundry-module/realmquill-bridge` Spieleransicht auf der grossen Karte mit Tokens der aktiven Party (nur Frontend).'),
+ 'foundry': ('Spiel', 'Steuerung von Foundry VTT über den RealmQuill-Server: Kopplung per Code, Push-Kanal (SSE) zur Erweiterung `tools/foundry-module/realmquill-bridge`, Befehle per HTTP. Foundry läuft im eigenen Fenster. Spieleransicht auf der grossen Karte mit Tokens der aktiven Party. Backend-Slice `foundry` (Tabelle `foundry_link`), Frontend-Slice `foundry`.'),
  'gallery': ('Planung', 'Bilder zu Monstern, Innenansichten, Wappen und Ortskarten.'),
  'gamelog': ('Spiel', 'Spiel-Log: automatische Einträge (Kampfende, Ruf, Items, Quests) und freie Notizen; Statistik. Im Dashboard eingebettet, `/log` leitet um.'),
  'generator': ('Planung', 'Zufällige NPCs mit festen Werten, Familie und Stammbaum. Port für KI-Porträts.'),
@@ -740,7 +741,7 @@ add('11 Risiken und technische Schulden/Risiken und technische Schulden.md', 'Ri
 | R5 | Generator der Map-Assets schreibt `subcategory` nicht | Ein neuer Lauf entfernt die Unterkategorien | Feld im Generator ergänzen |
 | R6 | `@Service`/`@Transactional` in der UseCase-Schicht, Interactors geben Entities zurück | Kopplung an Spring und JPA | Schrittweise DTOs und Ports |
 | R7 | Zwei Guide-Ansichten für Log und Dashboard | Guide beschreibt die alte Seite `/log` | Guide-Seiten zusammenlegen |
-| R9 | Foundry 12 sendet `X-Frame-Options: DENY`; dazu Mixed Content (https/http) und Drittanbieter-Cookies | Ohne Proxy keine Anzeige von Foundry | `tools/foundry-module/frame-proxy.mjs` lokal, Nginx-Regel auf einem Server, Foundry über https |
+| R9 | Weiterleitung Foundry hält offene Befehle, Codes und Bilder im Speicher | Neustart beendet offene Befehle; mit mehreren Backend-Instanzen keine Zustellung | Eine Instanz pro Slot; bei Skalierung gemeinsamer Speicher (z. B. Redis) |
 | R8 | `install.bat` zeigt das Root-Passwort im Klartext | Passwort auf dem Bildschirm sichtbar | Eingabe ohne Echo |
 """, ['arc42-11'])
 
@@ -764,7 +765,8 @@ add('12 Glossar/Glossar.md', 'Glossar', """
 | Hintergrundauftrag | Lange Arbeit in einem Worker-Thread |
 | SRD | System Reference Document, offizielle Grundregeln unter CC-BY-4.0 |
 | Slot | Eine von zwei Backend-Instanzen auf dem Server |
-| Foundry-Brücke | Port im Frontend für Befehle an Foundry VTT; Gegenstück ist das Foundry-Modul „RealmQuill Bridge“ |
+| Foundry-Brücke | Port im Frontend für Befehle an Foundry VTT über den RealmQuill-Server; Gegenstück ist die Erweiterung „RealmQuill Bridge“ |
+| Kopplung | Verbindung eines Benutzers mit einer Foundry-Welt: Code aus RealmQuill, Token in der Erweiterung |
 """, ['arc42-12'])
 
 # ---------------------------------------------------------------- write

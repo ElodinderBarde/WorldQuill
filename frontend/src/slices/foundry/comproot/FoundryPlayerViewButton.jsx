@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { FOUNDRY_PICTURE_FOLDER, loadVttExport } from '@/slices/maps/usecase/vtt/vttPackage.js';
+import { loadVttExport } from '@/slices/maps/usecase/vtt/vttPackage.js';
 import { getParties } from '@/slices/players/framework/api/partyGateway.js';
 import { getPlayerCharacters } from '@/slices/players/framework/api/playerCharacterGateway.js';
-import { BRIDGE_STATUS } from '../adapter/postMessageFoundryBridge.js';
+import { BRIDGE_STATUS } from '../adapter/relayFoundryBridge.js';
 import { COMMAND } from '../usecase/foundryProtocol.js';
-import { FOUNDRY_VIEW, useFoundry } from '../usecase/foundryContext.js';
+import { useFoundry } from '../usecase/foundryContext.js';
 import { activePartyTokens } from '../usecase/partyTokens.js';
 
 /**
  * Button "Spieleransicht" of the large map (composition: maps export, players, Foundry bridge). Visible only with a
- * connection to the RealmQuill module and a Map Maker map. Sends the map as scene to Foundry, gives every character of
+ * connection to the module and a Map Maker map. Sends the map as scene to Foundry, gives every character of
  * the active party a token and shows the scene as the players see it (fog of war of Foundry). A second click ends it.
  */
 export default function FoundryPlayerViewButton({ drawnMapId }) {
@@ -24,14 +24,14 @@ export default function FoundryPlayerViewButton({ drawnMapId }) {
         const exported = await loadVttExport(drawnMapId);
         const imported = await foundry.send(COMMAND.IMPORT_SCENE, {
             scene: exported.foundryScene,
-            picture: { blob: exported.picture.blob, fileName: `${exported.fileBase}.webp`, folder: FOUNDRY_PICTURE_FOLDER },
+            picture: { blob: exported.picture.blob, fileName: `${exported.fileBase}.webp` },
         });
         const [parties, characters] = await Promise.all([getParties(), getPlayerCharacters()]);
         const tokens = activePartyTokens(parties, characters);
         const synced = await foundry.send(COMMAND.SYNC_PARTY_TOKENS, { sceneId: imported.sceneId, characters: tokens });
         await foundry.send(COMMAND.PLAYER_VIEW, { sceneId: imported.sceneId, on: true });
         setSceneId(imported.sceneId);
-        foundry.setView(FOUNDRY_VIEW.FOUNDRY);
+        foundry.openFoundry();
         setMessage(tokens.length === 0
             ? 'Keine aktive Party: keine Tokens gesetzt.'
             : `${tokens.length} Tokens (${synced.created} neu, ${synced.placed} auf der Karte).`);

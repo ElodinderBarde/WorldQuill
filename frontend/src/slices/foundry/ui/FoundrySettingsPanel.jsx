@@ -1,80 +1,84 @@
 import { useState } from 'react';
 import SettingsFrame from '@/core/ui/settings/SettingsFrame.jsx';
-import { BRIDGE_STATUS } from '../adapter/postMessageFoundryBridge.js';
-import { COMMAND, mixedContentWarning } from '../usecase/foundryProtocol.js';
+import { BRIDGE_STATUS } from '../adapter/relayFoundryBridge.js';
+import { createPairingCode, unlinkFoundry } from '../framework/api/foundryGateway.js';
+import { COMMAND } from '../usecase/foundryProtocol.js';
 import { useFoundry } from '../usecase/foundryContext.js';
 import { setFoundrySettings } from '../usecase/foundrySettings.js';
-import { MODULE_MANIFEST_URL } from '../usecase/foundryModule.js';
-import { FoundryInstallSteps } from './FoundryInstallGuide.jsx';
+import FoundryInstallSteps from './FoundryInstallGuide.jsx';
 import './Foundry.css';
 
-
 const STATUS_TEXT = {
-    [BRIDGE_STATUS.OFF]: 'Nicht verbunden',
-    [BRIDGE_STATUS.LOADING]: 'Verbinde … In Foundry als Spielleiter anmelden.',
-    [BRIDGE_STATUS.MODULE_MISSING]: 'Die Erweiterung «RealmQuill Bridge» antwortet nicht. Ohne Erweiterung zeigt RealmQuill Foundry nicht an.',
-    [BRIDGE_STATUS.CONNECTED]: 'Verbunden mit dem RealmQuill-Modul',
+    [BRIDGE_STATUS.OFF]: 'Aus',
+    [BRIDGE_STATUS.UNLINKED]: 'Nicht gekoppelt',
+    [BRIDGE_STATUS.OFFLINE]: 'Gekoppelt, Foundry ist nicht verbunden. Foundry öffnen und als Spielleiter anmelden.',
+    [BRIDGE_STATUS.CONNECTED]: 'Verbunden',
 };
 
-/** Settings tab "Foundry VTT": switch, address, connect and disconnect, state of the connection. */
+function infoText(info) {
+    if (!info?.linked) return '';
+    const parts = [info.world && `Welt ${info.world}`, info.foundryVersion && `Foundry ${info.foundryVersion}`,
+        info.moduleVersion && `Erweiterung ${info.moduleVersion}`, info.user && `angemeldet: ${info.user}`].filter(Boolean);
+    return parts.length > 0 ? ` (${parts.join(', ')})` : '';
+}
+
+/** Settings tab "Foundry VTT": switch, coupling with a code, address for the window, state of the connection. */
 export default function FoundrySettingsPanel({ onClose }) {
     const foundry = useFoundry();
-    const [error, setError] = useState(null);
-    const [pingResult, setPingResult] = useState(null);
+    const [pairing, setPairing] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState(null);
     if (!foundry) return null;
     const { settings, status, info } = foundry;
-    const warning = settings.url ? mixedContentWarning(window.location.protocol, settings.url) : null;
+    const linked = status === BRIDGE_STATUS.OFFLINE || status === BRIDGE_STATUS.CONNECTED;
 
-    const connectNow = () => {
-        const result = foundry.connect();
-        setError(result.ok ? null : result.error);
+    const run = async (action) => {
+        setBusy(true);
+        setMessage(null);
+        try {
+            await action();
+        } catch (error) {
+            setMessage(error.message ?? 'Fehler');
+        } finally {
+            setBusy(false);
+        }
     };
-    const connect = (event) => {
-        event.preventDefault();
-        connectNow();
-    };
-    const ping = () => foundry.send(COMMAND.PING)
-        .then((value) => setPingResult(`Antwort: ${value}`))
-        .catch((err) => setPingResult(err.message));
+    const createCode = () => run(async () => setPairing(await createPairingCode()));
+    const unlink = () => run(async () => {
+        await unlinkFoundry();
+        setPairing(null);
+        await foundry.refresh();
+    });
+    const ping = () => run(async () => setMessage(`Antwort von Foundry: ${await foundry.send(COMMAND.PING)}`));
 
     return (
         <SettingsFrame onClose={onClose} className="foundry-settings">
-            <h2>Foundry VTT <span className="foundry-settings__beta">Vorbereitung</span></h2>
-            <p>RealmQuill zeigt Foundry im selben Fenster. Ein Knopf in der Navigationsleiste wechselt ohne Laden zwischen beiden.</p>
+            <h2>Foundry VTT</h2>
+            <p>
+                RealmQuill steuert Foundry über den RealmQuill-Server: Karten als Szene senden, Tokens der Party setzen,
+                Spieleransicht. Foundry läuft in einem eigenen Fenster und darf auf jedem Server laufen.
+            </p>
             <label className="foundry-settings__switch">
                 <input type="checkbox" checked={settings.enabled} onChange={(event) => setFoundrySettings({ enabled: event.target.checked })} />
                 Foundry-Verbindung verwenden
             </label>
             {settings.enabled && (
-                <form className="foundry-settings__form" onSubmit={connect} data-unsaved-ignore>
+                <div className="foundry-settings__form">
+                    <p className="foundry-settings__status" role="status">Status: {STATUS_TEXT[status]}{infoText(info)}</p>
+                    {linked && (
+                        <div className="foundry-settings__buttons">
+                            {status === BRIDGE_STATUS.CONNECTED && <button type="button" onClick={ping} disabled={busy}>Verbindung testen</button>}
+                            <button type="button" onClick={unlink} disabled={busy}>Kopplung aufheben</button>
+                        </div>
+                    )}
+                    {status === BRIDGE_STATUS.UNLINKED && <FoundryInstallSteps pairing={pairing} onCreateCode={createCode} busy={busy} />}
                     <label>
-                        Adresse des Foundry-Servers
-                        <input type="url" value={settings.url} placeholder="http://localhost:30000"
+                        Adresse von Foundry (für den Knopf «Foundry VTT ↗»)
+                        <input type="url" value={settings.url} placeholder="https://foundry.example.com"
                                onChange={(event) => setFoundrySettings({ url: event.target.value })} />
                     </label>
-                    <div className="foundry-settings__buttons">
-                        <button type="submit">{foundry.frameUrl ? 'Neu verbinden' : 'Verbinden'}</button>
-                        {foundry.frameUrl && <button type="button" onClick={foundry.disconnect}>Trennen</button>}
-                        {status === BRIDGE_STATUS.CONNECTED && <button type="button" onClick={ping}>Verbindung testen</button>}
-                    </div>
-                    <p className="foundry-settings__status" role="status">
-                        Status: {STATUS_TEXT[status]}
-                        {info && ` (Foundry ${info.foundryVersion ?? '?'}, Welt ${info.world ?? '?'}, Modul ${info.moduleVersion ?? '?'})`}
-                    </p>
-                    {pingResult && <p className="foundry-settings__status">{pingResult}</p>}
-                    {error && <p className="foundry-settings__error" role="alert">{error}</p>}
-                    {warning && <p className="foundry-settings__error" role="alert">{warning}</p>}
-                    {status === BRIDGE_STATUS.MODULE_MISSING && <FoundryInstallSteps onRetry={connectNow} />}
-                    <p className="foundry-settings__hint">
-                        Für die Steuerung braucht Foundry das Modul «RealmQuill Bridge». Ohne Modul zeigt RealmQuill Foundry nur an.
-                        Installation in Foundry: «Install Module» mit der Manifest-URL <code>{MODULE_MANIFEST_URL}</code>.
-                    </p>
-                    <p className="foundry-settings__hint">
-                        Foundry 12 verbietet das Einbetten in fremde Fenster (X-Frame-Options). Bleibt die Ansicht leer oder meldet der
-                        Browser «Verbindung abgelehnt», dann Foundry über den Proxy öffnen: <code>node tools/foundry-module/frame-proxy.mjs</code> starten
-                        und hier <code>http://localhost:30001</code> eintragen.
-                    </p>
-                </form>
+                    {message && <p className="foundry-settings__status" role="alert">{message}</p>}
+                </div>
             )}
         </SettingsFrame>
     );

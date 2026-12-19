@@ -1,5 +1,5 @@
 // Foundry settings of this browser (switch and address), as a small store: every part of the page sees a change at once.
-// In the browser and not in the database: the address of a Foundry server often depends on the device (localhost).
+// In the browser: the address only opens Foundry in a window; the coupling itself is stored on the server.
 import { loadJson, saveJson } from '@/core/framework/storage/localStore.js';
 
 const STORAGE_KEY = 'rq.foundry.v1';

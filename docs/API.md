@@ -271,6 +271,29 @@ Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemei
 
 Siehe `docs/CHAT.md` (oeffentliche Pfade `/api/chat/public/**` mit Token, Raeume des DM unter `/api/chat/sessions`).
 
+## Foundry VTT (Weiterleitung)
+
+Mit Login (RealmQuill):
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| POST | `/api/foundry/pairing` | Neuer Code `{ code, expiresAt }` (10 Minuten, einmal gültig) |
+| GET | `/api/foundry/status` | `{ linked, online, world, linkedAt, foundryVersion, moduleVersion, user }` |
+| DELETE | `/api/foundry/link` | Kopplung aufheben |
+| POST | `/api/foundry/commands` | `{ command, args }` an die eigene Foundry-Welt; Antwort `{ value }`, Fehler 409/422/504 `{ message }` |
+| POST | `/api/foundry/files` | Multipart `file` (Kartenbild); Antwort `{ fileId }` |
+
+Öffentlich, Header `X-Foundry-Token` (Erweiterung „RealmQuill Bridge“, CORS für jede Adresse ohne Cookies):
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| POST | `/api/foundry-relay/pair` | `{ code, world }` → `{ token }` (ohne Header) |
+| GET | `/api/foundry-relay/stream` | SSE: Ereignis `ready`, dann `command` `{ requestId, command, args }`; Query `world`, `foundryVersion`, `moduleVersion`, `user` |
+| POST | `/api/foundry-relay/results` | `{ requestId, ok, value, error }` |
+| GET | `/api/foundry-relay/files/{fileId}` | Kartenbild für einen Befehl |
+
+Details: `frontend/src/slices/foundry/README.md`.
+
 ## Support-Nachrichten
 
 Zwischen dem Betreiber (ADMIN) und einem Benutzer; ohne Mandantentrennung. Ein Benutzer liest nur die eigene

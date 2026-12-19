@@ -1,7 +1,5 @@
 {
-  "REALMQUILL.Connected": "RealmQuill is connected ({origin}).",
-  "REALMQUILL.Settings.Origins.Name": "Allowed RealmQuill addresses",
-  "REALMQUILL.Settings.Origins.Hint": "Addresses that may control Foundry, separated by commas. Example: https://realmquill.com, http://localhost:5173",
+  "REALMQUILL.Connected": "Connected to RealmQuill.",
   "REALMQUILL.Error.SceneMissing": "The scene does not exist anymore.",
   "REALMQUILL.Error.UnknownCommand": "Unknown command: {command}",
   "REALMQUILL.Import.Open": "RealmQuill map",
@@ -10,5 +8,16 @@
   "REALMQUILL.Import.Button": "Import",
   "REALMQUILL.Import.FilesMissing": "Please choose the .foundry.json file and the picture.",
   "REALMQUILL.Import.Created": "Scene \"{name}\" created.",
-  "REALMQUILL.Import.Updated": "Scene \"{name}\" updated."
+  "REALMQUILL.Import.Updated": "Scene \"{name}\" updated.",
+  "REALMQUILL.Error.FileMissing": "The map picture is no longer on RealmQuill. Please send it again.",
+  "REALMQUILL.Error.LinkInvalid": "The link with RealmQuill is invalid. Please link again in the module settings.",
+  "REALMQUILL.Pair.Title": "Link with RealmQuill",
+  "REALMQUILL.Pair.Button": "Link",
+  "REALMQUILL.Pair.MenuHint": "Connects this world with your RealmQuill account. Create the code in RealmQuill under Settings > Foundry VTT.",
+  "REALMQUILL.Pair.Hint": "Enter the code from RealmQuill (Settings > Foundry VTT > Link). The code is valid for 10 minutes.",
+  "REALMQUILL.Pair.Url": "RealmQuill address",
+  "REALMQUILL.Pair.Code": "Code",
+  "REALMQUILL.Pair.UrlInvalid": "The RealmQuill address is invalid.",
+  "REALMQUILL.Pair.Failed": "Linking failed: code wrong or expired.",
+  "REALMQUILL.Pair.Done": "Linked. RealmQuill can control this world now."
 }
