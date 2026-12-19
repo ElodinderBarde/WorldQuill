@@ -64,7 +64,11 @@ export default function FoundrySettingsPanel({ onClose }) {
                     <p className="foundry-settings__hint">
                         Für die Steuerung braucht Foundry das Modul «RealmQuill Bridge». Ohne Modul zeigt RealmQuill Foundry nur an.
                         Installation in Foundry: «Install Module» mit der Manifest-URL <code>{MODULE_MANIFEST_URL}</code>.
-                        Foundry darf sich nicht gegen das Einbetten sperren.
+                    </p>
+                    <p className="foundry-settings__hint">
+                        Foundry 12 verbietet das Einbetten in fremde Fenster (X-Frame-Options). Bleibt die Ansicht leer oder meldet der
+                        Browser «Verbindung abgelehnt», dann Foundry über den Proxy öffnen: <code>node tools/foundry-module/frame-proxy.mjs</code> starten
+                        und hier <code>http://localhost:30001</code> eintragen.
                     </p>
                 </form>
             )}

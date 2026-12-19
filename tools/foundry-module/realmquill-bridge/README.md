@@ -19,6 +19,10 @@ Modul für Foundry VTT 12 (geprüft für 12.331). Es verbindet Foundry mit Realm
 
 Ohne Internetzugang: die Datei `realmquill-bridge.zip` nach `Data/modules/realmquill-bridge/` entpacken.
 
+## Einbetten in RealmQuill
+
+Foundry 12 verbietet das Einbetten in fremde Fenster (`X-Frame-Options: DENY`). Für die Anzeige in RealmQuill braucht es einen Proxy vor Foundry: lokal `node tools/foundry-module/frame-proxy.mjs`, danach in RealmQuill `http://localhost:30001` eintragen. Der Import ohne Verbindung braucht keinen Proxy.
+
 ## Sicherheit
 
 - Befehle nimmt das Modul nur an, wenn Foundry in einem Fenster von RealmQuill läuft, die Adresse in der Liste steht und der angemeldete Benutzer Spielleiter ist.

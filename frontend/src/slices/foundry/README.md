@@ -82,7 +82,10 @@ Ordner `tools/foundry-module/realmquill-bridge`, Version 0.2.0, Foundry 12 (gepr
 ## Voraussetzungen und Grenzen
 
 - Der Browser blockiert ein `iframe` auf `http`, wenn RealmQuill über `https` läuft. Für `realmquill.com` braucht Foundry `https`.
-- Foundry darf das Einbetten nicht sperren (`X-Frame-Options`, `frame-ancestors`). Ein Reverse Proxy vor Foundry darf diese Header nicht setzen. Nicht geprüft.
+- **Foundry 12 sendet auf jeder Seite `X-Frame-Options: DENY`** (geprüft mit 12.331 lokal). Der Browser zeigt Foundry darum in keinem `iframe`. Lösung: ein Proxy vor Foundry entfernt den Header und erlaubt das Einbetten nur für RealmQuill (`Content-Security-Policy: frame-ancestors`).
+  - Lokal: `node tools/foundry-module/frame-proxy.mjs` (Standard: Port 30001 → `http://localhost:30000`, erlaubt `http://localhost:5173` und `https://realmquill.com`; Optionen `--target`, `--port`, `--allow`). In RealmQuill `http://localhost:30001` eintragen. HTTP und WebSocket gehen durch (geprüft).
+  - Server oder eigener Reverse Proxy (Nginx): `proxy_hide_header X-Frame-Options;` und `add_header Content-Security-Policy "frame-ancestors https://realmquill.com";` im Block von Foundry, dazu die WebSocket-Weiterleitung (`Upgrade`, `Connection`).
+  - Ohne Proxy erscheint nach 10 Sekunden der Status „nur Anzeige“, aber das Fenster bleibt leer. RealmQuill kann ein gesperrtes Fenster nicht von einem fehlenden Modul unterscheiden.
 - Foundry im `iframe` setzt eigene Cookies (Anmeldung in Foundry). Browser mit strengem Schutz vor Drittanbieter-Cookies können das blockieren, wenn Foundry auf einer anderen Domain läuft.
 
 ## Tests

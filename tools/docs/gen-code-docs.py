@@ -740,7 +740,7 @@ add('11 Risiken und technische Schulden/Risiken und technische Schulden.md', 'Ri
 | R5 | Generator der Map-Assets schreibt `subcategory` nicht | Ein neuer Lauf entfernt die Unterkategorien | Feld im Generator ergänzen |
 | R6 | `@Service`/`@Transactional` in der UseCase-Schicht, Interactors geben Entities zurück | Kopplung an Spring und JPA | Schrittweise DTOs und Ports |
 | R7 | Zwei Guide-Ansichten für Log und Dashboard | Guide beschreibt die alte Seite `/log` | Guide-Seiten zusammenlegen |
-| R9 | Foundry im iframe: Einbetten kann an `X-Frame-Options`, Mixed Content (https/http) oder Drittanbieter-Cookies scheitern | Keine Anzeige von Foundry | Foundry über https, Header prüfen, sonst Adapter für ein eigenes Fenster |
+| R9 | Foundry 12 sendet `X-Frame-Options: DENY`; dazu Mixed Content (https/http) und Drittanbieter-Cookies | Ohne Proxy keine Anzeige von Foundry | `tools/foundry-module/frame-proxy.mjs` lokal, Nginx-Regel auf einem Server, Foundry über https |
 | R8 | `install.bat` zeigt das Root-Passwort im Klartext | Passwort auf dem Bildschirm sichtbar | Eingabe ohne Echo |
 """, ['arc42-11'])
 
