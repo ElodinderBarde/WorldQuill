@@ -52,6 +52,9 @@ export function saveMapRender(mapId, pictures, version = undefined) {
     return apiClient.put(`${MAPS_PATH}/${mapId}/render`, form, { query: { version } });
 }
 
+/** Layer pictures of a map, bottom first: [{ key, name, kind, level, hiddenByDefault }]. */
+export const getRenderedLayers = (mapId) => apiClient.get(`${MAPS_PATH}/${mapId}/render`);
+
 export const getRenderedLayer = (mapId, layerKey) =>
     apiClient.get(`${MAPS_PATH}/${mapId}/render/${encodeURIComponent(layerKey)}`, { responseType: 'blob' });
 

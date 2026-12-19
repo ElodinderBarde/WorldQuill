@@ -10,6 +10,7 @@ import ch.Elodin.RealmQuill.slices.map.usecase.model.MapPlaceDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PlaceMapDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishResultDTO;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.RenderLayerDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.RenderLayerRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.SaveDocumentRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.SavedVersionDTO;
@@ -123,6 +124,12 @@ public class DrawnMapController {
         }
         maps.saveRender(id, version, layers, pictures);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Layer pictures of a map, bottom first: [{ key, name, kind, level, hiddenByDefault }]. */
+    @GetMapping("/{id}/render")
+    public List<RenderLayerDTO> renderedLayers(@PathVariable long id) {
+        return maps.renderedLayers(id);
     }
 
     @GetMapping("/{id}/render/{layerKey}")

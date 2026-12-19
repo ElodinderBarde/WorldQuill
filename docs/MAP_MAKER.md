@@ -324,3 +324,24 @@ Vertrag der Schlüssel (der Generator verlässt sich darauf):
   Interieur; Texturen und Pinsel ohne). Das Asset speichert nur den Schlüssel (`map_asset.subcategory`, V80); der
   Server prüft nur die Form. Die mitgelieferten Assets tragen ihn im Manifest (`data.subcategory`); ein Test prüft,
   dass jedes passt. Eigene Assets: Auswahl «Kategorie» im Asset-Dialog. Neue Unterkategorie: im Katalog ergänzen.
+
+## Export für virtuelle Spieltische (Foundry VTT, Universal VTT)
+
+Knopf „VTT-Export“ (Symbol Download) auf jeder Karte der Kartenliste. Ergebnis: ZIP mit `<name>.webp`,
+`<name>.foundry.json` (Szene für Foundry 12, geprüft gegen 12.331), `<name>.dd2vtt` (Universal VTT 0.3, Bild
+enthalten) und `LIESMICH.txt`.
+
+- Bild: die Ebenenbilder der Höhenstufe 0 (Gelände und Objekte, ohne „zu Beginn aus“), übereinander gelegt.
+  Ohne Ebenenbilder meldet der Export „Die Karte hat noch kein Bild“.
+- Mauern: Linien mit der Rolle WALL, Stadtmauer-Stempel `ls-wall-*` (Mittellinie der langen Seite), Höhlenumrisse.
+- Türen: Linien mit der Rolle DOOR und Tor-Stempel `ls-wall-*-gate`.
+- Fenster: Linien mit der Rolle WINDOW. In Foundry: blockiert Bewegung, lässt Sicht und Licht durch.
+- Lichter: aus dem Stempelschlüssel (`usecase/vtt/lightSources.js`: Kamin, Herd, Lagerfeuer, Kohlebecken, Fackel,
+  Laterne, Schmiede, Ofen, Kerze, Altar, Kronleuchter). Ein neues Licht ist eine neue Zeile dort.
+- Raster: erste sichtbare Rasterebene (Quadrat oder Hex mit Spitze oben), sonst Quadrate zu 1,5 m. Einheit `m`.
+- Foundry-Szene: Fog of War an (`tokenVision`, `fog.exploration`), Tageslicht mit globalem Licht,
+  Flag `realmquill.mapId`.
+- Aufbau: `usecase/vtt/vttScene.js` (neutrale Szene, rein), `foundryScene.js` und `universalVtt.js` (Formate, rein),
+  `vttPackage.js` (Laden, Bild, ZIP), `useVttExport.js`. Tests: `vttExport.test.js`.
+- Mit Verbindung zu Foundry: Knopf „Spieleransicht (Foundry)“ in der grossen Karte, siehe
+  `frontend/src/slices/foundry/README.md`.

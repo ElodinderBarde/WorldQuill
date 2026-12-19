@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Copy, FilePlus2, Map as MapIcon, PencilRuler, ScrollText, Search, Trash2 } from 'lucide-react';
+import { Copy, Download, FilePlus2, Map as MapIcon, PencilRuler, ScrollText, Search, Trash2 } from 'lucide-react';
 
 import { matchesSearch, splitGenerated } from '../../adapter/mapConverter.js';
 import { useMapList } from '../../usecase/useMapList.js';
@@ -8,6 +8,7 @@ import { getMap, publishMap } from '../../framework/api/mapGateway.js';
 import { interiorPublishText, publishInteriors } from '../../usecase/interiorPublishing.js';
 import { interiorRenders } from '../../usecase/interiorRenderQueue.js';
 import { useMapPreviewUrl } from '../../usecase/useMapPreviewUrl.js';
+import { useVttExport } from '../../usecase/vtt/useVttExport.js';
 import { ConfirmDialog, Message } from '../common/Controls.jsx';
 import '../MapMaker.css';
 import Skeleton from '@/core/ui/skeleton/Skeleton.jsx';
@@ -74,6 +75,7 @@ export default function MapsPage() {
         }
     });
 
+    const vttExport = useVttExport();
     const open = (card) => navigate(`/maps/${card.id}`);
     const edit = (card) => act(async () => navigate(`/maps/${await editMap(card.id)}`));
     const copy = (card) => act(async () => navigate(`/maps/${await duplicate(card.id)}`));
@@ -86,6 +88,8 @@ export default function MapsPage() {
             onEdit={() => edit(card)}
             onCopy={() => copy(card)}
             onDelete={() => setToDelete(card)}
+            onExport={() => vttExport.download(card.id)}
+            exporting={vttExport.busyId === card.id}
         />
     );
 
@@ -143,6 +147,7 @@ export default function MapsPage() {
                         </div>
 
                         <Message onClose={() => setActionError(null)}>{error || actionError}</Message>
+                        {vttExport.message && <p className="mm-generated__notice" role="status">{vttExport.message}</p>}
                         {notice && <p className={`mm-generated__notice${notice.failed ? ' mm-generated__notice--failed' : ''}`} role="status">{notice.text}</p>}
 
                         {loading && <Skeleton lines={4} label="Karten werden geladen …" />}
@@ -227,7 +232,7 @@ function EmptyList({ view, hasSearch, onNew, onShowDrafts, draftCount }) {
     );
 }
 
-function MapCard({ card, busy, onOpen, onEdit, onCopy, onDelete }) {
+function MapCard({ card, busy, onOpen, onEdit, onCopy, onDelete, onExport, exporting }) {
     const previewUrl = useMapPreviewUrl(card.id, card.hasPreview, card.updatedAt);
     return (
         <li className="mm-card">
@@ -249,6 +254,8 @@ function MapCard({ card, busy, onOpen, onEdit, onCopy, onDelete }) {
                 {card.isDraft
                     ? <button type="button" className="mm-button mm-button--primary" onClick={onOpen} disabled={busy}>Weiterzeichnen</button>
                     : <button type="button" className="mm-button mm-button--primary" onClick={onEdit} disabled={busy}>{card.openDraftId ? 'Entwurf öffnen' : 'Bearbeiten'}</button>}
+                <button type="button" className="mm-icon-button" onClick={onExport} disabled={busy || exporting}
+                        title="Export für Foundry VTT und Universal VTT (ZIP)" aria-label="VTT-Export"><Download size={18} /></button>
                 <button type="button" className="mm-icon-button" onClick={onCopy} disabled={busy} title="Als neuen Entwurf kopieren" aria-label="Kopieren"><Copy size={18} /></button>
                 <button type="button" className="mm-icon-button mm-icon-button--danger" onClick={onDelete} disabled={busy} title="Löschen" aria-label="Löschen"><Trash2 size={18} /></button>
             </div>

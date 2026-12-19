@@ -336,7 +336,7 @@ Ebenenbilder (`drawn_map_render_layer`): `PUT /api/maps/{id}/render?version=` (M
 Veröffentlichen und lädt die Bilder mit `version` (Version des Entwurfs, Pflicht bei einem Entwurf, sonst 400; andere
 Version: 409). `POST /publish` übernimmt sie in derselben Transaktion in die live Karte, wenn die Version gleich ist;
 sonst verliert die live Karte ihre alten Bilder, und der Editor lädt sie nach dem Veröffentlichen hoch. Bei einer
-live Karte entfällt `version`. `GET /api/maps/{id}/render/{layerKey}` liefert ein Bild.
+live Karte entfällt `version`. `GET /api/maps/{id}/render/{layerKey}` liefert ein Bild. `GET /api/maps/{id}/render` liefert die Liste der Ebenenbilder einer eigenen Karte (`[{ key, name, kind, level, hiddenByDefault }]`, unten zuerst), zum Beispiel für den VTT-Export.
 
 ## Bilder (Galerie)
 

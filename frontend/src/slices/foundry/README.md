@@ -15,7 +15,10 @@ RealmQuill zeigt Foundry VTT im selben Browserfenster. Ein Knopf in der Navigati
 | FOUNDRY-3 | ... bei aktiver Verbindung mit einem Knopf in der Navigationsleiste zwischen RealmQuill und Foundry wechseln. Ohne Verbindung ist der Knopf nicht sichtbar. | umgesetzt |
 | FOUNDRY-4 | ... beim Wechsel keine Ladezeit haben (keine neue Seite). | umgesetzt |
 | FOUNDRY-5 | ... dass die Verbindung bleibt, egal ob Foundry gezeigt oder ausgeblendet ist. | umgesetzt |
-| FOUNDRY-6 | ... Foundry aus RealmQuill steuern. | offen (Use Cases folgen; Befehle `ping` und `getStatus` als Beispiel) |
+| FOUNDRY-6 | ... Foundry aus RealmQuill steuern. | teilweise (Szene, Tokens, Spieleransicht; weitere Use Cases folgen) |
+| FOUNDRY-7 | ... eine Karte mit Mauern, Türen, Fenstern und Lichtern als Datei für Foundry und Universal VTT exportieren, auch ohne Verbindung. | umgesetzt (Kartenliste, siehe `docs/MAP_MAKER.md`) |
+| FOUNDRY-8 | ... auf der grossen Karte mit „Spieleransicht“ die Karte an Foundry senden und wie die Spieler sehen (Fog of War). | umgesetzt |
+| FOUNDRY-9 | ... dass jeder Charakter der aktiven Party automatisch einen Token erhält. | umgesetzt |
 
 ## Bedienung
 
@@ -42,6 +45,16 @@ Entscheidungen:
 - Die Einstellungen liegen im Browser, nicht in der Datenbank: Die Adresse hängt oft vom Gerät ab (`localhost`).
 - Die Brücke ist ein Port. Ein späterer Adapter (zum Beispiel WebSocket über das Backend, für Foundry in einem eigenen Fenster) bietet dieselben Funktionen.
 
+## Spieleransicht (grosse Karte)
+
+Knopf „Spieleransicht (Foundry)“ in der Werkzeugleiste der grossen Karte (Startseite). Sichtbar nur mit Verbindung zum Modul und mit einer Map-Maker-Karte. Komposition in `comproot/FoundryPlayerViewButton.jsx` (Kartenexport, Spieler, Brücke); `LocationMap` erhält ihn über `renderWorkspaceAction`.
+
+1. `importScene`: Export der Karte (wie die Datei) mit Bild. Das Modul lädt das Bild nach `Data/realmquill/`, legt die Szene an oder ersetzt Mauern, Lichter und Einstellungen der Szene derselben Karte (Flag `realmquill.mapId`).
+2. `syncPartyTokens`: Jeder Charakter der aktiven Party erhält einen verknüpften Akteur vom Typ `npc` (Flag `realmquill.characterId`, Sicht an, freundlich) und einen Token in der Mitte der Szene. Ohne aktive Party: keine Tokens. Vorhandene Akteure und Tokens bleiben.
+3. `playerView` mit `on: true`: Szene für alle aktivieren, ansehen und die Party-Tokens auswählen. Der Spielleiter sieht damit mit der Sicht der Party (Fog of War von Foundry). RealmQuill wechselt zur Foundry-Ansicht. Ein zweiter Klick (`on: false`) gibt die Tokens frei.
+
+Entscheidung: RealmQuill hat keinen eigenen Fog of War; die Spieleransicht nutzt den von Foundry.
+
 ## Protokoll
 
 Nachricht: `{ protocol: 'realmquill-foundry', version: 1, type, requestId, payload }`.
@@ -58,7 +71,7 @@ Sicherheit: RealmQuill nimmt nur Nachrichten vom Origin der eingestellten Adress
 
 ## Foundry-Modul
 
-Ordner `tools/foundry-module/realmquill-bridge` (Foundry 12 bis 13). Installation: Ordner nach `Data/modules/realmquill-bridge` des Foundry-Servers kopieren, in der Welt aktivieren, in den Moduleinstellungen die Adresse von RealmQuill eintragen. Ein neuer Befehl ist ein Eintrag in `COMMANDS` (`bridge.js`) und in `COMMAND` (`foundryProtocol.js`).
+Ordner `tools/foundry-module/realmquill-bridge` (Foundry 12, geprüft für 12.331 nur gegen die Dokumentation). Installation: Ordner nach `Data/modules/realmquill-bridge` des Foundry-Servers kopieren, in der Welt aktivieren, in den Moduleinstellungen die Adresse von RealmQuill eintragen. Ein neuer Befehl ist ein Eintrag in `COMMANDS` (`bridge.js`) und in `COMMAND` (`foundryProtocol.js`).
 
 ## Voraussetzungen und Grenzen
 
@@ -68,7 +81,7 @@ Ordner `tools/foundry-module/realmquill-bridge` (Foundry 12 bis 13). Installatio
 
 ## Tests
 
-`foundryProtocol.test.js` (3), `postMessageFoundryBridge.test.js` (3).
+`foundryProtocol.test.js` (3), `postMessageFoundryBridge.test.js` (3), `partyTokens.test.js` (2); Export: `maps/usecase/vtt/vttExport.test.js` (5).
 
 ## Offene Punkte
 

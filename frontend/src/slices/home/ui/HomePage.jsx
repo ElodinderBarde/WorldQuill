@@ -16,6 +16,7 @@ import ActiveQuestNotes from '@/slices/quest/ui/ActiveQuestNotes.jsx';
 import { useActiveQuests } from '@/slices/quest/usecase/useActiveQuests.js';
 import CityNameSelector from '@/slices/world/ui/CityNameSelector.jsx';
 import LocationMap from '@/slices/world/ui/LocationMap.jsx';
+import FoundryPlayerViewButton from '@/slices/foundry/comproot/FoundryPlayerViewButton.jsx';
 import LocationSelectorModal from '@/slices/world/ui/LocationSelectorModal.jsx';
 import { useRecentLocations } from '@/slices/world/usecase/useRecentLocations.js';
 import CombatBoard from '@/slices/combat/ui/CombatBoard.jsx';
@@ -180,7 +181,7 @@ function RoleplayGrid({ gridRef, at }) {
             <GridItem {...at('locationMap')}>
                 <LocationMap selectedLocation={home.location} shops={home.shopsAtLocation} allShops={home.allShops}
                              onSelectShop={home.selectShopById} onSelectNpc={home.selectNpcById}
-                             onSelectLocation={chooseLocation} />
+                             onSelectLocation={chooseLocation} renderWorkspaceAction={renderFoundryAction} />
             </GridItem>
 
             <GridItem {...at('activeQuestNotes')}>
@@ -229,6 +230,9 @@ function RoleplayBoard() {
 }
 
 /** Home page in the mode chosen in the navigation bar (HomeModeSwitch). */
+// Large map: player view in Foundry (only with a connection to the RealmQuill module).
+const renderFoundryAction = ({ drawnMapId }) => <FoundryPlayerViewButton drawnMapId={drawnMapId} />;
+
 export default function HomePage() {
     const [mode] = useHomeMode();
 

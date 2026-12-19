@@ -102,15 +102,16 @@ function FloorTabs({ floors, floorId, onSelect }) {
  * A double click on a marker opens the map behind it (linked place or shop interior with floors); "Zurück" returns.
  * With onSelectLocation (home page) a linked place becomes the selected place of the page, and its map the start map.
  * "Weltkarte" opens the world map of the active world.
+ * renderWorkspaceAction({ drawnMapId, title }): extra button of the large map from the comproot (e.g. player view in Foundry).
  */
-export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc, onSelectLocation }) {
+export default function LocationMap({ selectedLocation, shops = [], allShops = shops, onSelectShop, onSelectNpc, onSelectLocation, renderWorkspaceAction }) {
     const [expanded, setExpanded] = useState(false);
     const locationId = selectedLocation?.locationId ?? null;
     return (
         <MapNavigator rootKey={`place:${locationId}`} rootFrame={selectedLocation ? placeFrame(selectedLocation) : null}
                       rootLocationId={locationId} expanded={expanded} onExpand={setExpanded}
                       shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
-                      onSelectLocation={onSelectLocation} />
+                      onSelectLocation={onSelectLocation} renderWorkspaceAction={renderWorkspaceAction} />
     );
 }
 
@@ -129,7 +130,7 @@ export function ShopInteriorMap({ shopId, shopName, floorId, locationId, shops =
 /** Start map with the maps opened from it ("Zurück", "Weltkarte"). */
 function MapNavigator({
     rootKey, rootFrame, rootLocationId, workspaceOnly = false, expanded, onExpand, shops, allShops, onSelectShop, onSelectNpc,
-    onSelectLocation,
+    onSelectLocation, renderWorkspaceAction,
 }) {
     const worlds = useWorlds();
     const { data: locations } = useResource(getLocations, NO_LOCATIONS);
@@ -162,7 +163,8 @@ function MapNavigator({
                       locations={Array.isArray(locations) ? locations : NO_LOCATIONS} navigationBar={navigationBar}
                       workspaceOnly={workspaceOnly} expanded={expanded} onExpand={onExpand} onOpen={open} onSelectFloor={selectFloor}
                       shops={shops} allShops={allShops} onSelectShop={onSelectShop} onSelectNpc={onSelectNpc}
-                      onSelectLocation={onSelectLocation} filterGroups={filterGroups} layerApi={layerApi} />
+                      onSelectLocation={onSelectLocation} filterGroups={filterGroups} layerApi={layerApi}
+                      renderWorkspaceAction={renderWorkspaceAction} />
         </>
     );
 }
@@ -173,7 +175,7 @@ function MapNavigator({
  */
 function MapFrame({
     frame, nested, rootLocationId, locations, navigationBar, workspaceOnly, expanded, onExpand, onOpen, onSelectFloor,
-    shops, allShops, onSelectShop, onSelectNpc, onSelectLocation, filterGroups, layerApi,
+    shops, allShops, onSelectShop, onSelectNpc, onSelectLocation, filterGroups, layerApi, renderWorkspaceAction,
 }) {
     const source = useMapSource(frame);
     const navigate = useNavigate();
@@ -595,6 +597,7 @@ function MapFrame({
                     {zoneButton}
                     {zonesToggle}
                     {mapUpload(uploadLabel)}
+                    {renderWorkspaceAction?.({ drawnMapId: source.drawnMapId ?? null, title })}
                 </div>
                 {floorTabs}
                 {uploadState}

@@ -16,6 +16,7 @@ import ch.Elodin.RealmQuill.slices.map.usecase.model.PlaceMapDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublicationOptions;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishOutcome;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.PublishResultDTO;
+import ch.Elodin.RealmQuill.slices.map.usecase.model.RenderLayerDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.RenderLayerRequest;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.SavedVersionDTO;
 import ch.Elodin.RealmQuill.slices.map.usecase.model.UpdateMapRequest;
@@ -231,6 +232,13 @@ public class DrawnMapInteractor {
             requireVersion(map, version);
         }
         renders.replace(id, layers, pictures, map.isDraft() ? version : null);
+    }
+
+    /** Layer pictures of an own map (bottom first), e.g. for the export to a virtual tabletop. */
+    @Transactional(readOnly = true)
+    public List<RenderLayerDTO> renderedLayers(long id) {
+        ownMap(id);
+        return renders.layers(id);
     }
 
     @Transactional(readOnly = true)
