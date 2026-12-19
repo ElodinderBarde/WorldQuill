@@ -1,7 +1,7 @@
 [
   {
     "key": "house-small",
-    "file": "house-small.svg",
+    "file": "building/house-small.svg",
     "data": {
       "name": "Kleines Wohnhaus",
       "section": "BUILDING",
@@ -23,7 +23,7 @@
   },
   {
     "key": "house-large",
-    "file": "house-large.svg",
+    "file": "building/house-large.svg",
     "data": {
       "name": "Grosses Wohnhaus",
       "section": "BUILDING",
@@ -45,7 +45,7 @@
   },
   {
     "key": "house-slate",
-    "file": "house-slate.svg",
+    "file": "building/house-slate.svg",
     "data": {
       "name": "Haus mit Schieferdach",
       "section": "BUILDING",
@@ -67,7 +67,7 @@
   },
   {
     "key": "tavern",
-    "file": "tavern.svg",
+    "file": "building/tavern.svg",
     "data": {
       "name": "Taverne",
       "section": "BUILDING",
@@ -88,7 +88,7 @@
   },
   {
     "key": "smithy",
-    "file": "smithy.svg",
+    "file": "building/smithy.svg",
     "data": {
       "name": "Schmiede",
       "section": "BUILDING",
@@ -109,7 +109,7 @@
   },
   {
     "key": "barn",
-    "file": "barn.svg",
+    "file": "building/barn.svg",
     "data": {
       "name": "Scheune",
       "section": "BUILDING",
@@ -129,7 +129,7 @@
   },
   {
     "key": "townhall",
-    "file": "townhall.svg",
+    "file": "building/townhall.svg",
     "data": {
       "name": "Rathaus",
       "section": "BUILDING",
@@ -150,7 +150,7 @@
   },
   {
     "key": "temple",
-    "file": "temple.svg",
+    "file": "building/temple.svg",
     "data": {
       "name": "Tempel",
       "section": "BUILDING",
@@ -172,7 +172,7 @@
   },
   {
     "key": "tower",
-    "file": "tower.svg",
+    "file": "building/tower.svg",
     "data": {
       "name": "Turm",
       "section": "BUILDING",
@@ -195,7 +195,7 @@
   },
   {
     "key": "market-stall",
-    "file": "market-stall.svg",
+    "file": "building/market-stall.svg",
     "data": {
       "name": "Marktstand",
       "section": "BUILDING",
@@ -217,7 +217,7 @@
   },
   {
     "key": "tent",
-    "file": "tent.svg",
+    "file": "building/tent.svg",
     "data": {
       "name": "Zelt",
       "section": "BUILDING",
@@ -239,7 +239,7 @@
   },
   {
     "key": "well",
-    "file": "well.svg",
+    "file": "structure/well.svg",
     "data": {
       "name": "Brunnen",
       "section": "STRUCTURE",
@@ -262,7 +262,7 @@
   },
   {
     "key": "fountain",
-    "file": "fountain.svg",
+    "file": "structure/fountain.svg",
     "data": {
       "name": "Springbrunnen",
       "section": "STRUCTURE",
@@ -283,7 +283,7 @@
   },
   {
     "key": "statue",
-    "file": "statue.svg",
+    "file": "structure/statue.svg",
     "data": {
       "name": "Statue",
       "section": "STRUCTURE",
@@ -305,7 +305,7 @@
   },
   {
     "key": "bridge",
-    "file": "bridge.svg",
+    "file": "structure/bridge.svg",
     "data": {
       "name": "Holzbrücke",
       "section": "STRUCTURE",
@@ -323,7 +323,7 @@
   },
   {
     "key": "gate",
-    "file": "gate.svg",
+    "file": "structure/gate.svg",
     "data": {
       "name": "Stadttor",
       "section": "STRUCTURE",
@@ -344,7 +344,7 @@
   },
   {
     "key": "door",
-    "file": "door.svg",
+    "file": "structure/door.svg",
     "data": {
       "name": "Tür",
       "section": "STRUCTURE",
@@ -366,7 +366,7 @@
   },
   {
     "key": "tree-deciduous",
-    "file": "tree-deciduous.svg",
+    "file": "deco/tree-deciduous.svg",
     "data": {
       "name": "Laubbaum",
       "section": "DECO",
@@ -384,7 +384,7 @@
   },
   {
     "key": "tree-conifer",
-    "file": "tree-conifer.svg",
+    "file": "deco/tree-conifer.svg",
     "data": {
       "name": "Nadelbaum",
       "section": "DECO",
@@ -402,7 +402,7 @@
   },
   {
     "key": "bush",
-    "file": "bush.svg",
+    "file": "deco/bush.svg",
     "data": {
       "name": "Busch",
       "section": "DECO",
@@ -420,7 +420,7 @@
   },
   {
     "key": "rock",
-    "file": "rock.svg",
+    "file": "deco/rock.svg",
     "data": {
       "name": "Felsen",
       "section": "DECO",
@@ -438,7 +438,7 @@
   },
   {
     "key": "flowers",
-    "file": "flowers.svg",
+    "file": "deco/flowers.svg",
     "data": {
       "name": "Blumen",
       "section": "DECO",
@@ -461,7 +461,7 @@
   },
   {
     "key": "barrel",
-    "file": "barrel.svg",
+    "file": "deco/barrel.svg",
     "data": {
       "name": "Fass",
       "section": "DECO",
@@ -486,7 +486,7 @@
   },
   {
     "key": "crate",
-    "file": "crate.svg",
+    "file": "deco/crate.svg",
     "data": {
       "name": "Kiste",
       "section": "DECO",
@@ -511,7 +511,7 @@
   },
   {
     "key": "cart",
-    "file": "cart.svg",
+    "file": "deco/cart.svg",
     "data": {
       "name": "Karren",
       "section": "DECO",
@@ -533,7 +533,7 @@
   },
   {
     "key": "boat",
-    "file": "boat.svg",
+    "file": "deco/boat.svg",
     "data": {
       "name": "Ruderboot",
       "section": "DECO",
@@ -555,7 +555,7 @@
   },
   {
     "key": "table",
-    "file": "table.svg",
+    "file": "interior/table.svg",
     "data": {
       "name": "Tisch",
       "section": "INTERIOR",
@@ -576,7 +576,7 @@
   },
   {
     "key": "chair",
-    "file": "chair.svg",
+    "file": "interior/chair.svg",
     "data": {
       "name": "Stuhl",
       "section": "INTERIOR",
@@ -597,7 +597,7 @@
   },
   {
     "key": "bed",
-    "file": "bed.svg",
+    "file": "interior/bed.svg",
     "data": {
       "name": "Bett",
       "section": "INTERIOR",
@@ -617,7 +617,7 @@
   },
   {
     "key": "chest",
-    "file": "chest.svg",
+    "file": "interior/chest.svg",
     "data": {
       "name": "Truhe",
       "section": "INTERIOR",
@@ -640,7 +640,7 @@
   },
   {
     "key": "bookshelf",
-    "file": "bookshelf.svg",
+    "file": "interior/bookshelf.svg",
     "data": {
       "name": "Bücherregal",
       "section": "INTERIOR",
@@ -660,7 +660,7 @@
   },
   {
     "key": "hearth",
-    "file": "hearth.svg",
+    "file": "interior/hearth.svg",
     "data": {
       "name": "Feuerstelle",
       "section": "INTERIOR",
@@ -681,7 +681,7 @@
   },
   {
     "key": "rug",
-    "file": "rug.svg",
+    "file": "interior/rug.svg",
     "data": {
       "name": "Teppich",
       "section": "INTERIOR",
@@ -701,7 +701,7 @@
   },
   {
     "key": "campfire",
-    "file": "campfire.svg",
+    "file": "deco/campfire.svg",
     "data": {
       "name": "Lagerfeuer",
       "section": "DECO",
@@ -724,7 +724,7 @@
   },
   {
     "key": "mountain",
-    "file": "mountain.svg",
+    "file": "terrain/mountain.svg",
     "data": {
       "name": "Berg",
       "section": "TERRAIN",
@@ -746,7 +746,7 @@
   },
   {
     "key": "hill",
-    "file": "hill.svg",
+    "file": "terrain/hill.svg",
     "data": {
       "name": "Hügel",
       "section": "TERRAIN",
@@ -769,7 +769,7 @@
   },
   {
     "key": "reeds",
-    "file": "reeds.svg",
+    "file": "terrain/reeds.svg",
     "data": {
       "name": "Schilf",
       "section": "TERRAIN",
@@ -787,7 +787,7 @@
   },
   {
     "key": "cave-entrance",
-    "file": "cave-entrance.svg",
+    "file": "terrain/cave-entrance.svg",
     "data": {
       "name": "Höhleneingang",
       "section": "TERRAIN",
@@ -810,7 +810,7 @@
   },
   {
     "key": "rubble",
-    "file": "rubble.svg",
+    "file": "deco/rubble.svg",
     "data": {
       "name": "Trümmer",
       "section": "DECO",
@@ -832,7 +832,7 @@
   },
   {
     "key": "stalagmite",
-    "file": "stalagmite.svg",
+    "file": "deco/stalagmite.svg",
     "data": {
       "name": "Stalagmit",
       "section": "DECO",
@@ -852,7 +852,7 @@
   },
   {
     "key": "brush-soft",
-    "file": "brush-soft.svg",
+    "file": "brush/brush-soft.svg",
     "data": {
       "name": "Weich rund",
       "section": "BRUSH",
@@ -870,7 +870,7 @@
   },
   {
     "key": "brush-hard",
-    "file": "brush-hard.svg",
+    "file": "brush/brush-hard.svg",
     "data": {
       "name": "Hart rund",
       "section": "BRUSH",
@@ -888,7 +888,7 @@
   },
   {
     "key": "brush-splatter",
-    "file": "brush-splatter.svg",
+    "file": "brush/brush-splatter.svg",
     "data": {
       "name": "Spritzer",
       "section": "BRUSH",
@@ -906,7 +906,7 @@
   },
   {
     "key": "brush-grass",
-    "file": "brush-grass.svg",
+    "file": "brush/brush-grass.svg",
     "data": {
       "name": "Grasbüschel",
       "section": "BRUSH",
@@ -924,7 +924,7 @@
   },
   {
     "key": "brush-stones",
-    "file": "brush-stones.svg",
+    "file": "brush/brush-stones.svg",
     "data": {
       "name": "Steinchen",
       "section": "BRUSH",
@@ -942,7 +942,7 @@
   },
   {
     "key": "flag-taverne-1",
-    "file": "flag-taverne-1.svg",
+    "file": "building/flag-taverne-1.svg",
     "data": {
       "name": "Taverne",
       "section": "BUILDING",
@@ -963,7 +963,7 @@
   },
   {
     "key": "flag-taverne-2",
-    "file": "flag-taverne-2.svg",
+    "file": "building/flag-taverne-2.svg",
     "data": {
       "name": "Taverne (Walmdach)",
       "section": "BUILDING",
@@ -984,7 +984,7 @@
   },
   {
     "key": "flag-bank-1",
-    "file": "flag-bank-1.svg",
+    "file": "building/flag-bank-1.svg",
     "data": {
       "name": "Bank",
       "section": "BUILDING",
@@ -1004,7 +1004,7 @@
   },
   {
     "key": "flag-bank-2",
-    "file": "flag-bank-2.svg",
+    "file": "building/flag-bank-2.svg",
     "data": {
       "name": "Bank (Walmdach)",
       "section": "BUILDING",
@@ -1024,7 +1024,7 @@
   },
   {
     "key": "flag-bogner-1",
-    "file": "flag-bogner-1.svg",
+    "file": "building/flag-bogner-1.svg",
     "data": {
       "name": "Bogner",
       "section": "BUILDING",
@@ -1045,7 +1045,7 @@
   },
   {
     "key": "flag-bogner-2",
-    "file": "flag-bogner-2.svg",
+    "file": "building/flag-bogner-2.svg",
     "data": {
       "name": "Bogner (Walmdach)",
       "section": "BUILDING",
@@ -1066,7 +1066,7 @@
   },
   {
     "key": "flag-buecherei-1",
-    "file": "flag-buecherei-1.svg",
+    "file": "building/flag-buecherei-1.svg",
     "data": {
       "name": "Bücherei",
       "section": "BUILDING",
@@ -1087,7 +1087,7 @@
   },
   {
     "key": "flag-buecherei-2",
-    "file": "flag-buecherei-2.svg",
+    "file": "building/flag-buecherei-2.svg",
     "data": {
       "name": "Bücherei (Walmdach)",
       "section": "BUILDING",
@@ -1108,7 +1108,7 @@
   },
   {
     "key": "flag-einkauf_diverses-1",
-    "file": "flag-einkauf_diverses-1.svg",
+    "file": "building/flag-einkauf_diverses-1.svg",
     "data": {
       "name": "Einkauf (Diverses)",
       "section": "BUILDING",
@@ -1129,7 +1129,7 @@
   },
   {
     "key": "flag-einkauf_diverses-2",
-    "file": "flag-einkauf_diverses-2.svg",
+    "file": "building/flag-einkauf_diverses-2.svg",
     "data": {
       "name": "Einkauf (Diverses) (Walmdach)",
       "section": "BUILDING",
@@ -1150,7 +1150,7 @@
   },
   {
     "key": "flag-freudenhaus-1",
-    "file": "flag-freudenhaus-1.svg",
+    "file": "building/flag-freudenhaus-1.svg",
     "data": {
       "name": "Freudenhaus",
       "section": "BUILDING",
@@ -1171,7 +1171,7 @@
   },
   {
     "key": "flag-freudenhaus-2",
-    "file": "flag-freudenhaus-2.svg",
+    "file": "building/flag-freudenhaus-2.svg",
     "data": {
       "name": "Freudenhaus (Walmdach)",
       "section": "BUILDING",
@@ -1192,7 +1192,7 @@
   },
   {
     "key": "flag-kraeuter-1",
-    "file": "flag-kraeuter-1.svg",
+    "file": "building/flag-kraeuter-1.svg",
     "data": {
       "name": "Kräuter",
       "section": "BUILDING",
@@ -1213,7 +1213,7 @@
   },
   {
     "key": "flag-kraeuter-2",
-    "file": "flag-kraeuter-2.svg",
+    "file": "building/flag-kraeuter-2.svg",
     "data": {
       "name": "Kräuter (Walmdach)",
       "section": "BUILDING",
@@ -1234,7 +1234,7 @@
   },
   {
     "key": "flag-magische_gegenstaende-1",
-    "file": "flag-magische_gegenstaende-1.svg",
+    "file": "building/flag-magische_gegenstaende-1.svg",
     "data": {
       "name": "Magische Gegenstände",
       "section": "BUILDING",
@@ -1255,7 +1255,7 @@
   },
   {
     "key": "flag-magische_gegenstaende-2",
-    "file": "flag-magische_gegenstaende-2.svg",
+    "file": "building/flag-magische_gegenstaende-2.svg",
     "data": {
       "name": "Magische Gegenstände (Walmdach)",
       "section": "BUILDING",
@@ -1276,7 +1276,7 @@
   },
   {
     "key": "flag-musikgeschaeft-1",
-    "file": "flag-musikgeschaeft-1.svg",
+    "file": "building/flag-musikgeschaeft-1.svg",
     "data": {
       "name": "Musikgeschäft",
       "section": "BUILDING",
@@ -1297,7 +1297,7 @@
   },
   {
     "key": "flag-musikgeschaeft-2",
-    "file": "flag-musikgeschaeft-2.svg",
+    "file": "building/flag-musikgeschaeft-2.svg",
     "data": {
       "name": "Musikgeschäft (Walmdach)",
       "section": "BUILDING",
@@ -1318,7 +1318,7 @@
   },
   {
     "key": "flag-rathaus-1",
-    "file": "flag-rathaus-1.svg",
+    "file": "building/flag-rathaus-1.svg",
     "data": {
       "name": "Rathaus",
       "section": "BUILDING",
@@ -1339,7 +1339,7 @@
   },
   {
     "key": "flag-rathaus-2",
-    "file": "flag-rathaus-2.svg",
+    "file": "building/flag-rathaus-2.svg",
     "data": {
       "name": "Rathaus (Walmdach)",
       "section": "BUILDING",
@@ -1360,7 +1360,7 @@
   },
   {
     "key": "flag-ruestungen-1",
-    "file": "flag-ruestungen-1.svg",
+    "file": "building/flag-ruestungen-1.svg",
     "data": {
       "name": "Rüstungen",
       "section": "BUILDING",
@@ -1381,7 +1381,7 @@
   },
   {
     "key": "flag-ruestungen-2",
-    "file": "flag-ruestungen-2.svg",
+    "file": "building/flag-ruestungen-2.svg",
     "data": {
       "name": "Rüstungen (Walmdach)",
       "section": "BUILDING",
@@ -1402,7 +1402,7 @@
   },
   {
     "key": "flag-schmiede-1",
-    "file": "flag-schmiede-1.svg",
+    "file": "building/flag-schmiede-1.svg",
     "data": {
       "name": "Schmiede",
       "section": "BUILDING",
@@ -1423,7 +1423,7 @@
   },
   {
     "key": "flag-schmiede-2",
-    "file": "flag-schmiede-2.svg",
+    "file": "building/flag-schmiede-2.svg",
     "data": {
       "name": "Schmiede (Walmdach)",
       "section": "BUILDING",
@@ -1444,7 +1444,7 @@
   },
   {
     "key": "flag-schneider-1",
-    "file": "flag-schneider-1.svg",
+    "file": "building/flag-schneider-1.svg",
     "data": {
       "name": "Schneider",
       "section": "BUILDING",
@@ -1465,7 +1465,7 @@
   },
   {
     "key": "flag-schneider-2",
-    "file": "flag-schneider-2.svg",
+    "file": "building/flag-schneider-2.svg",
     "data": {
       "name": "Schneider (Walmdach)",
       "section": "BUILDING",
@@ -1486,7 +1486,7 @@
   },
   {
     "key": "flag-spielhaus-1",
-    "file": "flag-spielhaus-1.svg",
+    "file": "building/flag-spielhaus-1.svg",
     "data": {
       "name": "Spielhaus",
       "section": "BUILDING",
@@ -1507,7 +1507,7 @@
   },
   {
     "key": "flag-spielhaus-2",
-    "file": "flag-spielhaus-2.svg",
+    "file": "building/flag-spielhaus-2.svg",
     "data": {
       "name": "Spielhaus (Walmdach)",
       "section": "BUILDING",
@@ -1528,7 +1528,7 @@
   },
   {
     "key": "flag-restaurant-1",
-    "file": "flag-restaurant-1.svg",
+    "file": "building/flag-restaurant-1.svg",
     "data": {
       "name": "Restaurant",
       "section": "BUILDING",
@@ -1549,7 +1549,7 @@
   },
   {
     "key": "flag-restaurant-2",
-    "file": "flag-restaurant-2.svg",
+    "file": "building/flag-restaurant-2.svg",
     "data": {
       "name": "Restaurant (Walmdach)",
       "section": "BUILDING",
@@ -1570,7 +1570,7 @@
   },
   {
     "key": "flag-clanhaus-1",
-    "file": "flag-clanhaus-1.svg",
+    "file": "building/flag-clanhaus-1.svg",
     "data": {
       "name": "Clanhaus",
       "section": "BUILDING",
@@ -1591,7 +1591,7 @@
   },
   {
     "key": "flag-clanhaus-2",
-    "file": "flag-clanhaus-2.svg",
+    "file": "building/flag-clanhaus-2.svg",
     "data": {
       "name": "Clanhaus (Walmdach)",
       "section": "BUILDING",
@@ -1612,7 +1612,7 @@
   },
   {
     "key": "flag-lagerhaus-1",
-    "file": "flag-lagerhaus-1.svg",
+    "file": "building/flag-lagerhaus-1.svg",
     "data": {
       "name": "Lagerhaus",
       "section": "BUILDING",
@@ -1633,7 +1633,7 @@
   },
   {
     "key": "flag-lagerhaus-2",
-    "file": "flag-lagerhaus-2.svg",
+    "file": "building/flag-lagerhaus-2.svg",
     "data": {
       "name": "Lagerhaus mit Hof",
       "section": "BUILDING",
@@ -1654,7 +1654,7 @@
   },
   {
     "key": "flag-stallung-1",
-    "file": "flag-stallung-1.svg",
+    "file": "building/flag-stallung-1.svg",
     "data": {
       "name": "Stallung",
       "section": "BUILDING",
@@ -1675,7 +1675,7 @@
   },
   {
     "key": "flag-stallung-2",
-    "file": "flag-stallung-2.svg",
+    "file": "building/flag-stallung-2.svg",
     "data": {
       "name": "Stallung (Winkel)",
       "section": "BUILDING",
@@ -1696,7 +1696,7 @@
   },
   {
     "key": "flag-kaserne-1",
-    "file": "flag-kaserne-1.svg",
+    "file": "building/flag-kaserne-1.svg",
     "data": {
       "name": "Kaserne",
       "section": "BUILDING",
@@ -1718,7 +1718,7 @@
   },
   {
     "key": "flag-kaserne-2",
-    "file": "flag-kaserne-2.svg",
+    "file": "building/flag-kaserne-2.svg",
     "data": {
       "name": "Wachhaus",
       "section": "BUILDING",
@@ -1740,7 +1740,7 @@
   },
   {
     "key": "flag-krankenhaus-1",
-    "file": "flag-krankenhaus-1.svg",
+    "file": "building/flag-krankenhaus-1.svg",
     "data": {
       "name": "Krankenhaus",
       "section": "BUILDING",
@@ -1761,7 +1761,7 @@
   },
   {
     "key": "flag-krankenhaus-2",
-    "file": "flag-krankenhaus-2.svg",
+    "file": "building/flag-krankenhaus-2.svg",
     "data": {
       "name": "Heilerhaus",
       "section": "BUILDING",
@@ -1782,7 +1782,7 @@
   },
   {
     "key": "flag-badehaus-1",
-    "file": "flag-badehaus-1.svg",
+    "file": "building/flag-badehaus-1.svg",
     "data": {
       "name": "Badehaus",
       "section": "BUILDING",
@@ -1803,7 +1803,7 @@
   },
   {
     "key": "flag-badehaus-2",
-    "file": "flag-badehaus-2.svg",
+    "file": "building/flag-badehaus-2.svg",
     "data": {
       "name": "Badehaus (klein)",
       "section": "BUILDING",
@@ -1824,7 +1824,7 @@
   },
   {
     "key": "flag-kirche-1",
-    "file": "flag-kirche-1.svg",
+    "file": "building/flag-kirche-1.svg",
     "data": {
       "name": "Kirche",
       "section": "BUILDING",
@@ -1846,7 +1846,7 @@
   },
   {
     "key": "flag-kirche-2",
-    "file": "flag-kirche-2.svg",
+    "file": "building/flag-kirche-2.svg",
     "data": {
       "name": "Kapelle",
       "section": "BUILDING",
@@ -1868,7 +1868,7 @@
   },
   {
     "key": "flag-friedhof-1",
-    "file": "flag-friedhof-1.svg",
+    "file": "building/flag-friedhof-1.svg",
     "data": {
       "name": "Friedhof",
       "section": "BUILDING",
@@ -1890,7 +1890,7 @@
   },
   {
     "key": "flag-friedhof-2",
-    "file": "flag-friedhof-2.svg",
+    "file": "building/flag-friedhof-2.svg",
     "data": {
       "name": "Friedhof mit Kapelle",
       "section": "BUILDING",
@@ -1912,7 +1912,7 @@
   },
   {
     "key": "flag-theater-1",
-    "file": "flag-theater-1.svg",
+    "file": "building/flag-theater-1.svg",
     "data": {
       "name": "Theater (offen)",
       "section": "BUILDING",
@@ -1932,7 +1932,7 @@
   },
   {
     "key": "flag-theater-2",
-    "file": "flag-theater-2.svg",
+    "file": "building/flag-theater-2.svg",
     "data": {
       "name": "Theaterhaus",
       "section": "BUILDING",
@@ -1952,7 +1952,7 @@
   },
   {
     "key": "flag-arena-1",
-    "file": "flag-arena-1.svg",
+    "file": "building/flag-arena-1.svg",
     "data": {
       "name": "Arena",
       "section": "BUILDING",
@@ -1974,7 +1974,7 @@
   },
   {
     "key": "flag-arena-2",
-    "file": "flag-arena-2.svg",
+    "file": "building/flag-arena-2.svg",
     "data": {
       "name": "Kampfplatz",
       "section": "BUILDING",
@@ -1996,7 +1996,7 @@
   },
   {
     "key": "flag-hafen-1",
-    "file": "flag-hafen-1.svg",
+    "file": "building/flag-hafen-1.svg",
     "data": {
       "name": "Hafensteg",
       "section": "BUILDING",
@@ -2018,7 +2018,7 @@
   },
   {
     "key": "flag-hafen-2",
-    "file": "flag-hafen-2.svg",
+    "file": "building/flag-hafen-2.svg",
     "data": {
       "name": "Hafenkontor mit Mole",
       "section": "BUILDING",
@@ -2039,7 +2039,7 @@
   },
   {
     "key": "flag-burg-1",
-    "file": "flag-burg-1.svg",
+    "file": "building/flag-burg-1.svg",
     "data": {
       "name": "Burg",
       "section": "BUILDING",
@@ -2062,7 +2062,7 @@
   },
   {
     "key": "flag-burg-2",
-    "file": "flag-burg-2.svg",
+    "file": "building/flag-burg-2.svg",
     "data": {
       "name": "Bergfried",
       "section": "BUILDING",
@@ -2085,7 +2085,7 @@
   },
   {
     "key": "flag-ruine-1",
-    "file": "flag-ruine-1.svg",
+    "file": "building/flag-ruine-1.svg",
     "data": {
       "name": "Hausruine",
       "section": "BUILDING",
@@ -2108,7 +2108,7 @@
   },
   {
     "key": "flag-ruine-2",
-    "file": "flag-ruine-2.svg",
+    "file": "building/flag-ruine-2.svg",
     "data": {
       "name": "Turmruine",
       "section": "BUILDING",
@@ -2131,7 +2131,7 @@
   },
   {
     "key": "flag-einkauf_diverses-markt",
-    "file": "flag-einkauf_diverses-markt.svg",
+    "file": "building/flag-einkauf_diverses-markt.svg",
     "data": {
       "name": "Marktplatz mit Ständen",
       "section": "BUILDING",
@@ -2152,7 +2152,7 @@
   },
   {
     "key": "hd-house-a",
-    "file": "hd-house-a.svg",
+    "file": "building/hd-house-a.svg",
     "data": {
       "name": "Haus Typ A",
       "section": "BUILDING",
@@ -2174,7 +2174,7 @@
   },
   {
     "key": "hd-house-a2",
-    "file": "hd-house-a2.svg",
+    "file": "building/hd-house-a2.svg",
     "data": {
       "name": "Haus Typ A (Schiefer)",
       "section": "BUILDING",
@@ -2196,7 +2196,7 @@
   },
   {
     "key": "hd-townhall",
-    "file": "hd-townhall.svg",
+    "file": "building/hd-townhall.svg",
     "data": {
       "name": "Rathaus",
       "section": "BUILDING",
@@ -2218,7 +2218,7 @@
   },
   {
     "key": "hd-brewery",
-    "file": "hd-brewery.svg",
+    "file": "building/hd-brewery.svg",
     "data": {
       "name": "Brauerei",
       "section": "BUILDING",
@@ -2240,7 +2240,7 @@
   },
   {
     "key": "hd-smithy",
-    "file": "hd-smithy.svg",
+    "file": "building/hd-smithy.svg",
     "data": {
       "name": "Schmiede",
       "section": "BUILDING",
@@ -2262,7 +2262,7 @@
   },
   {
     "key": "hd-hamlet",
-    "file": "hd-hamlet.svg",
+    "file": "building/hd-hamlet.svg",
     "data": {
       "name": "Kleine Siedlung",
       "section": "BUILDING",
@@ -2284,7 +2284,7 @@
   },
   {
     "key": "hd-compound",
-    "file": "hd-compound.svg",
+    "file": "building/hd-compound.svg",
     "data": {
       "name": "Grosse geschlossene Anlage",
       "section": "BUILDING",
@@ -2305,7 +2305,7 @@
   },
   {
     "key": "hd-windmill",
-    "file": "hd-windmill.svg",
+    "file": "building/hd-windmill.svg",
     "data": {
       "name": "Windmühle",
       "section": "BUILDING",
@@ -2326,7 +2326,7 @@
   },
   {
     "key": "hd-herb-house",
-    "file": "hd-herb-house.svg",
+    "file": "building/hd-herb-house.svg",
     "data": {
       "name": "Kräuterhaus",
       "section": "BUILDING",
@@ -2348,7 +2348,7 @@
   },
   {
     "key": "hd-training-ground",
-    "file": "hd-training-ground.svg",
+    "file": "structure/hd-training-ground.svg",
     "data": {
       "name": "Übungsplatz",
       "section": "STRUCTURE",
@@ -2371,7 +2371,7 @@
   },
   {
     "key": "hd-wall",
-    "file": "hd-wall.svg",
+    "file": "structure/hd-wall.svg",
     "data": {
       "name": "Mauerabschnitt",
       "section": "STRUCTURE",
@@ -2394,7 +2394,7 @@
   },
   {
     "key": "hd-wall-towers",
-    "file": "hd-wall-towers.svg",
+    "file": "structure/hd-wall-towers.svg",
     "data": {
       "name": "Mauer mit Türmen",
       "section": "STRUCTURE",
@@ -2416,7 +2416,7 @@
   },
   {
     "key": "hd-cave-entrance",
-    "file": "hd-cave-entrance.svg",
+    "file": "structure/hd-cave-entrance.svg",
     "data": {
       "name": "Höhleneingang",
       "section": "STRUCTURE",
@@ -2439,7 +2439,7 @@
   },
   {
     "key": "hd-bridge",
-    "file": "hd-bridge.svg",
+    "file": "structure/hd-bridge.svg",
     "data": {
       "name": "Brücke",
       "section": "STRUCTURE",
@@ -2462,7 +2462,7 @@
   },
   {
     "key": "hd-field",
-    "file": "hd-field.svg",
+    "file": "structure/hd-field.svg",
     "data": {
       "name": "Acker",
       "section": "STRUCTURE",
@@ -2484,7 +2484,7 @@
   },
   {
     "key": "hd-harbour",
-    "file": "hd-harbour.svg",
+    "file": "structure/hd-harbour.svg",
     "data": {
       "name": "Hafen mit Schiffen",
       "section": "STRUCTURE",
@@ -2505,7 +2505,7 @@
   },
   {
     "key": "hd-cliff-arc",
-    "file": "hd-cliff-arc.svg",
+    "file": "terrain/hd-cliff-arc.svg",
     "data": {
       "name": "Klippe (Halbkreis)",
       "section": "TERRAIN",
@@ -2528,7 +2528,7 @@
   },
   {
     "key": "hd-plateau",
-    "file": "hd-plateau.svg",
+    "file": "terrain/hd-plateau.svg",
     "data": {
       "name": "Erhöhung (rund)",
       "section": "TERRAIN",
@@ -2551,7 +2551,7 @@
   },
   {
     "key": "hd-tree",
-    "file": "hd-tree.svg",
+    "file": "deco/hd-tree.svg",
     "data": {
       "name": "Laubbaum",
       "section": "DECO",
@@ -2569,7 +2569,7 @@
   },
   {
     "key": "hd-tree-small",
-    "file": "hd-tree-small.svg",
+    "file": "deco/hd-tree-small.svg",
     "data": {
       "name": "Laubbaum (klein)",
       "section": "DECO",
@@ -2587,7 +2587,7 @@
   },
   {
     "key": "hd-tree-group",
-    "file": "hd-tree-group.svg",
+    "file": "deco/hd-tree-group.svg",
     "data": {
       "name": "Baumgruppe",
       "section": "DECO",
@@ -2605,7 +2605,7 @@
   },
   {
     "key": "hd-forest",
-    "file": "hd-forest.svg",
+    "file": "deco/hd-forest.svg",
     "data": {
       "name": "Waldstück",
       "section": "DECO",
@@ -2628,7 +2628,7 @@
   },
   {
     "key": "hd-hedge",
-    "file": "hd-hedge.svg",
+    "file": "deco/hd-hedge.svg",
     "data": {
       "name": "Hecke",
       "section": "DECO",
@@ -2651,7 +2651,7 @@
   },
   {
     "key": "hd-hedge-corner",
-    "file": "hd-hedge-corner.svg",
+    "file": "deco/hd-hedge-corner.svg",
     "data": {
       "name": "Hecke (Ecke)",
       "section": "DECO",
@@ -2674,7 +2674,7 @@
   },
   {
     "key": "hd-rock",
-    "file": "hd-rock.svg",
+    "file": "deco/hd-rock.svg",
     "data": {
       "name": "Felsen",
       "section": "DECO",
@@ -2692,7 +2692,7 @@
   },
   {
     "key": "hd-rocks",
-    "file": "hd-rocks.svg",
+    "file": "deco/hd-rocks.svg",
     "data": {
       "name": "Felsgruppe",
       "section": "DECO",
@@ -2710,7 +2710,7 @@
   },
   {
     "key": "hd-pebbles",
-    "file": "hd-pebbles.svg",
+    "file": "deco/hd-pebbles.svg",
     "data": {
       "name": "Kiesel",
       "section": "DECO",
@@ -2728,7 +2728,7 @@
   },
   {
     "key": "hd-bench",
-    "file": "hd-bench.svg",
+    "file": "deco/hd-bench.svg",
     "data": {
       "name": "Bank",
       "section": "DECO",
@@ -2751,7 +2751,7 @@
   },
   {
     "key": "hd-wall-piece",
-    "file": "hd-wall-piece.svg",
+    "file": "deco/hd-wall-piece.svg",
     "data": {
       "name": "Mauerstück",
       "section": "DECO",
@@ -2774,7 +2774,7 @@
   },
   {
     "key": "hd-house-1",
-    "file": "hd-house-1.svg",
+    "file": "building/hd-house-1.svg",
     "data": {
       "name": "Wohnhaus, Satteldach braun 1",
       "section": "BUILDING",
@@ -2796,7 +2796,7 @@
   },
   {
     "key": "hd-house-2",
-    "file": "hd-house-2.svg",
+    "file": "building/hd-house-2.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -2818,7 +2818,7 @@
   },
   {
     "key": "hd-house-3",
-    "file": "hd-house-3.svg",
+    "file": "building/hd-house-3.svg",
     "data": {
       "name": "Wohnhaus, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -2840,7 +2840,7 @@
   },
   {
     "key": "hd-house-4",
-    "file": "hd-house-4.svg",
+    "file": "building/hd-house-4.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -2862,7 +2862,7 @@
   },
   {
     "key": "hd-house-5",
-    "file": "hd-house-5.svg",
+    "file": "building/hd-house-5.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach Stroh 1",
       "section": "BUILDING",
@@ -2884,7 +2884,7 @@
   },
   {
     "key": "hd-house-6",
-    "file": "hd-house-6.svg",
+    "file": "building/hd-house-6.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach dunkelgrau 1",
       "section": "BUILDING",
@@ -2906,7 +2906,7 @@
   },
   {
     "key": "hd-house-7",
-    "file": "hd-house-7.svg",
+    "file": "building/hd-house-7.svg",
     "data": {
       "name": "Wohnhaus, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -2928,7 +2928,7 @@
   },
   {
     "key": "hd-house-8",
-    "file": "hd-house-8.svg",
+    "file": "building/hd-house-8.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Satteldach braun 1",
       "section": "BUILDING",
@@ -2950,7 +2950,7 @@
   },
   {
     "key": "hd-house-9",
-    "file": "hd-house-9.svg",
+    "file": "building/hd-house-9.svg",
     "data": {
       "name": "Wohnhaus, Walmdach grau 1",
       "section": "BUILDING",
@@ -2972,7 +2972,7 @@
   },
   {
     "key": "hd-house-10",
-    "file": "hd-house-10.svg",
+    "file": "building/hd-house-10.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -2994,7 +2994,7 @@
   },
   {
     "key": "hd-house-11",
-    "file": "hd-house-11.svg",
+    "file": "building/hd-house-11.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach oliv 1",
       "section": "BUILDING",
@@ -3016,7 +3016,7 @@
   },
   {
     "key": "hd-house-12",
-    "file": "hd-house-12.svg",
+    "file": "building/hd-house-12.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach Schiefer 1",
       "section": "BUILDING",
@@ -3038,7 +3038,7 @@
   },
   {
     "key": "hd-house-13",
-    "file": "hd-house-13.svg",
+    "file": "building/hd-house-13.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach rosa 1",
       "section": "BUILDING",
@@ -3060,7 +3060,7 @@
   },
   {
     "key": "hd-house-14",
-    "file": "hd-house-14.svg",
+    "file": "building/hd-house-14.svg",
     "data": {
       "name": "Wohnhaus, Walmdach salbei 1",
       "section": "BUILDING",
@@ -3082,7 +3082,7 @@
   },
   {
     "key": "hd-house-15",
-    "file": "hd-house-15.svg",
+    "file": "building/hd-house-15.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach braun 1",
       "section": "BUILDING",
@@ -3104,7 +3104,7 @@
   },
   {
     "key": "hd-house-16",
-    "file": "hd-house-16.svg",
+    "file": "building/hd-house-16.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -3126,7 +3126,7 @@
   },
   {
     "key": "hd-house-17",
-    "file": "hd-house-17.svg",
+    "file": "building/hd-house-17.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -3148,7 +3148,7 @@
   },
   {
     "key": "hd-house-18",
-    "file": "hd-house-18.svg",
+    "file": "building/hd-house-18.svg",
     "data": {
       "name": "Wohnhaus, Krüppelwalmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -3170,7 +3170,7 @@
   },
   {
     "key": "hd-house-19",
-    "file": "hd-house-19.svg",
+    "file": "building/hd-house-19.svg",
     "data": {
       "name": "Wohnhaus, Walmdach Stroh 1",
       "section": "BUILDING",
@@ -3192,7 +3192,7 @@
   },
   {
     "key": "hd-house-20",
-    "file": "hd-house-20.svg",
+    "file": "building/hd-house-20.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach dunkelgrau 1",
       "section": "BUILDING",
@@ -3214,7 +3214,7 @@
   },
   {
     "key": "hd-house-21",
-    "file": "hd-house-21.svg",
+    "file": "building/hd-house-21.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach rot 1",
       "section": "BUILDING",
@@ -3236,7 +3236,7 @@
   },
   {
     "key": "hd-house-22",
-    "file": "hd-house-22.svg",
+    "file": "building/hd-house-22.svg",
     "data": {
       "name": "Wohnhaus, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -3258,7 +3258,7 @@
   },
   {
     "key": "hd-house-23",
-    "file": "hd-house-23.svg",
+    "file": "building/hd-house-23.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Satteldach grau 1",
       "section": "BUILDING",
@@ -3280,7 +3280,7 @@
   },
   {
     "key": "hd-house-24",
-    "file": "hd-house-24.svg",
+    "file": "building/hd-house-24.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -3302,7 +3302,7 @@
   },
   {
     "key": "hd-house-25",
-    "file": "hd-house-25.svg",
+    "file": "building/hd-house-25.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Satteldach oliv 1",
       "section": "BUILDING",
@@ -3324,7 +3324,7 @@
   },
   {
     "key": "hd-house-26",
-    "file": "hd-house-26.svg",
+    "file": "building/hd-house-26.svg",
     "data": {
       "name": "Wohnhaus, Walmdach Schiefer 2",
       "section": "BUILDING",
@@ -3346,7 +3346,7 @@
   },
   {
     "key": "hd-house-27",
-    "file": "hd-house-27.svg",
+    "file": "building/hd-house-27.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach rosa 1",
       "section": "BUILDING",
@@ -3368,7 +3368,7 @@
   },
   {
     "key": "hd-house-28",
-    "file": "hd-house-28.svg",
+    "file": "building/hd-house-28.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach salbei 1",
       "section": "BUILDING",
@@ -3390,7 +3390,7 @@
   },
   {
     "key": "hd-house-29",
-    "file": "hd-house-29.svg",
+    "file": "building/hd-house-29.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach braun 1",
       "section": "BUILDING",
@@ -3412,7 +3412,7 @@
   },
   {
     "key": "hd-house-30",
-    "file": "hd-house-30.svg",
+    "file": "building/hd-house-30.svg",
     "data": {
       "name": "Wohnhaus, Walmdach rot 1",
       "section": "BUILDING",
@@ -3434,7 +3434,7 @@
   },
   {
     "key": "hd-house-31",
-    "file": "hd-house-31.svg",
+    "file": "building/hd-house-31.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach Schiefer 2",
       "section": "BUILDING",
@@ -3456,7 +3456,7 @@
   },
   {
     "key": "hd-house-32",
-    "file": "hd-house-32.svg",
+    "file": "building/hd-house-32.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -3478,7 +3478,7 @@
   },
   {
     "key": "hd-house-33",
-    "file": "hd-house-33.svg",
+    "file": "building/hd-house-33.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach Stroh 1",
       "section": "BUILDING",
@@ -3500,7 +3500,7 @@
   },
   {
     "key": "hd-house-34",
-    "file": "hd-house-34.svg",
+    "file": "building/hd-house-34.svg",
     "data": {
       "name": "Wohnhaus, Walmdach dunkelgrau 1",
       "section": "BUILDING",
@@ -3522,7 +3522,7 @@
   },
   {
     "key": "hd-house-35",
-    "file": "hd-house-35.svg",
+    "file": "building/hd-house-35.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach rot 2",
       "section": "BUILDING",
@@ -3544,7 +3544,7 @@
   },
   {
     "key": "hd-house-36",
-    "file": "hd-house-36.svg",
+    "file": "building/hd-house-36.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach braun 2",
       "section": "BUILDING",
@@ -3566,7 +3566,7 @@
   },
   {
     "key": "hd-house-37",
-    "file": "hd-house-37.svg",
+    "file": "building/hd-house-37.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach grau 1",
       "section": "BUILDING",
@@ -3588,7 +3588,7 @@
   },
   {
     "key": "hd-house-38",
-    "file": "hd-house-38.svg",
+    "file": "building/hd-house-38.svg",
     "data": {
       "name": "Wohnhaus, Krüppelwalmdach dunkelbraun 2",
       "section": "BUILDING",
@@ -3610,7 +3610,7 @@
   },
   {
     "key": "hd-house-39",
-    "file": "hd-house-39.svg",
+    "file": "building/hd-house-39.svg",
     "data": {
       "name": "Wohnhaus, Satteldach oliv 1",
       "section": "BUILDING",
@@ -3632,7 +3632,7 @@
   },
   {
     "key": "hd-house-40",
-    "file": "hd-house-40.svg",
+    "file": "building/hd-house-40.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Satteldach Schiefer 1",
       "section": "BUILDING",
@@ -3654,7 +3654,7 @@
   },
   {
     "key": "hd-house-41",
-    "file": "hd-house-41.svg",
+    "file": "building/hd-house-41.svg",
     "data": {
       "name": "Wohnhaus, Satteldach rosa 1",
       "section": "BUILDING",
@@ -3676,7 +3676,7 @@
   },
   {
     "key": "hd-house-42",
-    "file": "hd-house-42.svg",
+    "file": "building/hd-house-42.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach salbei 1",
       "section": "BUILDING",
@@ -3698,7 +3698,7 @@
   },
   {
     "key": "hd-house-43",
-    "file": "hd-house-43.svg",
+    "file": "building/hd-house-43.svg",
     "data": {
       "name": "Wohnhaus, Walmdach braun 1",
       "section": "BUILDING",
@@ -3720,7 +3720,7 @@
   },
   {
     "key": "hd-house-44",
-    "file": "hd-house-44.svg",
+    "file": "building/hd-house-44.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach rot 2",
       "section": "BUILDING",
@@ -3742,7 +3742,7 @@
   },
   {
     "key": "hd-house-45",
-    "file": "hd-house-45.svg",
+    "file": "building/hd-house-45.svg",
     "data": {
       "name": "Wohnhaus, Satteldach Schiefer 1",
       "section": "BUILDING",
@@ -3764,7 +3764,7 @@
   },
   {
     "key": "hd-house-46",
-    "file": "hd-house-46.svg",
+    "file": "building/hd-house-46.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach dunkelbraun 1",
       "section": "BUILDING",
@@ -3786,7 +3786,7 @@
   },
   {
     "key": "hd-house-47",
-    "file": "hd-house-47.svg",
+    "file": "building/hd-house-47.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach Stroh 2",
       "section": "BUILDING",
@@ -3808,7 +3808,7 @@
   },
   {
     "key": "hd-house-48",
-    "file": "hd-house-48.svg",
+    "file": "building/hd-house-48.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Satteldach dunkelgrau 1",
       "section": "BUILDING",
@@ -3830,7 +3830,7 @@
   },
   {
     "key": "hd-house-49",
-    "file": "hd-house-49.svg",
+    "file": "building/hd-house-49.svg",
     "data": {
       "name": "Wohnhaus, Satteldach rot 1",
       "section": "BUILDING",
@@ -3852,7 +3852,7 @@
   },
   {
     "key": "hd-house-50",
-    "file": "hd-house-50.svg",
+    "file": "building/hd-house-50.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -3874,7 +3874,7 @@
   },
   {
     "key": "hd-house-51",
-    "file": "hd-house-51.svg",
+    "file": "building/hd-house-51.svg",
     "data": {
       "name": "Wohnhaus, Satteldach grau 1",
       "section": "BUILDING",
@@ -3896,7 +3896,7 @@
   },
   {
     "key": "hd-house-52",
-    "file": "hd-house-52.svg",
+    "file": "building/hd-house-52.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach dunkelbraun 2",
       "section": "BUILDING",
@@ -3918,7 +3918,7 @@
   },
   {
     "key": "hd-house-53",
-    "file": "hd-house-53.svg",
+    "file": "building/hd-house-53.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach oliv 1",
       "section": "BUILDING",
@@ -3940,7 +3940,7 @@
   },
   {
     "key": "hd-house-54",
-    "file": "hd-house-54.svg",
+    "file": "building/hd-house-54.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -3962,7 +3962,7 @@
   },
   {
     "key": "hd-house-55",
-    "file": "hd-house-55.svg",
+    "file": "building/hd-house-55.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach rosa 2",
       "section": "BUILDING",
@@ -3984,7 +3984,7 @@
   },
   {
     "key": "hd-house-56",
-    "file": "hd-house-56.svg",
+    "file": "building/hd-house-56.svg",
     "data": {
       "name": "Wohnhaus, Satteldach salbei 1",
       "section": "BUILDING",
@@ -4006,7 +4006,7 @@
   },
   {
     "key": "hd-house-57",
-    "file": "hd-house-57.svg",
+    "file": "building/hd-house-57.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Walmdach braun 1",
       "section": "BUILDING",
@@ -4028,7 +4028,7 @@
   },
   {
     "key": "hd-house-58",
-    "file": "hd-house-58.svg",
+    "file": "building/hd-house-58.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach rot 1",
       "section": "BUILDING",
@@ -4050,7 +4050,7 @@
   },
   {
     "key": "hd-house-59",
-    "file": "hd-house-59.svg",
+    "file": "building/hd-house-59.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Satteldach Schiefer 2",
       "section": "BUILDING",
@@ -4072,7 +4072,7 @@
   },
   {
     "key": "hd-house-60",
-    "file": "hd-house-60.svg",
+    "file": "building/hd-house-60.svg",
     "data": {
       "name": "Wohnhaus, Krüppelwalmdach dunkelbraun 3",
       "section": "BUILDING",
@@ -4094,7 +4094,7 @@
   },
   {
     "key": "hd-house-61",
-    "file": "hd-house-61.svg",
+    "file": "building/hd-house-61.svg",
     "data": {
       "name": "Wohnhaus, Krüppelwalmdach Stroh 1",
       "section": "BUILDING",
@@ -4116,7 +4116,7 @@
   },
   {
     "key": "hd-house-62",
-    "file": "hd-house-62.svg",
+    "file": "building/hd-house-62.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach dunkelgrau 1",
       "section": "BUILDING",
@@ -4138,7 +4138,7 @@
   },
   {
     "key": "hd-house-63",
-    "file": "hd-house-63.svg",
+    "file": "building/hd-house-63.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach rot 1",
       "section": "BUILDING",
@@ -4160,7 +4160,7 @@
   },
   {
     "key": "hd-house-64",
-    "file": "hd-house-64.svg",
+    "file": "building/hd-house-64.svg",
     "data": {
       "name": "Wohnhaus, Walmdach braun 2",
       "section": "BUILDING",
@@ -4182,7 +4182,7 @@
   },
   {
     "key": "hd-house-65",
-    "file": "hd-house-65.svg",
+    "file": "building/hd-house-65.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Satteldach grau 2",
       "section": "BUILDING",
@@ -4204,7 +4204,7 @@
   },
   {
     "key": "hd-house-66",
-    "file": "hd-house-66.svg",
+    "file": "building/hd-house-66.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach dunkelbraun 2",
       "section": "BUILDING",
@@ -4226,7 +4226,7 @@
   },
   {
     "key": "hd-house-67",
-    "file": "hd-house-67.svg",
+    "file": "building/hd-house-67.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach oliv 1",
       "section": "BUILDING",
@@ -4248,7 +4248,7 @@
   },
   {
     "key": "hd-house-68",
-    "file": "hd-house-68.svg",
+    "file": "building/hd-house-68.svg",
     "data": {
       "name": "Wohnhaus, Satteldach Schiefer 2",
       "section": "BUILDING",
@@ -4270,7 +4270,7 @@
   },
   {
     "key": "hd-house-69",
-    "file": "hd-house-69.svg",
+    "file": "building/hd-house-69.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach rosa 2",
       "section": "BUILDING",
@@ -4292,7 +4292,7 @@
   },
   {
     "key": "hd-house-70",
-    "file": "hd-house-70.svg",
+    "file": "building/hd-house-70.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Krüppelwalmdach salbei 1",
       "section": "BUILDING",
@@ -4314,7 +4314,7 @@
   },
   {
     "key": "hd-house-71",
-    "file": "hd-house-71.svg",
+    "file": "building/hd-house-71.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach braun 2",
       "section": "BUILDING",
@@ -4336,7 +4336,7 @@
   },
   {
     "key": "hd-house-72",
-    "file": "hd-house-72.svg",
+    "file": "building/hd-house-72.svg",
     "data": {
       "name": "Wohnhaus, Satteldach rot 2",
       "section": "BUILDING",
@@ -4358,7 +4358,7 @@
   },
   {
     "key": "hd-house-73",
-    "file": "hd-house-73.svg",
+    "file": "building/hd-house-73.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Satteldach Schiefer 3",
       "section": "BUILDING",
@@ -4380,7 +4380,7 @@
   },
   {
     "key": "hd-house-74",
-    "file": "hd-house-74.svg",
+    "file": "building/hd-house-74.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach dunkelbraun 2",
       "section": "BUILDING",
@@ -4402,7 +4402,7 @@
   },
   {
     "key": "hd-house-75",
-    "file": "hd-house-75.svg",
+    "file": "building/hd-house-75.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach Stroh 2",
       "section": "BUILDING",
@@ -4424,7 +4424,7 @@
   },
   {
     "key": "hd-house-76",
-    "file": "hd-house-76.svg",
+    "file": "building/hd-house-76.svg",
     "data": {
       "name": "Wohnhaus, Krüppelwalmdach dunkelgrau 1",
       "section": "BUILDING",
@@ -4446,7 +4446,7 @@
   },
   {
     "key": "hd-house-77",
-    "file": "hd-house-77.svg",
+    "file": "building/hd-house-77.svg",
     "data": {
       "name": "Wohnhaus mit Flügel, Walmdach rot 2",
       "section": "BUILDING",
@@ -4468,7 +4468,7 @@
   },
   {
     "key": "hd-house-78",
-    "file": "hd-house-78.svg",
+    "file": "building/hd-house-78.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -4490,7 +4490,7 @@
   },
   {
     "key": "hd-house-79",
-    "file": "hd-house-79.svg",
+    "file": "building/hd-house-79.svg",
     "data": {
       "name": "Wohnhaus mit Anbau, Krüppelwalmdach grau 1",
       "section": "BUILDING",
@@ -4512,7 +4512,7 @@
   },
   {
     "key": "hd-house-80",
-    "file": "hd-house-80.svg",
+    "file": "building/hd-house-80.svg",
     "data": {
       "name": "Wohnhaus, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -4534,7 +4534,7 @@
   },
   {
     "key": "hd-row-1",
-    "file": "hd-row-1.svg",
+    "file": "building/hd-row-1.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -4555,7 +4555,7 @@
   },
   {
     "key": "hd-row-2",
-    "file": "hd-row-2.svg",
+    "file": "building/hd-row-2.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rot 1",
       "section": "BUILDING",
@@ -4576,7 +4576,7 @@
   },
   {
     "key": "hd-row-3",
-    "file": "hd-row-3.svg",
+    "file": "building/hd-row-3.svg",
     "data": {
       "name": "Reihenhaus, Satteldach Schiefer 1",
       "section": "BUILDING",
@@ -4597,7 +4597,7 @@
   },
   {
     "key": "hd-row-4",
-    "file": "hd-row-4.svg",
+    "file": "building/hd-row-4.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelbraun 1",
       "section": "BUILDING",
@@ -4618,7 +4618,7 @@
   },
   {
     "key": "hd-row-5",
-    "file": "hd-row-5.svg",
+    "file": "building/hd-row-5.svg",
     "data": {
       "name": "Reihenhaus, Satteldach Stroh 1",
       "section": "BUILDING",
@@ -4639,7 +4639,7 @@
   },
   {
     "key": "hd-row-6",
-    "file": "hd-row-6.svg",
+    "file": "building/hd-row-6.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelgrau 1",
       "section": "BUILDING",
@@ -4660,7 +4660,7 @@
   },
   {
     "key": "hd-row-7",
-    "file": "hd-row-7.svg",
+    "file": "building/hd-row-7.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rot 2",
       "section": "BUILDING",
@@ -4681,7 +4681,7 @@
   },
   {
     "key": "hd-row-8",
-    "file": "hd-row-8.svg",
+    "file": "building/hd-row-8.svg",
     "data": {
       "name": "Reihenhaus, Satteldach braun 1",
       "section": "BUILDING",
@@ -4702,7 +4702,7 @@
   },
   {
     "key": "hd-row-9",
-    "file": "hd-row-9.svg",
+    "file": "building/hd-row-9.svg",
     "data": {
       "name": "Reihenhaus, Satteldach grau 1",
       "section": "BUILDING",
@@ -4723,7 +4723,7 @@
   },
   {
     "key": "hd-row-10",
-    "file": "hd-row-10.svg",
+    "file": "building/hd-row-10.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelbraun 2",
       "section": "BUILDING",
@@ -4744,7 +4744,7 @@
   },
   {
     "key": "hd-row-11",
-    "file": "hd-row-11.svg",
+    "file": "building/hd-row-11.svg",
     "data": {
       "name": "Reihenhaus, Satteldach oliv 1",
       "section": "BUILDING",
@@ -4765,7 +4765,7 @@
   },
   {
     "key": "hd-row-12",
-    "file": "hd-row-12.svg",
+    "file": "building/hd-row-12.svg",
     "data": {
       "name": "Reihenhaus, Satteldach Schiefer 2",
       "section": "BUILDING",
@@ -4786,7 +4786,7 @@
   },
   {
     "key": "hd-row-13",
-    "file": "hd-row-13.svg",
+    "file": "building/hd-row-13.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rosa 1",
       "section": "BUILDING",
@@ -4807,7 +4807,7 @@
   },
   {
     "key": "hd-row-14",
-    "file": "hd-row-14.svg",
+    "file": "building/hd-row-14.svg",
     "data": {
       "name": "Reihenhaus, Satteldach salbei 1",
       "section": "BUILDING",
@@ -4828,7 +4828,7 @@
   },
   {
     "key": "hd-row-15",
-    "file": "hd-row-15.svg",
+    "file": "building/hd-row-15.svg",
     "data": {
       "name": "Reihenhaus, Satteldach braun 2",
       "section": "BUILDING",
@@ -4849,7 +4849,7 @@
   },
   {
     "key": "hd-row-16",
-    "file": "hd-row-16.svg",
+    "file": "building/hd-row-16.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rot 3",
       "section": "BUILDING",
@@ -4870,7 +4870,7 @@
   },
   {
     "key": "hd-row-17",
-    "file": "hd-row-17.svg",
+    "file": "building/hd-row-17.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach Schiefer 1",
       "section": "BUILDING",
@@ -4891,7 +4891,7 @@
   },
   {
     "key": "hd-row-18",
-    "file": "hd-row-18.svg",
+    "file": "building/hd-row-18.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelbraun 3",
       "section": "BUILDING",
@@ -4912,7 +4912,7 @@
   },
   {
     "key": "hd-row-19",
-    "file": "hd-row-19.svg",
+    "file": "building/hd-row-19.svg",
     "data": {
       "name": "Reihenhaus, Satteldach Stroh 2",
       "section": "BUILDING",
@@ -4933,7 +4933,7 @@
   },
   {
     "key": "hd-row-20",
-    "file": "hd-row-20.svg",
+    "file": "building/hd-row-20.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelgrau 2",
       "section": "BUILDING",
@@ -4954,7 +4954,7 @@
   },
   {
     "key": "hd-row-21",
-    "file": "hd-row-21.svg",
+    "file": "building/hd-row-21.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rot 4",
       "section": "BUILDING",
@@ -4975,7 +4975,7 @@
   },
   {
     "key": "hd-row-22",
-    "file": "hd-row-22.svg",
+    "file": "building/hd-row-22.svg",
     "data": {
       "name": "Reihenhaus, Satteldach braun 3",
       "section": "BUILDING",
@@ -4996,7 +4996,7 @@
   },
   {
     "key": "hd-row-23",
-    "file": "hd-row-23.svg",
+    "file": "building/hd-row-23.svg",
     "data": {
       "name": "Reihenhaus, Satteldach grau 2",
       "section": "BUILDING",
@@ -5017,7 +5017,7 @@
   },
   {
     "key": "hd-row-24",
-    "file": "hd-row-24.svg",
+    "file": "building/hd-row-24.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelbraun 4",
       "section": "BUILDING",
@@ -5038,7 +5038,7 @@
   },
   {
     "key": "hd-row-25",
-    "file": "hd-row-25.svg",
+    "file": "building/hd-row-25.svg",
     "data": {
       "name": "Reihenhaus, Satteldach oliv 2",
       "section": "BUILDING",
@@ -5059,7 +5059,7 @@
   },
   {
     "key": "hd-row-26",
-    "file": "hd-row-26.svg",
+    "file": "building/hd-row-26.svg",
     "data": {
       "name": "Reihenhaus, Satteldach Schiefer 3",
       "section": "BUILDING",
@@ -5080,7 +5080,7 @@
   },
   {
     "key": "hd-row-27",
-    "file": "hd-row-27.svg",
+    "file": "building/hd-row-27.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rosa 2",
       "section": "BUILDING",
@@ -5101,7 +5101,7 @@
   },
   {
     "key": "hd-row-28",
-    "file": "hd-row-28.svg",
+    "file": "building/hd-row-28.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach salbei 1",
       "section": "BUILDING",
@@ -5122,7 +5122,7 @@
   },
   {
     "key": "hd-row-29",
-    "file": "hd-row-29.svg",
+    "file": "building/hd-row-29.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach braun 2",
       "section": "BUILDING",
@@ -5143,7 +5143,7 @@
   },
   {
     "key": "hd-row-30",
-    "file": "hd-row-30.svg",
+    "file": "building/hd-row-30.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -5164,7 +5164,7 @@
   },
   {
     "key": "hd-row-31",
-    "file": "hd-row-31.svg",
+    "file": "building/hd-row-31.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach Schiefer 2",
       "section": "BUILDING",
@@ -5185,7 +5185,7 @@
   },
   {
     "key": "hd-row-32",
-    "file": "hd-row-32.svg",
+    "file": "building/hd-row-32.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelbraun 5",
       "section": "BUILDING",
@@ -5206,7 +5206,7 @@
   },
   {
     "key": "hd-row-33",
-    "file": "hd-row-33.svg",
+    "file": "building/hd-row-33.svg",
     "data": {
       "name": "Reihenhaus, Satteldach Stroh 3",
       "section": "BUILDING",
@@ -5227,7 +5227,7 @@
   },
   {
     "key": "hd-row-34",
-    "file": "hd-row-34.svg",
+    "file": "building/hd-row-34.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelgrau 3",
       "section": "BUILDING",
@@ -5248,7 +5248,7 @@
   },
   {
     "key": "hd-row-35",
-    "file": "hd-row-35.svg",
+    "file": "building/hd-row-35.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rot 5",
       "section": "BUILDING",
@@ -5269,7 +5269,7 @@
   },
   {
     "key": "hd-row-36",
-    "file": "hd-row-36.svg",
+    "file": "building/hd-row-36.svg",
     "data": {
       "name": "Reihenhaus, Satteldach braun 4",
       "section": "BUILDING",
@@ -5290,7 +5290,7 @@
   },
   {
     "key": "hd-row-37",
-    "file": "hd-row-37.svg",
+    "file": "building/hd-row-37.svg",
     "data": {
       "name": "Reihenhaus, Satteldach grau 3",
       "section": "BUILDING",
@@ -5311,7 +5311,7 @@
   },
   {
     "key": "hd-row-38",
-    "file": "hd-row-38.svg",
+    "file": "building/hd-row-38.svg",
     "data": {
       "name": "Reihenhaus, Satteldach dunkelbraun 6",
       "section": "BUILDING",
@@ -5332,7 +5332,7 @@
   },
   {
     "key": "hd-row-39",
-    "file": "hd-row-39.svg",
+    "file": "building/hd-row-39.svg",
     "data": {
       "name": "Reihenhaus, Satteldach oliv 3",
       "section": "BUILDING",
@@ -5353,7 +5353,7 @@
   },
   {
     "key": "hd-row-40",
-    "file": "hd-row-40.svg",
+    "file": "building/hd-row-40.svg",
     "data": {
       "name": "Reihenhaus, Satteldach Schiefer 4",
       "section": "BUILDING",
@@ -5374,7 +5374,7 @@
   },
   {
     "key": "hd-row-41",
-    "file": "hd-row-41.svg",
+    "file": "building/hd-row-41.svg",
     "data": {
       "name": "Reihenhaus, Satteldach rosa 3",
       "section": "BUILDING",
@@ -5395,7 +5395,7 @@
   },
   {
     "key": "hd-row-42",
-    "file": "hd-row-42.svg",
+    "file": "building/hd-row-42.svg",
     "data": {
       "name": "Reihenhaus, Satteldach salbei 2",
       "section": "BUILDING",
@@ -5416,7 +5416,7 @@
   },
   {
     "key": "hd-row-43",
-    "file": "hd-row-43.svg",
+    "file": "building/hd-row-43.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach braun 3",
       "section": "BUILDING",
@@ -5437,7 +5437,7 @@
   },
   {
     "key": "hd-row-44",
-    "file": "hd-row-44.svg",
+    "file": "building/hd-row-44.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach rot 2",
       "section": "BUILDING",
@@ -5458,7 +5458,7 @@
   },
   {
     "key": "hd-row-45",
-    "file": "hd-row-45.svg",
+    "file": "building/hd-row-45.svg",
     "data": {
       "name": "Reihenhaus, Krüppelwalmdach Schiefer 3",
       "section": "BUILDING",
@@ -5479,7 +5479,7 @@
   },
   {
     "key": "hd-long-1",
-    "file": "hd-long-1.svg",
+    "file": "building/hd-long-1.svg",
     "data": {
       "name": "Stadthaus mit Turm, Satteldach braun 1",
       "section": "BUILDING",
@@ -5501,7 +5501,7 @@
   },
   {
     "key": "hd-long-2",
-    "file": "hd-long-2.svg",
+    "file": "building/hd-long-2.svg",
     "data": {
       "name": "Stadthaus mit Turm, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -5523,7 +5523,7 @@
   },
   {
     "key": "hd-long-3",
-    "file": "hd-long-3.svg",
+    "file": "building/hd-long-3.svg",
     "data": {
       "name": "Stadthaus U-Form, Krüppelwalmdach Schiefer 1",
       "section": "BUILDING",
@@ -5545,7 +5545,7 @@
   },
   {
     "key": "hd-long-4",
-    "file": "hd-long-4.svg",
+    "file": "building/hd-long-4.svg",
     "data": {
       "name": "Stadthaus mit Zwerchgiebel, Krüppelwalmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -5567,7 +5567,7 @@
   },
   {
     "key": "hd-long-5",
-    "file": "hd-long-5.svg",
+    "file": "building/hd-long-5.svg",
     "data": {
       "name": "Stadthaus L-Form, Krüppelwalmdach Stroh 1",
       "section": "BUILDING",
@@ -5589,7 +5589,7 @@
   },
   {
     "key": "hd-long-6",
-    "file": "hd-long-6.svg",
+    "file": "building/hd-long-6.svg",
     "data": {
       "name": "Stadthaus mit Seitengiebel, Walmdach dunkelgrau 1",
       "section": "BUILDING",
@@ -5611,7 +5611,7 @@
   },
   {
     "key": "hd-long-7",
-    "file": "hd-long-7.svg",
+    "file": "building/hd-long-7.svg",
     "data": {
       "name": "Stadthaus U-Form, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -5633,7 +5633,7 @@
   },
   {
     "key": "hd-long-8",
-    "file": "hd-long-8.svg",
+    "file": "building/hd-long-8.svg",
     "data": {
       "name": "Stadthaus mit Zwerchgiebel, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -5655,7 +5655,7 @@
   },
   {
     "key": "hd-long-9",
-    "file": "hd-long-9.svg",
+    "file": "building/hd-long-9.svg",
     "data": {
       "name": "Stadthaus mit Seitengiebel, Satteldach grau 1",
       "section": "BUILDING",
@@ -5677,7 +5677,7 @@
   },
   {
     "key": "hd-long-10",
-    "file": "hd-long-10.svg",
+    "file": "building/hd-long-10.svg",
     "data": {
       "name": "Hofhaus mit Innenhof, Krüppelwalmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -5699,7 +5699,7 @@
   },
   {
     "key": "hd-long-11",
-    "file": "hd-long-11.svg",
+    "file": "building/hd-long-11.svg",
     "data": {
       "name": "Stadthaus L-Form, Krüppelwalmdach oliv 1",
       "section": "BUILDING",
@@ -5721,7 +5721,7 @@
   },
   {
     "key": "hd-long-12",
-    "file": "hd-long-12.svg",
+    "file": "building/hd-long-12.svg",
     "data": {
       "name": "Stadthaus T-Form, Satteldach Schiefer 1",
       "section": "BUILDING",
@@ -5743,7 +5743,7 @@
   },
   {
     "key": "hd-long-13",
-    "file": "hd-long-13.svg",
+    "file": "building/hd-long-13.svg",
     "data": {
       "name": "Stadthaus mit Seitengiebel, Krüppelwalmdach rosa 1",
       "section": "BUILDING",
@@ -5765,7 +5765,7 @@
   },
   {
     "key": "hd-long-14",
-    "file": "hd-long-14.svg",
+    "file": "building/hd-long-14.svg",
     "data": {
       "name": "Stadthaus mit Turm, Walmdach salbei 1",
       "section": "BUILDING",
@@ -5787,7 +5787,7 @@
   },
   {
     "key": "hd-long-15",
-    "file": "hd-long-15.svg",
+    "file": "building/hd-long-15.svg",
     "data": {
       "name": "Doppelgiebelhaus, Walmdach braun 1",
       "section": "BUILDING",
@@ -5809,7 +5809,7 @@
   },
   {
     "key": "hd-long-16",
-    "file": "hd-long-16.svg",
+    "file": "building/hd-long-16.svg",
     "data": {
       "name": "Hofhaus mit Innenhof, Walmdach rot 1",
       "section": "BUILDING",
@@ -5831,7 +5831,7 @@
   },
   {
     "key": "hd-long-17",
-    "file": "hd-long-17.svg",
+    "file": "building/hd-long-17.svg",
     "data": {
       "name": "Hofhaus mit Innenhof, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -5853,7 +5853,7 @@
   },
   {
     "key": "hd-long-18",
-    "file": "hd-long-18.svg",
+    "file": "building/hd-long-18.svg",
     "data": {
       "name": "Stadthaus mit Seitengiebel, Satteldach dunkelbraun 1",
       "section": "BUILDING",
@@ -5875,7 +5875,7 @@
   },
   {
     "key": "hd-long-19",
-    "file": "hd-long-19.svg",
+    "file": "building/hd-long-19.svg",
     "data": {
       "name": "Stadthaus mit Turm, Walmdach Stroh 1",
       "section": "BUILDING",
@@ -5897,7 +5897,7 @@
   },
   {
     "key": "hd-long-20",
-    "file": "hd-long-20.svg",
+    "file": "building/hd-long-20.svg",
     "data": {
       "name": "Doppelgiebelhaus, Satteldach dunkelgrau 1",
       "section": "BUILDING",
@@ -5919,7 +5919,7 @@
   },
   {
     "key": "hd-long-21",
-    "file": "hd-long-21.svg",
+    "file": "building/hd-long-21.svg",
     "data": {
       "name": "Stadthaus mit Seitengiebel, Walmdach rot 1",
       "section": "BUILDING",
@@ -5941,7 +5941,7 @@
   },
   {
     "key": "hd-long-22",
-    "file": "hd-long-22.svg",
+    "file": "building/hd-long-22.svg",
     "data": {
       "name": "Stadthaus L-Form, Walmdach braun 1",
       "section": "BUILDING",
@@ -5963,7 +5963,7 @@
   },
   {
     "key": "hd-long-23",
-    "file": "hd-long-23.svg",
+    "file": "building/hd-long-23.svg",
     "data": {
       "name": "Doppelgiebelhaus, Satteldach grau 1",
       "section": "BUILDING",
@@ -5985,7 +5985,7 @@
   },
   {
     "key": "hd-long-24",
-    "file": "hd-long-24.svg",
+    "file": "building/hd-long-24.svg",
     "data": {
       "name": "Stadthaus L-Form, Satteldach dunkelbraun 1",
       "section": "BUILDING",
@@ -6007,7 +6007,7 @@
   },
   {
     "key": "hd-long-25",
-    "file": "hd-long-25.svg",
+    "file": "building/hd-long-25.svg",
     "data": {
       "name": "Stadthaus T-Form, Walmdach oliv 1",
       "section": "BUILDING",
@@ -6029,7 +6029,7 @@
   },
   {
     "key": "hd-long-26",
-    "file": "hd-long-26.svg",
+    "file": "building/hd-long-26.svg",
     "data": {
       "name": "Stadthaus mit Zwerchgiebel, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -6051,7 +6051,7 @@
   },
   {
     "key": "hd-long-27",
-    "file": "hd-long-27.svg",
+    "file": "building/hd-long-27.svg",
     "data": {
       "name": "Stadthaus T-Form, Krüppelwalmdach rosa 1",
       "section": "BUILDING",
@@ -6073,7 +6073,7 @@
   },
   {
     "key": "hd-long-28",
-    "file": "hd-long-28.svg",
+    "file": "building/hd-long-28.svg",
     "data": {
       "name": "Stadthaus U-Form, Krüppelwalmdach salbei 1",
       "section": "BUILDING",
@@ -6095,7 +6095,7 @@
   },
   {
     "key": "hd-long-29",
-    "file": "hd-long-29.svg",
+    "file": "building/hd-long-29.svg",
     "data": {
       "name": "Stadthaus mit Seitengiebel, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -6117,7 +6117,7 @@
   },
   {
     "key": "hd-long-30",
-    "file": "hd-long-30.svg",
+    "file": "building/hd-long-30.svg",
     "data": {
       "name": "Stadthaus mit Zwerchgiebel, Walmdach rot 1",
       "section": "BUILDING",
@@ -6139,7 +6139,7 @@
   },
   {
     "key": "hd-long-31",
-    "file": "hd-long-31.svg",
+    "file": "building/hd-long-31.svg",
     "data": {
       "name": "Stadthaus mit Turm, Satteldach Schiefer 1",
       "section": "BUILDING",
@@ -6161,7 +6161,7 @@
   },
   {
     "key": "hd-long-32",
-    "file": "hd-long-32.svg",
+    "file": "building/hd-long-32.svg",
     "data": {
       "name": "Doppelgiebelhaus, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -6183,7 +6183,7 @@
   },
   {
     "key": "hd-long-33",
-    "file": "hd-long-33.svg",
+    "file": "building/hd-long-33.svg",
     "data": {
       "name": "Stadthaus mit Zwerchgiebel, Krüppelwalmdach Stroh 1",
       "section": "BUILDING",
@@ -6205,7 +6205,7 @@
   },
   {
     "key": "hd-long-34",
-    "file": "hd-long-34.svg",
+    "file": "building/hd-long-34.svg",
     "data": {
       "name": "Stadthaus U-Form, Satteldach dunkelgrau 1",
       "section": "BUILDING",
@@ -6227,7 +6227,7 @@
   },
   {
     "key": "hd-long-35",
-    "file": "hd-long-35.svg",
+    "file": "building/hd-long-35.svg",
     "data": {
       "name": "Stadthaus T-Form, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -6249,7 +6249,7 @@
   },
   {
     "key": "hd-long-36",
-    "file": "hd-long-36.svg",
+    "file": "building/hd-long-36.svg",
     "data": {
       "name": "Stadthaus T-Form, Walmdach braun 1",
       "section": "BUILDING",
@@ -6271,7 +6271,7 @@
   },
   {
     "key": "hd-long-37",
-    "file": "hd-long-37.svg",
+    "file": "building/hd-long-37.svg",
     "data": {
       "name": "Stadthaus L-Form, Satteldach grau 1",
       "section": "BUILDING",
@@ -6293,7 +6293,7 @@
   },
   {
     "key": "hd-long-38",
-    "file": "hd-long-38.svg",
+    "file": "building/hd-long-38.svg",
     "data": {
       "name": "Stadthaus T-Form, Satteldach dunkelbraun 1",
       "section": "BUILDING",
@@ -6315,7 +6315,7 @@
   },
   {
     "key": "hd-long-39",
-    "file": "hd-long-39.svg",
+    "file": "building/hd-long-39.svg",
     "data": {
       "name": "Stadthaus mit Seitengiebel, Krüppelwalmdach oliv 1",
       "section": "BUILDING",
@@ -6337,7 +6337,7 @@
   },
   {
     "key": "hd-long-40",
-    "file": "hd-long-40.svg",
+    "file": "building/hd-long-40.svg",
     "data": {
       "name": "Doppelgiebelhaus, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -6359,7 +6359,7 @@
   },
   {
     "key": "hd-long-41",
-    "file": "hd-long-41.svg",
+    "file": "building/hd-long-41.svg",
     "data": {
       "name": "Stadthaus U-Form, Satteldach rosa 1",
       "section": "BUILDING",
@@ -6381,7 +6381,7 @@
   },
   {
     "key": "hd-long-42",
-    "file": "hd-long-42.svg",
+    "file": "building/hd-long-42.svg",
     "data": {
       "name": "Stadthaus T-Form, Krüppelwalmdach salbei 1",
       "section": "BUILDING",
@@ -6403,7 +6403,7 @@
   },
   {
     "key": "hd-long-43",
-    "file": "hd-long-43.svg",
+    "file": "building/hd-long-43.svg",
     "data": {
       "name": "Stadthaus U-Form, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -6425,7 +6425,7 @@
   },
   {
     "key": "hd-long-44",
-    "file": "hd-long-44.svg",
+    "file": "building/hd-long-44.svg",
     "data": {
       "name": "Doppelgiebelhaus, Walmdach rot 1",
       "section": "BUILDING",
@@ -6447,7 +6447,7 @@
   },
   {
     "key": "hd-long-45",
-    "file": "hd-long-45.svg",
+    "file": "building/hd-long-45.svg",
     "data": {
       "name": "Stadthaus L-Form, Satteldach Schiefer 1",
       "section": "BUILDING",
@@ -6469,7 +6469,7 @@
   },
   {
     "key": "hd-farm-1",
-    "file": "hd-farm-1.svg",
+    "file": "building/hd-farm-1.svg",
     "data": {
       "name": "Scheune, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -6491,7 +6491,7 @@
   },
   {
     "key": "hd-farm-2",
-    "file": "hd-farm-2.svg",
+    "file": "building/hd-farm-2.svg",
     "data": {
       "name": "Hofgut L-Form, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -6512,7 +6512,7 @@
   },
   {
     "key": "hd-farm-3",
-    "file": "hd-farm-3.svg",
+    "file": "building/hd-farm-3.svg",
     "data": {
       "name": "Hofgut L-Form, Krüppelwalmdach Schiefer 1",
       "section": "BUILDING",
@@ -6533,7 +6533,7 @@
   },
   {
     "key": "hd-farm-4",
-    "file": "hd-farm-4.svg",
+    "file": "building/hd-farm-4.svg",
     "data": {
       "name": "Scheune mit Koppel, Satteldach dunkelbraun 1",
       "section": "BUILDING",
@@ -6554,7 +6554,7 @@
   },
   {
     "key": "hd-farm-5",
-    "file": "hd-farm-5.svg",
+    "file": "building/hd-farm-5.svg",
     "data": {
       "name": "Langhaus, Krüppelwalmdach Stroh 1",
       "section": "BUILDING",
@@ -6575,7 +6575,7 @@
   },
   {
     "key": "hd-farm-6",
-    "file": "hd-farm-6.svg",
+    "file": "building/hd-farm-6.svg",
     "data": {
       "name": "Hofgut L-Form, Walmdach dunkelgrau 1",
       "section": "BUILDING",
@@ -6596,7 +6596,7 @@
   },
   {
     "key": "hd-farm-7",
-    "file": "hd-farm-7.svg",
+    "file": "building/hd-farm-7.svg",
     "data": {
       "name": "Hofgut U-Form, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -6617,7 +6617,7 @@
   },
   {
     "key": "hd-farm-8",
-    "file": "hd-farm-8.svg",
+    "file": "building/hd-farm-8.svg",
     "data": {
       "name": "Hofgut U-Form, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -6638,7 +6638,7 @@
   },
   {
     "key": "hd-farm-9",
-    "file": "hd-farm-9.svg",
+    "file": "building/hd-farm-9.svg",
     "data": {
       "name": "Scheune mit Koppel, Walmdach grau 1",
       "section": "BUILDING",
@@ -6659,7 +6659,7 @@
   },
   {
     "key": "hd-farm-10",
-    "file": "hd-farm-10.svg",
+    "file": "building/hd-farm-10.svg",
     "data": {
       "name": "Hofgut U-Form, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -6680,7 +6680,7 @@
   },
   {
     "key": "hd-farm-11",
-    "file": "hd-farm-11.svg",
+    "file": "building/hd-farm-11.svg",
     "data": {
       "name": "Scheune mit Koppel, Walmdach oliv 1",
       "section": "BUILDING",
@@ -6701,7 +6701,7 @@
   },
   {
     "key": "hd-farm-12",
-    "file": "hd-farm-12.svg",
+    "file": "building/hd-farm-12.svg",
     "data": {
       "name": "Scheune mit Koppel, Krüppelwalmdach Schiefer 1",
       "section": "BUILDING",
@@ -6722,7 +6722,7 @@
   },
   {
     "key": "hd-farm-13",
-    "file": "hd-farm-13.svg",
+    "file": "building/hd-farm-13.svg",
     "data": {
       "name": "Langhaus, Satteldach braun 1",
       "section": "BUILDING",
@@ -6743,7 +6743,7 @@
   },
   {
     "key": "hd-farm-14",
-    "file": "hd-farm-14.svg",
+    "file": "building/hd-farm-14.svg",
     "data": {
       "name": "Langhaus, Krüppelwalmdach rot 1",
       "section": "BUILDING",
@@ -6764,7 +6764,7 @@
   },
   {
     "key": "hd-farm-15",
-    "file": "hd-farm-15.svg",
+    "file": "building/hd-farm-15.svg",
     "data": {
       "name": "Scheune, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -6786,7 +6786,7 @@
   },
   {
     "key": "hd-farm-16",
-    "file": "hd-farm-16.svg",
+    "file": "building/hd-farm-16.svg",
     "data": {
       "name": "Scheune, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -6808,7 +6808,7 @@
   },
   {
     "key": "hd-farm-17",
-    "file": "hd-farm-17.svg",
+    "file": "building/hd-farm-17.svg",
     "data": {
       "name": "Scheune, Satteldach Stroh 1",
       "section": "BUILDING",
@@ -6830,7 +6830,7 @@
   },
   {
     "key": "hd-farm-18",
-    "file": "hd-farm-18.svg",
+    "file": "building/hd-farm-18.svg",
     "data": {
       "name": "Scheune, Satteldach dunkelgrau 1",
       "section": "BUILDING",
@@ -6852,7 +6852,7 @@
   },
   {
     "key": "hd-farm-19",
-    "file": "hd-farm-19.svg",
+    "file": "building/hd-farm-19.svg",
     "data": {
       "name": "Scheune, Satteldach rot 1",
       "section": "BUILDING",
@@ -6874,7 +6874,7 @@
   },
   {
     "key": "hd-farm-20",
-    "file": "hd-farm-20.svg",
+    "file": "building/hd-farm-20.svg",
     "data": {
       "name": "Scheune mit Koppel, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -6895,7 +6895,7 @@
   },
   {
     "key": "hd-farm-21",
-    "file": "hd-farm-21.svg",
+    "file": "building/hd-farm-21.svg",
     "data": {
       "name": "Langhaus, Walmdach grau 1",
       "section": "BUILDING",
@@ -6916,7 +6916,7 @@
   },
   {
     "key": "hd-farm-22",
-    "file": "hd-farm-22.svg",
+    "file": "building/hd-farm-22.svg",
     "data": {
       "name": "Hofgut L-Form, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -6937,7 +6937,7 @@
   },
   {
     "key": "hd-farm-23",
-    "file": "hd-farm-23.svg",
+    "file": "building/hd-farm-23.svg",
     "data": {
       "name": "Hofgut L-Form, Walmdach oliv 1",
       "section": "BUILDING",
@@ -6958,7 +6958,7 @@
   },
   {
     "key": "hd-farm-24",
-    "file": "hd-farm-24.svg",
+    "file": "building/hd-farm-24.svg",
     "data": {
       "name": "Langhaus, Krüppelwalmdach Schiefer 1",
       "section": "BUILDING",
@@ -6979,7 +6979,7 @@
   },
   {
     "key": "hd-farm-25",
-    "file": "hd-farm-25.svg",
+    "file": "building/hd-farm-25.svg",
     "data": {
       "name": "Hofgut L-Form, Krüppelwalmdach braun 1",
       "section": "BUILDING",
@@ -7000,7 +7000,7 @@
   },
   {
     "key": "hd-farm-26",
-    "file": "hd-farm-26.svg",
+    "file": "building/hd-farm-26.svg",
     "data": {
       "name": "Scheune mit Koppel, Walmdach rot 1",
       "section": "BUILDING",
@@ -7021,7 +7021,7 @@
   },
   {
     "key": "hd-farm-27",
-    "file": "hd-farm-27.svg",
+    "file": "building/hd-farm-27.svg",
     "data": {
       "name": "Hofgut U-Form, Walmdach Schiefer 1",
       "section": "BUILDING",
@@ -7042,7 +7042,7 @@
   },
   {
     "key": "hd-farm-28",
-    "file": "hd-farm-28.svg",
+    "file": "building/hd-farm-28.svg",
     "data": {
       "name": "Langhaus, Walmdach dunkelbraun 1",
       "section": "BUILDING",
@@ -7063,7 +7063,7 @@
   },
   {
     "key": "hd-farm-29",
-    "file": "hd-farm-29.svg",
+    "file": "building/hd-farm-29.svg",
     "data": {
       "name": "Scheune mit Koppel, Satteldach Stroh 1",
       "section": "BUILDING",
@@ -7084,7 +7084,7 @@
   },
   {
     "key": "hd-farm-30",
-    "file": "hd-farm-30.svg",
+    "file": "building/hd-farm-30.svg",
     "data": {
       "name": "Langhaus, Walmdach dunkelgrau 1",
       "section": "BUILDING",
@@ -7105,7 +7105,7 @@
   },
   {
     "key": "hd-shop-taverne-1",
-    "file": "hd-shop-taverne-1.svg",
+    "file": "building/hd-shop-taverne-1.svg",
     "data": {
       "name": "Taverne 1",
       "section": "BUILDING",
@@ -7126,7 +7126,7 @@
   },
   {
     "key": "hd-shop-taverne-2",
-    "file": "hd-shop-taverne-2.svg",
+    "file": "building/hd-shop-taverne-2.svg",
     "data": {
       "name": "Taverne 2",
       "section": "BUILDING",
@@ -7147,7 +7147,7 @@
   },
   {
     "key": "hd-shop-taverne-3",
-    "file": "hd-shop-taverne-3.svg",
+    "file": "building/hd-shop-taverne-3.svg",
     "data": {
       "name": "Taverne 3",
       "section": "BUILDING",
@@ -7168,7 +7168,7 @@
   },
   {
     "key": "hd-shop-restaurant-1",
-    "file": "hd-shop-restaurant-1.svg",
+    "file": "building/hd-shop-restaurant-1.svg",
     "data": {
       "name": "Restaurant 1",
       "section": "BUILDING",
@@ -7189,7 +7189,7 @@
   },
   {
     "key": "hd-shop-restaurant-2",
-    "file": "hd-shop-restaurant-2.svg",
+    "file": "building/hd-shop-restaurant-2.svg",
     "data": {
       "name": "Restaurant 2",
       "section": "BUILDING",
@@ -7210,7 +7210,7 @@
   },
   {
     "key": "hd-shop-restaurant-3",
-    "file": "hd-shop-restaurant-3.svg",
+    "file": "building/hd-shop-restaurant-3.svg",
     "data": {
       "name": "Restaurant 3",
       "section": "BUILDING",
@@ -7231,7 +7231,7 @@
   },
   {
     "key": "hd-shop-freudenhaus-1",
-    "file": "hd-shop-freudenhaus-1.svg",
+    "file": "building/hd-shop-freudenhaus-1.svg",
     "data": {
       "name": "Freudenhaus 1",
       "section": "BUILDING",
@@ -7252,7 +7252,7 @@
   },
   {
     "key": "hd-shop-freudenhaus-2",
-    "file": "hd-shop-freudenhaus-2.svg",
+    "file": "building/hd-shop-freudenhaus-2.svg",
     "data": {
       "name": "Freudenhaus 2",
       "section": "BUILDING",
@@ -7273,7 +7273,7 @@
   },
   {
     "key": "hd-shop-freudenhaus-3",
-    "file": "hd-shop-freudenhaus-3.svg",
+    "file": "building/hd-shop-freudenhaus-3.svg",
     "data": {
       "name": "Freudenhaus 3",
       "section": "BUILDING",
@@ -7294,7 +7294,7 @@
   },
   {
     "key": "hd-shop-badehaus-1",
-    "file": "hd-shop-badehaus-1.svg",
+    "file": "building/hd-shop-badehaus-1.svg",
     "data": {
       "name": "Badehaus 1",
       "section": "BUILDING",
@@ -7315,7 +7315,7 @@
   },
   {
     "key": "hd-shop-badehaus-2",
-    "file": "hd-shop-badehaus-2.svg",
+    "file": "building/hd-shop-badehaus-2.svg",
     "data": {
       "name": "Badehaus 2",
       "section": "BUILDING",
@@ -7336,7 +7336,7 @@
   },
   {
     "key": "hd-shop-badehaus-3",
-    "file": "hd-shop-badehaus-3.svg",
+    "file": "building/hd-shop-badehaus-3.svg",
     "data": {
       "name": "Badehaus 3",
       "section": "BUILDING",
@@ -7357,7 +7357,7 @@
   },
   {
     "key": "hd-shop-bogner-1",
-    "file": "hd-shop-bogner-1.svg",
+    "file": "building/hd-shop-bogner-1.svg",
     "data": {
       "name": "Bogner 1",
       "section": "BUILDING",
@@ -7378,7 +7378,7 @@
   },
   {
     "key": "hd-shop-bogner-2",
-    "file": "hd-shop-bogner-2.svg",
+    "file": "building/hd-shop-bogner-2.svg",
     "data": {
       "name": "Bogner 2",
       "section": "BUILDING",
@@ -7399,7 +7399,7 @@
   },
   {
     "key": "hd-shop-bogner-3",
-    "file": "hd-shop-bogner-3.svg",
+    "file": "building/hd-shop-bogner-3.svg",
     "data": {
       "name": "Bogner 3",
       "section": "BUILDING",
@@ -7420,7 +7420,7 @@
   },
   {
     "key": "hd-shop-ruestungsschmied-1",
-    "file": "hd-shop-ruestungsschmied-1.svg",
+    "file": "building/hd-shop-ruestungsschmied-1.svg",
     "data": {
       "name": "Rüstungsschmied 1",
       "section": "BUILDING",
@@ -7441,7 +7441,7 @@
   },
   {
     "key": "hd-shop-ruestungsschmied-2",
-    "file": "hd-shop-ruestungsschmied-2.svg",
+    "file": "building/hd-shop-ruestungsschmied-2.svg",
     "data": {
       "name": "Rüstungsschmied 2",
       "section": "BUILDING",
@@ -7462,7 +7462,7 @@
   },
   {
     "key": "hd-shop-ruestungsschmied-3",
-    "file": "hd-shop-ruestungsschmied-3.svg",
+    "file": "building/hd-shop-ruestungsschmied-3.svg",
     "data": {
       "name": "Rüstungsschmied 3",
       "section": "BUILDING",
@@ -7483,7 +7483,7 @@
   },
   {
     "key": "hd-shop-waffenschmied-1",
-    "file": "hd-shop-waffenschmied-1.svg",
+    "file": "building/hd-shop-waffenschmied-1.svg",
     "data": {
       "name": "Waffenschmied 1",
       "section": "BUILDING",
@@ -7504,7 +7504,7 @@
   },
   {
     "key": "hd-shop-waffenschmied-2",
-    "file": "hd-shop-waffenschmied-2.svg",
+    "file": "building/hd-shop-waffenschmied-2.svg",
     "data": {
       "name": "Waffenschmied 2",
       "section": "BUILDING",
@@ -7525,7 +7525,7 @@
   },
   {
     "key": "hd-shop-waffenschmied-3",
-    "file": "hd-shop-waffenschmied-3.svg",
+    "file": "building/hd-shop-waffenschmied-3.svg",
     "data": {
       "name": "Waffenschmied 3",
       "section": "BUILDING",
@@ -7546,7 +7546,7 @@
   },
   {
     "key": "hd-shop-bibliothek-1",
-    "file": "hd-shop-bibliothek-1.svg",
+    "file": "building/hd-shop-bibliothek-1.svg",
     "data": {
       "name": "Bibliothek 1",
       "section": "BUILDING",
@@ -7567,7 +7567,7 @@
   },
   {
     "key": "hd-shop-bibliothek-2",
-    "file": "hd-shop-bibliothek-2.svg",
+    "file": "building/hd-shop-bibliothek-2.svg",
     "data": {
       "name": "Bibliothek 2",
       "section": "BUILDING",
@@ -7588,7 +7588,7 @@
   },
   {
     "key": "hd-shop-bibliothek-3",
-    "file": "hd-shop-bibliothek-3.svg",
+    "file": "building/hd-shop-bibliothek-3.svg",
     "data": {
       "name": "Bibliothek 3",
       "section": "BUILDING",
@@ -7609,7 +7609,7 @@
   },
   {
     "key": "hd-shop-pfandleihe-1",
-    "file": "hd-shop-pfandleihe-1.svg",
+    "file": "building/hd-shop-pfandleihe-1.svg",
     "data": {
       "name": "Pfandleihe 1",
       "section": "BUILDING",
@@ -7630,7 +7630,7 @@
   },
   {
     "key": "hd-shop-pfandleihe-2",
-    "file": "hd-shop-pfandleihe-2.svg",
+    "file": "building/hd-shop-pfandleihe-2.svg",
     "data": {
       "name": "Pfandleihe 2",
       "section": "BUILDING",
@@ -7651,7 +7651,7 @@
   },
   {
     "key": "hd-shop-pfandleihe-3",
-    "file": "hd-shop-pfandleihe-3.svg",
+    "file": "building/hd-shop-pfandleihe-3.svg",
     "data": {
       "name": "Pfandleihe 3",
       "section": "BUILDING",
@@ -7672,7 +7672,7 @@
   },
   {
     "key": "hd-shop-ruestungshaendler-1",
-    "file": "hd-shop-ruestungshaendler-1.svg",
+    "file": "building/hd-shop-ruestungshaendler-1.svg",
     "data": {
       "name": "Rüstungshändler 1",
       "section": "BUILDING",
@@ -7693,7 +7693,7 @@
   },
   {
     "key": "hd-shop-ruestungshaendler-2",
-    "file": "hd-shop-ruestungshaendler-2.svg",
+    "file": "building/hd-shop-ruestungshaendler-2.svg",
     "data": {
       "name": "Rüstungshändler 2",
       "section": "BUILDING",
@@ -7714,7 +7714,7 @@
   },
   {
     "key": "hd-shop-ruestungshaendler-3",
-    "file": "hd-shop-ruestungshaendler-3.svg",
+    "file": "building/hd-shop-ruestungshaendler-3.svg",
     "data": {
       "name": "Rüstungshändler 3",
       "section": "BUILDING",
@@ -7735,7 +7735,7 @@
   },
   {
     "key": "hd-shop-schneider-1",
-    "file": "hd-shop-schneider-1.svg",
+    "file": "building/hd-shop-schneider-1.svg",
     "data": {
       "name": "Schneider 1",
       "section": "BUILDING",
@@ -7756,7 +7756,7 @@
   },
   {
     "key": "hd-shop-schneider-2",
-    "file": "hd-shop-schneider-2.svg",
+    "file": "building/hd-shop-schneider-2.svg",
     "data": {
       "name": "Schneider 2",
       "section": "BUILDING",
@@ -7777,7 +7777,7 @@
   },
   {
     "key": "hd-shop-schneider-3",
-    "file": "hd-shop-schneider-3.svg",
+    "file": "building/hd-shop-schneider-3.svg",
     "data": {
       "name": "Schneider 3",
       "section": "BUILDING",
@@ -7798,7 +7798,7 @@
   },
   {
     "key": "hd-shop-gemischwarenladen-1",
-    "file": "hd-shop-gemischwarenladen-1.svg",
+    "file": "building/hd-shop-gemischwarenladen-1.svg",
     "data": {
       "name": "Gemischwarenladen 1",
       "section": "BUILDING",
@@ -7819,7 +7819,7 @@
   },
   {
     "key": "hd-shop-gemischwarenladen-2",
-    "file": "hd-shop-gemischwarenladen-2.svg",
+    "file": "building/hd-shop-gemischwarenladen-2.svg",
     "data": {
       "name": "Gemischwarenladen 2",
       "section": "BUILDING",
@@ -7840,7 +7840,7 @@
   },
   {
     "key": "hd-shop-gemischwarenladen-3",
-    "file": "hd-shop-gemischwarenladen-3.svg",
+    "file": "building/hd-shop-gemischwarenladen-3.svg",
     "data": {
       "name": "Gemischwarenladen 3",
       "section": "BUILDING",
@@ -7861,7 +7861,7 @@
   },
   {
     "key": "hd-shop-kraeuterhaus-1",
-    "file": "hd-shop-kraeuterhaus-1.svg",
+    "file": "building/hd-shop-kraeuterhaus-1.svg",
     "data": {
       "name": "Kräuterhaus 1",
       "section": "BUILDING",
@@ -7882,7 +7882,7 @@
   },
   {
     "key": "hd-shop-kraeuterhaus-2",
-    "file": "hd-shop-kraeuterhaus-2.svg",
+    "file": "building/hd-shop-kraeuterhaus-2.svg",
     "data": {
       "name": "Kräuterhaus 2",
       "section": "BUILDING",
@@ -7903,7 +7903,7 @@
   },
   {
     "key": "hd-shop-kraeuterhaus-3",
-    "file": "hd-shop-kraeuterhaus-3.svg",
+    "file": "building/hd-shop-kraeuterhaus-3.svg",
     "data": {
       "name": "Kräuterhaus 3",
       "section": "BUILDING",
@@ -7924,7 +7924,7 @@
   },
   {
     "key": "hd-shop-lebensmittel-1",
-    "file": "hd-shop-lebensmittel-1.svg",
+    "file": "building/hd-shop-lebensmittel-1.svg",
     "data": {
       "name": "Lebensmittel 1",
       "section": "BUILDING",
@@ -7945,7 +7945,7 @@
   },
   {
     "key": "hd-shop-lebensmittel-2",
-    "file": "hd-shop-lebensmittel-2.svg",
+    "file": "building/hd-shop-lebensmittel-2.svg",
     "data": {
       "name": "Lebensmittel 2",
       "section": "BUILDING",
@@ -7966,7 +7966,7 @@
   },
   {
     "key": "hd-shop-lebensmittel-3",
-    "file": "hd-shop-lebensmittel-3.svg",
+    "file": "building/hd-shop-lebensmittel-3.svg",
     "data": {
       "name": "Lebensmittel 3",
       "section": "BUILDING",
@@ -7987,7 +7987,7 @@
   },
   {
     "key": "hd-shop-baeckerei-1",
-    "file": "hd-shop-baeckerei-1.svg",
+    "file": "building/hd-shop-baeckerei-1.svg",
     "data": {
       "name": "Bäckerei 1",
       "section": "BUILDING",
@@ -8008,7 +8008,7 @@
   },
   {
     "key": "hd-shop-baeckerei-2",
-    "file": "hd-shop-baeckerei-2.svg",
+    "file": "building/hd-shop-baeckerei-2.svg",
     "data": {
       "name": "Bäckerei 2",
       "section": "BUILDING",
@@ -8029,7 +8029,7 @@
   },
   {
     "key": "hd-shop-baeckerei-3",
-    "file": "hd-shop-baeckerei-3.svg",
+    "file": "building/hd-shop-baeckerei-3.svg",
     "data": {
       "name": "Bäckerei 3",
       "section": "BUILDING",
@@ -8050,7 +8050,7 @@
   },
   {
     "key": "hd-shop-tischler-1",
-    "file": "hd-shop-tischler-1.svg",
+    "file": "building/hd-shop-tischler-1.svg",
     "data": {
       "name": "Tischler 1",
       "section": "BUILDING",
@@ -8071,7 +8071,7 @@
   },
   {
     "key": "hd-shop-tischler-2",
-    "file": "hd-shop-tischler-2.svg",
+    "file": "building/hd-shop-tischler-2.svg",
     "data": {
       "name": "Tischler 2",
       "section": "BUILDING",
@@ -8092,7 +8092,7 @@
   },
   {
     "key": "hd-shop-tischler-3",
-    "file": "hd-shop-tischler-3.svg",
+    "file": "building/hd-shop-tischler-3.svg",
     "data": {
       "name": "Tischler 3",
       "section": "BUILDING",
@@ -8113,7 +8113,7 @@
   },
   {
     "key": "hd-shop-magische_gegenstaende-1",
-    "file": "hd-shop-magische_gegenstaende-1.svg",
+    "file": "building/hd-shop-magische_gegenstaende-1.svg",
     "data": {
       "name": "Magische Gegenstände 1",
       "section": "BUILDING",
@@ -8134,7 +8134,7 @@
   },
   {
     "key": "hd-shop-magische_gegenstaende-2",
-    "file": "hd-shop-magische_gegenstaende-2.svg",
+    "file": "building/hd-shop-magische_gegenstaende-2.svg",
     "data": {
       "name": "Magische Gegenstände 2",
       "section": "BUILDING",
@@ -8155,7 +8155,7 @@
   },
   {
     "key": "hd-shop-magische_gegenstaende-3",
-    "file": "hd-shop-magische_gegenstaende-3.svg",
+    "file": "building/hd-shop-magische_gegenstaende-3.svg",
     "data": {
       "name": "Magische Gegenstände 3",
       "section": "BUILDING",
@@ -8176,7 +8176,7 @@
   },
   {
     "key": "hd-shop-kutscher-1",
-    "file": "hd-shop-kutscher-1.svg",
+    "file": "building/hd-shop-kutscher-1.svg",
     "data": {
       "name": "Kutscher 1",
       "section": "BUILDING",
@@ -8197,7 +8197,7 @@
   },
   {
     "key": "hd-shop-kutscher-2",
-    "file": "hd-shop-kutscher-2.svg",
+    "file": "building/hd-shop-kutscher-2.svg",
     "data": {
       "name": "Kutscher 2",
       "section": "BUILDING",
@@ -8218,7 +8218,7 @@
   },
   {
     "key": "hd-shop-kutscher-3",
-    "file": "hd-shop-kutscher-3.svg",
+    "file": "building/hd-shop-kutscher-3.svg",
     "data": {
       "name": "Kutscher 3",
       "section": "BUILDING",
@@ -8239,7 +8239,7 @@
   },
   {
     "key": "hd-shop-zimmermann-1",
-    "file": "hd-shop-zimmermann-1.svg",
+    "file": "building/hd-shop-zimmermann-1.svg",
     "data": {
       "name": "Zimmermann 1",
       "section": "BUILDING",
@@ -8260,7 +8260,7 @@
   },
   {
     "key": "hd-shop-zimmermann-2",
-    "file": "hd-shop-zimmermann-2.svg",
+    "file": "building/hd-shop-zimmermann-2.svg",
     "data": {
       "name": "Zimmermann 2",
       "section": "BUILDING",
@@ -8281,7 +8281,7 @@
   },
   {
     "key": "hd-shop-zimmermann-3",
-    "file": "hd-shop-zimmermann-3.svg",
+    "file": "building/hd-shop-zimmermann-3.svg",
     "data": {
       "name": "Zimmermann 3",
       "section": "BUILDING",
@@ -8302,7 +8302,7 @@
   },
   {
     "key": "hd-shop-instrumente-1",
-    "file": "hd-shop-instrumente-1.svg",
+    "file": "building/hd-shop-instrumente-1.svg",
     "data": {
       "name": "Instrumente 1",
       "section": "BUILDING",
@@ -8323,7 +8323,7 @@
   },
   {
     "key": "hd-shop-instrumente-2",
-    "file": "hd-shop-instrumente-2.svg",
+    "file": "building/hd-shop-instrumente-2.svg",
     "data": {
       "name": "Instrumente 2",
       "section": "BUILDING",
@@ -8344,7 +8344,7 @@
   },
   {
     "key": "hd-shop-instrumente-3",
-    "file": "hd-shop-instrumente-3.svg",
+    "file": "building/hd-shop-instrumente-3.svg",
     "data": {
       "name": "Instrumente 3",
       "section": "BUILDING",
@@ -8365,7 +8365,7 @@
   },
   {
     "key": "hd-shop-truhe-1",
-    "file": "hd-shop-truhe-1.svg",
+    "file": "building/hd-shop-truhe-1.svg",
     "data": {
       "name": "Truhe 1",
       "section": "BUILDING",
@@ -8386,7 +8386,7 @@
   },
   {
     "key": "hd-shop-truhe-2",
-    "file": "hd-shop-truhe-2.svg",
+    "file": "building/hd-shop-truhe-2.svg",
     "data": {
       "name": "Truhe 2",
       "section": "BUILDING",
@@ -8407,7 +8407,7 @@
   },
   {
     "key": "hd-shop-truhe-3",
-    "file": "hd-shop-truhe-3.svg",
+    "file": "building/hd-shop-truhe-3.svg",
     "data": {
       "name": "Truhe 3",
       "section": "BUILDING",
@@ -8428,7 +8428,7 @@
   },
   {
     "key": "hd-shop-bank-1",
-    "file": "hd-shop-bank-1.svg",
+    "file": "building/hd-shop-bank-1.svg",
     "data": {
       "name": "Bank 1",
       "section": "BUILDING",
@@ -8449,7 +8449,7 @@
   },
   {
     "key": "hd-shop-bank-2",
-    "file": "hd-shop-bank-2.svg",
+    "file": "building/hd-shop-bank-2.svg",
     "data": {
       "name": "Bank 2",
       "section": "BUILDING",
@@ -8470,7 +8470,7 @@
   },
   {
     "key": "hd-shop-bank-3",
-    "file": "hd-shop-bank-3.svg",
+    "file": "building/hd-shop-bank-3.svg",
     "data": {
       "name": "Bank 3",
       "section": "BUILDING",
@@ -8491,7 +8491,7 @@
   },
   {
     "key": "hd-shop-friedhof-1",
-    "file": "hd-shop-friedhof-1.svg",
+    "file": "building/hd-shop-friedhof-1.svg",
     "data": {
       "name": "Friedhof 1",
       "section": "BUILDING",
@@ -8513,7 +8513,7 @@
   },
   {
     "key": "hd-shop-friedhof-2",
-    "file": "hd-shop-friedhof-2.svg",
+    "file": "building/hd-shop-friedhof-2.svg",
     "data": {
       "name": "Friedhof 2",
       "section": "BUILDING",
@@ -8535,7 +8535,7 @@
   },
   {
     "key": "hd-shop-friedhof-3",
-    "file": "hd-shop-friedhof-3.svg",
+    "file": "building/hd-shop-friedhof-3.svg",
     "data": {
       "name": "Friedhof 3",
       "section": "BUILDING",
@@ -8557,7 +8557,7 @@
   },
   {
     "key": "hd-shop-rathaus-1",
-    "file": "hd-shop-rathaus-1.svg",
+    "file": "building/hd-shop-rathaus-1.svg",
     "data": {
       "name": "Rathaus 1",
       "section": "BUILDING",
@@ -8578,7 +8578,7 @@
   },
   {
     "key": "hd-shop-rathaus-2",
-    "file": "hd-shop-rathaus-2.svg",
+    "file": "building/hd-shop-rathaus-2.svg",
     "data": {
       "name": "Rathaus 2",
       "section": "BUILDING",
@@ -8599,7 +8599,7 @@
   },
   {
     "key": "hd-shop-rathaus-3",
-    "file": "hd-shop-rathaus-3.svg",
+    "file": "building/hd-shop-rathaus-3.svg",
     "data": {
       "name": "Rathaus 3",
       "section": "BUILDING",
@@ -8620,7 +8620,7 @@
   },
   {
     "key": "hd-shop-stallung-1",
-    "file": "hd-shop-stallung-1.svg",
+    "file": "building/hd-shop-stallung-1.svg",
     "data": {
       "name": "Stallung 1",
       "section": "BUILDING",
@@ -8641,7 +8641,7 @@
   },
   {
     "key": "hd-shop-stallung-2",
-    "file": "hd-shop-stallung-2.svg",
+    "file": "building/hd-shop-stallung-2.svg",
     "data": {
       "name": "Stallung 2",
       "section": "BUILDING",
@@ -8662,7 +8662,7 @@
   },
   {
     "key": "hd-shop-stallung-3",
-    "file": "hd-shop-stallung-3.svg",
+    "file": "building/hd-shop-stallung-3.svg",
     "data": {
       "name": "Stallung 3",
       "section": "BUILDING",
@@ -8683,7 +8683,7 @@
   },
   {
     "key": "hd-shop-kaserne-1",
-    "file": "hd-shop-kaserne-1.svg",
+    "file": "building/hd-shop-kaserne-1.svg",
     "data": {
       "name": "Kaserne 1",
       "section": "BUILDING",
@@ -8705,7 +8705,7 @@
   },
   {
     "key": "hd-shop-kaserne-2",
-    "file": "hd-shop-kaserne-2.svg",
+    "file": "building/hd-shop-kaserne-2.svg",
     "data": {
       "name": "Kaserne 2",
       "section": "BUILDING",
@@ -8727,7 +8727,7 @@
   },
   {
     "key": "hd-shop-kaserne-3",
-    "file": "hd-shop-kaserne-3.svg",
+    "file": "building/hd-shop-kaserne-3.svg",
     "data": {
       "name": "Kaserne 3",
       "section": "BUILDING",
@@ -8749,7 +8749,7 @@
   },
   {
     "key": "hd-shop-lazarett-1",
-    "file": "hd-shop-lazarett-1.svg",
+    "file": "building/hd-shop-lazarett-1.svg",
     "data": {
       "name": "Lazarett 1",
       "section": "BUILDING",
@@ -8770,7 +8770,7 @@
   },
   {
     "key": "hd-shop-lazarett-2",
-    "file": "hd-shop-lazarett-2.svg",
+    "file": "building/hd-shop-lazarett-2.svg",
     "data": {
       "name": "Lazarett 2",
       "section": "BUILDING",
@@ -8791,7 +8791,7 @@
   },
   {
     "key": "hd-shop-lazarett-3",
-    "file": "hd-shop-lazarett-3.svg",
+    "file": "building/hd-shop-lazarett-3.svg",
     "data": {
       "name": "Lazarett 3",
       "section": "BUILDING",
@@ -8812,7 +8812,7 @@
   },
   {
     "key": "hd-shop-kirche-1",
-    "file": "hd-shop-kirche-1.svg",
+    "file": "building/hd-shop-kirche-1.svg",
     "data": {
       "name": "Kirche 1",
       "section": "BUILDING",
@@ -8834,7 +8834,7 @@
   },
   {
     "key": "hd-shop-kirche-2",
-    "file": "hd-shop-kirche-2.svg",
+    "file": "building/hd-shop-kirche-2.svg",
     "data": {
       "name": "Kirche 2",
       "section": "BUILDING",
@@ -8856,7 +8856,7 @@
   },
   {
     "key": "hd-shop-kirche-3",
-    "file": "hd-shop-kirche-3.svg",
+    "file": "building/hd-shop-kirche-3.svg",
     "data": {
       "name": "Kirche 3",
       "section": "BUILDING",
@@ -8878,7 +8878,7 @@
   },
   {
     "key": "hd-shop-taetowierer-1",
-    "file": "hd-shop-taetowierer-1.svg",
+    "file": "building/hd-shop-taetowierer-1.svg",
     "data": {
       "name": "Tätowierer 1",
       "section": "BUILDING",
@@ -8899,7 +8899,7 @@
   },
   {
     "key": "hd-shop-taetowierer-2",
-    "file": "hd-shop-taetowierer-2.svg",
+    "file": "building/hd-shop-taetowierer-2.svg",
     "data": {
       "name": "Tätowierer 2",
       "section": "BUILDING",
@@ -8920,7 +8920,7 @@
   },
   {
     "key": "hd-shop-taetowierer-3",
-    "file": "hd-shop-taetowierer-3.svg",
+    "file": "building/hd-shop-taetowierer-3.svg",
     "data": {
       "name": "Tätowierer 3",
       "section": "BUILDING",
@@ -8941,7 +8941,7 @@
   },
   {
     "key": "hd-shop-chauffeure-1",
-    "file": "hd-shop-chauffeure-1.svg",
+    "file": "building/hd-shop-chauffeure-1.svg",
     "data": {
       "name": "Chauffeure 1",
       "section": "BUILDING",
@@ -8962,7 +8962,7 @@
   },
   {
     "key": "hd-shop-chauffeure-2",
-    "file": "hd-shop-chauffeure-2.svg",
+    "file": "building/hd-shop-chauffeure-2.svg",
     "data": {
       "name": "Chauffeure 2",
       "section": "BUILDING",
@@ -8983,7 +8983,7 @@
   },
   {
     "key": "hd-shop-chauffeure-3",
-    "file": "hd-shop-chauffeure-3.svg",
+    "file": "building/hd-shop-chauffeure-3.svg",
     "data": {
       "name": "Chauffeure 3",
       "section": "BUILDING",
@@ -9004,7 +9004,7 @@
   },
   {
     "key": "hd-shop-barbier-1",
-    "file": "hd-shop-barbier-1.svg",
+    "file": "building/hd-shop-barbier-1.svg",
     "data": {
       "name": "Barbier 1",
       "section": "BUILDING",
@@ -9025,7 +9025,7 @@
   },
   {
     "key": "hd-shop-barbier-2",
-    "file": "hd-shop-barbier-2.svg",
+    "file": "building/hd-shop-barbier-2.svg",
     "data": {
       "name": "Barbier 2",
       "section": "BUILDING",
@@ -9046,7 +9046,7 @@
   },
   {
     "key": "hd-shop-barbier-3",
-    "file": "hd-shop-barbier-3.svg",
+    "file": "building/hd-shop-barbier-3.svg",
     "data": {
       "name": "Barbier 3",
       "section": "BUILDING",
@@ -9067,7 +9067,7 @@
   },
   {
     "key": "hd-shop-schuster-1",
-    "file": "hd-shop-schuster-1.svg",
+    "file": "building/hd-shop-schuster-1.svg",
     "data": {
       "name": "Schuster 1",
       "section": "BUILDING",
@@ -9088,7 +9088,7 @@
   },
   {
     "key": "hd-shop-schuster-2",
-    "file": "hd-shop-schuster-2.svg",
+    "file": "building/hd-shop-schuster-2.svg",
     "data": {
       "name": "Schuster 2",
       "section": "BUILDING",
@@ -9109,7 +9109,7 @@
   },
   {
     "key": "hd-shop-schuster-3",
-    "file": "hd-shop-schuster-3.svg",
+    "file": "building/hd-shop-schuster-3.svg",
     "data": {
       "name": "Schuster 3",
       "section": "BUILDING",
@@ -9130,7 +9130,7 @@
   },
   {
     "key": "hd-shop-juwelier-1",
-    "file": "hd-shop-juwelier-1.svg",
+    "file": "building/hd-shop-juwelier-1.svg",
     "data": {
       "name": "Juwelier 1",
       "section": "BUILDING",
@@ -9151,7 +9151,7 @@
   },
   {
     "key": "hd-shop-juwelier-2",
-    "file": "hd-shop-juwelier-2.svg",
+    "file": "building/hd-shop-juwelier-2.svg",
     "data": {
       "name": "Juwelier 2",
       "section": "BUILDING",
@@ -9172,7 +9172,7 @@
   },
   {
     "key": "hd-shop-juwelier-3",
-    "file": "hd-shop-juwelier-3.svg",
+    "file": "building/hd-shop-juwelier-3.svg",
     "data": {
       "name": "Juwelier 3",
       "section": "BUILDING",
@@ -9193,7 +9193,7 @@
   },
   {
     "key": "hd-shop-spielhalle-1",
-    "file": "hd-shop-spielhalle-1.svg",
+    "file": "building/hd-shop-spielhalle-1.svg",
     "data": {
       "name": "Spielhalle 1",
       "section": "BUILDING",
@@ -9214,7 +9214,7 @@
   },
   {
     "key": "hd-shop-spielhalle-2",
-    "file": "hd-shop-spielhalle-2.svg",
+    "file": "building/hd-shop-spielhalle-2.svg",
     "data": {
       "name": "Spielhalle 2",
       "section": "BUILDING",
@@ -9235,7 +9235,7 @@
   },
   {
     "key": "hd-shop-spielhalle-3",
-    "file": "hd-shop-spielhalle-3.svg",
+    "file": "building/hd-shop-spielhalle-3.svg",
     "data": {
       "name": "Spielhalle 3",
       "section": "BUILDING",
@@ -9256,7 +9256,7 @@
   },
   {
     "key": "hd-shop-theater-1",
-    "file": "hd-shop-theater-1.svg",
+    "file": "building/hd-shop-theater-1.svg",
     "data": {
       "name": "Theater 1",
       "section": "BUILDING",
@@ -9277,7 +9277,7 @@
   },
   {
     "key": "hd-shop-theater-2",
-    "file": "hd-shop-theater-2.svg",
+    "file": "building/hd-shop-theater-2.svg",
     "data": {
       "name": "Theater 2",
       "section": "BUILDING",
@@ -9298,7 +9298,7 @@
   },
   {
     "key": "hd-shop-theater-3",
-    "file": "hd-shop-theater-3.svg",
+    "file": "building/hd-shop-theater-3.svg",
     "data": {
       "name": "Theater 3",
       "section": "BUILDING",
@@ -9319,7 +9319,7 @@
   },
   {
     "key": "hd-shop-toepferei-1",
-    "file": "hd-shop-toepferei-1.svg",
+    "file": "building/hd-shop-toepferei-1.svg",
     "data": {
       "name": "Töpferei 1",
       "section": "BUILDING",
@@ -9340,7 +9340,7 @@
   },
   {
     "key": "hd-shop-toepferei-2",
-    "file": "hd-shop-toepferei-2.svg",
+    "file": "building/hd-shop-toepferei-2.svg",
     "data": {
       "name": "Töpferei 2",
       "section": "BUILDING",
@@ -9361,7 +9361,7 @@
   },
   {
     "key": "hd-shop-toepferei-3",
-    "file": "hd-shop-toepferei-3.svg",
+    "file": "building/hd-shop-toepferei-3.svg",
     "data": {
       "name": "Töpferei 3",
       "section": "BUILDING",
@@ -9382,7 +9382,7 @@
   },
   {
     "key": "hd-shop-parfuemerie-1",
-    "file": "hd-shop-parfuemerie-1.svg",
+    "file": "building/hd-shop-parfuemerie-1.svg",
     "data": {
       "name": "Parfümerie 1",
       "section": "BUILDING",
@@ -9403,7 +9403,7 @@
   },
   {
     "key": "hd-shop-parfuemerie-2",
-    "file": "hd-shop-parfuemerie-2.svg",
+    "file": "building/hd-shop-parfuemerie-2.svg",
     "data": {
       "name": "Parfümerie 2",
       "section": "BUILDING",
@@ -9424,7 +9424,7 @@
   },
   {
     "key": "hd-shop-parfuemerie-3",
-    "file": "hd-shop-parfuemerie-3.svg",
+    "file": "building/hd-shop-parfuemerie-3.svg",
     "data": {
       "name": "Parfümerie 3",
       "section": "BUILDING",
@@ -9445,7 +9445,7 @@
   },
   {
     "key": "hd-shop-botenhaus-1",
-    "file": "hd-shop-botenhaus-1.svg",
+    "file": "building/hd-shop-botenhaus-1.svg",
     "data": {
       "name": "Botenhaus 1",
       "section": "BUILDING",
@@ -9466,7 +9466,7 @@
   },
   {
     "key": "hd-shop-botenhaus-2",
-    "file": "hd-shop-botenhaus-2.svg",
+    "file": "building/hd-shop-botenhaus-2.svg",
     "data": {
       "name": "Botenhaus 2",
       "section": "BUILDING",
@@ -9487,7 +9487,7 @@
   },
   {
     "key": "hd-shop-botenhaus-3",
-    "file": "hd-shop-botenhaus-3.svg",
+    "file": "building/hd-shop-botenhaus-3.svg",
     "data": {
       "name": "Botenhaus 3",
       "section": "BUILDING",
@@ -9508,7 +9508,7 @@
   },
   {
     "key": "hd-shop-buerstenbinder-1",
-    "file": "hd-shop-buerstenbinder-1.svg",
+    "file": "building/hd-shop-buerstenbinder-1.svg",
     "data": {
       "name": "Bürstenbinder 1",
       "section": "BUILDING",
@@ -9529,7 +9529,7 @@
   },
   {
     "key": "hd-shop-buerstenbinder-2",
-    "file": "hd-shop-buerstenbinder-2.svg",
+    "file": "building/hd-shop-buerstenbinder-2.svg",
     "data": {
       "name": "Bürstenbinder 2",
       "section": "BUILDING",
@@ -9550,7 +9550,7 @@
   },
   {
     "key": "hd-shop-buerstenbinder-3",
-    "file": "hd-shop-buerstenbinder-3.svg",
+    "file": "building/hd-shop-buerstenbinder-3.svg",
     "data": {
       "name": "Bürstenbinder 3",
       "section": "BUILDING",
@@ -9571,7 +9571,7 @@
   },
   {
     "key": "hd-shop-tinteei-1",
-    "file": "hd-shop-tinteei-1.svg",
+    "file": "building/hd-shop-tinteei-1.svg",
     "data": {
       "name": "Tinteei 1",
       "section": "BUILDING",
@@ -9592,7 +9592,7 @@
   },
   {
     "key": "hd-shop-tinteei-2",
-    "file": "hd-shop-tinteei-2.svg",
+    "file": "building/hd-shop-tinteei-2.svg",
     "data": {
       "name": "Tinteei 2",
       "section": "BUILDING",
@@ -9613,7 +9613,7 @@
   },
   {
     "key": "hd-shop-tinteei-3",
-    "file": "hd-shop-tinteei-3.svg",
+    "file": "building/hd-shop-tinteei-3.svg",
     "data": {
       "name": "Tinteei 3",
       "section": "BUILDING",
@@ -9634,7 +9634,7 @@
   },
   {
     "key": "hd-shop-seifensieder-1",
-    "file": "hd-shop-seifensieder-1.svg",
+    "file": "building/hd-shop-seifensieder-1.svg",
     "data": {
       "name": "Seifensieder 1",
       "section": "BUILDING",
@@ -9655,7 +9655,7 @@
   },
   {
     "key": "hd-shop-seifensieder-2",
-    "file": "hd-shop-seifensieder-2.svg",
+    "file": "building/hd-shop-seifensieder-2.svg",
     "data": {
       "name": "Seifensieder 2",
       "section": "BUILDING",
@@ -9676,7 +9676,7 @@
   },
   {
     "key": "hd-shop-seifensieder-3",
-    "file": "hd-shop-seifensieder-3.svg",
+    "file": "building/hd-shop-seifensieder-3.svg",
     "data": {
       "name": "Seifensieder 3",
       "section": "BUILDING",
@@ -9697,7 +9697,7 @@
   },
   {
     "key": "hd-shop-knoepferei-1",
-    "file": "hd-shop-knoepferei-1.svg",
+    "file": "building/hd-shop-knoepferei-1.svg",
     "data": {
       "name": "Knöpferei 1",
       "section": "BUILDING",
@@ -9718,7 +9718,7 @@
   },
   {
     "key": "hd-shop-knoepferei-2",
-    "file": "hd-shop-knoepferei-2.svg",
+    "file": "building/hd-shop-knoepferei-2.svg",
     "data": {
       "name": "Knöpferei 2",
       "section": "BUILDING",
@@ -9739,7 +9739,7 @@
   },
   {
     "key": "hd-shop-knoepferei-3",
-    "file": "hd-shop-knoepferei-3.svg",
+    "file": "building/hd-shop-knoepferei-3.svg",
     "data": {
       "name": "Knöpferei 3",
       "section": "BUILDING",
@@ -9760,7 +9760,7 @@
   },
   {
     "key": "hd-shop-stofferei-1",
-    "file": "hd-shop-stofferei-1.svg",
+    "file": "building/hd-shop-stofferei-1.svg",
     "data": {
       "name": "Stofferei 1",
       "section": "BUILDING",
@@ -9781,7 +9781,7 @@
   },
   {
     "key": "hd-shop-stofferei-2",
-    "file": "hd-shop-stofferei-2.svg",
+    "file": "building/hd-shop-stofferei-2.svg",
     "data": {
       "name": "Stofferei 2",
       "section": "BUILDING",
@@ -9802,7 +9802,7 @@
   },
   {
     "key": "hd-shop-stofferei-3",
-    "file": "hd-shop-stofferei-3.svg",
+    "file": "building/hd-shop-stofferei-3.svg",
     "data": {
       "name": "Stofferei 3",
       "section": "BUILDING",
@@ -9823,7 +9823,7 @@
   },
   {
     "key": "hd-shop-filzerei-1",
-    "file": "hd-shop-filzerei-1.svg",
+    "file": "building/hd-shop-filzerei-1.svg",
     "data": {
       "name": "Filzerei 1",
       "section": "BUILDING",
@@ -9844,7 +9844,7 @@
   },
   {
     "key": "hd-shop-filzerei-2",
-    "file": "hd-shop-filzerei-2.svg",
+    "file": "building/hd-shop-filzerei-2.svg",
     "data": {
       "name": "Filzerei 2",
       "section": "BUILDING",
@@ -9865,7 +9865,7 @@
   },
   {
     "key": "hd-shop-filzerei-3",
-    "file": "hd-shop-filzerei-3.svg",
+    "file": "building/hd-shop-filzerei-3.svg",
     "data": {
       "name": "Filzerei 3",
       "section": "BUILDING",
@@ -9886,7 +9886,7 @@
   },
   {
     "key": "hd-shop-apotheke-1",
-    "file": "hd-shop-apotheke-1.svg",
+    "file": "building/hd-shop-apotheke-1.svg",
     "data": {
       "name": "Apotheke 1",
       "section": "BUILDING",
@@ -9907,7 +9907,7 @@
   },
   {
     "key": "hd-shop-apotheke-2",
-    "file": "hd-shop-apotheke-2.svg",
+    "file": "building/hd-shop-apotheke-2.svg",
     "data": {
       "name": "Apotheke 2",
       "section": "BUILDING",
@@ -9928,7 +9928,7 @@
   },
   {
     "key": "hd-shop-apotheke-3",
-    "file": "hd-shop-apotheke-3.svg",
+    "file": "building/hd-shop-apotheke-3.svg",
     "data": {
       "name": "Apotheke 3",
       "section": "BUILDING",
@@ -9949,7 +9949,7 @@
   },
   {
     "key": "hd-shop-haustierbedarf-1",
-    "file": "hd-shop-haustierbedarf-1.svg",
+    "file": "building/hd-shop-haustierbedarf-1.svg",
     "data": {
       "name": "Haustierbedarf 1",
       "section": "BUILDING",
@@ -9970,7 +9970,7 @@
   },
   {
     "key": "hd-shop-haustierbedarf-2",
-    "file": "hd-shop-haustierbedarf-2.svg",
+    "file": "building/hd-shop-haustierbedarf-2.svg",
     "data": {
       "name": "Haustierbedarf 2",
       "section": "BUILDING",
@@ -9991,7 +9991,7 @@
   },
   {
     "key": "hd-shop-haustierbedarf-3",
-    "file": "hd-shop-haustierbedarf-3.svg",
+    "file": "building/hd-shop-haustierbedarf-3.svg",
     "data": {
       "name": "Haustierbedarf 3",
       "section": "BUILDING",
@@ -10012,7 +10012,7 @@
   },
   {
     "key": "hd-shop-metzgerei-1",
-    "file": "hd-shop-metzgerei-1.svg",
+    "file": "building/hd-shop-metzgerei-1.svg",
     "data": {
       "name": "Metzgerei 1",
       "section": "BUILDING",
@@ -10033,7 +10033,7 @@
   },
   {
     "key": "hd-shop-metzgerei-2",
-    "file": "hd-shop-metzgerei-2.svg",
+    "file": "building/hd-shop-metzgerei-2.svg",
     "data": {
       "name": "Metzgerei 2",
       "section": "BUILDING",
@@ -10054,7 +10054,7 @@
   },
   {
     "key": "hd-shop-metzgerei-3",
-    "file": "hd-shop-metzgerei-3.svg",
+    "file": "building/hd-shop-metzgerei-3.svg",
     "data": {
       "name": "Metzgerei 3",
       "section": "BUILDING",
@@ -10075,7 +10075,7 @@
   },
   {
     "key": "hd-shop-wilderei-1",
-    "file": "hd-shop-wilderei-1.svg",
+    "file": "building/hd-shop-wilderei-1.svg",
     "data": {
       "name": "Wilderei 1",
       "section": "BUILDING",
@@ -10096,7 +10096,7 @@
   },
   {
     "key": "hd-shop-wilderei-2",
-    "file": "hd-shop-wilderei-2.svg",
+    "file": "building/hd-shop-wilderei-2.svg",
     "data": {
       "name": "Wilderei 2",
       "section": "BUILDING",
@@ -10117,7 +10117,7 @@
   },
   {
     "key": "hd-shop-wilderei-3",
-    "file": "hd-shop-wilderei-3.svg",
+    "file": "building/hd-shop-wilderei-3.svg",
     "data": {
       "name": "Wilderei 3",
       "section": "BUILDING",
@@ -10138,7 +10138,7 @@
   },
   {
     "key": "hd-shop-mensa-1",
-    "file": "hd-shop-mensa-1.svg",
+    "file": "building/hd-shop-mensa-1.svg",
     "data": {
       "name": "Mensa 1",
       "section": "BUILDING",
@@ -10159,7 +10159,7 @@
   },
   {
     "key": "hd-shop-mensa-2",
-    "file": "hd-shop-mensa-2.svg",
+    "file": "building/hd-shop-mensa-2.svg",
     "data": {
       "name": "Mensa 2",
       "section": "BUILDING",
@@ -10180,7 +10180,7 @@
   },
   {
     "key": "hd-shop-mensa-3",
-    "file": "hd-shop-mensa-3.svg",
+    "file": "building/hd-shop-mensa-3.svg",
     "data": {
       "name": "Mensa 3",
       "section": "BUILDING",
@@ -10201,7 +10201,7 @@
   },
   {
     "key": "hd-shop-universitaetstrakt-1",
-    "file": "hd-shop-universitaetstrakt-1.svg",
+    "file": "building/hd-shop-universitaetstrakt-1.svg",
     "data": {
       "name": "Universitätstrakt 1",
       "section": "BUILDING",
@@ -10221,7 +10221,7 @@
   },
   {
     "key": "hd-shop-universitaetstrakt-2",
-    "file": "hd-shop-universitaetstrakt-2.svg",
+    "file": "building/hd-shop-universitaetstrakt-2.svg",
     "data": {
       "name": "Universitätstrakt 2",
       "section": "BUILDING",
@@ -10241,7 +10241,7 @@
   },
   {
     "key": "hd-shop-universitaetstrakt-3",
-    "file": "hd-shop-universitaetstrakt-3.svg",
+    "file": "building/hd-shop-universitaetstrakt-3.svg",
     "data": {
       "name": "Universitätstrakt 3",
       "section": "BUILDING",
@@ -10261,7 +10261,7 @@
   },
   {
     "key": "hd-shop-massagehaus-1",
-    "file": "hd-shop-massagehaus-1.svg",
+    "file": "building/hd-shop-massagehaus-1.svg",
     "data": {
       "name": "Massagehaus 1",
       "section": "BUILDING",
@@ -10282,7 +10282,7 @@
   },
   {
     "key": "hd-shop-massagehaus-2",
-    "file": "hd-shop-massagehaus-2.svg",
+    "file": "building/hd-shop-massagehaus-2.svg",
     "data": {
       "name": "Massagehaus 2",
       "section": "BUILDING",
@@ -10303,7 +10303,7 @@
   },
   {
     "key": "hd-shop-massagehaus-3",
-    "file": "hd-shop-massagehaus-3.svg",
+    "file": "building/hd-shop-massagehaus-3.svg",
     "data": {
       "name": "Massagehaus 3",
       "section": "BUILDING",
@@ -10324,7 +10324,7 @@
   },
   {
     "key": "hd-shop-schulhaus-1",
-    "file": "hd-shop-schulhaus-1.svg",
+    "file": "building/hd-shop-schulhaus-1.svg",
     "data": {
       "name": "Schulhaus 1",
       "section": "BUILDING",
@@ -10345,7 +10345,7 @@
   },
   {
     "key": "hd-shop-schulhaus-2",
-    "file": "hd-shop-schulhaus-2.svg",
+    "file": "building/hd-shop-schulhaus-2.svg",
     "data": {
       "name": "Schulhaus 2",
       "section": "BUILDING",
@@ -10366,7 +10366,7 @@
   },
   {
     "key": "hd-shop-schulhaus-3",
-    "file": "hd-shop-schulhaus-3.svg",
+    "file": "building/hd-shop-schulhaus-3.svg",
     "data": {
       "name": "Schulhaus 3",
       "section": "BUILDING",
@@ -10387,7 +10387,7 @@
   },
   {
     "key": "hd-shop-werft-1",
-    "file": "hd-shop-werft-1.svg",
+    "file": "building/hd-shop-werft-1.svg",
     "data": {
       "name": "Werft 1",
       "section": "BUILDING",
@@ -10408,7 +10408,7 @@
   },
   {
     "key": "hd-shop-werft-2",
-    "file": "hd-shop-werft-2.svg",
+    "file": "building/hd-shop-werft-2.svg",
     "data": {
       "name": "Werft 2",
       "section": "BUILDING",
@@ -10429,7 +10429,7 @@
   },
   {
     "key": "hd-shop-werft-3",
-    "file": "hd-shop-werft-3.svg",
+    "file": "building/hd-shop-werft-3.svg",
     "data": {
       "name": "Werft 3",
       "section": "BUILDING",
@@ -10450,7 +10450,7 @@
   },
   {
     "key": "hd-shop-brauerei-1",
-    "file": "hd-shop-brauerei-1.svg",
+    "file": "building/hd-shop-brauerei-1.svg",
     "data": {
       "name": "Brauerei 1",
       "section": "BUILDING",
@@ -10471,7 +10471,7 @@
   },
   {
     "key": "hd-shop-brauerei-2",
-    "file": "hd-shop-brauerei-2.svg",
+    "file": "building/hd-shop-brauerei-2.svg",
     "data": {
       "name": "Brauerei 2",
       "section": "BUILDING",
@@ -10492,7 +10492,7 @@
   },
   {
     "key": "hd-shop-brauerei-3",
-    "file": "hd-shop-brauerei-3.svg",
+    "file": "building/hd-shop-brauerei-3.svg",
     "data": {
       "name": "Brauerei 3",
       "section": "BUILDING",
@@ -10513,7 +10513,7 @@
   },
   {
     "key": "hd-shop-trankbrauer-1",
-    "file": "hd-shop-trankbrauer-1.svg",
+    "file": "building/hd-shop-trankbrauer-1.svg",
     "data": {
       "name": "Trankbrauer 1",
       "section": "BUILDING",
@@ -10534,7 +10534,7 @@
   },
   {
     "key": "hd-shop-trankbrauer-2",
-    "file": "hd-shop-trankbrauer-2.svg",
+    "file": "building/hd-shop-trankbrauer-2.svg",
     "data": {
       "name": "Trankbrauer 2",
       "section": "BUILDING",
@@ -10555,7 +10555,7 @@
   },
   {
     "key": "hd-shop-trankbrauer-3",
-    "file": "hd-shop-trankbrauer-3.svg",
+    "file": "building/hd-shop-trankbrauer-3.svg",
     "data": {
       "name": "Trankbrauer 3",
       "section": "BUILDING",
@@ -10576,7 +10576,7 @@
   },
   {
     "key": "hd-shop-arena-1",
-    "file": "hd-shop-arena-1.svg",
+    "file": "building/hd-shop-arena-1.svg",
     "data": {
       "name": "Arena 1",
       "section": "BUILDING",
@@ -10598,7 +10598,7 @@
   },
   {
     "key": "hd-shop-arena-2",
-    "file": "hd-shop-arena-2.svg",
+    "file": "building/hd-shop-arena-2.svg",
     "data": {
       "name": "Arena 2",
       "section": "BUILDING",
@@ -10620,7 +10620,7 @@
   },
   {
     "key": "hd-shop-arena-3",
-    "file": "hd-shop-arena-3.svg",
+    "file": "building/hd-shop-arena-3.svg",
     "data": {
       "name": "Arena 3",
       "section": "BUILDING",
@@ -10642,7 +10642,7 @@
   },
   {
     "key": "hd-shop-clanhaus-1",
-    "file": "hd-shop-clanhaus-1.svg",
+    "file": "building/hd-shop-clanhaus-1.svg",
     "data": {
       "name": "Clanhaus 1",
       "section": "BUILDING",
@@ -10663,7 +10663,7 @@
   },
   {
     "key": "hd-shop-clanhaus-2",
-    "file": "hd-shop-clanhaus-2.svg",
+    "file": "building/hd-shop-clanhaus-2.svg",
     "data": {
       "name": "Clanhaus 2",
       "section": "BUILDING",
@@ -10684,7 +10684,7 @@
   },
   {
     "key": "hd-shop-clanhaus-3",
-    "file": "hd-shop-clanhaus-3.svg",
+    "file": "building/hd-shop-clanhaus-3.svg",
     "data": {
       "name": "Clanhaus 3",
       "section": "BUILDING",
@@ -10705,7 +10705,7 @@
   },
   {
     "key": "hd-shop-tierhandel-1",
-    "file": "hd-shop-tierhandel-1.svg",
+    "file": "building/hd-shop-tierhandel-1.svg",
     "data": {
       "name": "Tierhandel 1",
       "section": "BUILDING",
@@ -10726,7 +10726,7 @@
   },
   {
     "key": "hd-shop-tierhandel-2",
-    "file": "hd-shop-tierhandel-2.svg",
+    "file": "building/hd-shop-tierhandel-2.svg",
     "data": {
       "name": "Tierhandel 2",
       "section": "BUILDING",
@@ -10747,7 +10747,7 @@
   },
   {
     "key": "hd-shop-tierhandel-3",
-    "file": "hd-shop-tierhandel-3.svg",
+    "file": "building/hd-shop-tierhandel-3.svg",
     "data": {
       "name": "Tierhandel 3",
       "section": "BUILDING",
@@ -10768,7 +10768,7 @@
   },
   {
     "key": "hd-shop-schatzladen-1",
-    "file": "hd-shop-schatzladen-1.svg",
+    "file": "building/hd-shop-schatzladen-1.svg",
     "data": {
       "name": "Schatzladen 1",
       "section": "BUILDING",
@@ -10789,7 +10789,7 @@
   },
   {
     "key": "hd-shop-schatzladen-2",
-    "file": "hd-shop-schatzladen-2.svg",
+    "file": "building/hd-shop-schatzladen-2.svg",
     "data": {
       "name": "Schatzladen 2",
       "section": "BUILDING",
@@ -10810,7 +10810,7 @@
   },
   {
     "key": "hd-shop-schatzladen-3",
-    "file": "hd-shop-schatzladen-3.svg",
+    "file": "building/hd-shop-schatzladen-3.svg",
     "data": {
       "name": "Schatzladen 3",
       "section": "BUILDING",
@@ -10831,7 +10831,7 @@
   },
   {
     "key": "hd-shop-weinladen-1",
-    "file": "hd-shop-weinladen-1.svg",
+    "file": "building/hd-shop-weinladen-1.svg",
     "data": {
       "name": "Weinladen 1",
       "section": "BUILDING",
@@ -10852,7 +10852,7 @@
   },
   {
     "key": "hd-shop-weinladen-2",
-    "file": "hd-shop-weinladen-2.svg",
+    "file": "building/hd-shop-weinladen-2.svg",
     "data": {
       "name": "Weinladen 2",
       "section": "BUILDING",
@@ -10873,7 +10873,7 @@
   },
   {
     "key": "hd-shop-weinladen-3",
-    "file": "hd-shop-weinladen-3.svg",
+    "file": "building/hd-shop-weinladen-3.svg",
     "data": {
       "name": "Weinladen 3",
       "section": "BUILDING",
@@ -10894,7 +10894,7 @@
   },
   {
     "key": "hd-shop-schmied-1",
-    "file": "hd-shop-schmied-1.svg",
+    "file": "building/hd-shop-schmied-1.svg",
     "data": {
       "name": "Schmied 1",
       "section": "BUILDING",
@@ -10915,7 +10915,7 @@
   },
   {
     "key": "hd-shop-schmied-2",
-    "file": "hd-shop-schmied-2.svg",
+    "file": "building/hd-shop-schmied-2.svg",
     "data": {
       "name": "Schmied 2",
       "section": "BUILDING",
@@ -10936,7 +10936,7 @@
   },
   {
     "key": "hd-shop-schmied-3",
-    "file": "hd-shop-schmied-3.svg",
+    "file": "building/hd-shop-schmied-3.svg",
     "data": {
       "name": "Schmied 3",
       "section": "BUILDING",
@@ -10957,7 +10957,7 @@
   },
   {
     "key": "hd-shop-infrastruktur-1",
-    "file": "hd-shop-infrastruktur-1.svg",
+    "file": "building/hd-shop-infrastruktur-1.svg",
     "data": {
       "name": "Infrastruktur 1",
       "section": "BUILDING",
@@ -10978,7 +10978,7 @@
   },
   {
     "key": "hd-shop-infrastruktur-2",
-    "file": "hd-shop-infrastruktur-2.svg",
+    "file": "building/hd-shop-infrastruktur-2.svg",
     "data": {
       "name": "Infrastruktur 2",
       "section": "BUILDING",
@@ -10999,7 +10999,7 @@
   },
   {
     "key": "hd-shop-infrastruktur-3",
-    "file": "hd-shop-infrastruktur-3.svg",
+    "file": "building/hd-shop-infrastruktur-3.svg",
     "data": {
       "name": "Infrastruktur 3",
       "section": "BUILDING",
@@ -11020,7 +11020,7 @@
   },
   {
     "key": "hd-shop-schiffahrt-1",
-    "file": "hd-shop-schiffahrt-1.svg",
+    "file": "building/hd-shop-schiffahrt-1.svg",
     "data": {
       "name": "Schiffahrt 1",
       "section": "BUILDING",
@@ -11041,7 +11041,7 @@
   },
   {
     "key": "hd-shop-schiffahrt-2",
-    "file": "hd-shop-schiffahrt-2.svg",
+    "file": "building/hd-shop-schiffahrt-2.svg",
     "data": {
       "name": "Schiffahrt 2",
       "section": "BUILDING",
@@ -11062,7 +11062,7 @@
   },
   {
     "key": "hd-shop-schiffahrt-3",
-    "file": "hd-shop-schiffahrt-3.svg",
+    "file": "building/hd-shop-schiffahrt-3.svg",
     "data": {
       "name": "Schiffahrt 3",
       "section": "BUILDING",
@@ -11083,7 +11083,7 @@
   },
   {
     "key": "hd-shop-schwarzmarkt-1",
-    "file": "hd-shop-schwarzmarkt-1.svg",
+    "file": "building/hd-shop-schwarzmarkt-1.svg",
     "data": {
       "name": "Schwarzmarkt 1",
       "section": "BUILDING",
@@ -11104,7 +11104,7 @@
   },
   {
     "key": "hd-shop-schwarzmarkt-2",
-    "file": "hd-shop-schwarzmarkt-2.svg",
+    "file": "building/hd-shop-schwarzmarkt-2.svg",
     "data": {
       "name": "Schwarzmarkt 2",
       "section": "BUILDING",
@@ -11125,7 +11125,7 @@
   },
   {
     "key": "hd-shop-schwarzmarkt-3",
-    "file": "hd-shop-schwarzmarkt-3.svg",
+    "file": "building/hd-shop-schwarzmarkt-3.svg",
     "data": {
       "name": "Schwarzmarkt 3",
       "section": "BUILDING",
@@ -11146,7 +11146,7 @@
   },
   {
     "key": "hd-shop-lederer-1",
-    "file": "hd-shop-lederer-1.svg",
+    "file": "building/hd-shop-lederer-1.svg",
     "data": {
       "name": "Lederer 1",
       "section": "BUILDING",
@@ -11167,7 +11167,7 @@
   },
   {
     "key": "hd-shop-lederer-2",
-    "file": "hd-shop-lederer-2.svg",
+    "file": "building/hd-shop-lederer-2.svg",
     "data": {
       "name": "Lederer 2",
       "section": "BUILDING",
@@ -11188,7 +11188,7 @@
   },
   {
     "key": "hd-shop-lederer-3",
-    "file": "hd-shop-lederer-3.svg",
+    "file": "building/hd-shop-lederer-3.svg",
     "data": {
       "name": "Lederer 3",
       "section": "BUILDING",
@@ -11209,7 +11209,7 @@
   },
   {
     "key": "hd-shop-lehrtrakt-1",
-    "file": "hd-shop-lehrtrakt-1.svg",
+    "file": "building/hd-shop-lehrtrakt-1.svg",
     "data": {
       "name": "Lehrtrakt 1",
       "section": "BUILDING",
@@ -11229,7 +11229,7 @@
   },
   {
     "key": "hd-shop-lehrtrakt-2",
-    "file": "hd-shop-lehrtrakt-2.svg",
+    "file": "building/hd-shop-lehrtrakt-2.svg",
     "data": {
       "name": "Lehrtrakt 2",
       "section": "BUILDING",
@@ -11249,7 +11249,7 @@
   },
   {
     "key": "hd-shop-lehrtrakt-3",
-    "file": "hd-shop-lehrtrakt-3.svg",
+    "file": "building/hd-shop-lehrtrakt-3.svg",
     "data": {
       "name": "Lehrtrakt 3",
       "section": "BUILDING",
@@ -11269,7 +11269,7 @@
   },
   {
     "key": "hd-shop-schule-1",
-    "file": "hd-shop-schule-1.svg",
+    "file": "building/hd-shop-schule-1.svg",
     "data": {
       "name": "Schule 1",
       "section": "BUILDING",
@@ -11290,7 +11290,7 @@
   },
   {
     "key": "hd-shop-schule-2",
-    "file": "hd-shop-schule-2.svg",
+    "file": "building/hd-shop-schule-2.svg",
     "data": {
       "name": "Schule 2",
       "section": "BUILDING",
@@ -11311,7 +11311,7 @@
   },
   {
     "key": "hd-shop-schule-3",
-    "file": "hd-shop-schule-3.svg",
+    "file": "building/hd-shop-schule-3.svg",
     "data": {
       "name": "Schule 3",
       "section": "BUILDING",
@@ -11332,7 +11332,7 @@
   },
   {
     "key": "hd-shop-marktstand-1",
-    "file": "hd-shop-marktstand-1.svg",
+    "file": "building/hd-shop-marktstand-1.svg",
     "data": {
       "name": "Marktstand 1",
       "section": "BUILDING",
@@ -11354,7 +11354,7 @@
   },
   {
     "key": "hd-shop-marktstand-2",
-    "file": "hd-shop-marktstand-2.svg",
+    "file": "building/hd-shop-marktstand-2.svg",
     "data": {
       "name": "Marktstand 2",
       "section": "BUILDING",
@@ -11376,7 +11376,7 @@
   },
   {
     "key": "hd-shop-marktstand-3",
-    "file": "hd-shop-marktstand-3.svg",
+    "file": "building/hd-shop-marktstand-3.svg",
     "data": {
       "name": "Marktstand 3",
       "section": "BUILDING",
@@ -11398,7 +11398,7 @@
   },
   {
     "key": "ls-cliff-1",
-    "file": "ls-cliff-1.svg",
+    "file": "terrain/ls-cliff-1.svg",
     "data": {
       "name": "Klippe gerade, 2 Felder",
       "section": "TERRAIN",
@@ -11421,7 +11421,7 @@
   },
   {
     "key": "ls-cliff-2",
-    "file": "ls-cliff-2.svg",
+    "file": "terrain/ls-cliff-2.svg",
     "data": {
       "name": "Klippe gerade, 4 Felder",
       "section": "TERRAIN",
@@ -11444,7 +11444,7 @@
   },
   {
     "key": "ls-cliff-3",
-    "file": "ls-cliff-3.svg",
+    "file": "terrain/ls-cliff-3.svg",
     "data": {
       "name": "Klippe gerade, 8 Felder",
       "section": "TERRAIN",
@@ -11467,7 +11467,7 @@
   },
   {
     "key": "ls-cliff-4",
-    "file": "ls-cliff-4.svg",
+    "file": "terrain/ls-cliff-4.svg",
     "data": {
       "name": "Klippe gerade, 12 Felder",
       "section": "TERRAIN",
@@ -11490,7 +11490,7 @@
   },
   {
     "key": "ls-cliff-5",
-    "file": "ls-cliff-5.svg",
+    "file": "terrain/ls-cliff-5.svg",
     "data": {
       "name": "Klippe Bogen 25° (Vorsprung)",
       "section": "TERRAIN",
@@ -11513,7 +11513,7 @@
   },
   {
     "key": "ls-cliff-6",
-    "file": "ls-cliff-6.svg",
+    "file": "terrain/ls-cliff-6.svg",
     "data": {
       "name": "Klippe Bogen 25° (Bucht)",
       "section": "TERRAIN",
@@ -11536,7 +11536,7 @@
   },
   {
     "key": "ls-cliff-7",
-    "file": "ls-cliff-7.svg",
+    "file": "terrain/ls-cliff-7.svg",
     "data": {
       "name": "Klippe Bogen 45° (Vorsprung)",
       "section": "TERRAIN",
@@ -11559,7 +11559,7 @@
   },
   {
     "key": "ls-cliff-8",
-    "file": "ls-cliff-8.svg",
+    "file": "terrain/ls-cliff-8.svg",
     "data": {
       "name": "Klippe Bogen 45° (Bucht)",
       "section": "TERRAIN",
@@ -11582,7 +11582,7 @@
   },
   {
     "key": "ls-cliff-9",
-    "file": "ls-cliff-9.svg",
+    "file": "terrain/ls-cliff-9.svg",
     "data": {
       "name": "Klippe Bogen 60° (Vorsprung)",
       "section": "TERRAIN",
@@ -11605,7 +11605,7 @@
   },
   {
     "key": "ls-cliff-10",
-    "file": "ls-cliff-10.svg",
+    "file": "terrain/ls-cliff-10.svg",
     "data": {
       "name": "Klippe Bogen 60° (Bucht)",
       "section": "TERRAIN",
@@ -11628,7 +11628,7 @@
   },
   {
     "key": "ls-cliff-11",
-    "file": "ls-cliff-11.svg",
+    "file": "terrain/ls-cliff-11.svg",
     "data": {
       "name": "Klippe Bogen 90° (Vorsprung)",
       "section": "TERRAIN",
@@ -11651,7 +11651,7 @@
   },
   {
     "key": "ls-cliff-12",
-    "file": "ls-cliff-12.svg",
+    "file": "terrain/ls-cliff-12.svg",
     "data": {
       "name": "Klippe Bogen 90° (Bucht)",
       "section": "TERRAIN",
@@ -11674,7 +11674,7 @@
   },
   {
     "key": "ls-cliff-13",
-    "file": "ls-cliff-13.svg",
+    "file": "terrain/ls-cliff-13.svg",
     "data": {
       "name": "Klippe Ecke 90° eng (Vorsprung)",
       "section": "TERRAIN",
@@ -11697,7 +11697,7 @@
   },
   {
     "key": "ls-cliff-14",
-    "file": "ls-cliff-14.svg",
+    "file": "terrain/ls-cliff-14.svg",
     "data": {
       "name": "Klippe S-Kurve, Kante 1 Feld zurück",
       "section": "TERRAIN",
@@ -11720,7 +11720,7 @@
   },
   {
     "key": "ls-cliff-15",
-    "file": "ls-cliff-15.svg",
+    "file": "terrain/ls-cliff-15.svg",
     "data": {
       "name": "Klippe S-Kurve, Kante 1 Feld vor",
       "section": "TERRAIN",
@@ -11743,7 +11743,7 @@
   },
   {
     "key": "ls-cliff-16",
-    "file": "ls-cliff-16.svg",
+    "file": "terrain/ls-cliff-16.svg",
     "data": {
       "name": "Klippe S-Kurve lang, Kante 2 Felder zurück",
       "section": "TERRAIN",
@@ -11766,7 +11766,7 @@
   },
   {
     "key": "ls-cliff-17",
-    "file": "ls-cliff-17.svg",
+    "file": "terrain/ls-cliff-17.svg",
     "data": {
       "name": "Klippe Auslauf (Ende)",
       "section": "TERRAIN",
@@ -11789,7 +11789,7 @@
   },
   {
     "key": "ls-cliff-18",
-    "file": "ls-cliff-18.svg",
+    "file": "terrain/ls-cliff-18.svg",
     "data": {
       "name": "Klippe gerade mit Rampe, 8 Felder",
       "section": "TERRAIN",
@@ -11812,7 +11812,7 @@
   },
   {
     "key": "ls-rock-1",
-    "file": "ls-rock-1.svg",
+    "file": "deco/ls-rock-1.svg",
     "data": {
       "name": "Findling",
       "section": "DECO",
@@ -11830,7 +11830,7 @@
   },
   {
     "key": "ls-rock-2",
-    "file": "ls-rock-2.svg",
+    "file": "deco/ls-rock-2.svg",
     "data": {
       "name": "Felsblock kantig",
       "section": "DECO",
@@ -11848,7 +11848,7 @@
   },
   {
     "key": "ls-rock-3",
-    "file": "ls-rock-3.svg",
+    "file": "deco/ls-rock-3.svg",
     "data": {
       "name": "Gespaltener Felsen",
       "section": "DECO",
@@ -11866,7 +11866,7 @@
   },
   {
     "key": "ls-rock-4",
-    "file": "ls-rock-4.svg",
+    "file": "deco/ls-rock-4.svg",
     "data": {
       "name": "Bemooster Felsen",
       "section": "DECO",
@@ -11884,7 +11884,7 @@
   },
   {
     "key": "ls-rock-5",
-    "file": "ls-rock-5.svg",
+    "file": "deco/ls-rock-5.svg",
     "data": {
       "name": "Felsgruppe klein",
       "section": "DECO",
@@ -11902,7 +11902,7 @@
   },
   {
     "key": "ls-rock-6",
-    "file": "ls-rock-6.svg",
+    "file": "deco/ls-rock-6.svg",
     "data": {
       "name": "Felsgruppe gross",
       "section": "DECO",
@@ -11920,7 +11920,7 @@
   },
   {
     "key": "ls-rock-7",
-    "file": "ls-rock-7.svg",
+    "file": "deco/ls-rock-7.svg",
     "data": {
       "name": "Geröll",
       "section": "DECO",
@@ -11938,7 +11938,7 @@
   },
   {
     "key": "ls-rock-8",
-    "file": "ls-rock-8.svg",
+    "file": "deco/ls-rock-8.svg",
     "data": {
       "name": "Felsplatten",
       "section": "DECO",
@@ -11956,7 +11956,7 @@
   },
   {
     "key": "ls-deco-1",
-    "file": "ls-deco-1.svg",
+    "file": "deco/ls-deco-1.svg",
     "data": {
       "name": "Baumstumpf",
       "section": "DECO",
@@ -11979,7 +11979,7 @@
   },
   {
     "key": "ls-deco-2",
-    "file": "ls-deco-2.svg",
+    "file": "deco/ls-deco-2.svg",
     "data": {
       "name": "Baumstamm (liegend)",
       "section": "DECO",
@@ -12002,7 +12002,7 @@
   },
   {
     "key": "ls-deco-3",
-    "file": "ls-deco-3.svg",
+    "file": "deco/ls-deco-3.svg",
     "data": {
       "name": "Holzstapel mit Hackklotz",
       "section": "DECO",
@@ -12025,7 +12025,7 @@
   },
   {
     "key": "ls-deco-4",
-    "file": "ls-deco-4.svg",
+    "file": "deco/ls-deco-4.svg",
     "data": {
       "name": "Steinkreis",
       "section": "DECO",
@@ -12048,7 +12048,7 @@
   },
   {
     "key": "ls-deco-5",
-    "file": "ls-deco-5.svg",
+    "file": "deco/ls-deco-5.svg",
     "data": {
       "name": "Heuhaufen",
       "section": "DECO",
@@ -12071,7 +12071,7 @@
   },
   {
     "key": "ls-deco-6",
-    "file": "ls-deco-6.svg",
+    "file": "deco/ls-deco-6.svg",
     "data": {
       "name": "Wegweiser",
       "section": "DECO",
@@ -12094,7 +12094,7 @@
   },
   {
     "key": "ls-deco-7",
-    "file": "ls-deco-7.svg",
+    "file": "deco/ls-deco-7.svg",
     "data": {
       "name": "Karrenwrack",
       "section": "DECO",
@@ -12117,7 +12117,7 @@
   },
   {
     "key": "ls-hedge-box-straight2",
-    "file": "ls-hedge-box-straight2.svg",
+    "file": "deco/ls-hedge-box-straight2.svg",
     "data": {
       "name": "Buchshecke, gerade, 2 Felder",
       "section": "DECO",
@@ -12140,7 +12140,7 @@
   },
   {
     "key": "ls-hedge-box-straight4",
-    "file": "ls-hedge-box-straight4.svg",
+    "file": "deco/ls-hedge-box-straight4.svg",
     "data": {
       "name": "Buchshecke, gerade, 4 Felder",
       "section": "DECO",
@@ -12163,7 +12163,7 @@
   },
   {
     "key": "ls-hedge-box-straight8",
-    "file": "ls-hedge-box-straight8.svg",
+    "file": "deco/ls-hedge-box-straight8.svg",
     "data": {
       "name": "Buchshecke, gerade, 8 Felder",
       "section": "DECO",
@@ -12186,7 +12186,7 @@
   },
   {
     "key": "ls-hedge-box-corner",
-    "file": "ls-hedge-box-corner.svg",
+    "file": "deco/ls-hedge-box-corner.svg",
     "data": {
       "name": "Buchshecke, Ecke",
       "section": "DECO",
@@ -12209,7 +12209,7 @@
   },
   {
     "key": "ls-hedge-box-tee",
-    "file": "ls-hedge-box-tee.svg",
+    "file": "deco/ls-hedge-box-tee.svg",
     "data": {
       "name": "Buchshecke, T-Stück",
       "section": "DECO",
@@ -12232,7 +12232,7 @@
   },
   {
     "key": "ls-hedge-box-end",
-    "file": "ls-hedge-box-end.svg",
+    "file": "deco/ls-hedge-box-end.svg",
     "data": {
       "name": "Buchshecke, Ende",
       "section": "DECO",
@@ -12255,7 +12255,7 @@
   },
   {
     "key": "ls-hedge-box-gate",
-    "file": "ls-hedge-box-gate.svg",
+    "file": "deco/ls-hedge-box-gate.svg",
     "data": {
       "name": "Buchshecke, Tor",
       "section": "DECO",
@@ -12278,7 +12278,7 @@
   },
   {
     "key": "ls-hedge-wild-straight2",
-    "file": "ls-hedge-wild-straight2.svg",
+    "file": "deco/ls-hedge-wild-straight2.svg",
     "data": {
       "name": "Wildhecke, gerade, 2 Felder",
       "section": "DECO",
@@ -12301,7 +12301,7 @@
   },
   {
     "key": "ls-hedge-wild-straight4",
-    "file": "ls-hedge-wild-straight4.svg",
+    "file": "deco/ls-hedge-wild-straight4.svg",
     "data": {
       "name": "Wildhecke, gerade, 4 Felder",
       "section": "DECO",
@@ -12324,7 +12324,7 @@
   },
   {
     "key": "ls-hedge-wild-straight8",
-    "file": "ls-hedge-wild-straight8.svg",
+    "file": "deco/ls-hedge-wild-straight8.svg",
     "data": {
       "name": "Wildhecke, gerade, 8 Felder",
       "section": "DECO",
@@ -12347,7 +12347,7 @@
   },
   {
     "key": "ls-hedge-wild-corner",
-    "file": "ls-hedge-wild-corner.svg",
+    "file": "deco/ls-hedge-wild-corner.svg",
     "data": {
       "name": "Wildhecke, Ecke",
       "section": "DECO",
@@ -12370,7 +12370,7 @@
   },
   {
     "key": "ls-hedge-wild-tee",
-    "file": "ls-hedge-wild-tee.svg",
+    "file": "deco/ls-hedge-wild-tee.svg",
     "data": {
       "name": "Wildhecke, T-Stück",
       "section": "DECO",
@@ -12393,7 +12393,7 @@
   },
   {
     "key": "ls-hedge-wild-end",
-    "file": "ls-hedge-wild-end.svg",
+    "file": "deco/ls-hedge-wild-end.svg",
     "data": {
       "name": "Wildhecke, Ende",
       "section": "DECO",
@@ -12416,7 +12416,7 @@
   },
   {
     "key": "ls-hedge-wild-gate",
-    "file": "ls-hedge-wild-gate.svg",
+    "file": "deco/ls-hedge-wild-gate.svg",
     "data": {
       "name": "Wildhecke, Tor",
       "section": "DECO",
@@ -12439,7 +12439,7 @@
   },
   {
     "key": "ls-hedge-thorn-straight2",
-    "file": "ls-hedge-thorn-straight2.svg",
+    "file": "deco/ls-hedge-thorn-straight2.svg",
     "data": {
       "name": "Dornenhecke, gerade, 2 Felder",
       "section": "DECO",
@@ -12462,7 +12462,7 @@
   },
   {
     "key": "ls-hedge-thorn-straight4",
-    "file": "ls-hedge-thorn-straight4.svg",
+    "file": "deco/ls-hedge-thorn-straight4.svg",
     "data": {
       "name": "Dornenhecke, gerade, 4 Felder",
       "section": "DECO",
@@ -12485,7 +12485,7 @@
   },
   {
     "key": "ls-hedge-thorn-straight8",
-    "file": "ls-hedge-thorn-straight8.svg",
+    "file": "deco/ls-hedge-thorn-straight8.svg",
     "data": {
       "name": "Dornenhecke, gerade, 8 Felder",
       "section": "DECO",
@@ -12508,7 +12508,7 @@
   },
   {
     "key": "ls-hedge-thorn-corner",
-    "file": "ls-hedge-thorn-corner.svg",
+    "file": "deco/ls-hedge-thorn-corner.svg",
     "data": {
       "name": "Dornenhecke, Ecke",
       "section": "DECO",
@@ -12531,7 +12531,7 @@
   },
   {
     "key": "ls-hedge-thorn-tee",
-    "file": "ls-hedge-thorn-tee.svg",
+    "file": "deco/ls-hedge-thorn-tee.svg",
     "data": {
       "name": "Dornenhecke, T-Stück",
       "section": "DECO",
@@ -12554,7 +12554,7 @@
   },
   {
     "key": "ls-hedge-thorn-end",
-    "file": "ls-hedge-thorn-end.svg",
+    "file": "deco/ls-hedge-thorn-end.svg",
     "data": {
       "name": "Dornenhecke, Ende",
       "section": "DECO",
@@ -12577,7 +12577,7 @@
   },
   {
     "key": "ls-hedge-thorn-gate",
-    "file": "ls-hedge-thorn-gate.svg",
+    "file": "deco/ls-hedge-thorn-gate.svg",
     "data": {
       "name": "Dornenhecke, Tor",
       "section": "DECO",
@@ -12600,7 +12600,7 @@
   },
   {
     "key": "ls-wall-drystone-straight2",
-    "file": "ls-wall-drystone-straight2.svg",
+    "file": "structure/ls-wall-drystone-straight2.svg",
     "data": {
       "name": "Trockenmauer, gerade, 2 Felder",
       "section": "STRUCTURE",
@@ -12623,7 +12623,7 @@
   },
   {
     "key": "ls-wall-drystone-straight4",
-    "file": "ls-wall-drystone-straight4.svg",
+    "file": "structure/ls-wall-drystone-straight4.svg",
     "data": {
       "name": "Trockenmauer, gerade, 4 Felder",
       "section": "STRUCTURE",
@@ -12646,7 +12646,7 @@
   },
   {
     "key": "ls-wall-drystone-straight8",
-    "file": "ls-wall-drystone-straight8.svg",
+    "file": "structure/ls-wall-drystone-straight8.svg",
     "data": {
       "name": "Trockenmauer, gerade, 8 Felder",
       "section": "STRUCTURE",
@@ -12669,7 +12669,7 @@
   },
   {
     "key": "ls-wall-drystone-corner",
-    "file": "ls-wall-drystone-corner.svg",
+    "file": "structure/ls-wall-drystone-corner.svg",
     "data": {
       "name": "Trockenmauer, Ecke",
       "section": "STRUCTURE",
@@ -12692,7 +12692,7 @@
   },
   {
     "key": "ls-wall-drystone-tee",
-    "file": "ls-wall-drystone-tee.svg",
+    "file": "structure/ls-wall-drystone-tee.svg",
     "data": {
       "name": "Trockenmauer, T-Stück",
       "section": "STRUCTURE",
@@ -12715,7 +12715,7 @@
   },
   {
     "key": "ls-wall-drystone-end",
-    "file": "ls-wall-drystone-end.svg",
+    "file": "structure/ls-wall-drystone-end.svg",
     "data": {
       "name": "Trockenmauer, Ende",
       "section": "STRUCTURE",
@@ -12738,7 +12738,7 @@
   },
   {
     "key": "ls-wall-drystone-gate",
-    "file": "ls-wall-drystone-gate.svg",
+    "file": "structure/ls-wall-drystone-gate.svg",
     "data": {
       "name": "Trockenmauer, Tor",
       "section": "STRUCTURE",
@@ -12761,7 +12761,7 @@
   },
   {
     "key": "ls-wall-town-straight2",
-    "file": "ls-wall-town-straight2.svg",
+    "file": "structure/ls-wall-town-straight2.svg",
     "data": {
       "name": "Stadtmauer, gerade, 2 Felder",
       "section": "STRUCTURE",
@@ -12783,7 +12783,7 @@
   },
   {
     "key": "ls-wall-town-straight4",
-    "file": "ls-wall-town-straight4.svg",
+    "file": "structure/ls-wall-town-straight4.svg",
     "data": {
       "name": "Stadtmauer, gerade, 4 Felder",
       "section": "STRUCTURE",
@@ -12805,7 +12805,7 @@
   },
   {
     "key": "ls-wall-town-straight8",
-    "file": "ls-wall-town-straight8.svg",
+    "file": "structure/ls-wall-town-straight8.svg",
     "data": {
       "name": "Stadtmauer, gerade, 8 Felder",
       "section": "STRUCTURE",
@@ -12827,7 +12827,7 @@
   },
   {
     "key": "ls-wall-town-corner",
-    "file": "ls-wall-town-corner.svg",
+    "file": "structure/ls-wall-town-corner.svg",
     "data": {
       "name": "Stadtmauer, Ecke",
       "section": "STRUCTURE",
@@ -12849,7 +12849,7 @@
   },
   {
     "key": "ls-wall-town-tee",
-    "file": "ls-wall-town-tee.svg",
+    "file": "structure/ls-wall-town-tee.svg",
     "data": {
       "name": "Stadtmauer, T-Stück",
       "section": "STRUCTURE",
@@ -12871,7 +12871,7 @@
   },
   {
     "key": "ls-wall-town-end",
-    "file": "ls-wall-town-end.svg",
+    "file": "structure/ls-wall-town-end.svg",
     "data": {
       "name": "Stadtmauer, Ende",
       "section": "STRUCTURE",
@@ -12893,7 +12893,7 @@
   },
   {
     "key": "ls-wall-town-gate",
-    "file": "ls-wall-town-gate.svg",
+    "file": "structure/ls-wall-town-gate.svg",
     "data": {
       "name": "Stadtmauer, Tor",
       "section": "STRUCTURE",
@@ -12915,7 +12915,7 @@
   },
   {
     "key": "ls-wall-palisade-straight2",
-    "file": "ls-wall-palisade-straight2.svg",
+    "file": "structure/ls-wall-palisade-straight2.svg",
     "data": {
       "name": "Palisade, gerade, 2 Felder",
       "section": "STRUCTURE",
@@ -12937,7 +12937,7 @@
   },
   {
     "key": "ls-wall-palisade-straight4",
-    "file": "ls-wall-palisade-straight4.svg",
+    "file": "structure/ls-wall-palisade-straight4.svg",
     "data": {
       "name": "Palisade, gerade, 4 Felder",
       "section": "STRUCTURE",
@@ -12959,7 +12959,7 @@
   },
   {
     "key": "ls-wall-palisade-straight8",
-    "file": "ls-wall-palisade-straight8.svg",
+    "file": "structure/ls-wall-palisade-straight8.svg",
     "data": {
       "name": "Palisade, gerade, 8 Felder",
       "section": "STRUCTURE",
@@ -12981,7 +12981,7 @@
   },
   {
     "key": "ls-wall-palisade-corner",
-    "file": "ls-wall-palisade-corner.svg",
+    "file": "structure/ls-wall-palisade-corner.svg",
     "data": {
       "name": "Palisade, Ecke",
       "section": "STRUCTURE",
@@ -13003,7 +13003,7 @@
   },
   {
     "key": "ls-wall-palisade-tee",
-    "file": "ls-wall-palisade-tee.svg",
+    "file": "structure/ls-wall-palisade-tee.svg",
     "data": {
       "name": "Palisade, T-Stück",
       "section": "STRUCTURE",
@@ -13025,7 +13025,7 @@
   },
   {
     "key": "ls-wall-palisade-end",
-    "file": "ls-wall-palisade-end.svg",
+    "file": "structure/ls-wall-palisade-end.svg",
     "data": {
       "name": "Palisade, Ende",
       "section": "STRUCTURE",
@@ -13047,7 +13047,7 @@
   },
   {
     "key": "ls-wall-palisade-gate",
-    "file": "ls-wall-palisade-gate.svg",
+    "file": "structure/ls-wall-palisade-gate.svg",
     "data": {
       "name": "Palisade, Tor",
       "section": "STRUCTURE",
@@ -13069,7 +13069,7 @@
   },
   {
     "key": "ls-corner-1",
-    "file": "ls-corner-1.svg",
+    "file": "structure/ls-corner-1.svg",
     "data": {
       "name": "Stadtmauer-Ecke mit Rundturm",
       "section": "STRUCTURE",
@@ -13091,7 +13091,7 @@
   },
   {
     "key": "ls-corner-2",
-    "file": "ls-corner-2.svg",
+    "file": "structure/ls-corner-2.svg",
     "data": {
       "name": "Stadtmauer-Ecke mit Vierkantturm und Balliste",
       "section": "STRUCTURE",
@@ -13113,7 +13113,7 @@
   },
   {
     "key": "ls-corner-3",
-    "file": "ls-corner-3.svg",
+    "file": "structure/ls-corner-3.svg",
     "data": {
       "name": "Stadtmauer-Ecke mit Kegeldachturm",
       "section": "STRUCTURE",
@@ -13135,7 +13135,7 @@
   },
   {
     "key": "ls-corner-4",
-    "file": "ls-corner-4.svg",
+    "file": "structure/ls-corner-4.svg",
     "data": {
       "name": "Stadtmauer-Ecke mit Bastion",
       "section": "STRUCTURE",
@@ -13157,7 +13157,7 @@
   },
   {
     "key": "ls-corner-5",
-    "file": "ls-corner-5.svg",
+    "file": "structure/ls-corner-5.svg",
     "data": {
       "name": "Stadtmauer-Ecke mit Walmdachturm und Erkern",
       "section": "STRUCTURE",
@@ -13179,7 +13179,7 @@
   },
   {
     "key": "ls-tree-oak-1",
-    "file": "ls-tree-oak-1.svg",
+    "file": "deco/ls-tree-oak-1.svg",
     "data": {
       "name": "Eiche gross",
       "section": "DECO",
@@ -13197,7 +13197,7 @@
   },
   {
     "key": "ls-tree-oak-2",
-    "file": "ls-tree-oak-2.svg",
+    "file": "deco/ls-tree-oak-2.svg",
     "data": {
       "name": "Eiche mittel",
       "section": "DECO",
@@ -13215,7 +13215,7 @@
   },
   {
     "key": "ls-tree-oak-3",
-    "file": "ls-tree-oak-3.svg",
+    "file": "deco/ls-tree-oak-3.svg",
     "data": {
       "name": "Eiche breit (zwei Stämme)",
       "section": "DECO",
@@ -13233,7 +13233,7 @@
   },
   {
     "key": "ls-tree-birch-1",
-    "file": "ls-tree-birch-1.svg",
+    "file": "deco/ls-tree-birch-1.svg",
     "data": {
       "name": "Birke",
       "section": "DECO",
@@ -13251,7 +13251,7 @@
   },
   {
     "key": "ls-tree-birch-2",
-    "file": "ls-tree-birch-2.svg",
+    "file": "deco/ls-tree-birch-2.svg",
     "data": {
       "name": "Birke schlank",
       "section": "DECO",
@@ -13269,7 +13269,7 @@
   },
   {
     "key": "ls-tree-birch-3",
-    "file": "ls-tree-birch-3.svg",
+    "file": "deco/ls-tree-birch-3.svg",
     "data": {
       "name": "Birken (Paar)",
       "section": "DECO",
@@ -13287,7 +13287,7 @@
   },
   {
     "key": "ls-tree-fir-1",
-    "file": "ls-tree-fir-1.svg",
+    "file": "deco/ls-tree-fir-1.svg",
     "data": {
       "name": "Tanne gross",
       "section": "DECO",
@@ -13305,7 +13305,7 @@
   },
   {
     "key": "ls-tree-fir-2",
-    "file": "ls-tree-fir-2.svg",
+    "file": "deco/ls-tree-fir-2.svg",
     "data": {
       "name": "Tanne klein",
       "section": "DECO",
@@ -13323,7 +13323,7 @@
   },
   {
     "key": "ls-tree-fir-3",
-    "file": "ls-tree-fir-3.svg",
+    "file": "deco/ls-tree-fir-3.svg",
     "data": {
       "name": "Kiefer",
       "section": "DECO",
@@ -13341,7 +13341,7 @@
   },
   {
     "key": "ls-tree-willow-1",
-    "file": "ls-tree-willow-1.svg",
+    "file": "deco/ls-tree-willow-1.svg",
     "data": {
       "name": "Weide gross",
       "section": "DECO",
@@ -13359,7 +13359,7 @@
   },
   {
     "key": "ls-tree-willow-2",
-    "file": "ls-tree-willow-2.svg",
+    "file": "deco/ls-tree-willow-2.svg",
     "data": {
       "name": "Weide klein",
       "section": "DECO",
@@ -13377,7 +13377,7 @@
   },
   {
     "key": "ls-tree-willow-3",
-    "file": "ls-tree-willow-3.svg",
+    "file": "deco/ls-tree-willow-3.svg",
     "data": {
       "name": "Weiden (Paar)",
       "section": "DECO",
@@ -13395,7 +13395,7 @@
   },
   {
     "key": "ls-tree-fruit-1",
-    "file": "ls-tree-fruit-1.svg",
+    "file": "deco/ls-tree-fruit-1.svg",
     "data": {
       "name": "Apfelbaum",
       "section": "DECO",
@@ -13413,7 +13413,7 @@
   },
   {
     "key": "ls-tree-fruit-2",
-    "file": "ls-tree-fruit-2.svg",
+    "file": "deco/ls-tree-fruit-2.svg",
     "data": {
       "name": "Birnbaum",
       "section": "DECO",
@@ -13431,7 +13431,7 @@
   },
   {
     "key": "ls-tree-fruit-3",
-    "file": "ls-tree-fruit-3.svg",
+    "file": "deco/ls-tree-fruit-3.svg",
     "data": {
       "name": "Kirschbaum (Blüte)",
       "section": "DECO",
@@ -13449,7 +13449,7 @@
   },
   {
     "key": "ls-forest-1",
-    "file": "ls-forest-1.svg",
+    "file": "deco/ls-forest-1.svg",
     "data": {
       "name": "Nadelwald dicht",
       "section": "DECO",
@@ -13472,7 +13472,7 @@
   },
   {
     "key": "ls-forest-2",
-    "file": "ls-forest-2.svg",
+    "file": "deco/ls-forest-2.svg",
     "data": {
       "name": "Nadelwald licht",
       "section": "DECO",
@@ -13495,7 +13495,7 @@
   },
   {
     "key": "ls-forest-3",
-    "file": "ls-forest-3.svg",
+    "file": "deco/ls-forest-3.svg",
     "data": {
       "name": "Mischwald dicht",
       "section": "DECO",
@@ -13518,7 +13518,7 @@
   },
   {
     "key": "ls-forest-4",
-    "file": "ls-forest-4.svg",
+    "file": "deco/ls-forest-4.svg",
     "data": {
       "name": "Mischwald gross",
       "section": "DECO",
@@ -13541,7 +13541,7 @@
   },
   {
     "key": "ls-forest-5",
-    "file": "ls-forest-5.svg",
+    "file": "deco/ls-forest-5.svg",
     "data": {
       "name": "Eichenhain",
       "section": "DECO",
@@ -13564,7 +13564,7 @@
   },
   {
     "key": "ls-forest-6",
-    "file": "ls-forest-6.svg",
+    "file": "deco/ls-forest-6.svg",
     "data": {
       "name": "Birkenhain licht",
       "section": "DECO",
@@ -13587,7 +13587,7 @@
   },
   {
     "key": "ls-forest-7",
-    "file": "ls-forest-7.svg",
+    "file": "deco/ls-forest-7.svg",
     "data": {
       "name": "Waldrand (Streifen)",
       "section": "DECO",
@@ -13610,7 +13610,7 @@
   },
   {
     "key": "ls-forest-8",
-    "file": "ls-forest-8.svg",
+    "file": "deco/ls-forest-8.svg",
     "data": {
       "name": "Obstwiese",
       "section": "DECO",
@@ -13633,7 +13633,7 @@
   },
   {
     "key": "ls-forest-9",
-    "file": "ls-forest-9.svg",
+    "file": "deco/ls-forest-9.svg",
     "data": {
       "name": "Weidengruppe am Ufer",
       "section": "DECO",
@@ -13656,7 +13656,7 @@
   },
   {
     "key": "in-chair-1",
-    "file": "in-chair-1.svg",
+    "file": "interior/in-chair-1.svg",
     "data": {
       "name": "Stuhl, geschwungene Lehne (Eiche)",
       "section": "INTERIOR",
@@ -13677,7 +13677,7 @@
   },
   {
     "key": "in-chair-2",
-    "file": "in-chair-2.svg",
+    "file": "interior/in-chair-2.svg",
     "data": {
       "name": "Stuhl, geschwungene Lehne (Nussbaum)",
       "section": "INTERIOR",
@@ -13698,7 +13698,7 @@
   },
   {
     "key": "in-chair-3",
-    "file": "in-chair-3.svg",
+    "file": "interior/in-chair-3.svg",
     "data": {
       "name": "Stuhl, runder Sitz (Kiefer)",
       "section": "INTERIOR",
@@ -13719,7 +13719,7 @@
   },
   {
     "key": "in-chair-4",
-    "file": "in-chair-4.svg",
+    "file": "interior/in-chair-4.svg",
     "data": {
       "name": "Stuhl, gerade Lehne (dunkel)",
       "section": "INTERIOR",
@@ -13740,7 +13740,7 @@
   },
   {
     "key": "in-chair-5",
-    "file": "in-chair-5.svg",
+    "file": "interior/in-chair-5.svg",
     "data": {
       "name": "Polsterstuhl (rot)",
       "section": "INTERIOR",
@@ -13761,7 +13761,7 @@
   },
   {
     "key": "in-chair-6",
-    "file": "in-chair-6.svg",
+    "file": "interior/in-chair-6.svg",
     "data": {
       "name": "Lehnstuhl, geschnitzt (grün)",
       "section": "INTERIOR",
@@ -13782,7 +13782,7 @@
   },
   {
     "key": "in-stool-1",
-    "file": "in-stool-1.svg",
+    "file": "interior/in-stool-1.svg",
     "data": {
       "name": "Hocker, rund",
       "section": "INTERIOR",
@@ -13803,7 +13803,7 @@
   },
   {
     "key": "in-stool-2",
-    "file": "in-stool-2.svg",
+    "file": "interior/in-stool-2.svg",
     "data": {
       "name": "Barhocker",
       "section": "INTERIOR",
@@ -13824,7 +13824,7 @@
   },
   {
     "key": "in-stool-3",
-    "file": "in-stool-3.svg",
+    "file": "interior/in-stool-3.svg",
     "data": {
       "name": "Hocker, eckig",
       "section": "INTERIOR",
@@ -13845,7 +13845,7 @@
   },
   {
     "key": "in-bench-1",
-    "file": "in-bench-1.svg",
+    "file": "interior/in-bench-1.svg",
     "data": {
       "name": "Bank (kurz)",
       "section": "INTERIOR",
@@ -13866,7 +13866,7 @@
   },
   {
     "key": "in-bench-2",
-    "file": "in-bench-2.svg",
+    "file": "interior/in-bench-2.svg",
     "data": {
       "name": "Bank (lang)",
       "section": "INTERIOR",
@@ -13887,7 +13887,7 @@
   },
   {
     "key": "in-bench-3",
-    "file": "in-bench-3.svg",
+    "file": "interior/in-bench-3.svg",
     "data": {
       "name": "Bank mit Lehne",
       "section": "INTERIOR",
@@ -13908,7 +13908,7 @@
   },
   {
     "key": "in-armchair-1",
-    "file": "in-armchair-1.svg",
+    "file": "interior/in-armchair-1.svg",
     "data": {
       "name": "Sessel (rot)",
       "section": "INTERIOR",
@@ -13929,7 +13929,7 @@
   },
   {
     "key": "in-armchair-2",
-    "file": "in-armchair-2.svg",
+    "file": "interior/in-armchair-2.svg",
     "data": {
       "name": "Sessel (grün)",
       "section": "INTERIOR",
@@ -13950,7 +13950,7 @@
   },
   {
     "key": "in-armchair-3",
-    "file": "in-armchair-3.svg",
+    "file": "interior/in-armchair-3.svg",
     "data": {
       "name": "Ledersessel",
       "section": "INTERIOR",
@@ -13971,7 +13971,7 @@
   },
   {
     "key": "in-throne-1",
-    "file": "in-throne-1.svg",
+    "file": "interior/in-throne-1.svg",
     "data": {
       "name": "Thron (Gold und Samt)",
       "section": "INTERIOR",
@@ -13992,7 +13992,7 @@
   },
   {
     "key": "in-throne-2",
-    "file": "in-throne-2.svg",
+    "file": "interior/in-throne-2.svg",
     "data": {
       "name": "Steinthron mit Fell",
       "section": "INTERIOR",
@@ -14013,7 +14013,7 @@
   },
   {
     "key": "in-divan-1",
-    "file": "in-divan-1.svg",
+    "file": "interior/in-divan-1.svg",
     "data": {
       "name": "Diwan (violett)",
       "section": "INTERIOR",
@@ -14034,7 +14034,7 @@
   },
   {
     "key": "in-divan-2",
-    "file": "in-divan-2.svg",
+    "file": "interior/in-divan-2.svg",
     "data": {
       "name": "Diwan (rot)",
       "section": "INTERIOR",
@@ -14055,7 +14055,7 @@
   },
   {
     "key": "in-tableround-1",
-    "file": "in-tableround-1.svg",
+    "file": "interior/in-tableround-1.svg",
     "data": {
       "name": "Runder Tisch (Eiche)",
       "section": "INTERIOR",
@@ -14076,7 +14076,7 @@
   },
   {
     "key": "in-tableround-2",
-    "file": "in-tableround-2.svg",
+    "file": "interior/in-tableround-2.svg",
     "data": {
       "name": "Runder Tisch, klein (Nussbaum)",
       "section": "INTERIOR",
@@ -14097,7 +14097,7 @@
   },
   {
     "key": "in-tableround-3",
-    "file": "in-tableround-3.svg",
+    "file": "interior/in-tableround-3.svg",
     "data": {
       "name": "Runder Tisch mit Läufer",
       "section": "INTERIOR",
@@ -14118,7 +14118,7 @@
   },
   {
     "key": "in-tableround-4",
-    "file": "in-tableround-4.svg",
+    "file": "interior/in-tableround-4.svg",
     "data": {
       "name": "Runder Tisch mit Tischdecke",
       "section": "INTERIOR",
@@ -14139,7 +14139,7 @@
   },
   {
     "key": "in-tableround-5",
-    "file": "in-tableround-5.svg",
+    "file": "interior/in-tableround-5.svg",
     "data": {
       "name": "Runder Tisch mit Kreuzläufer",
       "section": "INTERIOR",
@@ -14160,7 +14160,7 @@
   },
   {
     "key": "in-tableoval-1",
-    "file": "in-tableoval-1.svg",
+    "file": "interior/in-tableoval-1.svg",
     "data": {
       "name": "Ovaler Tisch",
       "section": "INTERIOR",
@@ -14181,7 +14181,7 @@
   },
   {
     "key": "in-tableoval-2",
-    "file": "in-tableoval-2.svg",
+    "file": "interior/in-tableoval-2.svg",
     "data": {
       "name": "Ovaler Tisch mit Läufer",
       "section": "INTERIOR",
@@ -14202,7 +14202,7 @@
   },
   {
     "key": "in-tableoval-3",
-    "file": "in-tableoval-3.svg",
+    "file": "interior/in-tableoval-3.svg",
     "data": {
       "name": "Ovaler Tisch mit Tischdecke",
       "section": "INTERIOR",
@@ -14223,7 +14223,7 @@
   },
   {
     "key": "in-tablelong-1",
-    "file": "in-tablelong-1.svg",
+    "file": "interior/in-tablelong-1.svg",
     "data": {
       "name": "Langer Tisch (Bock)",
       "section": "INTERIOR",
@@ -14244,7 +14244,7 @@
   },
   {
     "key": "in-tablelong-2",
-    "file": "in-tablelong-2.svg",
+    "file": "interior/in-tablelong-2.svg",
     "data": {
       "name": "Langer Tisch mit Läufer",
       "section": "INTERIOR",
@@ -14265,7 +14265,7 @@
   },
   {
     "key": "in-tablelong-3",
-    "file": "in-tablelong-3.svg",
+    "file": "interior/in-tablelong-3.svg",
     "data": {
       "name": "Festtafel mit Tischdecke",
       "section": "INTERIOR",
@@ -14286,7 +14286,7 @@
   },
   {
     "key": "in-tablesquare-1",
-    "file": "in-tablesquare-1.svg",
+    "file": "interior/in-tablesquare-1.svg",
     "data": {
       "name": "Viereckiger Tisch",
       "section": "INTERIOR",
@@ -14307,7 +14307,7 @@
   },
   {
     "key": "in-tablesquare-2",
-    "file": "in-tablesquare-2.svg",
+    "file": "interior/in-tablesquare-2.svg",
     "data": {
       "name": "Viereckiger Tisch, kariert gedeckt",
       "section": "INTERIOR",
@@ -14328,7 +14328,7 @@
   },
   {
     "key": "in-tablesmall-1",
-    "file": "in-tablesmall-1.svg",
+    "file": "interior/in-tablesmall-1.svg",
     "data": {
       "name": "Beistelltisch, rund",
       "section": "INTERIOR",
@@ -14349,7 +14349,7 @@
   },
   {
     "key": "in-tablesmall-2",
-    "file": "in-tablesmall-2.svg",
+    "file": "interior/in-tablesmall-2.svg",
     "data": {
       "name": "Beistelltisch, eckig",
       "section": "INTERIOR",
@@ -14370,7 +14370,7 @@
   },
   {
     "key": "in-counter-1",
-    "file": "in-counter-1.svg",
+    "file": "interior/in-counter-1.svg",
     "data": {
       "name": "Theke, gerade 2 m",
       "section": "INTERIOR",
@@ -14391,7 +14391,7 @@
   },
   {
     "key": "in-counter-2",
-    "file": "in-counter-2.svg",
+    "file": "interior/in-counter-2.svg",
     "data": {
       "name": "Theke, gerade 1 m",
       "section": "INTERIOR",
@@ -14412,7 +14412,7 @@
   },
   {
     "key": "in-counter-3",
-    "file": "in-counter-3.svg",
+    "file": "interior/in-counter-3.svg",
     "data": {
       "name": "Theke, Ecke",
       "section": "INTERIOR",
@@ -14433,7 +14433,7 @@
   },
   {
     "key": "in-counter-4",
-    "file": "in-counter-4.svg",
+    "file": "interior/in-counter-4.svg",
     "data": {
       "name": "Theke, Abschluss rund",
       "section": "INTERIOR",
@@ -14454,7 +14454,7 @@
   },
   {
     "key": "in-counter-5",
-    "file": "in-counter-5.svg",
+    "file": "interior/in-counter-5.svg",
     "data": {
       "name": "Theke mit Zapfhähnen 1 m",
       "section": "INTERIOR",
@@ -14475,7 +14475,7 @@
   },
   {
     "key": "in-counter-6",
-    "file": "in-counter-6.svg",
+    "file": "interior/in-counter-6.svg",
     "data": {
       "name": "Theke mit Durchgang 1 m",
       "section": "INTERIOR",
@@ -14496,7 +14496,7 @@
   },
   {
     "key": "in-barrel-1",
-    "file": "in-barrel-1.svg",
+    "file": "interior/in-barrel-1.svg",
     "data": {
       "name": "Fass, stehend (Eiche)",
       "section": "INTERIOR",
@@ -14517,7 +14517,7 @@
   },
   {
     "key": "in-barrel-2",
-    "file": "in-barrel-2.svg",
+    "file": "interior/in-barrel-2.svg",
     "data": {
       "name": "Fass, stehend (dunkel)",
       "section": "INTERIOR",
@@ -14538,7 +14538,7 @@
   },
   {
     "key": "in-barrel-3",
-    "file": "in-barrel-3.svg",
+    "file": "interior/in-barrel-3.svg",
     "data": {
       "name": "Wasserfass",
       "section": "INTERIOR",
@@ -14559,7 +14559,7 @@
   },
   {
     "key": "in-barrel-4",
-    "file": "in-barrel-4.svg",
+    "file": "interior/in-barrel-4.svg",
     "data": {
       "name": "Apfelfass",
       "section": "INTERIOR",
@@ -14580,7 +14580,7 @@
   },
   {
     "key": "in-barrel-5",
-    "file": "in-barrel-5.svg",
+    "file": "interior/in-barrel-5.svg",
     "data": {
       "name": "Fässchen",
       "section": "INTERIOR",
@@ -14601,7 +14601,7 @@
   },
   {
     "key": "in-barrelside-1",
-    "file": "in-barrelside-1.svg",
+    "file": "interior/in-barrelside-1.svg",
     "data": {
       "name": "Fass, liegend mit Zapfhahn",
       "section": "INTERIOR",
@@ -14622,7 +14622,7 @@
   },
   {
     "key": "in-barrelrack-1",
-    "file": "in-barrelrack-1.svg",
+    "file": "interior/in-barrelrack-1.svg",
     "data": {
       "name": "Fassgestell mit drei Fässern",
       "section": "INTERIOR",
@@ -14643,7 +14643,7 @@
   },
   {
     "key": "in-crate-1",
-    "file": "in-crate-1.svg",
+    "file": "interior/in-crate-1.svg",
     "data": {
       "name": "Kiste, geschlossen",
       "section": "INTERIOR",
@@ -14664,7 +14664,7 @@
   },
   {
     "key": "in-crate-2",
-    "file": "in-crate-2.svg",
+    "file": "interior/in-crate-2.svg",
     "data": {
       "name": "Kiste mit Äpfeln",
       "section": "INTERIOR",
@@ -14685,7 +14685,7 @@
   },
   {
     "key": "in-crate-3",
-    "file": "in-crate-3.svg",
+    "file": "interior/in-crate-3.svg",
     "data": {
       "name": "Kiste mit Flaschen im Stroh",
       "section": "INTERIOR",
@@ -14706,7 +14706,7 @@
   },
   {
     "key": "in-crate-4",
-    "file": "in-crate-4.svg",
+    "file": "interior/in-crate-4.svg",
     "data": {
       "name": "Kistenstapel",
       "section": "INTERIOR",
@@ -14727,7 +14727,7 @@
   },
   {
     "key": "in-sack-1",
-    "file": "in-sack-1.svg",
+    "file": "interior/in-sack-1.svg",
     "data": {
       "name": "Mehlsack",
       "section": "INTERIOR",
@@ -14748,7 +14748,7 @@
   },
   {
     "key": "in-sack-2",
-    "file": "in-sack-2.svg",
+    "file": "interior/in-sack-2.svg",
     "data": {
       "name": "Getreidesack, offen",
       "section": "INTERIOR",
@@ -14769,7 +14769,7 @@
   },
   {
     "key": "in-sack-3",
-    "file": "in-sack-3.svg",
+    "file": "interior/in-sack-3.svg",
     "data": {
       "name": "Kartoffelsack, offen",
       "section": "INTERIOR",
@@ -14790,7 +14790,7 @@
   },
   {
     "key": "in-sack-4",
-    "file": "in-sack-4.svg",
+    "file": "interior/in-sack-4.svg",
     "data": {
       "name": "Säcke, gestapelt",
       "section": "INTERIOR",
@@ -14811,7 +14811,7 @@
   },
   {
     "key": "in-chest-1",
-    "file": "in-chest-1.svg",
+    "file": "interior/in-chest-1.svg",
     "data": {
       "name": "Truhe mit Eisenbändern",
       "section": "INTERIOR",
@@ -14832,7 +14832,7 @@
   },
   {
     "key": "in-chest-2",
-    "file": "in-chest-2.svg",
+    "file": "interior/in-chest-2.svg",
     "data": {
       "name": "Prunktruhe",
       "section": "INTERIOR",
@@ -14853,7 +14853,7 @@
   },
   {
     "key": "in-chest-3",
-    "file": "in-chest-3.svg",
+    "file": "interior/in-chest-3.svg",
     "data": {
       "name": "Schatztruhe, offen",
       "section": "INTERIOR",
@@ -14874,7 +14874,7 @@
   },
   {
     "key": "in-chest-4",
-    "file": "in-chest-4.svg",
+    "file": "interior/in-chest-4.svg",
     "data": {
       "name": "Geldkassette",
       "section": "INTERIOR",
@@ -14895,7 +14895,7 @@
   },
   {
     "key": "in-wardrobe-1",
-    "file": "in-wardrobe-1.svg",
+    "file": "interior/in-wardrobe-1.svg",
     "data": {
       "name": "Schrank",
       "section": "INTERIOR",
@@ -14916,7 +14916,7 @@
   },
   {
     "key": "in-shelf-1",
-    "file": "in-shelf-1.svg",
+    "file": "interior/in-shelf-1.svg",
     "data": {
       "name": "Regal mit Flaschen",
       "section": "INTERIOR",
@@ -14937,7 +14937,7 @@
   },
   {
     "key": "in-shelf-2",
-    "file": "in-shelf-2.svg",
+    "file": "interior/in-shelf-2.svg",
     "data": {
       "name": "Regal mit Tränken",
       "section": "INTERIOR",
@@ -14958,7 +14958,7 @@
   },
   {
     "key": "in-shelf-3",
-    "file": "in-shelf-3.svg",
+    "file": "interior/in-shelf-3.svg",
     "data": {
       "name": "Bücherregal",
       "section": "INTERIOR",
@@ -14979,7 +14979,7 @@
   },
   {
     "key": "in-shelf-4",
-    "file": "in-shelf-4.svg",
+    "file": "interior/in-shelf-4.svg",
     "data": {
       "name": "Regal mit Töpferwaren",
       "section": "INTERIOR",
@@ -15000,7 +15000,7 @@
   },
   {
     "key": "in-shelf-5",
-    "file": "in-shelf-5.svg",
+    "file": "interior/in-shelf-5.svg",
     "data": {
       "name": "Brotregal",
       "section": "INTERIOR",
@@ -15021,7 +15021,7 @@
   },
   {
     "key": "in-shelf-6",
-    "file": "in-shelf-6.svg",
+    "file": "interior/in-shelf-6.svg",
     "data": {
       "name": "Regal mit Stoffballen",
       "section": "INTERIOR",
@@ -15042,7 +15042,7 @@
   },
   {
     "key": "in-shelf-7",
-    "file": "in-shelf-7.svg",
+    "file": "interior/in-shelf-7.svg",
     "data": {
       "name": "Kräuterregal",
       "section": "INTERIOR",
@@ -15063,7 +15063,7 @@
   },
   {
     "key": "in-shelf-8",
-    "file": "in-shelf-8.svg",
+    "file": "interior/in-shelf-8.svg",
     "data": {
       "name": "Regal mit Schriftrollen",
       "section": "INTERIOR",
@@ -15084,7 +15084,7 @@
   },
   {
     "key": "in-shelf-9",
-    "file": "in-shelf-9.svg",
+    "file": "interior/in-shelf-9.svg",
     "data": {
       "name": "Regal mit Parfüm",
       "section": "INTERIOR",
@@ -15105,7 +15105,7 @@
   },
   {
     "key": "in-shelf-10",
-    "file": "in-shelf-10.svg",
+    "file": "interior/in-shelf-10.svg",
     "data": {
       "name": "Schuhregal",
       "section": "INTERIOR",
@@ -15126,7 +15126,7 @@
   },
   {
     "key": "in-mugrow-1",
-    "file": "in-mugrow-1.svg",
+    "file": "interior/in-mugrow-1.svg",
     "data": {
       "name": "Krugleiste mit Haken",
       "section": "INTERIOR",
@@ -15147,7 +15147,7 @@
   },
   {
     "key": "in-weaponrack-1",
-    "file": "in-weaponrack-1.svg",
+    "file": "interior/in-weaponrack-1.svg",
     "data": {
       "name": "Waffenständer (Schwerter, Speere)",
       "section": "INTERIOR",
@@ -15168,7 +15168,7 @@
   },
   {
     "key": "in-weaponrack-2",
-    "file": "in-weaponrack-2.svg",
+    "file": "interior/in-weaponrack-2.svg",
     "data": {
       "name": "Waffenständer (Äxte, Streitkolben, Schild)",
       "section": "INTERIOR",
@@ -15189,7 +15189,7 @@
   },
   {
     "key": "in-armourstand-1",
-    "file": "in-armourstand-1.svg",
+    "file": "interior/in-armourstand-1.svg",
     "data": {
       "name": "Rüstungsständer (Plattenrüstung)",
       "section": "INTERIOR",
@@ -15210,7 +15210,7 @@
   },
   {
     "key": "in-armourstand-2",
-    "file": "in-armourstand-2.svg",
+    "file": "interior/in-armourstand-2.svg",
     "data": {
       "name": "Rüstungsständer (Kettenhemd)",
       "section": "INTERIOR",
@@ -15231,7 +15231,7 @@
   },
   {
     "key": "in-hearth-1",
-    "file": "in-hearth-1.svg",
+    "file": "interior/in-hearth-1.svg",
     "data": {
       "name": "Runde Feuerstelle mit Topf",
       "section": "INTERIOR",
@@ -15252,7 +15252,7 @@
   },
   {
     "key": "in-hearth-2",
-    "file": "in-hearth-2.svg",
+    "file": "interior/in-hearth-2.svg",
     "data": {
       "name": "Feuerstelle mit Bratspiess",
       "section": "INTERIOR",
@@ -15273,7 +15273,7 @@
   },
   {
     "key": "in-fireplace-1",
-    "file": "in-fireplace-1.svg",
+    "file": "interior/in-fireplace-1.svg",
     "data": {
       "name": "Kamin (Stein)",
       "section": "INTERIOR",
@@ -15294,7 +15294,7 @@
   },
   {
     "key": "in-fireplace-2",
-    "file": "in-fireplace-2.svg",
+    "file": "interior/in-fireplace-2.svg",
     "data": {
       "name": "Kamin mit Kessel (Backstein)",
       "section": "INTERIOR",
@@ -15315,7 +15315,7 @@
   },
   {
     "key": "in-oven-1",
-    "file": "in-oven-1.svg",
+    "file": "interior/in-oven-1.svg",
     "data": {
       "name": "Backofen",
       "section": "INTERIOR",
@@ -15336,7 +15336,7 @@
   },
   {
     "key": "in-stove-1",
-    "file": "in-stove-1.svg",
+    "file": "interior/in-stove-1.svg",
     "data": {
       "name": "Eisenherd",
       "section": "INTERIOR",
@@ -15357,7 +15357,7 @@
   },
   {
     "key": "in-cauldron-1",
-    "file": "in-cauldron-1.svg",
+    "file": "interior/in-cauldron-1.svg",
     "data": {
       "name": "Kessel über dem Feuer",
       "section": "INTERIOR",
@@ -15378,7 +15378,7 @@
   },
   {
     "key": "in-cauldron-2",
-    "file": "in-cauldron-2.svg",
+    "file": "interior/in-cauldron-2.svg",
     "data": {
       "name": "Zauberkessel",
       "section": "INTERIOR",
@@ -15399,7 +15399,7 @@
   },
   {
     "key": "in-washtub-1",
-    "file": "in-washtub-1.svg",
+    "file": "interior/in-washtub-1.svg",
     "data": {
       "name": "Waschzuber",
       "section": "INTERIOR",
@@ -15420,7 +15420,7 @@
   },
   {
     "key": "in-sink-1",
-    "file": "in-sink-1.svg",
+    "file": "interior/in-sink-1.svg",
     "data": {
       "name": "Spülstein mit Abtropfbrett",
       "section": "INTERIOR",
@@ -15441,7 +15441,7 @@
   },
   {
     "key": "in-woodpile-1",
-    "file": "in-woodpile-1.svg",
+    "file": "interior/in-woodpile-1.svg",
     "data": {
       "name": "Brennholzstapel",
       "section": "INTERIOR",
@@ -15462,7 +15462,7 @@
   },
   {
     "key": "in-candle-1",
-    "file": "in-candle-1.svg",
+    "file": "interior/in-candle-1.svg",
     "data": {
       "name": "Kerze auf Halter",
       "section": "INTERIOR",
@@ -15483,7 +15483,7 @@
   },
   {
     "key": "in-candle-2",
-    "file": "in-candle-2.svg",
+    "file": "interior/in-candle-2.svg",
     "data": {
       "name": "Kerzengruppe",
       "section": "INTERIOR",
@@ -15504,7 +15504,7 @@
   },
   {
     "key": "in-candle-3",
-    "file": "in-candle-3.svg",
+    "file": "interior/in-candle-3.svg",
     "data": {
       "name": "Standkerze",
       "section": "INTERIOR",
@@ -15525,7 +15525,7 @@
   },
   {
     "key": "in-candelabra-1",
-    "file": "in-candelabra-1.svg",
+    "file": "interior/in-candelabra-1.svg",
     "data": {
       "name": "Kerzenleuchter, dreiarmig",
       "section": "INTERIOR",
@@ -15546,7 +15546,7 @@
   },
   {
     "key": "in-chandelier-1",
-    "file": "in-chandelier-1.svg",
+    "file": "interior/in-chandelier-1.svg",
     "data": {
       "name": "Kronleuchter (Holzrad)",
       "section": "INTERIOR",
@@ -15567,7 +15567,7 @@
   },
   {
     "key": "in-chandelier-2",
-    "file": "in-chandelier-2.svg",
+    "file": "interior/in-chandelier-2.svg",
     "data": {
       "name": "Kronleuchter (Eisenring)",
       "section": "INTERIOR",
@@ -15588,7 +15588,7 @@
   },
   {
     "key": "in-brazier-1",
-    "file": "in-brazier-1.svg",
+    "file": "interior/in-brazier-1.svg",
     "data": {
       "name": "Feuerschale",
       "section": "INTERIOR",
@@ -15609,7 +15609,7 @@
   },
   {
     "key": "in-lantern-1",
-    "file": "in-lantern-1.svg",
+    "file": "interior/in-lantern-1.svg",
     "data": {
       "name": "Laterne",
       "section": "INTERIOR",
@@ -15630,7 +15630,7 @@
   },
   {
     "key": "in-torch-1",
-    "file": "in-torch-1.svg",
+    "file": "interior/in-torch-1.svg",
     "data": {
       "name": "Wandfackel",
       "section": "INTERIOR",
@@ -15651,7 +15651,7 @@
   },
   {
     "key": "in-rug-1",
-    "file": "in-rug-1.svg",
+    "file": "interior/in-rug-1.svg",
     "data": {
       "name": "Teppich, oval (rot mit Gold)",
       "section": "INTERIOR",
@@ -15672,7 +15672,7 @@
   },
   {
     "key": "in-rug-2",
-    "file": "in-rug-2.svg",
+    "file": "interior/in-rug-2.svg",
     "data": {
       "name": "Teppich (rot mit Gold)",
       "section": "INTERIOR",
@@ -15693,7 +15693,7 @@
   },
   {
     "key": "in-rug-3",
-    "file": "in-rug-3.svg",
+    "file": "interior/in-rug-3.svg",
     "data": {
       "name": "Teppich (blau)",
       "section": "INTERIOR",
@@ -15714,7 +15714,7 @@
   },
   {
     "key": "in-rug-4",
-    "file": "in-rug-4.svg",
+    "file": "interior/in-rug-4.svg",
     "data": {
       "name": "Teppich, rund (grün)",
       "section": "INTERIOR",
@@ -15735,7 +15735,7 @@
   },
   {
     "key": "in-rug-5",
-    "file": "in-rug-5.svg",
+    "file": "interior/in-rug-5.svg",
     "data": {
       "name": "Läufer (rot)",
       "section": "INTERIOR",
@@ -15756,7 +15756,7 @@
   },
   {
     "key": "in-rug-6",
-    "file": "in-rug-6.svg",
+    "file": "interior/in-rug-6.svg",
     "data": {
       "name": "Teppich (violett mit Gold)",
       "section": "INTERIOR",
@@ -15777,7 +15777,7 @@
   },
   {
     "key": "in-rug-7",
-    "file": "in-rug-7.svg",
+    "file": "interior/in-rug-7.svg",
     "data": {
       "name": "Flickenteppich",
       "section": "INTERIOR",
@@ -15798,7 +15798,7 @@
   },
   {
     "key": "in-rug-8",
-    "file": "in-rug-8.svg",
+    "file": "interior/in-rug-8.svg",
     "data": {
       "name": "Geflochtener Teppich, oval",
       "section": "INTERIOR",
@@ -15819,7 +15819,7 @@
   },
   {
     "key": "in-furrug-1",
-    "file": "in-furrug-1.svg",
+    "file": "interior/in-furrug-1.svg",
     "data": {
       "name": "Bärenfell",
       "section": "INTERIOR",
@@ -15840,7 +15840,7 @@
   },
   {
     "key": "in-furrug-2",
-    "file": "in-furrug-2.svg",
+    "file": "interior/in-furrug-2.svg",
     "data": {
       "name": "Schaffell",
       "section": "INTERIOR",
@@ -15861,7 +15861,7 @@
   },
   {
     "key": "in-cushion-1",
-    "file": "in-cushion-1.svg",
+    "file": "interior/in-cushion-1.svg",
     "data": {
       "name": "Sitzkissen (rot)",
       "section": "INTERIOR",
@@ -15882,7 +15882,7 @@
   },
   {
     "key": "in-cushion-2",
-    "file": "in-cushion-2.svg",
+    "file": "interior/in-cushion-2.svg",
     "data": {
       "name": "Sitzkissen, rund (violett)",
       "section": "INTERIOR",
@@ -15903,7 +15903,7 @@
   },
   {
     "key": "in-bed-1",
-    "file": "in-bed-1.svg",
+    "file": "interior/in-bed-1.svg",
     "data": {
       "name": "Bett (blau)",
       "section": "INTERIOR",
@@ -15924,7 +15924,7 @@
   },
   {
     "key": "in-bed-2",
-    "file": "in-bed-2.svg",
+    "file": "interior/in-bed-2.svg",
     "data": {
       "name": "Bett (rot)",
       "section": "INTERIOR",
@@ -15945,7 +15945,7 @@
   },
   {
     "key": "in-bed-3",
-    "file": "in-bed-3.svg",
+    "file": "interior/in-bed-3.svg",
     "data": {
       "name": "Bett (grün)",
       "section": "INTERIOR",
@@ -15966,7 +15966,7 @@
   },
   {
     "key": "in-bed-4",
-    "file": "in-bed-4.svg",
+    "file": "interior/in-bed-4.svg",
     "data": {
       "name": "Doppelbett",
       "section": "INTERIOR",
@@ -15987,7 +15987,7 @@
   },
   {
     "key": "in-bed-5",
-    "file": "in-bed-5.svg",
+    "file": "interior/in-bed-5.svg",
     "data": {
       "name": "Himmelbett",
       "section": "INTERIOR",
@@ -16008,7 +16008,7 @@
   },
   {
     "key": "in-bunkbed-1",
-    "file": "in-bunkbed-1.svg",
+    "file": "interior/in-bunkbed-1.svg",
     "data": {
       "name": "Etagenbett",
       "section": "INTERIOR",
@@ -16029,7 +16029,7 @@
   },
   {
     "key": "in-strawbed-1",
-    "file": "in-strawbed-1.svg",
+    "file": "interior/in-strawbed-1.svg",
     "data": {
       "name": "Strohlager",
       "section": "INTERIOR",
@@ -16050,7 +16050,7 @@
   },
   {
     "key": "in-cot-1",
-    "file": "in-cot-1.svg",
+    "file": "interior/in-cot-1.svg",
     "data": {
       "name": "Feldbett",
       "section": "INTERIOR",
@@ -16071,7 +16071,7 @@
   },
   {
     "key": "in-hospitalbed-1",
-    "file": "in-hospitalbed-1.svg",
+    "file": "interior/in-hospitalbed-1.svg",
     "data": {
       "name": "Krankenbett",
       "section": "INTERIOR",
@@ -16092,7 +16092,7 @@
   },
   {
     "key": "in-anvil-1",
-    "file": "in-anvil-1.svg",
+    "file": "interior/in-anvil-1.svg",
     "data": {
       "name": "Amboss auf Holzklotz",
       "section": "INTERIOR",
@@ -16113,7 +16113,7 @@
   },
   {
     "key": "in-forge-1",
-    "file": "in-forge-1.svg",
+    "file": "interior/in-forge-1.svg",
     "data": {
       "name": "Esse mit Blasebalg",
       "section": "INTERIOR",
@@ -16134,7 +16134,7 @@
   },
   {
     "key": "in-grindstone-1",
-    "file": "in-grindstone-1.svg",
+    "file": "interior/in-grindstone-1.svg",
     "data": {
       "name": "Schleifstein",
       "section": "INTERIOR",
@@ -16155,7 +16155,7 @@
   },
   {
     "key": "in-workbench-1",
-    "file": "in-workbench-1.svg",
+    "file": "interior/in-workbench-1.svg",
     "data": {
       "name": "Werkbank (Zimmermann)",
       "section": "INTERIOR",
@@ -16176,7 +16176,7 @@
   },
   {
     "key": "in-workbench-2",
-    "file": "in-workbench-2.svg",
+    "file": "interior/in-workbench-2.svg",
     "data": {
       "name": "Werkbank (Leder)",
       "section": "INTERIOR",
@@ -16197,7 +16197,7 @@
   },
   {
     "key": "in-workbench-3",
-    "file": "in-workbench-3.svg",
+    "file": "interior/in-workbench-3.svg",
     "data": {
       "name": "Zuschneidetisch (Schneider)",
       "section": "INTERIOR",
@@ -16218,7 +16218,7 @@
   },
   {
     "key": "in-loom-1",
-    "file": "in-loom-1.svg",
+    "file": "interior/in-loom-1.svg",
     "data": {
       "name": "Webstuhl",
       "section": "INTERIOR",
@@ -16239,7 +16239,7 @@
   },
   {
     "key": "in-spinningwheel-1",
-    "file": "in-spinningwheel-1.svg",
+    "file": "interior/in-spinningwheel-1.svg",
     "data": {
       "name": "Spinnrad",
       "section": "INTERIOR",
@@ -16260,7 +16260,7 @@
   },
   {
     "key": "in-alchemy-1",
-    "file": "in-alchemy-1.svg",
+    "file": "interior/in-alchemy-1.svg",
     "data": {
       "name": "Alchemietisch",
       "section": "INTERIOR",
@@ -16281,7 +16281,7 @@
   },
   {
     "key": "in-alchemy-2",
-    "file": "in-alchemy-2.svg",
+    "file": "interior/in-alchemy-2.svg",
     "data": {
       "name": "Wahrsagetisch mit Kristallkugel",
       "section": "INTERIOR",
@@ -16302,7 +16302,7 @@
   },
   {
     "key": "in-lectern-1",
-    "file": "in-lectern-1.svg",
+    "file": "interior/in-lectern-1.svg",
     "data": {
       "name": "Lesepult mit Buch",
       "section": "INTERIOR",
@@ -16323,7 +16323,7 @@
   },
   {
     "key": "in-altar-1",
-    "file": "in-altar-1.svg",
+    "file": "interior/in-altar-1.svg",
     "data": {
       "name": "Altar",
       "section": "INTERIOR",
@@ -16344,7 +16344,7 @@
   },
   {
     "key": "in-altar-2",
-    "file": "in-altar-2.svg",
+    "file": "interior/in-altar-2.svg",
     "data": {
       "name": "Hausschrein",
       "section": "INTERIOR",
@@ -16365,7 +16365,7 @@
   },
   {
     "key": "in-pew-1",
-    "file": "in-pew-1.svg",
+    "file": "interior/in-pew-1.svg",
     "data": {
       "name": "Kirchenbank",
       "section": "INTERIOR",
@@ -16386,7 +16386,7 @@
   },
   {
     "key": "in-bathtub-1",
-    "file": "in-bathtub-1.svg",
+    "file": "interior/in-bathtub-1.svg",
     "data": {
       "name": "Badezuber (Holz)",
       "section": "INTERIOR",
@@ -16407,7 +16407,7 @@
   },
   {
     "key": "in-bathtub-2",
-    "file": "in-bathtub-2.svg",
+    "file": "interior/in-bathtub-2.svg",
     "data": {
       "name": "Badewanne (Kupfer)",
       "section": "INTERIOR",
@@ -16428,7 +16428,7 @@
   },
   {
     "key": "in-massagebench-1",
-    "file": "in-massagebench-1.svg",
+    "file": "interior/in-massagebench-1.svg",
     "data": {
       "name": "Massageliege",
       "section": "INTERIOR",
@@ -16449,7 +16449,7 @@
   },
   {
     "key": "in-barberchair-1",
-    "file": "in-barberchair-1.svg",
+    "file": "interior/in-barberchair-1.svg",
     "data": {
       "name": "Barbierstuhl",
       "section": "INTERIOR",
@@ -16470,7 +16470,7 @@
   },
   {
     "key": "in-scalecounter-1",
-    "file": "in-scalecounter-1.svg",
+    "file": "interior/in-scalecounter-1.svg",
     "data": {
       "name": "Ladentisch mit Waage",
       "section": "INTERIOR",
@@ -16491,7 +16491,7 @@
   },
   {
     "key": "in-displaycase-1",
-    "file": "in-displaycase-1.svg",
+    "file": "interior/in-displaycase-1.svg",
     "data": {
       "name": "Vitrine mit Schmuck",
       "section": "INTERIOR",
@@ -16512,7 +16512,7 @@
   },
   {
     "key": "in-displaycase-2",
-    "file": "in-displaycase-2.svg",
+    "file": "interior/in-displaycase-2.svg",
     "data": {
       "name": "Vitrine mit Kuriositäten",
       "section": "INTERIOR",
@@ -16533,7 +16533,7 @@
   },
   {
     "key": "in-cage-1",
-    "file": "in-cage-1.svg",
+    "file": "interior/in-cage-1.svg",
     "data": {
       "name": "Käfig",
       "section": "INTERIOR",
@@ -16554,7 +16554,7 @@
   },
   {
     "key": "in-gamblingtable-1",
-    "file": "in-gamblingtable-1.svg",
+    "file": "interior/in-gamblingtable-1.svg",
     "data": {
       "name": "Würfeltisch",
       "section": "INTERIOR",
@@ -16575,7 +16575,7 @@
   },
   {
     "key": "in-gamblingtable-2",
-    "file": "in-gamblingtable-2.svg",
+    "file": "interior/in-gamblingtable-2.svg",
     "data": {
       "name": "Kartentisch",
       "section": "INTERIOR",
@@ -16596,7 +16596,7 @@
   },
   {
     "key": "in-stage-1",
-    "file": "in-stage-1.svg",
+    "file": "interior/in-stage-1.svg",
     "data": {
       "name": "Bühne mit Rampenlicht",
       "section": "INTERIOR",
@@ -16617,7 +16617,7 @@
   },
   {
     "key": "in-stage-2",
-    "file": "in-stage-2.svg",
+    "file": "interior/in-stage-2.svg",
     "data": {
       "name": "Bühnenvorhang",
       "section": "INTERIOR",
@@ -16638,7 +16638,7 @@
   },
   {
     "key": "in-desk-1",
-    "file": "in-desk-1.svg",
+    "file": "interior/in-desk-1.svg",
     "data": {
       "name": "Schreibtisch mit Papieren",
       "section": "INTERIOR",
@@ -16659,7 +16659,7 @@
   },
   {
     "key": "in-maptable-1",
-    "file": "in-maptable-1.svg",
+    "file": "interior/in-maptable-1.svg",
     "data": {
       "name": "Kartentisch mit Landkarte",
       "section": "INTERIOR",
@@ -16680,7 +16680,7 @@
   },
   {
     "key": "in-trough-1",
-    "file": "in-trough-1.svg",
+    "file": "interior/in-trough-1.svg",
     "data": {
       "name": "Futtertrog mit Heu",
       "section": "INTERIOR",
@@ -16701,7 +16701,7 @@
   },
   {
     "key": "in-trough-2",
-    "file": "in-trough-2.svg",
+    "file": "interior/in-trough-2.svg",
     "data": {
       "name": "Wassertrog",
       "section": "INTERIOR",
@@ -16722,7 +16722,7 @@
   },
   {
     "key": "in-haybale-1",
-    "file": "in-haybale-1.svg",
+    "file": "interior/in-haybale-1.svg",
     "data": {
       "name": "Heuballen",
       "section": "INTERIOR",
@@ -16743,7 +16743,7 @@
   },
   {
     "key": "in-potterywheel-1",
-    "file": "in-potterywheel-1.svg",
+    "file": "interior/in-potterywheel-1.svg",
     "data": {
       "name": "Töpferscheibe",
       "section": "INTERIOR",
@@ -16764,7 +16764,7 @@
   },
   {
     "key": "in-mannequin-1",
-    "file": "in-mannequin-1.svg",
+    "file": "interior/in-mannequin-1.svg",
     "data": {
       "name": "Schneiderpuppe",
       "section": "INTERIOR",
@@ -16785,7 +16785,7 @@
   },
   {
     "key": "in-butcherblock-1",
-    "file": "in-butcherblock-1.svg",
+    "file": "interior/in-butcherblock-1.svg",
     "data": {
       "name": "Hackklotz mit Beil",
       "section": "INTERIOR",
@@ -16806,7 +16806,7 @@
   },
   {
     "key": "in-meatrack-1",
-    "file": "in-meatrack-1.svg",
+    "file": "interior/in-meatrack-1.svg",
     "data": {
       "name": "Fleischhaken mit Schinken",
       "section": "INTERIOR",
@@ -16827,7 +16827,7 @@
   },
   {
     "key": "in-brewvat-1",
-    "file": "in-brewvat-1.svg",
+    "file": "interior/in-brewvat-1.svg",
     "data": {
       "name": "Braubottich",
       "section": "INTERIOR",
@@ -16848,7 +16848,7 @@
   },
   {
     "key": "in-tanningrack-1",
-    "file": "in-tanningrack-1.svg",
+    "file": "interior/in-tanningrack-1.svg",
     "data": {
       "name": "Gerberrahmen mit Haut",
       "section": "INTERIOR",
@@ -16869,7 +16869,7 @@
   },
   {
     "key": "in-dummy-1",
-    "file": "in-dummy-1.svg",
+    "file": "interior/in-dummy-1.svg",
     "data": {
       "name": "Übungspuppe",
       "section": "INTERIOR",
@@ -16890,7 +16890,7 @@
   },
   {
     "key": "in-schooldesk-1",
-    "file": "in-schooldesk-1.svg",
+    "file": "interior/in-schooldesk-1.svg",
     "data": {
       "name": "Schulpult mit Bank",
       "section": "INTERIOR",
@@ -16911,7 +16911,7 @@
   },
   {
     "key": "in-plate-1",
-    "file": "in-plate-1.svg",
+    "file": "interior/in-plate-1.svg",
     "data": {
       "name": "Gedeck (Teller und Besteck)",
       "section": "INTERIOR",
@@ -16932,7 +16932,7 @@
   },
   {
     "key": "in-plate-2",
-    "file": "in-plate-2.svg",
+    "file": "interior/in-plate-2.svg",
     "data": {
       "name": "Teller mit Essen",
       "section": "INTERIOR",
@@ -16953,7 +16953,7 @@
   },
   {
     "key": "in-plate-3",
-    "file": "in-plate-3.svg",
+    "file": "interior/in-plate-3.svg",
     "data": {
       "name": "Schüssel mit Eintopf",
       "section": "INTERIOR",
@@ -16974,7 +16974,7 @@
   },
   {
     "key": "in-mug-1",
-    "file": "in-mug-1.svg",
+    "file": "interior/in-mug-1.svg",
     "data": {
       "name": "Bierkrug, voll",
       "section": "INTERIOR",
@@ -16995,7 +16995,7 @@
   },
   {
     "key": "in-mug-2",
-    "file": "in-mug-2.svg",
+    "file": "interior/in-mug-2.svg",
     "data": {
       "name": "Zinnbecher",
       "section": "INTERIOR",
@@ -17016,7 +17016,7 @@
   },
   {
     "key": "in-goblet-1",
-    "file": "in-goblet-1.svg",
+    "file": "interior/in-goblet-1.svg",
     "data": {
       "name": "Kelch mit Wein",
       "section": "INTERIOR",
@@ -17037,7 +17037,7 @@
   },
   {
     "key": "in-bottle-1",
-    "file": "in-bottle-1.svg",
+    "file": "interior/in-bottle-1.svg",
     "data": {
       "name": "Weinflasche, liegend",
       "section": "INTERIOR",
@@ -17058,7 +17058,7 @@
   },
   {
     "key": "in-bottle-2",
-    "file": "in-bottle-2.svg",
+    "file": "interior/in-bottle-2.svg",
     "data": {
       "name": "Flaschen",
       "section": "INTERIOR",
@@ -17079,7 +17079,7 @@
   },
   {
     "key": "in-jug-1",
-    "file": "in-jug-1.svg",
+    "file": "interior/in-jug-1.svg",
     "data": {
       "name": "Tonkrug",
       "section": "INTERIOR",
@@ -17100,7 +17100,7 @@
   },
   {
     "key": "in-books-1",
-    "file": "in-books-1.svg",
+    "file": "interior/in-books-1.svg",
     "data": {
       "name": "Bücherstapel",
       "section": "INTERIOR",
@@ -17121,7 +17121,7 @@
   },
   {
     "key": "in-books-2",
-    "file": "in-books-2.svg",
+    "file": "interior/in-books-2.svg",
     "data": {
       "name": "Offenes Buch",
       "section": "INTERIOR",
@@ -17142,7 +17142,7 @@
   },
   {
     "key": "in-scroll-1",
-    "file": "in-scroll-1.svg",
+    "file": "interior/in-scroll-1.svg",
     "data": {
       "name": "Schriftrolle",
       "section": "INTERIOR",
@@ -17163,7 +17163,7 @@
   },
   {
     "key": "in-coins-1",
-    "file": "in-coins-1.svg",
+    "file": "interior/in-coins-1.svg",
     "data": {
       "name": "Münzhaufen",
       "section": "INTERIOR",
@@ -17184,7 +17184,7 @@
   },
   {
     "key": "in-coins-2",
-    "file": "in-coins-2.svg",
+    "file": "interior/in-coins-2.svg",
     "data": {
       "name": "Geldbeutel",
       "section": "INTERIOR",
@@ -17205,7 +17205,7 @@
   },
   {
     "key": "in-breadbasket-1",
-    "file": "in-breadbasket-1.svg",
+    "file": "interior/in-breadbasket-1.svg",
     "data": {
       "name": "Brotkorb",
       "section": "INTERIOR",
@@ -17226,7 +17226,7 @@
   },
   {
     "key": "in-fruit-1",
-    "file": "in-fruit-1.svg",
+    "file": "interior/in-fruit-1.svg",
     "data": {
       "name": "Obstkorb",
       "section": "INTERIOR",
@@ -17247,7 +17247,7 @@
   },
   {
     "key": "in-cheese-1",
-    "file": "in-cheese-1.svg",
+    "file": "interior/in-cheese-1.svg",
     "data": {
       "name": "Käselaib, angeschnitten",
       "section": "INTERIOR",
@@ -17268,7 +17268,7 @@
   },
   {
     "key": "in-roast-1",
-    "file": "in-roast-1.svg",
+    "file": "interior/in-roast-1.svg",
     "data": {
       "name": "Braten auf Platte",
       "section": "INTERIOR",
@@ -17289,7 +17289,7 @@
   },
   {
     "key": "in-dice-1",
-    "file": "in-dice-1.svg",
+    "file": "interior/in-dice-1.svg",
     "data": {
       "name": "Würfel mit Becher",
       "section": "INTERIOR",
@@ -17310,7 +17310,7 @@
   },
   {
     "key": "in-cards-1",
-    "file": "in-cards-1.svg",
+    "file": "interior/in-cards-1.svg",
     "data": {
       "name": "Spielkarten",
       "section": "INTERIOR",
@@ -17331,7 +17331,7 @@
   },
   {
     "key": "in-potions-1",
-    "file": "in-potions-1.svg",
+    "file": "interior/in-potions-1.svg",
     "data": {
       "name": "Tränke",
       "section": "INTERIOR",
@@ -17352,7 +17352,7 @@
   },
   {
     "key": "in-pot-1",
-    "file": "in-pot-1.svg",
+    "file": "interior/in-pot-1.svg",
     "data": {
       "name": "Kochtopf",
       "section": "INTERIOR",
@@ -17373,7 +17373,7 @@
   },
   {
     "key": "in-bucket-1",
-    "file": "in-bucket-1.svg",
+    "file": "interior/in-bucket-1.svg",
     "data": {
       "name": "Eimer mit Wasser",
       "section": "INTERIOR",
@@ -17394,7 +17394,7 @@
   },
   {
     "key": "in-vase-1",
-    "file": "in-vase-1.svg",
+    "file": "interior/in-vase-1.svg",
     "data": {
       "name": "Blumenvase",
       "section": "INTERIOR",
@@ -17415,7 +17415,7 @@
   },
   {
     "key": "in-stairs-1",
-    "file": "in-stairs-1.svg",
+    "file": "interior/in-stairs-1.svg",
     "data": {
       "name": "Steintreppe",
       "section": "INTERIOR",
@@ -17436,7 +17436,7 @@
   },
   {
     "key": "in-stairs-2",
-    "file": "in-stairs-2.svg",
+    "file": "interior/in-stairs-2.svg",
     "data": {
       "name": "Holztreppe mit Geländer",
       "section": "INTERIOR",
@@ -17457,7 +17457,7 @@
   },
   {
     "key": "in-door-1",
-    "file": "in-door-1.svg",
+    "file": "interior/in-door-1.svg",
     "data": {
       "name": "Tür (Holz)",
       "section": "INTERIOR",
@@ -17478,7 +17478,7 @@
   },
   {
     "key": "in-door-2",
-    "file": "in-door-2.svg",
+    "file": "interior/in-door-2.svg",
     "data": {
       "name": "Doppeltür",
       "section": "INTERIOR",

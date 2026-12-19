@@ -138,7 +138,7 @@ Monster, Items und PDF-Seiten aus gekauften Büchern sind nicht öffentlich. Der
 
 - Nach "Erstellen" lädt die Liste nicht neu.
 - Keine Namenssuche, kein Ändern, kein Löschen.
-- Typen und Seltenheiten sind freie Texte. `EnumItemTypes` verwendet kein Code; `EnumRarity` übersetzt nur die Schlüssel der offiziellen Items in die deutsche Bezeichnung. Eine neue Seltenheit aus dem Formular erweitert die Werteliste ohne Prüfung.
+- Typen und Seltenheiten sind freie Texte. `EnumRarity` übersetzt nur die Schlüssel der offiziellen Items in die deutsche Bezeichnung. Eine neue Seltenheit aus dem Formular erweitert die Werteliste ohne Prüfung.
 - `getAllTypes` und `getAllRarities` laden den ganzen Katalog und lesen die Werte im Speicher.
 - Da der Katalog gemeinsam ist, sieht jeder Benutzer neue Items aller Benutzer. Ob das gewollt ist, ist unklar.
 - Das Formular meldet Fehler mit `alert` (auch einen ungültigen Preis).

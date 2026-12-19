@@ -1,7 +1,6 @@
 # Shops (`/shops`, `/shops/:shopId`)
 
 Die Slice hat zwei Seiten: die Shop-Übersicht und die Shop-Detailseite. Die Navigation zeigt den Eintrag "Shops" (`/shops`).
-Die alte Bedienungsanleitung [Bedienungsanleitung ShopSeite.md](../../../../Dokumente/Bedienungsanleitung%20ShopSeite.md) beschreibt den Ablauf im Kern noch richtig (Doppelklick, Preset, Item hinzufügen, "+ Element"/"- Element"). Bilder und Layout sind nicht mehr aktuell.
 
 ## Shop-Übersicht (`/shops`)
 

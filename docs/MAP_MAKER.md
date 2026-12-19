@@ -206,7 +206,9 @@ Offen: Städte, Strassen und Namen auf der Weltkarte; Verknüpfung mit den Orten
 Die System-Stempel entstehen aus Skripten in `tools/map-assets`. Der Seeder importiert beim Start nur geänderte Dateien.
 
 - Befehl im Ordner von RealmQuill: `node tools/map-assets/gen-system-assets.mjs`. Ohne Argument schreibt das Skript
-  nach `backend/src/main/resources/map-assets` (SVG-Dateien und `manifest.json`).
+  nach `backend/src/main/resources/map-assets`: `manifest.json` und die SVG-Dateien in einem Unterordner pro
+  Abschnitt (`building`, `interior`, `deco`, `structure`, `terrain`, `brush`). Der Schlüssel eines Stempels hängt nicht
+  vom Ordner ab.
 - `handDrawnStamps.mjs`: die gezeichneten Stempel im Stil Standard (Bäume, Felsen, Zweckgebäude).
 - `townHouseStamps.mjs`: 200 Wohngebäude aus Parametern (Form, Dachart, Dachfarbe, Kamin, Gaube, Anbau).
   Der Zufall hat einen festen Startwert. Ein neuer Lauf erzeugt dieselben Dateien.

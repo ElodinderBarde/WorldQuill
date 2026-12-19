@@ -2,7 +2,7 @@
 
 ## Zweck
 
-Die Notizseite zeigt die eigenen (freien) Notizen des Spielleiters in einem Ordnerbaum und öffnet eine Notiz im Markdown-Editor. Sie ist die ältere, einfache Ansicht der Notizen. Die Welt-Ansicht (`/World`) zeigt dieselben Ordner und Notizen und bietet mehr Funktionen (Suche, Papierkorb, Notiztyp). Die alte Projektdokumentation (Modul 223) liegt in [Dokumente/NotesHandler_Modul223.md](../../../../Dokumente/NotesHandler_Modul223.md).
+Die Notizseite zeigt die eigenen (freien) Notizen des Spielleiters in einem Ordnerbaum und öffnet eine Notiz im Markdown-Editor. Sie ist die ältere, einfache Ansicht der Notizen. Die Welt-Ansicht (`/World`) zeigt dieselben Ordner und Notizen und bietet mehr Funktionen (Suche, Papierkorb, Notiztyp).
 
 ## User Stories
 

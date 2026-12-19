@@ -23,7 +23,7 @@ Ein gemeinsamer Guide für alle Benutzer: FAQ und Beschreibung jeder Seite. Er e
 
 - Tabelle `guide_page` (V77): `folder_path` (Ordner mit «/» getrennt), `title`, `content`. Eindeutig: Ordner und Titel. Kein Mandant.
 - Tabelle `user_guide_hidden`: eine Zeile pro Benutzer, der den Guide ausblendet. Nicht in der Sicherung (Anzeige-Schalter).
-- Startinhalt: Ist `guide_page` leer, liest der Start die Dateien aus `backend/src/main/resources/guide/` (Kopie von `Dokumente/Realmquill Guide`). Die Ordner werden zum Pfad, der Dateiname ohne `.md` zum Titel. Danach gilt nur noch die Datenbank; eine neue Vorlage wirkt erst nach dem Leeren der Tabelle.
+- Startinhalt: Ist `guide_page` leer, liest der Start die Dateien aus `backend/src/main/resources/guide/` (einzige Vorlage; dort bearbeiten). Die Ordner werden zum Pfad, der Dateiname ohne `.md` zum Titel. Danach gilt nur noch die Datenbank; eine neue Vorlage wirkt erst nach dem Leeren der Tabelle.
 - Gleiche Titel (zum Beispiel «Übersicht»): ein Wiki-Link öffnet die Seite, die am weitesten oben im Baum liegt.
 - API: `GET /api/guide`, `GET /api/guide/{id}`, `GET /api/guide/by-title?title=`, `POST`, `PUT /{id}`, `DELETE /{id}` (nur ADMIN, sonst 403), `PUT /api/guide/hidden`.
 - Dateien: `usecase/guideTree.js` (rein, Tests), `useGuide.js`, `useGuidePage.js`, `ui/GuideTreeEntries.jsx`, `ui/GuidePagePanel.jsx`.

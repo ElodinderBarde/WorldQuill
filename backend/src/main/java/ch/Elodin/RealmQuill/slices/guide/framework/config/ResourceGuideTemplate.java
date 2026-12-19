@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Pages of the resource folder guide/ (copy of "Dokumente/Realmquill Guide"): the folders become the folder path,
+ * Pages of the resource folder guide/: the folders become the folder path,
  * the file name without ".md" the title.
  */
 public class ResourceGuideTemplate implements GuideTemplate {

@@ -42,11 +42,11 @@ class DatabaseImageStorageTest {
     @Test
     void load_mapsMediaType_unknownTypeCountsAsMissing() {
         when(repository.findById("a.webp")).thenReturn(Optional.of(blob("image/webp")));
-        when(repository.findById("b.gif")).thenReturn(Optional.of(blob("image/gif")));
+        when(repository.findById("b.bmp")).thenReturn(Optional.of(blob("image/bmp")));
         when(repository.findById("fehlt")).thenReturn(Optional.empty());
 
         assertEquals(Optional.of(new StoredImage(new byte[] {1}, ImageType.WEBP)), storage.load("a.webp"));
-        assertEquals(Optional.empty(), storage.load("b.gif"));
+        assertEquals(Optional.empty(), storage.load("b.bmp"));
         assertEquals(Optional.empty(), storage.load("fehlt"));
     }
 

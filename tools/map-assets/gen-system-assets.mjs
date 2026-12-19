@@ -20,6 +20,13 @@ const DEFAULT_OUT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'b
 const out = process.argv[2] ?? DEFAULT_OUT;
 mkdirSync(out, { recursive: true });
 
+// One subfolder per section (building, interior, ...): the manifest names the path, the key stays the same.
+const assetFile = (key, section) => `${section.toLowerCase()}/${key}.svg`;
+const writeAsset = (key, section, body) => {
+  mkdirSync(join(out, section.toLowerCase()), { recursive: true });
+  writeFileSync(join(out, assetFile(key, section)), body);
+};
+
 const svg = (w, h, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>\n`;
 const line = 'stroke="#2b2118" stroke-width="2" stroke-linejoin="round"';
@@ -91,10 +98,10 @@ const assets = [
 const SIMPLE_FLAGS = { tavern: 'taverne', smithy: 'schmiede', townhall: 'rathaus', temple: 'kirche', 'market-stall': 'marktstand' };
 
 const manifest = assets.map(([key, body, name, section, mapTypes, sizeMin, sizeMax, cellsW, cellsH, spacing]) => {
-  writeFileSync(join(out, `${key}.svg`), body);
+  writeAsset(key, section, body);
   return {
     key,
-    file: `${key}.svg`,
+    file: assetFile(key, section),
     data: {
       name, section, style: SIMPLE_STYLE, mapTypes, biomes: [],
       sizeMinMeters: sizeMin, sizeMaxMeters: sizeMax,
@@ -106,10 +113,10 @@ const manifest = assets.map(([key, body, name, section, mapTypes, sizeMin, sizeM
 });
 
 const addStamps = (stamps, style) => stamps.forEach(({ key, body, name, section, mapTypes, size, cells, flag }) => {
-  writeFileSync(join(out, `${key}.svg`), body);
+  writeAsset(key, section, body);
   manifest.push({
     key,
-    file: `${key}.svg`,
+    file: assetFile(key, section),
     data: {
       name, section, style, mapTypes, biomes: [],
       sizeMinMeters: size[0], sizeMaxMeters: size[1],
