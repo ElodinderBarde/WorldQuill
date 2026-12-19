@@ -41,6 +41,13 @@ test('the handshake connects and a command gets its answer', async () => {
     assert.equal(await answer, 'pong');
 });
 
+test('a READY without hello (after the login) connects as well', () => {
+    const { bridge, receive } = fakeSetup();
+    bridge.connect();
+    receive(message(MESSAGE.READY, { moduleVersion: '0.3.0' }));
+    assert.equal(bridge.status, BRIDGE_STATUS.CONNECTED);
+});
+
 test('messages of another origin do not count', () => {
     const { bridge, receive } = fakeSetup();
     bridge.connect();
@@ -48,10 +55,10 @@ test('messages of another origin do not count', () => {
     assert.equal(bridge.status, BRIDGE_STATUS.LOADING);
 });
 
-test('without an answer of the module the frame is view only', async () => {
+test('without an answer of the module the status is module missing', async () => {
     const { bridge, tick } = fakeSetup();
     bridge.connect();
-    for (let i = 0; i < 11; i += 1) tick();
-    assert.equal(bridge.status, BRIDGE_STATUS.EMBEDDED);
+    for (let i = 0; i < 46; i += 1) tick();
+    assert.equal(bridge.status, BRIDGE_STATUS.MODULE_MISSING);
     await assert.rejects(bridge.send(COMMAND.PING));
 });

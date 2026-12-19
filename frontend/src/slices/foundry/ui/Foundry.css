@@ -22,6 +22,29 @@
 .foundry-nav-button {
     align-self: center;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+/* Spinner while the connection is built. */
+.foundry-nav-button__spinner {
+    width: 0.9em;
+    height: 0.9em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: foundry-spin 0.8s linear infinite;
+}
+
+@keyframes foundry-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .foundry-nav-button__spinner {
+        animation-duration: 2.4s;
+    }
 }
 
 .foundry-nav-button.is-active {
@@ -68,4 +91,27 @@
 
 .foundry-settings__error {
     color: var(--rq-danger-color);
+}
+
+/* Install guide of the module (dialog and settings tab). */
+.foundry-guide-modal {
+    max-width: 44rem;
+}
+
+.foundry-guide__steps {
+    display: grid;
+    gap: 0.6rem;
+    padding-left: 1.4rem;
+}
+
+.foundry-guide__copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+}
+
+.foundry-guide__copy code {
+    overflow-wrap: anywhere;
 }

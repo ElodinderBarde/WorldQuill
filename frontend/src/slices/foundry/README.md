@@ -24,8 +24,8 @@ RealmQuill zeigt Foundry VTT im selben Browserfenster. Ein Knopf in der Navigati
 
 1. Zahnrad > „Alle Einstellungen …“ > Reiter „Foundry VTT“.
 2. „Foundry-Verbindung verwenden“ einschalten, Adresse eingeben (zum Beispiel `http://localhost:30000`), „Verbinden“.
-3. Der Status zeigt „Verbunden“ (mit Modul) oder „nur Anzeige“ (ohne Modul).
-4. Rechts neben den Gruppen der Navigationsleiste erscheint „Foundry VTT ▶“. Der Knopf wechselt die Ansicht.
+3. Der Status zeigt „Verbunden“ (mit Erweiterung). Ohne Erweiterung erscheint nach 90 Sekunden die Anleitung zur Installation, Foundry wird nicht angezeigt.
+4. Rechts neben den Gruppen der Navigationsleiste erscheint „Foundry VTT ▶“, während des Verbindens mit einem Ladekreis. Der Knopf wechselt die Ansicht.
 
 ## Aufbau
 
@@ -85,7 +85,7 @@ Ordner `tools/foundry-module/realmquill-bridge`, Version 0.2.0, Foundry 12 (gepr
 - **Foundry 12 sendet auf jeder Seite `X-Frame-Options: DENY`** (geprüft mit 12.331 lokal). Der Browser zeigt Foundry darum in keinem `iframe`. Lösung: ein Proxy vor Foundry entfernt den Header und erlaubt das Einbetten nur für RealmQuill (`Content-Security-Policy: frame-ancestors`).
   - Lokal: `node tools/foundry-module/frame-proxy.mjs` (Standard: Port 30001 → `http://localhost:30000`, erlaubt `http://localhost:5173` und `https://realmquill.com`; Optionen `--target`, `--port`, `--allow`). In RealmQuill `http://localhost:30001` eintragen. HTTP und WebSocket gehen durch (geprüft).
   - Server oder eigener Reverse Proxy (Nginx): `proxy_hide_header X-Frame-Options;` und `add_header Content-Security-Policy "frame-ancestors https://realmquill.com";` im Block von Foundry, dazu die WebSocket-Weiterleitung (`Upgrade`, `Connection`).
-  - Ohne Proxy erscheint nach 10 Sekunden der Status „nur Anzeige“, aber das Fenster bleibt leer. RealmQuill kann ein gesperrtes Fenster nicht von einem fehlenden Modul unterscheiden.
+  - Ohne Erweiterung gibt es keine Anzeige. Während des Verbindens zeigt das Fenster Foundry nur für die Anmeldung (die Erweiterung läuft erst in der Welt). RealmQuill sendet 90 Sekunden lang alle 2 Sekunden ein hello. Ohne Antwort schliesst RealmQuill das Fenster und zeigt die Schritt-für-Schritt-Anleitung zur Installation (`FoundryInstallGuide.jsx`, Dialog und Reiter in den Einstellungen). Ein gesperrtes Fenster (X-Frame-Options) sieht für RealmQuill gleich aus wie eine fehlende Erweiterung.
 - Foundry im `iframe` setzt eigene Cookies (Anmeldung in Foundry). Browser mit strengem Schutz vor Drittanbieter-Cookies können das blockieren, wenn Foundry auf einer anderen Domain läuft.
 
 ## Tests

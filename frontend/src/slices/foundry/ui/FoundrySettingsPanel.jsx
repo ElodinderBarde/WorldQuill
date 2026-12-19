@@ -4,15 +4,15 @@ import { BRIDGE_STATUS } from '../adapter/postMessageFoundryBridge.js';
 import { COMMAND, mixedContentWarning } from '../usecase/foundryProtocol.js';
 import { useFoundry } from '../usecase/foundryContext.js';
 import { setFoundrySettings } from '../usecase/foundrySettings.js';
+import { MODULE_MANIFEST_URL } from '../usecase/foundryModule.js';
+import { FoundryInstallSteps } from './FoundryInstallGuide.jsx';
 import './Foundry.css';
 
-// Foundry installs and updates the module from this address (tools/foundry-module/build.mjs).
-const MODULE_MANIFEST_URL = 'https://realmquill.com/downloads/foundry/module.json';
 
 const STATUS_TEXT = {
     [BRIDGE_STATUS.OFF]: 'Nicht verbunden',
-    [BRIDGE_STATUS.LOADING]: 'Verbinde …',
-    [BRIDGE_STATUS.EMBEDDED]: 'Foundry geladen, RealmQuill-Modul antwortet nicht: nur Anzeige',
+    [BRIDGE_STATUS.LOADING]: 'Verbinde … In Foundry als Spielleiter anmelden.',
+    [BRIDGE_STATUS.MODULE_MISSING]: 'Die Erweiterung «RealmQuill Bridge» antwortet nicht. Ohne Erweiterung zeigt RealmQuill Foundry nicht an.',
     [BRIDGE_STATUS.CONNECTED]: 'Verbunden mit dem RealmQuill-Modul',
 };
 
@@ -25,10 +25,13 @@ export default function FoundrySettingsPanel({ onClose }) {
     const { settings, status, info } = foundry;
     const warning = settings.url ? mixedContentWarning(window.location.protocol, settings.url) : null;
 
-    const connect = (event) => {
-        event.preventDefault();
+    const connectNow = () => {
         const result = foundry.connect();
         setError(result.ok ? null : result.error);
+    };
+    const connect = (event) => {
+        event.preventDefault();
+        connectNow();
     };
     const ping = () => foundry.send(COMMAND.PING)
         .then((value) => setPingResult(`Antwort: ${value}`))
@@ -61,6 +64,7 @@ export default function FoundrySettingsPanel({ onClose }) {
                     {pingResult && <p className="foundry-settings__status">{pingResult}</p>}
                     {error && <p className="foundry-settings__error" role="alert">{error}</p>}
                     {warning && <p className="foundry-settings__error" role="alert">{warning}</p>}
+                    {status === BRIDGE_STATUS.MODULE_MISSING && <FoundryInstallSteps onRetry={connectNow} />}
                     <p className="foundry-settings__hint">
                         Für die Steuerung braucht Foundry das Modul «RealmQuill Bridge». Ohne Modul zeigt RealmQuill Foundry nur an.
                         Installation in Foundry: «Install Module» mit der Manifest-URL <code>{MODULE_MANIFEST_URL}</code>.

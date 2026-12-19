@@ -5,13 +5,14 @@ import { MESSAGE, isProtocolMessage, message } from '../usecase/foundryProtocol.
 
 export const BRIDGE_STATUS = Object.freeze({
     OFF: 'off',
-    LOADING: 'loading', // frame loads Foundry
-    EMBEDDED: 'embedded', // Foundry shows, but the RealmQuill module does not answer: view only, no control
+    LOADING: 'loading', // Foundry loads; the user logs in (the module runs only inside the world)
+    MODULE_MISSING: 'moduleMissing', // no answer of the module: no view, the install guide shows
     CONNECTED: 'connected', // handshake done: view and control
 });
 
-const HELLO_INTERVAL_MS = 1000;
-const HELLO_ATTEMPTS = 10;
+// The module answers only after the login into the world: wait long enough for a login by hand.
+const HELLO_INTERVAL_MS = 2000;
+const HELLO_ATTEMPTS = 45;
 const REQUEST_TIMEOUT_MS = 10000;
 
 /**
@@ -41,6 +42,7 @@ export function createPostMessageFoundryBridge({ getFrameWindow, origin, windowR
     function onMessage(event) {
         if (event.origin !== origin || event.source !== getFrameWindow() || !isProtocolMessage(event.data)) return;
         const { type, requestId, payload } = event.data;
+        // READY counts also without an own hello: the hello of an earlier page (login) may get the answer.
         if (type === MESSAGE.READY) {
             stopHello();
             info = payload;
@@ -64,7 +66,7 @@ export function createPostMessageFoundryBridge({ getFrameWindow, origin, windowR
             attempts += 1;
             if (attempts > HELLO_ATTEMPTS) {
                 stopHello();
-                setStatus(BRIDGE_STATUS.EMBEDDED);
+                setStatus(BRIDGE_STATUS.MODULE_MISSING);
                 return;
             }
             post(message(MESSAGE.HELLO));
