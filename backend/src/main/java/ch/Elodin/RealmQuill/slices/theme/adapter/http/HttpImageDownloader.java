@@ -75,7 +75,7 @@ public class HttpImageDownloader implements ImageDownloader {
         }
         final Optional<ImageType> type = ImageType.ofContent(content);
         if (type.isEmpty()) {
-            return failed(url, "kein PNG, JPEG oder WebP");
+            return failed(url, "kein PNG, JPEG, WebP oder GIF");
         }
         return Optional.of(new StoredImage(content, type.get()));
     }

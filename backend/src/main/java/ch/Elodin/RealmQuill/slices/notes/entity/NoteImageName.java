@@ -14,7 +14,7 @@ public final class NoteImageName {
     private static final Pattern SPACES = Pattern.compile("\s+");
     private static final String FALLBACK_BASE = "bild";
     private static final int FIRST_NUMBER = 2;
-    private static final Set<String> KNOWN_EXTENSIONS = Set.of("png", "jpg", "jpeg", "webp");
+    private static final Set<String> KNOWN_EXTENSIONS = Set.of("png", "jpg", "jpeg", "webp", "gif");
 
     private NoteImageName() {
     }

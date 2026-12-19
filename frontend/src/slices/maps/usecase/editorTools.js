@@ -11,7 +11,7 @@ import { PATTERN_PRESETS } from './patterns/backgroundPatterns.js';
 import { caveOf, DEFAULT_ROUGH_BRUSH } from './roughBrush.js';
 import { closeRing, DRAW_SHAPE, sameDirection, translateParts } from './shapes.js';
 import { DEFAULT_STAMP_BRUSH } from './stampBrush.js';
-import { simplify } from './strokes.js';
+import { simplifyIndices } from './strokes.js';
 
 /** Distance in meters below which a click counts as "on the first point" (closes a path); scaled by the zoom. */
 export const CLOSE_DISTANCE_PIXELS = 10;
@@ -37,7 +37,7 @@ export const DEFAULT_TOOL_SETTINGS = Object.freeze({
     brushShape: DRAW_SHAPE.FREE,
     areaFill: { mode: FILL_MODE.PATTERN, color: '#7f9c5a', pattern: PATTERN_PRESETS.find((p) => p.id === 'dirt').style, textureAssetId: null, tileM: 2, opacity: 1 },
     areaStroke: false,
-    brush: { mode: BRUSH_MODE.TIP, assetId: null, pattern: PATTERN_PRESETS.find((p) => p.id === 'meadow').style, color: '#3f6b2a', sizeM: 2, opacity: 0.8, spacing: 0.25 },
+    brush: { mode: BRUSH_MODE.TIP, assetId: null, pattern: PATTERN_PRESETS.find((p) => p.id === 'meadow').style, color: '#3f6b2a', sizeM: 2, opacity: 0.8, spacing: 0.25, pressureSize: null, pressureOpacity: null },
     noteColor: '#ffe58a',
     stampBrush: DEFAULT_STAMP_BRUSH,
     rough: DEFAULT_ROUGH_BRUSH,
@@ -138,10 +138,13 @@ export const createArea = (id, points, settings) => ({
 /**
  * Brush stroke. Freehand: the raw points are thinned out relative to the brush size. A shape (closed) keeps its
  * exact points and ends on its first point, so the tips follow the whole outline.
+ * pressures: pen pressure per raw point (freehand with a pen) or null; kept for the points that stay.
  */
-export function createStroke(id, rawPoints, brush, closed = false) {
-    const points = closed ? closeRing(rawPoints) : simplify(rawPoints, brush.sizeM * STROKE_SIMPLIFY);
-    return { id, type: ELEMENT_TYPE.STROKE, points, brush: { ...brush } };
+export function createStroke(id, rawPoints, brush, closed = false, pressures = null) {
+    if (closed) return { id, type: ELEMENT_TYPE.STROKE, points: closeRing(rawPoints), brush: { ...brush } };
+    const kept = simplifyIndices(rawPoints, brush.sizeM * STROKE_SIMPLIFY);
+    const stroke = { id, type: ELEMENT_TYPE.STROKE, points: kept.flatMap((i) => [rawPoints[2 * i], rawPoints[2 * i + 1]]), brush: { ...brush } };
+    return pressures?.length === rawPoints.length / 2 ? { ...stroke, pressures: kept.map((i) => pressures[i]) } : stroke;
 }
 
 export const createNote = (id, x, y, color, text = 'Notiz') => ({ id, type: ELEMENT_TYPE.NOTE, x, y, text, color });

@@ -22,6 +22,7 @@ import { createRandom, randomSeed } from '../../../usecase/generation/random.js'
 import { elementParts } from '../../../usecase/shapes.js';
 import { nearbyFootprints, presetAssets, scatterDab, stampBrushPreset } from '../../../usecase/stampBrush.js';
 import { createStamp, isStretchable, normalizeRotation, scaledStamp } from '../../../usecase/stamps.js';
+import { penPressure } from '../../../usecase/pressureDynamics.js';
 import { bounds } from '../../../usecase/strokes.js';
 import { BACKGROUND_KEY, MAP_PICTURE, pictureLayersOf, pictureRatio } from '../../../usecase/mapPicture.js';
 import { TOOL } from '../../../usecase/useMapEditor.js';
@@ -365,7 +366,9 @@ export default function MapCanvas({
     // Ctrl while pressing draws a straight line; otherwise the chosen shape, or freehand.
     const startBrush = (x, y, event) => {
         const shape = event.evt.ctrlKey ? DRAW_SHAPE.LINE : toolSettings.brushShape;
-        if (shape === DRAW_SHAPE.FREE) setDraft({ type: ELEMENT_TYPE.STROKE, points: [x, y] });
+        // A pen records its pressure per point; mouse and touch draw without (penPressure null).
+        const pressure = penPressure(event.evt);
+        if (shape === DRAW_SHAPE.FREE) setDraft({ type: ELEMENT_TYPE.STROKE, points: [x, y], pressures: pressure == null ? null : [pressure] });
         else startShape(ELEMENT_TYPE.STROKE, shape, x, y, event);
     };
 
@@ -473,7 +476,8 @@ export default function MapCanvas({
             const last = points.length - 2;
             const step = draft.type === ROUGH_DRAFT ? roughStrokeWidth(toolSettings.rough) * ROUGH_POINT_STEP : toolSettings.brush.sizeM * STROKE_POINT_STEP;
             if (Math.hypot(position.x - points[last], position.y - points[last + 1]) >= step) {
-                setDraft({ ...draft, points: [...points, position.x, position.y] });
+                const pressures = draft.pressures ? [...draft.pressures, penPressure(event.evt) ?? draft.pressures.at(-1)] : draft.pressures;
+                setDraft({ ...draft, points: [...points, position.x, position.y], pressures });
             }
         }
     };
@@ -493,7 +497,7 @@ export default function MapCanvas({
             if (!toolSettings.brush.assetId && toolSettings.brush.mode === 'TIP') {
                 onMessage('Wähle zuerst in der Bibliothek unter «Pinsel» eine Spitze. Bis dahin malt der Pinsel als Linie.');
             }
-            addToLayer(createStroke(newId(), draft.points, toolSettings.brush), 'Malen');
+            addToLayer(createStroke(newId(), draft.points, toolSettings.brush, false, draft.pressures), 'Malen');
             setDraft(null);
         }
     };

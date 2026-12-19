@@ -34,11 +34,22 @@ export default function Modal({
         return () => { document.body.style.overflow = previousOverflow; };
     }, [lockBodyScroll]);
 
-    const handleOverlayClick = closeOn === CLOSE_ON.NONE ? undefined : closeAfterConfirm;
+    // A text selection that starts in a field and ends beside the dialog fires a click on the overlay; that click must not
+    // close. The overlay closes only when the press started on it too.
+    const pressedOnOverlay = useRef(false);
+    const rememberPress = (event) => { pressedOnOverlay.current = event.target === event.currentTarget; };
+    const overlayClick = (event) => {
+        const fromOverlay = pressedOnOverlay.current && event.target === event.currentTarget;
+        pressedOnOverlay.current = false;
+        if (closeOn === CLOSE_ON.OVERLAY && !fromOverlay) return;
+        if (closeOn === CLOSE_ON.ANY_CLICK && !fromOverlay && window.getSelection()?.toString()) return;
+        closeAfterConfirm();
+    };
+    const handleOverlayClick = closeOn === CLOSE_ON.NONE ? undefined : overlayClick;
     const handleContentClick = closeOn === CLOSE_ON.OVERLAY ? (event) => event.stopPropagation() : undefined;
 
     return createPortal(
-        <div className={overlayClassName} style={overlayStyle} onClick={handleOverlayClick}>
+        <div className={overlayClassName} style={overlayStyle} onPointerDown={rememberPress} onClick={handleOverlayClick}>
             <div ref={contentRef} className={contentClassName} style={contentStyle} onClick={handleContentClick}>
                 {showCloseButton && (
                     <button type="button" className={closeButtonClassName} style={closeButtonStyle} onClick={closeAfterConfirm}>

@@ -20,6 +20,7 @@ import { isCave, MAX_ROUGH_WIDTH, MIN_ROUGH_WIDTH, ROUGH_MODE, roughStrokeWidth 
 import { DEFAULT_PATTERN_STYLE } from '../../usecase/patterns/backgroundPatterns.js';
 import { MAX_FEATHER_METERS, REGION_TYPES, regionFill, regionType } from '../../usecase/regions.js';
 import { ROAD_TEXTURES, withRoadTexture } from '../../usecase/patterns/roadTextures.js';
+import { usesPressure } from '../../usecase/pressureDynamics.js';
 import { MAX_DENSITY, MIN_DENSITY, presetAssets, STAMP_BRUSH_PRESETS, stampBrushPreset } from '../../usecase/stampBrush.js';
 import { quarterTurn } from '../../usecase/rotation.js';
 import { canMerge, DRAW_SHAPE, DRAW_SHAPES, mergeElements } from '../../usecase/shapes.js';
@@ -478,6 +479,29 @@ function CliffOptions({ rough, setRough, library }) {
     );
 }
 
+const DEFAULT_PRESSURE_FACTOR = 0.3;
+
+/** Pen pressure of a tip brush: size and opacity without pressure (full values at full pressure). Mouse: no effect. */
+function PressureFields({ brush, setBrush }) {
+    const active = usesPressure(brush);
+    return (
+        <>
+            <label className="mm-check" title="Mit einem Grafikstift: leichter Druck malt kleiner und blasser. Die Maus malt immer voll.">
+                <input type="checkbox" checked={active} onChange={() => setBrush(active
+                    ? { pressureSize: null, pressureOpacity: null }
+                    : { pressureSize: DEFAULT_PRESSURE_FACTOR, pressureOpacity: null })} />
+                Stiftdruck nutzen
+            </label>
+            {active && (
+                <>
+                    <Field label="Grösse ohne Druck" hint="Teil der Pinselgrösse"><PercentSlider value={brush.pressureSize ?? 1} min={0} max={1} onChange={(pressureSize) => setBrush({ pressureSize })} /></Field>
+                    <Field label="Deckkraft ohne Druck" hint="Teil der Deckkraft"><PercentSlider value={brush.pressureOpacity ?? 1} min={0} max={1} onChange={(pressureOpacity) => setBrush({ pressureOpacity })} /></Field>
+                </>
+            )}
+        </>
+    );
+}
+
 function StrokeFields({ brush, update, seal }) {
     const setBrush = (fields, label, mergeKey) => update((element) => ({ ...element, brush: { ...element.brush, ...fields } }), label, mergeKey);
     return (
@@ -592,7 +616,10 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset, mapSize
                                 <Field label="Spitze" hint="Weitere Spitzen: Bibliothek, Bereich «Pinsel».">
                                     <select value={settings.brush.assetId ?? ''} onChange={(event) => {
                                         const asset = library.byId.get(Number(event.target.value));
-                                        setBrush({ assetId: asset ? asset.id : null, spacing: asset?.brushSpacing ?? settings.brush.spacing });
+                                        setBrush({
+                                            assetId: asset ? asset.id : null, spacing: asset?.brushSpacing ?? settings.brush.spacing,
+                                            pressureSize: asset?.brushPressureSize ?? null, pressureOpacity: asset?.brushPressureOpacity ?? null,
+                                        });
                                     }}>
                                         <option value="">Runde Linie</option>
                                         {library.brushes.map((brush) => <option key={brush.id} value={brush.id}>{brush.name}</option>)}
@@ -600,6 +627,7 @@ function ToolOptions({ tool, settings, setSettings, library, armedAsset, mapSize
                                 </Field>
                                 {!blend && <Field label="Farbe"><ColorInput value={settings.brush.color} onChange={(color) => setBrush({ color })} /></Field>}
                                 {brushAsset && <Field label="Abstand der Abdrücke" hint="Teil der Pinselgrösse"><PercentSlider value={settings.brush.spacing} min={0.02} max={2} onChange={(spacing) => setBrush({ spacing })} /></Field>}
+                                {brushAsset && !blend && <PressureFields brush={settings.brush} setBrush={setBrush} />}
                             </>
                         ) : !soften && (
                             <PatternStyleEditor compact value={settings.brush.pattern} onChange={(pattern) => setBrush({ pattern })} />

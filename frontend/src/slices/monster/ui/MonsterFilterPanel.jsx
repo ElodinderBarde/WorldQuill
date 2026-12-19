@@ -14,6 +14,7 @@ const SORT_OPTIONS = [
 
 export default function MonsterFilterPanel({ lookups, values, onChange }) {
     const fields = [
+        { name: 'search', label: 'Suche', type: FILTER_FIELD_TYPE.TEXT, placeholder: 'Name oder Schlagwort' },
         { name: 'source_book', label: 'Buch', options: toOptions(uniqueSorted(lookups.books)) },
         { name: 'challenge_rating', label: 'Herausforderungsgrad', options: toOptions(uniqueSorted(lookups.challengeRatings)), keepOrder: true },
         { name: 'keyword', label: 'Schlagwort', options: toOptions(uniqueSorted(lookups.keywords)) },

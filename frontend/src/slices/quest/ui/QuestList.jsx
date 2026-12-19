@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import EntityList from '@/core/ui/list/EntityList.jsx';
 import { getQuestDisplayName, getQuestLocation, isQuestCompleted, questGold, questItem } from '../adapter/questConverter.js';
 import { canActivateQuest, isInSeries } from '../usecase/questFilter.js';
@@ -21,7 +21,16 @@ function QuestDescription({ quest }) {
     );
 }
 
+// Controls in a row keep their own double click (for example "Abgeschlossen" reopens the quest).
+const ROW_CONTROLS = 'button, input, select, textarea, a, [data-row-action]';
+
+/** Board of the quests. As in the NPC list, a double click on a row opens the detail page. */
 export default function QuestList({ quests, onToggleActive, onComplete, onReopen, onOpenNotes, onEdit, onRemove }) {
+    const navigate = useNavigate();
+    const openDetail = (quest, event) => {
+        if (event?.target instanceof Element && event.target.closest(ROW_CONTROLS)) return;
+        navigate(`/quests/${quest.questID}`);
+    };
     const columns = [
         {
             key: 'status',
@@ -29,7 +38,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             width: STATUS_COLUMN_WIDTH,
             className: 'text-center',
             render: (quest) => (isQuestCompleted(quest) ? (
-                <p onDoubleClick={() => onReopen(quest)} className="text-muted-foreground cursor-pointer" title="Doppelklick zum Reaktivieren">
+                <p data-row-action onDoubleClick={() => onReopen(quest)} className="text-muted-foreground cursor-pointer" title="Doppelklick zum Reaktivieren">
                     Abgeschlossen
                 </p>
             ) : (
@@ -51,7 +60,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
                     disabled={!canActivateQuest(quest, quests)} />
             )),
         },
-        { key: 'name', label: 'Questname', render: (quest) => <Link to={`/quests/${quest.questID}`} title="Detailseite öffnen">{getQuestDisplayName(quest)}</Link> },
+        { key: 'name', label: 'Questname', render: getQuestDisplayName },
         { key: 'series', label: 'Reihe', render: (quest) => (isInSeries(quest) ? `#${quest.previousQuestId}` : '-') },
         { key: 'group', label: 'Gruppe', render: (quest) => quest.group || '-' },
         { key: 'gold', label: 'Gold', render: (quest) => `${questGold(quest)}g` },
@@ -94,10 +103,11 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
             rows={quests}
             columns={columns}
             getRowKey={(quest) => quest.questID}
+            onDoubleClick={openDetail}
             emptyText={null}
             className="p-4"
             tableClassName="board-table"
-            rowClassName=""
+            rowClassName="quest-row"
         />
     );
 }

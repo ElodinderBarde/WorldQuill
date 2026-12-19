@@ -7,13 +7,17 @@ import java.util.Optional;
 public enum ImageType {
     PNG("image/png", "png"),
     JPEG("image/jpeg", "jpg"),
-    WEBP("image/webp", "webp");
+    WEBP("image/webp", "webp"),
+    /** Animated pictures in notes; they play in the browser without a player. */
+    GIF("image/gif", "gif");
 
     private static final String JPEG_LONG_EXTENSION = "jpeg";
     private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
     private static final byte[] JPEG_SIGNATURE = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
     private static final byte[] RIFF_SIGNATURE = {'R', 'I', 'F', 'F'};
     private static final byte[] WEBP_SIGNATURE = {'W', 'E', 'B', 'P'};
+    // "GIF87a" and "GIF89a" both start with "GIF8".
+    private static final byte[] GIF_SIGNATURE = {'G', 'I', 'F', '8'};
     // A WebP file starts with "RIFF", the file size (4 bytes) and then "WEBP".
     private static final int WEBP_SIGNATURE_OFFSET = 8;
 
@@ -59,6 +63,9 @@ public enum ImageType {
         }
         if (startsWith(content, 0, RIFF_SIGNATURE) && startsWith(content, WEBP_SIGNATURE_OFFSET, WEBP_SIGNATURE)) {
             return Optional.of(WEBP);
+        }
+        if (startsWith(content, 0, GIF_SIGNATURE)) {
+            return Optional.of(GIF);
         }
         return Optional.empty();
     }

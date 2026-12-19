@@ -171,6 +171,20 @@ class MapAssetInteractorTest {
     }
 
     @Test
+    void onlyBrushesKeepPressureFactorsInsideZeroToOne() {
+        final MapAssetDTO brush = interactor.upload(new AssetDataRequest("Kreide", AssetSection.BRUSH, "Import", Set.of(),
+                Set.of(), 0.1, 50, 1, 1, 0.1, null, null, 0.3, 0.6), SVG);
+        final MapAssetDTO tree = interactor.upload(new AssetDataRequest("Baum", AssetSection.DECO, "Standard", Set.of(),
+                Set.of(), 1, 10, 2, 2, null, null, null, 0.3, 0.6), SVG);
+
+        assertThat(brush.brushPressureSize()).isEqualTo(0.3);
+        assertThat(brush.brushPressureOpacity()).isEqualTo(0.6);
+        assertThat(tree.brushPressureSize()).isNull();
+        assertThatThrownBy(() -> interactor.upload(new AssetDataRequest("Kreide", AssetSection.BRUSH, "Import", Set.of(),
+                Set.of(), 0.1, 50, 1, 1, 0.1, null, null, 1.5, null), SVG)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void buildingFlagIsKeptAndChecked() {
         final AssetDataRequest tavern = new AssetDataRequest("Taverne", AssetSection.BUILDING, "Standard", Set.of(),
                 Set.of(), 8, 20, 6, 4, null, " taverne ", null);

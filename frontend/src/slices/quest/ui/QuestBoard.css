@@ -142,3 +142,12 @@
     max-height: 90vh;
     overflow-y: auto;
 }
+
+/* A double click on a row opens the detail page (as in the NPC list). */
+.quest-row {
+    cursor: pointer;
+}
+
+.quest-row:hover {
+    background: color-mix(in srgb, var(--rq-accent-color, currentColor) 8%, transparent);
+}

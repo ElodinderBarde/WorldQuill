@@ -62,7 +62,7 @@ public class GalleryImageController {
             throw new IllegalArgumentException("Bild fehlt oder ist groesser als 10 MB.");
         }
         final ImageType type = ImageType.ofFileName(file.getOriginalFilename())
-                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG oder WebP."));
+                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG, WebP oder GIF."));
         try {
             return GalleryImageDTO.of(gallery.add(subject, subjectId, new StoredImage(file.getBytes(), type), caption));
         } catch (IOException e) {

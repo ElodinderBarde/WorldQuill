@@ -11,7 +11,8 @@ import { BRUSH_MODE, ELEMENT_TYPE, FILL_MODE } from '../../../usecase/mapDocumen
 import { roadEdgeWidth, roadTexture } from '../../../usecase/patterns/roadTextures.js';
 import { featherBlurPixels } from '../../../usecase/regions.js';
 import { elementParts, roundCorners } from '../../../usecase/shapes.js';
-import { SOFTEN_SPACING, softenBlurMeters, softenPixelBox, stampPositions } from '../../../usecase/strokes.js';
+import { pathLength, SOFTEN_SPACING, softenBlurMeters, softenPixelBox, stampPositions } from '../../../usecase/strokes.js';
+import { dabFactors, pressureAt, pressureProfile, usesPressure } from '../../../usecase/pressureDynamics.js';
 
 const SELECTION_COLOR = '#4da3ff';
 /** Width of the invisible hit line around thin paths, in screen pixels. */
@@ -441,9 +442,20 @@ function StrokeNode({ element, selected, scale, brushImage, layerOpacity, common
         const native = context._context;
         const tip = tintedTip(brushImage, brush.color);
         const size = brush.sizeM;
-        parts.forEach((points) => stampPositions(points, size * (brush.spacing ?? 0.25)).forEach(({ x, y }) => {
-            native.drawImage(tip, x - size / 2, y - size / 2, size, size);
-        }));
+        const step = size * (brush.spacing ?? 0.25);
+        // Pen pressure: each dab gets its size and opacity from the pressure at its place along the stroke.
+        const profile = usesPressure(brush) ? pressureProfile(element.points, element.pressures) : null;
+        const alpha = native.globalAlpha;
+        parts.forEach((points) => {
+            const length = pathLength(points);
+            stampPositions(points, step).forEach(({ x, y }, index) => {
+                const factors = dabFactors(brush, pressureAt(profile, length > 0 ? Math.min(1, (index * step) / length) : 0));
+                const dab = size * factors.size;
+                native.globalAlpha = alpha * factors.opacity;
+                native.drawImage(tip, x - dab / 2, y - dab / 2, dab, dab);
+            });
+        });
+        native.globalAlpha = alpha;
     };
     const drawLine = (context) => {
         const native = context._context;

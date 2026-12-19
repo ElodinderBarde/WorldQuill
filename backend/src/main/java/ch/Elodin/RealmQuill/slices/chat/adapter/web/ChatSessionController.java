@@ -136,7 +136,7 @@ public class ChatSessionController {
             throw new IllegalArgumentException("Bild fehlt oder ist groesser als 8 MB.");
         }
         final ImageType type = ImageType.ofFileName(file.getOriginalFilename())
-                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG oder WebP."));
+                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG, WebP oder GIF."));
         try {
             return chat.sendImageAsGameMaster(ownerId(), id, new StoredImage(file.getBytes(), type), caption, recipientIds);
         } catch (IOException e) {

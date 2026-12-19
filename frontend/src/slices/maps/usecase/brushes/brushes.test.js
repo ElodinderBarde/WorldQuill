@@ -175,3 +175,29 @@ test('generated tips and RGBA output', () => {
     assert.equal(rgba[(4 * 9 + 4) * 4 + 3], 255);
     assert.equal(rgba[0], 255);
 });
+
+test('MyPaint v3: round tip, spacing and pressure on size and opacity', async () => {
+    const myb = JSON.stringify({
+        version: 3,
+        settings: {
+            hardness: { base_value: 1, inputs: {} },
+            dabs_per_actual_radius: { base_value: 2, inputs: {} },
+            radius_logarithmic: { base_value: 2, inputs: { pressure: [[0, -1], [1, 0]] } },
+            opaque_multiply: { base_value: 0, inputs: { pressure: [[0, 0], [1, 1]] } },
+        },
+    });
+    const result = await readBrushFile('Kreide.myb', new TextEncoder().encode(myb), services);
+    const [tip] = result.tips;
+    assert.equal(tip.name, 'Kreide');
+    assert.equal(tip.spacing, 0.25);
+    assert.ok(Math.abs(tip.dynamics.pressureSize - Math.exp(-1)) < 1e-9);
+    assert.equal(tip.dynamics.pressureOpacity, 0);
+    assert.equal(tip.mask[Math.floor(tip.height / 2) * tip.width + Math.floor(tip.width / 2)], 255);
+});
+
+test('MyPaint v2 text and a brush without pressure', async () => {
+    const text = '# mypaint brush file\nversion 2\nradius_logarithmic 1.5 | pressure (0.0 0.0), (1.0 0.7)\nopaque 1.0\n';
+    const [tip] = (await readBrushFile('alt.myb', new TextEncoder().encode(text), services)).tips;
+    assert.ok(Math.abs(tip.dynamics.pressureSize - Math.exp(-0.7)) < 1e-9);
+    assert.equal(tip.dynamics.pressureOpacity, null);
+});

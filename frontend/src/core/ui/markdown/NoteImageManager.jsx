@@ -59,12 +59,12 @@ export default function NoteImageManager({ onInsert, onClose }) {
             <h2>Bilder der Notizen</h2>
             <p className="md-image-manager__hint">
                 Einbinden mit <code>![[name.webp]]</code>, mit Breite <code>![[name.webp|300]]</code>. Bilder lassen sich auch
-                direkt in das Textfeld ziehen oder einfügen (Strg+V). PNG, JPEG oder WebP, höchstens 10 MB.
+                direkt in das Textfeld ziehen oder einfügen (Strg+V). PNG, JPEG, WebP oder GIF (auch animiert), höchstens 10 MB.
             </p>
             <div className="md-image-manager__actions">
                 <label className="md-image-manager__upload">
                     Bilder hochladen
-                    <input type="file" accept="image/png,image/jpeg,image/webp" multiple disabled={busy}
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple disabled={busy}
                            onChange={(event) => { upload(event.target.files); event.target.value = ''; }} />
                 </label>
                 <button type="button" disabled={busy} onClick={() => run(async () => setUnused(await listUnusedNoteImages()))}>

@@ -45,7 +45,7 @@ public class NoteImageInteractor {
     @Transactional
     public NoteImage upload(String uploadedName, byte[] content) {
         final ImageType type = ImageType.ofContent(content)
-                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG oder WebP."));
+                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG, WebP oder GIF."));
         final String fileName = NoteImageName.of(uploadedName, type.fileExtension(),
                 name -> images.findByFileName(name).isPresent());
         return images.save(new NoteImage(fileName, storage.store(new StoredImage(content, type)), clock.instant()));

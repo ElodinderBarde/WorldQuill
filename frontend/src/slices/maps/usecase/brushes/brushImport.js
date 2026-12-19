@@ -5,6 +5,7 @@
 import { BrushFormatError } from './byteReader.js';
 import { parseGbr, parseGih } from './gimpBrushes.js';
 import { isPng, parseKpp } from './kritaBrushes.js';
+import { parseMyb } from './mypaintBrushes.js';
 import { parseAbr } from './photoshopBrushes.js';
 import { procreateShapes } from './procreateBrushes.js';
 
@@ -17,6 +18,7 @@ export const BRUSH_FORMATS = [
     { extension: 'kpp', label: 'Krita-Preset' },
     { extension: 'brushset', label: 'Procreate-Pinselset' },
     { extension: 'brush', label: 'Procreate-Pinsel' },
+    { extension: 'myb', label: 'MyPaint-Pinsel (mit Druck)' },
 ];
 
 export const ACCEPTED_EXTENSIONS = BRUSH_FORMATS.map((format) => `.${format.extension}`).join(',');
@@ -58,6 +60,10 @@ export async function readBrushFile(fileName, bytes, services) {
             notes.push('Procreate: Nur die Form (Shape) wird übernommen, keine Körnung und keine Dynamik.');
             return { tips: [], pictures, notes };
         }
+        case 'myb':
+            notes.push('MyPaint: Übernommen werden die runde Form mit Härte, der Abstand und der Stiftdruck auf Grösse und '
+                + 'Deckkraft. Zittern, Verschmieren und Farbe nicht; die Farbe wählst du im Pinsel.');
+            return { tips: [parseMyb(bytes, name)], pictures: [], notes };
         default:
             if (isPng(bytes)) return { tips: [], pictures: [{ name, bytes }], notes };
             throw new BrushFormatError(`Das Format .${extension} wird nicht unterstützt.`);

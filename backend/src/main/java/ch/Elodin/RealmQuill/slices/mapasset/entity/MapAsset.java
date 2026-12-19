@@ -68,6 +68,14 @@ public class MapAsset {
     @Column(name = "brush_spacing")
     private Double brushSpacing;
 
+    /** Only brushes: size of a dab without pen pressure, as factor of the brush size (1 at full pressure); null: no dynamics. */
+    @Column(name = "brush_pressure_size")
+    private Double brushPressureSize;
+
+    /** Only brushes: opacity of a dab without pen pressure, as factor (1 at full pressure); null: no dynamics. */
+    @Column(name = "brush_pressure_opacity")
+    private Double brushPressureOpacity;
+
     /** Only system assets: no longer in the manifest. Hidden in the library, still loadable for existing maps. */
     @Column(name = "retired", nullable = false)
     private boolean retired;
@@ -194,6 +202,22 @@ public class MapAsset {
 
     public void setBrushSpacing(Double brushSpacing) {
         this.brushSpacing = brushSpacing;
+    }
+
+    public Double getBrushPressureSize() {
+        return brushPressureSize;
+    }
+
+    public void setBrushPressureSize(Double brushPressureSize) {
+        this.brushPressureSize = brushPressureSize;
+    }
+
+    public Double getBrushPressureOpacity() {
+        return brushPressureOpacity;
+    }
+
+    public void setBrushPressureOpacity(Double brushPressureOpacity) {
+        this.brushPressureOpacity = brushPressureOpacity;
     }
 
     public boolean isRetired() {

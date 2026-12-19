@@ -61,7 +61,7 @@ Die Liste zeigt alle Quests, die zum Filter passen.
 - Button "Abschliessen": setzt die Quest auf abgeschlossen
 - Doppelklick auf "Abgeschlossen": öffnet die Quest wieder
 - Checkbox "Aktiv": zeigt die Quest auf der Startseite
-- Klick auf den Questnamen: öffnet die Detailseite der Quest
+- Doppelklick auf eine Zeile: öffnet die Detailseite der Quest
 - Button "Notizen": öffnet das Fenster "Notizen zur Quest" mit den Buttons "Schliessen" und "Speichern"
 - Button "✎": lädt die Quest zum Bearbeiten in das Formular
 - Button "✕": löscht die Quest mit ihrer Notiz
@@ -81,7 +81,7 @@ Hier siehst du alle Questreihen als Baum. Die erste Quest steht oben, die Folgeq
 ---
 
 ## Detailseite einer Quest
-Ein Klick auf den Questnamen öffnet die Detailseite. Sie zeigt alle Angaben der Quest auf einer Seite.
+Ein Doppelklick auf eine Zeile öffnet die Detailseite, wie in der NPC-Liste. Sie zeigt alle Angaben der Quest auf einer Seite.
 
 - Status, Aktiv (Startseite), Hauptquest, Gruppe, Ort, Belohnung, Startbedingung, Endbedingung
 - Checkbox "Am Anschlagsbrett": hängt die Quest am Anschlagsbrett ihrer Ortschaft aus. Dafür braucht die Quest eine Ortschaft.

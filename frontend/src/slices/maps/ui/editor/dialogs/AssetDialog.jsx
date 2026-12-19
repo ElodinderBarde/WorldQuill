@@ -12,7 +12,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const emptyData = (section) => ({
     name: '', section, style: 'Standard', mapTypes: [], biomes: [], sizeMinMeters: 1, sizeMaxMeters: 10,
     footprintCellsWide: 1, footprintCellsHigh: 1, brushSpacing: section === 'BRUSH' ? 0.25 : null, buildingFlag: null,
-    subcategory: null,
+    subcategory: null, brushPressureSize: null, brushPressureOpacity: null,
 });
 
 const toData = (asset) => ({
@@ -20,6 +20,7 @@ const toData = (asset) => ({
     sizeMinMeters: asset.sizeMinMeters, sizeMaxMeters: asset.sizeMaxMeters, footprintCellsWide: asset.footprintCellsWide,
     footprintCellsHigh: asset.footprintCellsHigh, brushSpacing: asset.brushSpacing, buildingFlag: asset.buildingFlag ?? null,
     subcategory: isSubcategoryOf(asset.subcategory, asset.section) ? asset.subcategory : null,
+    brushPressureSize: asset.brushPressureSize ?? null, brushPressureOpacity: asset.brushPressureOpacity ?? null,
 });
 
 const toggle = (list, value) => (list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value]);

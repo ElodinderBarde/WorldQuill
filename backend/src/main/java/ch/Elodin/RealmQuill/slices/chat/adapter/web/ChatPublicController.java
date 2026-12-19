@@ -135,6 +135,6 @@ public class ChatPublicController {
         final String name = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
         final String extension = name.endsWith(".jpeg") ? "jpg" : name.substring(name.lastIndexOf('.') + 1);
         return ImageType.ofFileExtension(extension)
-                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG oder WebP."));
+                .orElseThrow(() -> new IllegalArgumentException("Nur PNG, JPEG, WebP oder GIF."));
     }
 }

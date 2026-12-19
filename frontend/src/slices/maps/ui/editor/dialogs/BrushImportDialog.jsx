@@ -63,6 +63,8 @@ export default function BrushImportDialog({ library, onClose, onImported }) {
                     name: entry.name.trim(), section: 'BRUSH', style: 'Import', mapTypes: [], biomes: [],
                     sizeMinMeters: 0.1, sizeMaxMeters: 50, footprintCellsWide: 1, footprintCellsHigh: 1,
                     brushSpacing: spacing, buildingFlag: null, subcategory: null,
+                    brushPressureSize: entry.tip.dynamics?.pressureSize ?? null,
+                    brushPressureOpacity: entry.tip.dynamics?.pressureOpacity ?? null,
                 };
                 // One after the other: the server stores files; parallel uploads give no gain here.
                 // eslint-disable-next-line no-await-in-loop

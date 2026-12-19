@@ -74,8 +74,14 @@ function perpendicularDistance(point, start, end) {
  * A freehand stroke has hundreds of mouse points; the document keeps only the ones that change the shape.
  */
 export function simplify(flat, tolerance) {
+    const kept = new Set(simplifyIndices(flat, tolerance));
+    return flat.filter((_, i) => kept.has(Math.floor(i / 2)));
+}
+
+/** Indices of the points that simplify keeps (for values per point, such as the pen pressure). */
+export function simplifyIndices(flat, tolerance) {
     const points = toPoints(flat);
-    if (points.length <= 2) return [...flat];
+    if (points.length <= 2) return points.map((_, i) => i);
     const keep = new Array(points.length).fill(false);
     keep[0] = true;
     keep[points.length - 1] = true;
@@ -96,7 +102,7 @@ export function simplify(flat, tolerance) {
             stack.push([first, index], [index, last]);
         }
     }
-    return toFlat(points.filter((_, i) => keep[i]));
+    return points.map((_, i) => i).filter((i) => keep[i]);
 }
 
 /** Bounding box of points { x, y, width, height }. */

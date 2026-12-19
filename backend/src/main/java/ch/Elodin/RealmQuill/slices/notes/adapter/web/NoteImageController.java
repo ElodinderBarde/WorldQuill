@@ -39,7 +39,7 @@ public class NoteImageController {
         return images.list().stream().map(NoteImageDTO::of).toList();
     }
 
-    /** PNG, JPEG or WebP, max. 10 MB. The answer carries the final name (a taken name gets a number). */
+    /** PNG, JPEG, WebP or GIF (animated too), max. 10 MB. The answer carries the final name (a taken name gets a number). */
     @PostMapping
     public NoteImageDTO upload(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty() || file.getSize() > MAX_IMAGE_BYTES) {

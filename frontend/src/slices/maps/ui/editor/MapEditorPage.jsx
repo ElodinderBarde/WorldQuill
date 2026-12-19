@@ -238,7 +238,7 @@ export default function MapEditorPage() {
             // A tip serves painting and blending; only the pattern mode has no tip.
             setToolSettings((current) => {
                 const mode = current.brush.mode === BRUSH_MODE.BLEND ? BRUSH_MODE.BLEND : BRUSH_MODE.TIP;
-                return { ...current, brush: { ...current.brush, mode, assetId: asset.id, spacing: asset.brushSpacing ?? current.brush.spacing } };
+                return { ...current, brush: { ...current.brush, mode, assetId: asset.id, spacing: asset.brushSpacing ?? current.brush.spacing, pressureSize: asset.brushPressureSize ?? null, pressureOpacity: asset.brushPressureOpacity ?? null } };
             });
             setTool(TOOL.BRUSH);
         } else if (asset.section === 'TEXTURE') {

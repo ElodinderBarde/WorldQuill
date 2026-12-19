@@ -68,7 +68,7 @@ export default function EntityList({
                                     className={`${rowClassName}${selected ? ' is-selected' : ''}`}
                                     style={{ cursor: 'pointer', ...getRowStyle?.(row, index, selected) }}
                                     onClick={() => onSelect?.(row)}
-                                    onDoubleClick={() => onDoubleClick?.(row)}
+                                    onDoubleClick={(event) => onDoubleClick?.(row, event)}
                                 >
                                     {columns.map((column) => (
                                         <td key={column.key} className={cellClass(column)}

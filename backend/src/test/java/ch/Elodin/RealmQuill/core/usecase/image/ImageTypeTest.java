@@ -33,5 +33,6 @@ class ImageTypeTest {
         assertEquals(Optional.empty(), ImageType.ofContent(html));
         assertEquals(Optional.empty(), ImageType.ofContent(new byte[] {(byte) 0xFF}));
         assertEquals(Optional.empty(), ImageType.ofContent(null));
+        assertEquals(Optional.of(ImageType.GIF), ImageType.ofContent(new byte[] {'G', 'I', 'F', '8', '9', 'a'}));
     }
 }

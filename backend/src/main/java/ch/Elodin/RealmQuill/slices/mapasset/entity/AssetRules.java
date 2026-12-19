@@ -78,6 +78,17 @@ public final class AssetRules {
         return trimmed;
     }
 
+    /** Pressure factor of a brush (0 ... 1); null outside the section BRUSH or without dynamics. */
+    public static Double brushPressureFactor(AssetSection section, Double factor) {
+        if (section != AssetSection.BRUSH || factor == null) {
+            return null;
+        }
+        if (factor.isNaN() || factor < 0 || factor > 1) {
+            throw new IllegalArgumentException("Der Druckfaktor des Pinsels liegt zwischen 0 und 1.");
+        }
+        return factor;
+    }
+
     /** Spacing of a brush; null outside the section BRUSH. */
     public static Double brushSpacing(AssetSection section, Double spacing) {
         if (section != AssetSection.BRUSH) {

@@ -211,6 +211,8 @@ public class MapAssetInteractor {
         asset.setFootprintCellsWide(data.footprintCellsWide());
         asset.setFootprintCellsHigh(data.footprintCellsHigh());
         asset.setBrushSpacing(AssetRules.brushSpacing(data.section(), data.brushSpacing()));
+        asset.setBrushPressureSize(AssetRules.brushPressureFactor(data.section(), data.brushPressureSize()));
+        asset.setBrushPressureOpacity(AssetRules.brushPressureFactor(data.section(), data.brushPressureOpacity()));
         asset.setBuildingFlag(AssetRules.validBuildingFlag(data.buildingFlag()));
         asset.setSubcategory(AssetRules.validSubcategory(data.subcategory()));
         asset.setMapTypes(copyOf(data.mapTypes(), MapType.class));
@@ -290,7 +292,8 @@ public class MapAssetInteractor {
                 asset.getFootprintCellsHigh(), asset.getBrushSpacing(), asset.getBuildingFlag(), asset.getSubcategory(),
                 revision == null ? null : revision.getFileType(), revision == null ? 0 : revision.getNumber(),
                 revision != null && revision.getThumbnailKey() != null,
-                !asset.isSystemAsset() && Objects.equals(asset.getOwnerId(), userId));
+                !asset.isSystemAsset() && Objects.equals(asset.getOwnerId(), userId),
+                asset.getBrushPressureSize(), asset.getBrushPressureOpacity());
     }
 
     static String sha256(byte[] content) {

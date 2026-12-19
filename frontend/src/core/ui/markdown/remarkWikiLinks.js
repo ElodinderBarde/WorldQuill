@@ -5,7 +5,7 @@
 
 // Known limit: in a table cell, "|" ends the cell, so a link with alias does not work there.
 const WIKI_LINK = /(!?)\[\[([^\]|\\#]+)(#[^\]|\\]*)?(?:\|([^\]]+))?\]\]/g;
-const IMAGE_NAME = /\.(png|jpe?g|webp)$/i;
+const IMAGE_NAME = /\.(png|jpe?g|webp|gif)$/i;
 const WIDTH = /^\s*(\d{1,4})\s*$/;
 
 export const WIKI_LINK_ELEMENT = 'wiki-link';
