@@ -2,7 +2,7 @@
 
 ## Zweck
 
-Der Benutzer ordnet die Panels einer Seite selbst an. Das Layout liegt je Benutzer in der Datenbank (Tabelle `grid_layout`), nicht in einem Cookie und nicht im Browser. Darum gilt es auf jedem Gerät und braucht keinen Cookie-Hinweis. Den Slice nutzen die Startseite (Modus Rollenspiel) und das Dashboard.
+Der Benutzer ordnet die Panels einer Seite selbst an. Das Layout liegt je Benutzer in der Datenbank (Tabelle `grid_layout`), nicht in einem Cookie und nicht im Browser. Darum gilt es auf jedem Gerät und braucht keinen Cookie-Hinweis. Den Slice nutzt die Startseite (Modus Rollenspiel). Die Seite `DASHBOARD` in der API bleibt, das Dashboard liest sie nicht mehr.
 
 ## User Stories
 
@@ -11,7 +11,7 @@ Der Benutzer ordnet die Panels einer Seite selbst an. Das Layout liegt je Benutz
 | LAYOUT-1 | Als Spielleiter möchte ich die Panels der Startseite verschieben und in der Grösse ändern, damit die Seite zu meinem Bildschirm passt. | umgesetzt |
 | LAYOUT-2 | Als Spielleiter möchte ich, dass mein Layout auf jedem Gerät gilt, damit ich es nur einmal einrichte. | umgesetzt |
 | LAYOUT-3 | Als Spielleiter möchte ich zur Standard-Anordnung zurückkehren, damit ein misslungenes Layout keine Folgen hat. | umgesetzt |
-| LAYOUT-4 | Als Spielleiter möchte ich auch andere Seiten anordnen. | teilweise (Dashboard) |
+| LAYOUT-4 | Als Spielleiter möchte ich auch andere Seiten anordnen. | nur Startseite (Dashboard seit COMMIT_235 fest im Code) |
 | LAYOUT-5 | Als Spielleiter möchte ich Panels ausblenden und wieder einblenden. | umgesetzt |
 
 ## Bedienung
@@ -29,7 +29,7 @@ Der Benutzer ordnet die Panels einer Seite selbst an. Das Layout liegt je Benutz
 Ziel: Der Benutzer ordnet jede Seite einmal an. Die Positionen werden die neuen Standardwerte im Code. Danach entfernt Claude den Entwurf, und nur die Startseite bleibt anordenbar.
 
 - Zahnrad-Menü, "Seite anordnen (Entwurf)": entsperrt das Raster der offenen Seite (auch statische Raster).
-- "Als JSON speichern" lädt `layout-<pfad>.json` in die Downloads: `page`, `columns`, `cellHeight`, `viewportWidth` und je Panel `index` (Reihenfolge im JSX), `id`, `label` (erste Überschrift), `x`, `y`, `w`, `h`.
+- "Als JSON speichern" geht nicht in die Datenbank und ändert die Anordnung nicht. Es lädt `layout-<pfad>.json` in die Downloads: `page`, `columns`, `cellHeight`, `viewportWidth` und je Panel `index` (Reihenfolge im JSX), `id`, `label` (erste Überschrift), `x`, `y`, `w`, `h`.
 - "Beenden" sperrt das Raster wieder, die Positionen bleiben bis zum Neuladen. "Verwerfen" lädt die Seite neu. Ein Seitenwechsel beendet den Entwurf.
 - Nichts davon geht in die Datenbank.
 - Dateien: `usecase/layoutDraft.js`, `usecase/usePageDraft.js`, `framework/gridDraft.js`, `ui/PageDraftBar.jsx`, `core/ui/layout/gridRegistry.js`.

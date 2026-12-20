@@ -1,13 +1,12 @@
 import { useMemo, useRef } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { PANEL_MARGIN, singleColumnOnNarrowScreens, useGridStack } from '@/core/ui/layout/useGridStack.js';
-import { LAYOUT_PAGE } from '@/slices/layout/framework/api/layoutGateway.js';
-import { useGridLayout } from '@/slices/layout/usecase/useGridLayout.js';
 import { DASHBOARD_COLUMNS, DASHBOARD_LAYOUT, DASHBOARD_SCOPE, FIGURES } from '../usecase/dashboardFigures.js';
 import { useDashboard } from '../usecase/useDashboard.js';
 import './Dashboard.css';
 
-// Fixed layout without "Anordnen"; a layout stored earlier per user (slice layout) still applies.
+// Fixed layout from the code (layout file of the GM). A layout stored earlier per user (slice layout) no longer
+// applies: without "Anordnen" the user could not change or reset it, and it hid the new default.
 const DASHBOARD_GRID_OPTIONS = {
     column: DASHBOARD_COLUMNS, cellHeight: 100, margin: PANEL_MARGIN, disableResize: true, disableDrag: true,
     columnOpts: singleColumnOnNarrowScreens(DASHBOARD_COLUMNS),
@@ -18,13 +17,16 @@ const SCROLLING = { overflowY: 'auto' };
 const SCOPES = [[DASHBOARD_SCOPE.WORLD, 'Diese Welt'], [DASHBOARD_SCOPE.ALL, 'Alle Welten']];
 
 /**
- * Figures of the game: one tile per figure, arranged and hidden per user.
+ * Figures of the game: one tile per figure, in the fixed default layout.
  * extraPanels: [{ id, label, x, w, h, render }] of other slices below the tiles (comproot); render(panelProps) gives the content.
  */
 export default function DashboardPage({ extraPanels = NO_PANELS, panelProps }) {
     const gridRef = useRef(null);
     const defaultLayout = useMemo(() => withPanelsBelow(DASHBOARD_LAYOUT, extraPanels), [extraPanels]);
-    const layout = useGridLayout(LAYOUT_PAGE.DASHBOARD, defaultLayout, DASHBOARD_COLUMNS, gridRef);
+    const positionOf = useMemo(() => {
+        const byId = new Map(defaultLayout.map((item) => [item.id, item]));
+        return (id) => byId.get(id);
+    }, [defaultLayout]);
     const dashboard = useDashboard();
 
     return (
@@ -41,8 +43,7 @@ export default function DashboardPage({ extraPanels = NO_PANELS, panelProps }) {
                 {!dashboard.hasWorld && <span className="dashboard__hint">Keine aktive Welt: Zähler mit Welt lassen sich nicht ändern.</span>}
                 {dashboard.message && <span className="dashboard__error" role="alert">{dashboard.message}</span>}
             </div>
-            {layout.ready && <DashboardGrid key={layout.gridKey} gridRef={gridRef} at={layout.positionOf} dashboard={dashboard}
-                                             extraPanels={extraPanels} panelProps={panelProps} />}
+            <DashboardGrid gridRef={gridRef} at={positionOf} dashboard={dashboard} extraPanels={extraPanels} panelProps={panelProps} />
         </main>
     );
 }
