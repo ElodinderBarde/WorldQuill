@@ -19,7 +19,7 @@ Kennzahlen des Spiels auf einer Seite: Sessions, Quests, Kämpfe, getroffene NPC
 - Oben: «Diese Welt» oder «Alle Welten» (gilt in diesem Browser, `dashboard.scope`). Ohne aktive Welt zeigt «Diese Welt» alle Welten, und Zähler mit Welt lassen sich nicht ändern.
 - Jede Kachel: Wert, Quelle, Knöpfe −1 und +1. Eine Änderung gilt immer für die aktive Welt, auch in der Ansicht «Alle Welten». Notizen haben keine Welt.
 - Gezählte Kennzahlen zeigen nach einer Korrektur «gezählt x, korrigiert +y».
-- «Anordnen»: Kacheln ziehen und in der Grösse ändern, unter «Sichtbar» ein- und ausblenden. Das Ein- und Ausblenden speichert sofort; «Speichern» speichert die Positionen.
+- Standardanordnung (Datei `layout/layout-dashboardjson.json`, 2026-12-20): alle Kacheln in der ersten Reihe, Reihenfolge Sessions, Gestorbene Spieler, Aktive Quests, Abgeschlossene Quests, (frei), Besiegte Gegner, Bekämpfte Monster, Übergebene Items, NPCs getroffen, (frei), Wörter in Notizen, Notizen. Darunter Spiel-Log (8 Spalten) und Statistik (4 Spalten). Eine früher gespeicherte Anordnung gilt weiter. Den Knopf «Anordnen» gibt es nicht mehr (COMMIT_223).
 
 ## Quellen der Kennzahlen
 
