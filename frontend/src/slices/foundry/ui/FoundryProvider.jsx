@@ -20,12 +20,14 @@ export default function FoundryProvider({ children }) {
         return () => bridge.stop();
     }, [bridge, settings.enabled]);
 
+    // Own address in the settings first, otherwise the address the module reports.
+    const foundryUrl = settings.url.trim() || state.info?.foundryUrl || '';
     const openFoundry = useCallback(() => {
-        const parsed = parseFoundryUrl(settings.url);
+        const parsed = parseFoundryUrl(foundryUrl);
         if (!parsed.ok) return parsed;
         window.open(parsed.url, FOUNDRY_WINDOW_NAME)?.focus();
         return parsed;
-    }, [settings.url]);
+    }, [foundryUrl]);
 
     const value = useMemo(() => ({
         settings,
@@ -33,8 +35,9 @@ export default function FoundryProvider({ children }) {
         info: state.info,
         send: bridge.send,
         refresh: bridge.refresh,
+        foundryUrl,
         openFoundry,
-    }), [settings, state, bridge, openFoundry]);
+    }), [settings, state, bridge, foundryUrl, openFoundry]);
 
     return <FoundryContext.Provider value={value}>{children}</FoundryContext.Provider>;
 }

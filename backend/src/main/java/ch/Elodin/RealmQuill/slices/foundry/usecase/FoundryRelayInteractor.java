@@ -95,7 +95,7 @@ public class FoundryRelayInteractor {
     public FoundryStatusDTO status(long ownerId) {
         final Optional<FoundryLink> link = links.findByOwner(ownerId);
         if (link.isEmpty()) {
-            return new FoundryStatusDTO(false, false, null, null, null, null, null);
+            return new FoundryStatusDTO(false, false, null, null, null, null, null, null);
         }
         final boolean online = channel.isOnline(ownerId);
         final FoundryClientInfo info = online ? clients.get(ownerId) : null;
@@ -104,7 +104,8 @@ public class FoundryRelayInteractor {
                 link.get().getLinkedAt(),
                 info == null ? null : info.foundryVersion(),
                 info == null ? null : info.moduleVersion(),
-                info == null ? null : info.user());
+                info == null ? null : info.user(),
+                info == null ? null : info.foundryUrl());
     }
 
     public void unlink(long ownerId) {

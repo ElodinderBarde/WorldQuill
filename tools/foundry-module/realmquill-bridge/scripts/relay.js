@@ -50,6 +50,7 @@ function streamUrl() {
         foundryVersion: game.version ?? '',
         moduleVersion: game.modules.get(MODULE_ID)?.version ?? '',
         user: game.user?.name ?? '',
+        foundryUrl: window.location.origin,
     });
     return `${setting('url')}/api/foundry-relay/stream?${query}`;
 }

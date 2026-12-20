@@ -54,10 +54,16 @@ public class FoundryRelayController {
                              @RequestParam(required = false) String world,
                              @RequestParam(required = false) String foundryVersion,
                              @RequestParam(required = false) String moduleVersion,
-                             @RequestParam(required = false) String user) {
+                             @RequestParam(required = false) String user,
+                             @RequestParam(required = false) String foundryUrl) {
         final long ownerId = relay.ownerOfToken(token);
-        relay.clientConnected(ownerId, new FoundryClientInfo(world, foundryVersion, moduleVersion, user));
+        relay.clientConnected(ownerId, new FoundryClientInfo(world, foundryVersion, moduleVersion, user, httpAddress(foundryUrl)));
         return channel.connect(ownerId);
+    }
+
+    /** Only an http(s) address goes to the frontend: it opens it with window.open. */
+    private static String httpAddress(String url) {
+        return url != null && (url.startsWith("http://") || url.startsWith("https://")) ? url : null;
     }
 
     @PostMapping("/results")

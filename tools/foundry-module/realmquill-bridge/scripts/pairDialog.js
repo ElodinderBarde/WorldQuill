@@ -51,3 +51,17 @@ export class PairMenu extends FormApplication {
         // No own form.
     }
 }
+
+/** Button "Mit RealmQuill koppeln" in the header of the scene directory (only for the GM). */
+export function addPairButton(app, html) {
+    if (!game.user.isGM) return;
+    const root = html instanceof HTMLElement ? html : html[0];
+    const actions = root?.querySelector('.directory-header .header-actions');
+    if (!actions || actions.querySelector('.realmquill-pair')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'realmquill-pair';
+    button.innerHTML = `<i class="fas fa-link"></i> ${game.i18n.localize('REALMQUILL.Pair.Title')}`;
+    button.addEventListener('click', openPairDialog);
+    actions.append(button);
+}

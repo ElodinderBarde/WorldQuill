@@ -19,6 +19,7 @@ import { newEntryFieldsFor, presetText } from './presetText.js';
 import { useNpcCreateLookups } from './useNpcCreateLookups.js';
 import { withRelative, withoutRelative } from './relativeDraft.js';
 import { emptyPresetFields, randomIndex, randomPresetEntries } from './emptyFieldFill.js';
+import { PresetEntryError, npcSaveFailureMessage } from './npcSaveError.js';
 
 const PRESET_GATEWAY = { getEntries: getPresetEntries, createEntry: createPresetEntry };
 const EMPTY_LIST = [];
@@ -42,10 +43,19 @@ const linkRelatives = (npcId, relatives) =>
 async function resolvePresetIds(form) {
     const ids = {};
     for (const [field, config] of Object.entries(PRESET_FIELDS)) {
-        ids[config.payloadIdKey] = await resolveOrCreateId(
+        ids[config.payloadIdKey] = await resolvePresetId(field, config, form);
+    }
+    return ids;
+}
+
+/** The error names the entry, so the user knows which field to change. */
+async function resolvePresetId(field, config, form) {
+    const value = presetText(field, form[field]);
+    try {
+        return await resolveOrCreateId(
             {
                 resource: config.resource,
-                value: presetText(field, form[field]),
+                value,
                 idKey: config.idKey,
                 matchField: config.matchField,
                 contextFilter: contextFilterFor(field, form),
@@ -54,8 +64,9 @@ async function resolvePresetIds(form) {
             },
             PRESET_GATEWAY
         );
+    } catch (err) {
+        throw new PresetEntryError(value, err);
     }
-    return ids;
 }
 
 /** prefill: form fields that every new NPC starts with (e.g. the workplace from the shop page); keep it stable. */
@@ -107,7 +118,7 @@ export function useNpcCreate(prefill = null) {
             created = await createNpc(toCreateNpcPayload(formToSave, stats, presetIds));
         } catch (err) {
             console.error(err);
-            alert('Fehler beim Erstellen des NPCs.');
+            alert(npcSaveFailureMessage(err));
             return;
         }
         setForm(startForm);

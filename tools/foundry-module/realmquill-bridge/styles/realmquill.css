@@ -1,4 +1,5 @@
 /* Button "RealmQuill-Karte" in the header of the scene directory. */
-.realmquill-import {
+.realmquill-import,
+.realmquill-pair {
     flex: 1 1 100%;
 }

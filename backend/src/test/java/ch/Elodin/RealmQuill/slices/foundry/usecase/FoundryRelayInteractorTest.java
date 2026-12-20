@@ -122,7 +122,7 @@ class FoundryRelayInteractorTest {
     void aCommandGetsTheAnswerOfTheModule() throws Exception {
         pairedToken();
         channel.online.add(OWNER);
-        relay.clientConnected(OWNER, new FoundryClientInfo("Welt", "12.331", "0.3.0", "GM"));
+        relay.clientConnected(OWNER, new FoundryClientInfo("Welt", "12.331", "0.3.0", "GM", "http://localhost:30000"));
 
         final CompletableFuture<Object> answer = relay.command(OWNER, "ping", Map.of());
         final FoundryCommand sent = channel.sent.get(0);
@@ -133,6 +133,7 @@ class FoundryRelayInteractorTest {
 
         assertEquals("pong", answer.get());
         assertEquals("12.331", relay.status(OWNER).foundryVersion());
+        assertEquals("http://localhost:30000", relay.status(OWNER).foundryUrl());
     }
 
     @Test

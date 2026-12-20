@@ -175,11 +175,11 @@ public class NpcWriteInteractor {
     }
 
     private void setRequiredAttributes(Npc npc, NpcWriteDTO request, Set<NpcGateway.NameKey> usedNames) {
-        final Race race = mandatory(Race.class, request.getRaceId(), "Rasse nicht gefunden: ");
-        final Gender gender = mandatory(Gender.class, request.getGenderId(), "Geschlecht nicht gefunden: ");
+        final Race race = mandatory(Race.class, request.getRaceId(), "Die Rasse");
+        final Gender gender = mandatory(Gender.class, request.getGenderId(), "Das Geschlecht");
         final Firstname firstname = firstnameFor(request.getFirstnameId(), race, gender);
         final Lastname lastname = lastnameFor(request.getLastnameId(), race);
-        final Level level = mandatory(Level.class, request.getLevelId(), "Level nicht gefunden: ");
+        final Level level = mandatory(Level.class, request.getLevelId(), "Das Level");
         requireFreeName(firstname, lastname, usedNames);
         npc.setFirstname(firstname);
         npc.setLastname(lastname);
@@ -202,26 +202,32 @@ public class NpcWriteInteractor {
 
     private Firstname firstnameFor(Integer firstnameId, Race race, Gender gender) {
         if (firstnameId == null) {
-            throw new IllegalArgumentException("Vorname darf nicht null sein.");
+            throw new IllegalArgumentException("Der Vorname fehlt. Bitte einen Vornamen wählen.");
         }
-        final Firstname firstname = mandatory(Firstname.class, firstnameId, "Vorname nicht gefunden: ");
+        final Firstname firstname = mandatory(Firstname.class, firstnameId, "Der Vorname");
         // Objects.equals: older names without race give a clear message instead of an error 500.
         if (!Objects.equals(firstname.getRace(), race)) {
-            throw new IllegalArgumentException("Vorname gehört nicht zur angegebenen Rasse.");
+            throw new IllegalArgumentException("Der Vorname " + firstname.getFirstname() + " gehört zur Rasse "
+                    + nameOf(firstname.getRace()) + ", nicht zu " + race.getRacename()
+                    + ". Bitte einen anderen Vornamen wählen.");
         }
         if (!Objects.equals(firstname.getGender(), gender)) {
-            throw new IllegalArgumentException("Vorname passt nicht zum angegebenen Geschlecht.");
+            throw new IllegalArgumentException("Der Vorname " + firstname.getFirstname() + " ist "
+                    + (firstname.getGender() == null ? "ohne Geschlecht" : "für " + firstname.getGender().getGendername())
+                    + " eingetragen, nicht für " + gender.getGendername() + ". Bitte einen anderen Vornamen wählen.");
         }
         return firstname;
     }
 
     private Lastname lastnameFor(Integer lastnameId, Race race) {
         if (lastnameId == null) {
-            throw new IllegalArgumentException("Nachname darf nicht null sein.");
+            throw new IllegalArgumentException("Der Nachname fehlt. Bitte einen Nachnamen wählen.");
         }
-        final Lastname lastname = mandatory(Lastname.class, lastnameId, "Nachname nicht gefunden: ");
+        final Lastname lastname = mandatory(Lastname.class, lastnameId, "Der Nachname");
         if (!Objects.equals(lastname.getRace(), race)) {
-            throw new IllegalArgumentException("Nachname gehört nicht zur angegebenen Rasse.");
+            throw new IllegalArgumentException("Der Nachname " + lastname.getLastname() + " gehört zur Rasse "
+                    + nameOf(lastname.getRace()) + ", nicht zu " + race.getRacename()
+                    + ". Bitte einen anderen Nachnamen wählen.");
         }
         return lastname;
     }
@@ -278,21 +284,30 @@ public class NpcWriteInteractor {
     private ShopRelations buildShopRelation(NpcWriteDTO request) {
         final ShopRelations relation = new ShopRelations();
         if (request.getShopId() != null) {
-            relation.setShop(mandatory(Shop.class, request.getShopId(), "Shop nicht gefunden: "));
+            relation.setShop(mandatory(Shop.class, request.getShopId(), "Der Shop"));
         }
         if (request.getShopEmployeeRole() != null) {
             relation.setShopEmployeeRole(positions.requireAssignable(request.getShopEmployeeRole()));
         }
         if (request.getShopCustomerRole() != null) {
             relation.setShopCustomerRole(mandatory(ShopCustomer.class, request.getShopCustomerRole(),
-                    "ShopCustomer nicht gefunden: "));
+                    "Die Kundenrolle"));
         }
         return relation;
     }
 
-    /** Missing reference in user input: 400 with the given message. */
-    private <T> T mandatory(Class<T> type, Integer id, String errorPrefix) {
-        return catalog.<T, Integer>findById(type, id).orElseThrow(() -> new IllegalArgumentException(errorPrefix + id));
+    /** Missing reference in user input: 400 with a message that names the field (subject, e.g. "Die Rasse"). */
+    private <T> T mandatory(Class<T> type, Integer id, String subject) {
+        if (id == null) {
+            throw new IllegalArgumentException(subject + " fehlt. Bitte eine Auswahl treffen.");
+        }
+        return catalog.<T, Integer>findById(type, id).orElseThrow(() -> new IllegalArgumentException(
+                subject + " (Nr. " + id + ") existiert nicht mehr. Bitte die Seite neu laden und neu wählen."));
+    }
+
+    /** Older names have no race. */
+    private String nameOf(Race race) {
+        return race == null ? "(keine)" : race.getRacename();
     }
 
     private <T> T required(Class<T> type, Integer id) {

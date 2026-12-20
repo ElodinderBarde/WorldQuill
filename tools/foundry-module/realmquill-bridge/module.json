@@ -2,11 +2,10 @@
   "id": "realmquill-bridge",
   "title": "RealmQuill Bridge",
   "description": "Verbindet Foundry VTT mit RealmQuill: Karten mit Mauern, Türen, Fenstern und Lichtern importieren, Tokens der Party setzen, Spieleransicht mit Fog of War. Kopplung per Code, Steuerung über den RealmQuill-Server, auch online.",
-  "version": "0.3.0",
+  "version": "0.3.3",
   "compatibility": {
     "minimum": "12",
-    "verified": "12.331",
-    "maximum": "12"
+    "verified": "12.331"
   },
   "authors": [
     {

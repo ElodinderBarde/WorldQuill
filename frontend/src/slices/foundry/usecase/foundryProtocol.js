@@ -12,6 +12,8 @@ export const COMMAND = Object.freeze({
     PLAYER_VIEW: 'playerView',
 });
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
 /**
  * Checks the address of the Foundry server (for the button that opens Foundry).
  * @returns {{ ok: true, url: string } | { ok: false, error: string }}
@@ -28,5 +30,7 @@ export function parseFoundryUrl(text) {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
         return { ok: false, error: 'Die Adresse muss mit http:// oder https:// beginnen.' };
     }
+    // A local Foundry speaks http (without own certificate); "https://localhost" ends in ERR_SSL_PROTOCOL_ERROR.
+    if (url.protocol === 'https:' && LOCAL_HOSTS.has(url.hostname)) url.protocol = 'http:';
     return { ok: true, url: url.href };
 }

@@ -20,7 +20,7 @@ Die Erweiterung verbindet sich aus dem Browser des Spielleiters mit dem RealmQui
 2. Bei „Manifest URL“ eintragen: `https://realmquill.com/downloads/foundry/module.json`, „Install“.
 3. In der Welt als Spielleiter: „Manage Modules“ > „RealmQuill Bridge“ aktivieren.
 4. In RealmQuill: Einstellungen > Foundry VTT > „Code erzeugen“.
-5. In Foundry: „Configure Settings“ > „RealmQuill Bridge“ > „Koppeln“, Code eingeben.
+5. In Foundry: Szenen-Verzeichnis (rechte Seitenleiste) > „Mit RealmQuill koppeln“ oder „Configure Settings“ > „RealmQuill Bridge“ > „Koppeln“, Code eingeben. Ohne Kopplung zeigt Foundry beim Start einen Hinweis.
 
 Ohne Internetzugang: die Datei `realmquill-bridge.zip` nach `Data/modules/realmquill-bridge/` entpacken.
 

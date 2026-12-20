@@ -25,7 +25,7 @@ Der Spielleiter bereitet in RealmQuill vor und spielt in Foundry. RealmQuill sen
 
 1. Einstellungen > Foundry VTT > „Foundry-Verbindung verwenden“.
 2. Status „Nicht gekoppelt“: Die Anleitung erscheint. Erweiterung installieren, „Code erzeugen“, Code in Foundry unter „Configure Settings“ > „RealmQuill Bridge“ > „Koppeln“ eingeben.
-3. Adresse von Foundry eintragen (nur für den Knopf in der Navigationsleiste).
+3. Eine Adresse `https://localhost…` öffnet RealmQuill als `http://localhost…` (ein lokales Foundry hat kein Zertifikat). Die Adresse von Foundry meldet die Erweiterung selbst (`foundryUrl`). Ein eigener Eintrag in den Einstellungen hat Vorrang, z. B. wenn die Spieler eine andere Adresse nutzen.
 4. Foundry öffnen und als Spielleiter anmelden. Status „Verbunden“. Bis dahin dreht sich im Knopf „Foundry VTT ↗“ ein Ladekreis.
 
 ## Aufbau

@@ -49,7 +49,7 @@ export default function FoundryInstallSteps({ pairing, onCreateCode, busy }) {
                         : <button type="button" onClick={onCreateCode} disabled={busy}>Code erzeugen</button>}
                 </li>
                 <li>
-                    <strong>Koppeln.</strong> In Foundry: Zahnrad &gt; «Configure Settings» &gt; «RealmQuill Bridge» &gt; «Koppeln».
+                    <strong>Koppeln.</strong> In Foundry: rechts das Szenen-Verzeichnis (Symbol Landkarte) &gt; Knopf «Mit RealmQuill koppeln».
                     Den Code eingeben und «Koppeln» wählen. Die Adresse von RealmQuill ist schon eingetragen.
                 </li>
             </ol>

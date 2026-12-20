@@ -12,7 +12,7 @@ export default function FoundryNavButton() {
     const foundry = useFoundry();
     if (!foundry?.settings.enabled || !VISIBLE.has(foundry.status)) return null;
     const waiting = foundry.status === BRIDGE_STATUS.OFFLINE;
-    const hasUrl = foundry.settings.url.trim() !== '';
+    const hasUrl = foundry.foundryUrl !== '';
     const title = !hasUrl ? 'Adresse von Foundry in Einstellungen > Foundry VTT eintragen'
         : waiting ? 'Foundry öffnen und als Spielleiter anmelden: dann verbindet sich Foundry' : 'Foundry-Fenster öffnen';
     return (

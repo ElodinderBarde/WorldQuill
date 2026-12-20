@@ -19,5 +19,6 @@
   "REALMQUILL.Pair.Code": "Code",
   "REALMQUILL.Pair.UrlInvalid": "The RealmQuill address is invalid.",
   "REALMQUILL.Pair.Failed": "Linking failed: code wrong or expired.",
-  "REALMQUILL.Pair.Done": "Linked. RealmQuill can control this world now."
+  "REALMQUILL.Pair.Done": "Linked. RealmQuill can control this world now.",
+  "REALMQUILL.Pair.NotLinked": "RealmQuill Bridge is not linked. Scene directory (right) > \"Link with RealmQuill\"."
 }

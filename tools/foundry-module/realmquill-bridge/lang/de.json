@@ -19,5 +19,6 @@
   "REALMQUILL.Pair.Code": "Code",
   "REALMQUILL.Pair.UrlInvalid": "Die RealmQuill-Adresse ist ungültig.",
   "REALMQUILL.Pair.Failed": "Koppeln fehlgeschlagen: Code falsch oder abgelaufen.",
-  "REALMQUILL.Pair.Done": "Gekoppelt. RealmQuill kann diese Welt jetzt steuern."
+  "REALMQUILL.Pair.Done": "Gekoppelt. RealmQuill kann diese Welt jetzt steuern.",
+  "REALMQUILL.Pair.NotLinked": "RealmQuill Bridge ist nicht gekoppelt. Szenen-Verzeichnis (rechts) > «Mit RealmQuill koppeln»."
 }

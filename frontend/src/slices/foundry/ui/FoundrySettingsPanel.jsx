@@ -73,8 +73,8 @@ export default function FoundrySettingsPanel({ onClose }) {
                     )}
                     {status === BRIDGE_STATUS.UNLINKED && <FoundryInstallSteps pairing={pairing} onCreateCode={createCode} busy={busy} />}
                     <label>
-                        Adresse von Foundry (für den Knopf «Foundry VTT ↗»)
-                        <input type="url" value={settings.url} placeholder="https://foundry.example.com"
+                        Adresse von Foundry (optional; leer = Adresse, die die Erweiterung meldet)
+                        <input type="url" value={settings.url} placeholder={info?.foundryUrl ?? 'http://localhost:30000'}
                                onChange={(event) => setFoundrySettings({ url: event.target.value })} />
                     </label>
                     {message && <p className="foundry-settings__status" role="alert">{message}</p>}

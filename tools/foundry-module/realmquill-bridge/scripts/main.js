@@ -1,7 +1,7 @@
 // RealmQuill Bridge: coupling with RealmQuill, commands over the RealmQuill server, import of RealmQuill exports.
-/* global Hooks, game */
+/* global Hooks, game, ui */
 import { addImportButton } from './fileImport.js';
-import { PairMenu } from './pairDialog.js';
+import { PairMenu, addPairButton } from './pairDialog.js';
 import { DEFAULT_REALMQUILL_URL, MODULE_ID } from './protocol.js';
 import { startRelay } from './relay.js';
 
@@ -20,6 +20,13 @@ Hooks.once('init', () => {
 });
 
 Hooks.on('renderSceneDirectory', addImportButton);
+Hooks.on('renderSceneDirectory', addPairButton);
 
 // Only the GM executes commands of RealmQuill: players must not change scenes.
-Hooks.once('ready', startRelay);
+Hooks.once('ready', () => {
+    console.log(`${MODULE_ID} | ${game.modules.get(MODULE_ID)?.version} geladen`);
+    if (game.user.isGM && !game.settings.get(MODULE_ID, 'token')) {
+        ui.notifications.info(game.i18n.localize('REALMQUILL.Pair.NotLinked'), { permanent: true });
+    }
+    startRelay();
+});

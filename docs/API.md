@@ -278,7 +278,7 @@ Mit Login (RealmQuill):
 | Methode | Pfad | Zweck |
 |---|---|---|
 | POST | `/api/foundry/pairing` | Neuer Code `{ code, expiresAt }` (10 Minuten, einmal gültig) |
-| GET | `/api/foundry/status` | `{ linked, online, world, linkedAt, foundryVersion, moduleVersion, user }` |
+| GET | `/api/foundry/status` | `{ linked, online, world, linkedAt, foundryVersion, moduleVersion, user, foundryUrl }` |
 | DELETE | `/api/foundry/link` | Kopplung aufheben |
 | POST | `/api/foundry/commands` | `{ command, args }` an die eigene Foundry-Welt; Antwort `{ value }`, Fehler 409/422/504 `{ message }` |
 | POST | `/api/foundry/files` | Multipart `file` (Kartenbild); Antwort `{ fileId }` |
@@ -288,7 +288,7 @@ Mit Login (RealmQuill):
 | Methode | Pfad | Zweck |
 |---|---|---|
 | POST | `/api/foundry-relay/pair` | `{ code, world }` → `{ token }` (ohne Header) |
-| GET | `/api/foundry-relay/stream` | SSE: Ereignis `ready`, dann `command` `{ requestId, command, args }`; Query `world`, `foundryVersion`, `moduleVersion`, `user` |
+| GET | `/api/foundry-relay/stream` | SSE: Ereignis `ready`, dann `command` `{ requestId, command, args }`; Query `world`, `foundryVersion`, `moduleVersion`, `user`, `foundryUrl` |
 | POST | `/api/foundry-relay/results` | `{ requestId, ok, value, error }` |
 | GET | `/api/foundry-relay/files/{fileId}` | Kartenbild für einen Befehl |
 

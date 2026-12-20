@@ -226,6 +226,8 @@ Das Formular legt einen NPC von Hand an. Der Spielleiter wählt Werte aus Listen
   - Schaltfläche "Npc Erstellen".
 - Schaltfläche "Preset" neben einem Textfeld: öffnet ein Fenster mit einer Tabelle der Vorlagen, mit Suchfeld. Namen sind nach Volk und Geschlecht gefiltert. Klick auf eine Zeile übernimmt den Wert.
 - Freier Text in einem Vorlagenfeld legt beim Speichern einen neuen Vorlageneintrag an.
+- Fehler beim Speichern: Meldung "Der NPC wurde nicht erstellt." mit dem Grund (`usecase/npcSaveError.js`). Der Grund ist der Text des Backends, zum Beispiel "Der Vorname Aria gehört zur Rasse Elf, nicht zu Mensch. Bitte einen anderen Vornamen wählen." Ein Fehler beim Anlegen eines Vorlageneintrags nennt den Eintrag. Ohne Server: "Keine Verbindung zum Server"; Fehler 500: "Fehler auf dem Server".
+- Hinweis: Ein Vorname ist nur einmal gespeichert, mit einer Rasse und einem Geschlecht. Gibt es den Text schon für eine andere Rasse, verwendet das Formular diesen Eintrag, und das Backend lehnt ihn mit der Meldung oben ab.
 - Nach dem Speichern: Meldung "NPC erfolgreich erstellt!". Das Formular wird geleert. Die Attributwerte bleiben, AC wird auf 10 gesetzt.
 - Vorschau rechts: Steckbrief (`NpcSummaryCard`) mit Platzhalterbild. Die Schaltflächen "Upload" und "Remove" sind deaktiviert.
 - Aufruf aus einem Shop (`/npc/create?locationId=&shopTypeId=&shopId=&role=Employee|Customer`): Ort, Shoptyp, Shop und Rolle sind vorausgefüllt. Sie bleiben auch nach dem Speichern für den nächsten NPC. Der Link "← Zurück zum Shop" führt zur Shop-Seite. Aufbau der Adresse: `usecase/npcCreatePrefill.js`.
@@ -244,6 +246,7 @@ Das Formular legt einen NPC von Hand an. Der Spielleiter wählt Werte aus Listen
 | `usecase/useNpcCreateLookups.js` | Use Case | Listen und Vorlagen laden |
 | `usecase/npcCreateForm.js` | Use Case | Formularregeln (rein) |
 | `usecase/statsRoller.js` | Use Case | Zufallswerte |
+| `usecase/npcSaveError.js` | Use Case | Fehlermeldung beim Speichern (rein, Test `npcSaveError.test.js`) |
 | `usecase/npcLocationRules.js` | Use Case | Shop-Typen und Shops an einem Ort |
 | `usecase/presetRowFilter.js` | Use Case | Filter der Vorlagen-Tabelle |
 | `usecase/presetText.js`, `usecase/resolveOrCreateId.js` | Use Case | Text auf Vorlage abbilden oder neue Vorlage anlegen |
