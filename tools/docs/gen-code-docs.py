@@ -49,7 +49,7 @@ Diese Dokumentation beschreibt den Code von RealmQuill. Die Struktur folgt dem S
 | Testklassen Backend | 133 (730 Tests) |
 | JS/JSX-Dateien Frontend (ohne Tests) | 756 |
 | Testdateien Frontend | 91 (435 Tests) |
-| Flyway-Migrationen | 89 (V2 bis V90) |
+| Flyway-Migrationen | 91 (V2 bis V92) |
 | Backend-Slices | 33 |
 | Frontend-Slices | 32 |
 """.replace('{date}', DATE))

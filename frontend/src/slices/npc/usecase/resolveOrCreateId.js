@@ -40,7 +40,9 @@ export async function resolveOrCreateId(
     const inContextId = extractId(inContext, idKey);
     if (inContextId != null) return inContextId;
 
-    const fallbackId = extractId(sameName[0], idKey);
+    // With a context (names: race and gender) an entry of another context does not fit: the NPC save refuses it.
+    // A new entry with the chosen race follows instead (V92 allows the same text per race).
+    const fallbackId = contextFilter ? null : extractId(sameName[0], idKey);
     if (fallbackId != null) {
         console.warn(`Eintrag fuer ${resource} mit gleichem Namen existiert bereits; verwende vorhandene ID ${fallbackId}.`);
         return fallbackId;

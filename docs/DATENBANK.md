@@ -84,6 +84,7 @@ MySQL 8.4, Schema `worldquill`. Zeichensatz `utf8mb4` fuer alle verwendeten Tabe
 | 89 | Stockwerk von Markierungen (siehe `V89__map_marker_level.sql`) |
 | 90 | Druckstärke des Pinsels der Map-Assets (siehe `V90__map_asset_brush_pressure.sql`) |
 | 91 | Kopplung mit Foundry VTT: `foundry_link` (`owner_id` FK `app_users` ON DELETE CASCADE, UNIQUE; `token_hash` SHA-256 des Tokens der Erweiterung, UNIQUE; `world`, `linked_at`). Eine Zeile pro Benutzer, eine neue Kopplung ersetzt sie. Nicht in der Sicherung (`BackupTables.EXCLUDED`) |
+| 92 | Namen pro Rasse: Der UNIQUE-Index auf `npc_first_name.first_name` und `npc_last_name.last_name` entfällt (Name per `information_schema` gesucht), dafür ein normaler Index. Derselbe Text darf für mehrere Rassen bestehen; das Formular legt einen neuen Eintrag mit der gewählten Rasse an |
 
 ## Mandantentrennung (jeder Benutzer seine Welt)
 

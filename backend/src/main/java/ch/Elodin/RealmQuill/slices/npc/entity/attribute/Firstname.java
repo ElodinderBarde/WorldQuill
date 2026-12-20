@@ -9,7 +9,7 @@ public class Firstname implements SharedListEntry {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private int id;
-    @Column(name = "first_name", unique = true)
+    @Column(name = "first_name")
     private String firstname;
     @ManyToOne
     @JoinColumn(name = "gender_id")
