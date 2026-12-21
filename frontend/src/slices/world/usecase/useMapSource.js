@@ -43,7 +43,8 @@ export function useMapSource(frame) {
     const [ground, ...drawnLayers] = drawnMap.layers;
     const imagePath = ground?.url ?? uploadedUrl ?? (isPlace ? toLocationMapPath(frame.location) : null);
     const floorId = isShop ? chosen?.id ?? null : null;
-    const renderPending = onDrawnFloor && interior.loaded && ground == null;
+    // Once the render queue has tried the map in this tab, it does not wait any more (no endless loop).
+    const renderPending = onDrawnFloor && interior.loaded && ground == null && !interiorRenders.wasTried(interior.mapId);
 
     // The interior waits for its pictures: render it next (after the map in progress).
     useEffect(() => {

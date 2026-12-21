@@ -3,18 +3,23 @@
 // A shop that opens its interior moves that map to the front: the current map finishes first.
 
 /**
- * @returns {{ enqueue, prioritize, start, finish, has, state, subscribe }}
- *   enqueue(mapIds): adds at the end (each map once); prioritize(mapId): to the front (adds it when missing);
+ * @returns {{ enqueue, prioritize, start, finish, has, wasTried, state, subscribe }}
+ *   enqueue(mapIds): adds at the end (each map once; also a map that was tried before, e.g. after a new publish);
+ *   prioritize(mapId): to the front (adds it when missing), but never a map that was already tried in this tab: a map
+ *   that gets no pictures (render failed, picture missing) would otherwise run again and again (endless loop);
  *   start(): the first waiting map becomes the current one (null when busy or empty); finish(mapId): the current map
- *   is done, listeners get it as finishedId; has(mapId): waiting or current; state(): { current, waiting }
+ *   is done, listeners get it as finishedId; has(mapId): waiting or current; wasTried(mapId): finished once in this tab;
+ *   state(): { current, waiting }
  */
 export function createRenderQueue() {
     let current = null;
     let waiting = [];
+    const tried = new Set();
     const listeners = new Set();
     const notify = (finishedId = null) => listeners.forEach((listener) => listener({ current, waiting, finishedId }));
 
     const enqueue = (mapIds) => {
+        mapIds.forEach((id) => tried.delete(id));
         const fresh = mapIds.filter((id, index) => id !== current && !waiting.includes(id) && mapIds.indexOf(id) === index);
         if (fresh.length === 0) return;
         waiting = [...waiting, ...fresh];
@@ -22,7 +27,7 @@ export function createRenderQueue() {
     };
 
     const prioritize = (mapId) => {
-        if (mapId === current || waiting[0] === mapId) return;
+        if (mapId === current || waiting[0] === mapId || tried.has(mapId)) return;
         waiting = [mapId, ...waiting.filter((id) => id !== mapId)];
         notify();
     };
@@ -38,6 +43,7 @@ export function createRenderQueue() {
     const finish = (mapId) => {
         if (mapId !== current) return;
         current = null;
+        tried.add(mapId);
         notify(mapId);
     };
 
@@ -49,6 +55,7 @@ export function createRenderQueue() {
     return {
         enqueue, prioritize, start, finish, subscribe,
         has: (mapId) => mapId === current || waiting.includes(mapId),
+        wasTried: (mapId) => tried.has(mapId),
         state: () => ({ current, waiting }),
     };
 }

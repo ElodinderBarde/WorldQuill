@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { DEFAULT_TOOL_SETTINGS } from '../../usecase/editorTools.js';
 import { useAssetLibrary } from '../../usecase/useAssetLibrary.js';
 import { useMapEditor } from '../../usecase/useMapEditor.js';
+import { needsPictures } from '../../usecase/mapPictures.js';
 import MapCanvas, { fitView } from '../editor/canvas/MapCanvas.jsx';
 import '../MapMaker.css';
 
@@ -30,8 +31,8 @@ export default function HiddenMapRender({ mapId, onDone }) {
         if (document && !view) setView(fitView(document.size, STAGE_WIDTH, STAGE_HEIGHT));
     }, [document, view]);
 
-    // Without a place the editor renders nothing (useMapEditor.saveRender): such a map is done as well.
-    const finished = error != null || (map != null && (map.hasRender || map.status !== 'LIVE' || !map.placeId));
+    // A map without need for pictures gets none (useMapEditor.saveRender): such a map is done as well.
+    const finished = error != null || (map != null && (map.hasRender || map.status !== 'LIVE' || !needsPictures(map)));
     useEffect(() => {
         if (finished) onDone();
     }, [finished, onDone]);

@@ -41,3 +41,16 @@ test('listeners learn which map is finished', () => {
     queue.finish(5);
     assert.deepEqual(finished, [4]);
 });
+
+test('a finished map is not prioritized again (no endless loop without pictures); a new enqueue allows it', () => {
+    const queue = createRenderQueue();
+    queue.prioritize(7);
+    assert.equal(queue.start(), 7);
+    queue.finish(7);
+    assert.ok(queue.wasTried(7));
+    queue.prioritize(7);
+    assert.deepEqual(queue.state(), { current: null, waiting: [] });
+    queue.enqueue([7]);
+    assert.ok(!queue.wasTried(7));
+    assert.deepEqual(queue.state().waiting, [7]);
+});

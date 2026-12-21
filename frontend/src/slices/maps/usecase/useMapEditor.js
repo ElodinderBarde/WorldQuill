@@ -6,6 +6,7 @@ import { canRedo, canUndo, createHistory, execute, redo, redoLabel, sealLast, un
 import { activeLayer, layerOfElement, snapGrid } from './mapDocument.js';
 import { isEditable } from './levels.js';
 import { useAutosave } from './useAutosave.js';
+import { needsPictures } from './mapPictures.js';
 
 export const TOOL = Object.freeze({
     SELECT: 'SELECT', HAND: 'HAND', STAMP: 'STAMP', PATH: 'PATH', AREA: 'AREA', BRUSH: 'BRUSH', NOTE: 'NOTE',
@@ -116,7 +117,7 @@ export function useMapEditor(mapId) {
      */
     const renderDraft = useCallback(async (version) => {
         const provider = layerPictureProvider.current;
-        if (!map?.placeId || !provider) return false;
+        if (!needsPictures(map) || !provider) return false;
         try {
             await saveMapRender(mapId, await provider(), version);
             return true;
@@ -138,23 +139,23 @@ export function useMapEditor(mapId) {
         // jobId: markers, shops and NPCs come from a background job; publication is then null.
         return {
             liveId: result.map.summary.id, publication: result.publication, jobId: result.jobId ?? null,
-            rendered: rendered || !map?.placeId,
+            rendered: rendered || !needsPictures(map),
         };
     }, [autosave, map, mapId, renderDraft]);
 
     /**
-     * Uploads one picture per layer of the live map liveId (place map of the world). Only maps with a place need them.
+     * Uploads one picture per layer of the live map liveId (place map, interior, world map; see needsPictures).
      * Fallback after publishing when the pictures of the draft failed; live maps without pictures (see below).
      */
     const saveRender = useCallback(async (liveId) => {
         const provider = layerPictureProvider.current;
-        if (!map?.placeId || !provider) return;
+        if (!needsPictures(map) || !provider) return;
         await saveMapRender(liveId, await provider());
     }, [map]);
 
     // Live maps from before the render (or after a failed upload) get their picture once the stamps are loaded.
     useEffect(() => {
-        if (!map || map.status !== 'LIVE' || map.hasRender || !map.placeId || !picturesLoaded) return;
+        if (!map || map.status !== 'LIVE' || map.hasRender || !needsPictures(map) || !picturesLoaded) return;
         if (renderStarted.current === map.id) return;
         renderStarted.current = map.id;
         saveRender(map.id)

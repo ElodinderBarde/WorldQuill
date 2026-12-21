@@ -35,6 +35,13 @@ Eine live Karte mit Ortschaft erscheint auf der Ortskarte (Home, «Grosse Karte�
   etwa 0,1 bis 2 MB bei 4096 px). Während des Veröffentlichens liegen kurz zwei Sätze vor. Schlägt das
   Veröffentlichen nach dem Hochladen fehl (Versionskonflikt, Auftrag läuft), behält der Entwurf seinen Satz, bis ein
   neues Hochladen ihn ersetzt oder der Entwurf gelöscht wird.
+- Bilder bekommt eine live Karte, die ein Betrachter zeigt (`usecase/mapPictures.js`, `needsPictures`): Karte einer
+  Ortschaft, generiertes Interieur (`sourceMapId`, auch aus einer Stadtkarte ohne Ortschaft) und Weltkarte (Typ `WORLD`
+  mit Welt). Bis 2026-12-21 galt nur «mit Ortschaft»: Interieurs einer Karte ohne Ortschaft blieben ohne Bilder.
+- Render-Warteschlange (`interiorRenderQueue.js`): Eine Karte, die in diesem Tab schon einmal an der Reihe war, stellt
+  ein Betrachter nicht erneut an (`wasTried`). Vorher lief ein Interieur ohne Bilder in eine Endlosschleife (Laden,
+  «fertig» ohne Bild, wieder anstellen). Nur ein neues Veröffentlichen (`enqueue`) stellt sie wieder an. Danach zeigt
+  die Karte «Kartenbild fehlt, Karte einmal im Map Maker öffnen».
 - Der Editor rendert erst, wenn die Stempelbibliothek und alle Stempelbilder geladen sind. Vorher zeigte das Bild nur
   Platzhalter statt Häusern. Live Karten ohne Bild bekommen es beim nächsten Öffnen im Editor.
 - Veröffentlichen einer Änderung ersetzt die alten Bilder durch die Bilder des Entwurfs (siehe oben).
