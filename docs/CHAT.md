@@ -77,6 +77,8 @@ Die Chat-Seite (`/chat-manager`) hat rechts die Kachel "Support-Nachrichten". Do
 einem Benutzer, zum Beispiel eine Rückfrage zu einer Meldung, und der Benutzer antwortet. Das ist kein Spiel-Chat:
 Es braucht ein Benutzerkonto, die Nachrichten bleiben gespeichert (Tabelle `support_message`, V42), und es gibt keine
 Push-Verbindung. Die Navigation zeigt "✉ n" bei ungelesenen Nachrichten (Abfrage jede Minute).
+Jedes neue Konto erhält nach der Bestätigung der E-Mail-Adresse eine Willkommensnachricht des Betreibers
+(Text in `backend/src/main/resources/support/welcome-message.txt`).
 Details: `frontend/src/slices/support/README.md`.
 
 ## Schnittstellen

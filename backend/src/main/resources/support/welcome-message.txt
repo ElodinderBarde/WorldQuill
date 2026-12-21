@@ -1,0 +1,20 @@
+Willkommen in der Alpha von RealmQuill, und danke, dass du mittestest!
+
+So startest du:
+Auf der Welt-Seite im Guide findest du eine Anleitung zu den wichtigsten Funktionen, die aktuellen Patch Notes und eine Liste der geplanten Erweiterungen findest du auf der Info-Seite:
+
+
+Am besten legst du zuerst eine Welt an und probierst dann aus, was dich interessiert: Orte, NPCs, Quests oder den Karteneditor.
+
+Dein Feedback:
+Mich interessiert alles: was dir gefällt, was fehlt, was unklar ist und was nicht funktioniert. Bei Fehlern helfen mir ein kurzer Satz zu deinem Vorgehen. 
+
+Schreib mir dafür einfach hier eine PN.
+
+Gut zu wissen:
+Das Tool ist noch in Entwicklung. Es kann also Fehler geben, und einzelne Funktionen können sich noch ändern. Bitte rechne damit, dass Daten in der Alpha in seltenen Fällen verloren gehen können.
+
+Viel Spass beim Ausprobieren, und bei Fragen melde dich jederzeit!
+
+Elodin
+Administrator/Entwickler

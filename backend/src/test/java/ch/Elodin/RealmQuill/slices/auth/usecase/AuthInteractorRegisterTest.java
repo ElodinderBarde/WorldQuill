@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -54,6 +55,7 @@ class AuthInteractorRegisterTest {
     private EmailConfirmationInteractor emailConfirmation;
     private LoginGuard loginGuard;
     private PasswordEncoder passwordEncoder;
+    private AccountActivation accountActivation;
 
     @BeforeEach
     void setUp() {
@@ -62,13 +64,18 @@ class AuthInteractorRegisterTest {
         emailConfirmation = mock(EmailConfirmationInteractor.class);
         loginGuard = mock(LoginGuard.class);
         passwordEncoder = mock(PasswordEncoder.class);
-        when(userGateway.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        accountActivation = mock(AccountActivation.class);
+        when(userGateway.save(any())).thenAnswer(invocation -> {
+            final AppUser saved = invocation.getArgument(0);
+            saved.setId(1L);
+            return saved;
+        });
         when(passwordEncoder.encode(anyString())).thenReturn("hash");
     }
 
     private AuthInteractor interactorWithCode(String serverCode) {
         return new AuthInteractor(userGateway, passwordEncoder, mock(TokenIssuer.class), List.of(newUserInitializer),
-                new FixedCode(serverCode), emailConfirmation, loginGuard);
+                new FixedCode(serverCode), emailConfirmation, loginGuard, accountActivation);
     }
 
     private AppUser storedUser(boolean emailVerified) {
@@ -96,6 +103,7 @@ class AuthInteractorRegisterTest {
 
         assertFalse(user.isEmailVerified());
         verify(emailConfirmation).startFor(user);
+        verify(accountActivation, never()).activated(anyLong());
     }
 
     @Test
@@ -106,6 +114,7 @@ class AuthInteractorRegisterTest {
 
         assertTrue(user.isEmailVerified());
         verify(emailConfirmation, never()).startFor(any());
+        verify(accountActivation).activated(1L);
     }
 
     @Test

@@ -38,10 +38,12 @@ public class AuthInteractor {
     private final RegistrationAccess registrationAccess;
     private final EmailConfirmationInteractor emailConfirmation;
     private final LoginGuard loginGuard;
+    private final AccountActivation accountActivation;
 
     public AuthInteractor(AppUserGateway userGateway, PasswordEncoder passwordEncoder, TokenIssuer tokenIssuer,
                           List<NewUserInitializer> newUserInitializers, RegistrationAccess registrationAccess,
-                          EmailConfirmationInteractor emailConfirmation, LoginGuard loginGuard) {
+                          EmailConfirmationInteractor emailConfirmation, LoginGuard loginGuard,
+                          AccountActivation accountActivation) {
         this.userGateway = userGateway;
         this.passwordEncoder = passwordEncoder;
         this.tokenIssuer = tokenIssuer;
@@ -49,6 +51,7 @@ public class AuthInteractor {
         this.registrationAccess = registrationAccess;
         this.emailConfirmation = emailConfirmation;
         this.loginGuard = loginGuard;
+        this.accountActivation = accountActivation;
     }
 
     /**
@@ -115,7 +118,9 @@ public class AuthInteractor {
                 .build();
         final AppUser savedUser = userGateway.save(newUser);
         newUserInitializers.forEach(initializer -> initializer.initializeFor(savedUser));
-        if (!savedUser.isEmailVerified()) {
+        if (savedUser.isEmailVerified()) {
+            accountActivation.activated(savedUser.getId());
+        } else {
             emailConfirmation.startFor(savedUser);
         }
         return savedUser;

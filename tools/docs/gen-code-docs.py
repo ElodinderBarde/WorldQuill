@@ -278,7 +278,7 @@ Paket: `ch.Elodin.RealmQuill.core`. Der Kern enthält nur Teile, die mehrere Sli
 - **Nachschlagetabellen:** Eine Unterklasse von `LookupController` liefert vier Endpunkte (`GET /`, `GET /{id}`, `GET /random`, `POST /`).
 - **Gemeinsame Listen:** `SharedListController` ergänzt `DELETE`, `GET /admin` und `PUT /{id}/hidden` für Admins.
 - **Presenter:** Bei `@Transactional`-Methoden übergibt der Controller eine Funktion, die das DTO in der Transaktion baut.
-- **Ports gegen Zyklen:** zum Beispiel `NewUserInitializer` (auth → notes) und `CampaignStructureInitializer` (world → notes).
+- **Ports gegen Zyklen:** zum Beispiel `NewUserInitializer` (auth → notes), `AccountActivationListener` (auth → support, Willkommensnachricht) und `CampaignStructureInitializer` (world → notes).
 """, ['arc42-5', 'backend'])
 add(K5 + '1 Backend/Backend Slice-Aufbau.md', 'Backend Slice-Aufbau', """
 Paket: `ch.Elodin.RealmQuill.slices.<slice>`.

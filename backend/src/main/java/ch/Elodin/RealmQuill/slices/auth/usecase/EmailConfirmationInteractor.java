@@ -23,13 +23,15 @@ public class EmailConfirmationInteractor {
     private final AccountTokens tokens;
     private final AccountMail accountMail;
     private final AccountTokenValidity validity;
+    private final AccountActivation accountActivation;
 
     public EmailConfirmationInteractor(AppUserGateway userGateway, AccountTokens tokens, AccountMail accountMail,
-                                       AccountTokenValidity validity) {
+                                       AccountTokenValidity validity, AccountActivation accountActivation) {
         this.userGateway = userGateway;
         this.tokens = tokens;
         this.accountMail = accountMail;
         this.validity = validity;
+        this.accountActivation = accountActivation;
     }
 
     /** Without mail configuration nobody could confirm, so then no account needs a confirmation. */
@@ -54,6 +56,7 @@ public class EmailConfirmationInteractor {
     public void confirm(String rawToken) {
         final Long userId = tokens.redeem(rawToken, PURPOSE);
         userGateway.modify(userId, user -> user.setEmailVerified(true));
+        accountActivation.activated(userId);
     }
 
     /** Same answer for every address: the caller does not learn whether an account exists. */
