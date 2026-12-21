@@ -38,6 +38,16 @@ Eine live Karte mit Ortschaft erscheint auf der Ortskarte (Home, «Grosse Karte�
 - Der Editor rendert erst, wenn die Stempelbibliothek und alle Stempelbilder geladen sind. Vorher zeigte das Bild nur
   Platzhalter statt Häusern. Live Karten ohne Bild bekommen es beim nächsten Öffnen im Editor.
 - Veröffentlichen einer Änderung ersetzt die alten Bilder durch die Bilder des Entwurfs (siehe oben).
+
+Eine live Karte vom Typ `WORLD` mit Welt (`drawn_map.world_id`) ist die Weltkarte dieser Welt (Startseite, Knopf
+«Weltkarte», seit 2026-12-21): `GET /api/maps/worlds/{worldId}/live` (204 ohne Karte; mehrere: die zuletzt
+veröffentlichte). Sie hat Vorrang vor einem hochgeladenen Weltkartenbild, wie die Karte einer Ortschaft. Eine Karte
+eines anderen Typs mit Welt, aber ohne Ortschaft, ist keine Weltkarte. Der Assistent und die Karteneinstellungen
+nennen das beim Typ «Weltkarte» unter dem Feld «Welt».
+
+Wird eine Welt gelöscht (`DELETE /api/campaigns/{id}`), gehen alle Karten der Welt und ihrer Ortschaften mit
+(Entwürfe zuerst, dann live Karten und generierte Interieurs, je mit Vorschau und Ebenenbildern;
+`DrawnMapInteractor.deleteAllOfWorld`, Listener `MapWorldRemoval`).
 - Ausnahme: Interieurs, die «Alle veröffentlichen» oder der Dialog der Ortskarte gemeinsam veröffentlicht, haben keinen
   offenen Editor. Ihre Bilder rendert weiter die Warteschlange im Browser (`interiorRenderQueue.js`) nach dem
   Veröffentlichen; ein Shop, dessen Interieur noch kein Bild hat, zieht es in der Warteschlange vor. Grund: Ein Rendern
@@ -173,6 +183,7 @@ Renderer gerundet. Grosse Gebiete zuerst, so liegt ein See oder Wald im Inneren 
 am Kartenrand keiner. Flüsse: Abfluss aus einem Priority Flood vom Meer, also erreicht jeder Fluss das Meer.
 `worldCommand.js` legt alles als einen Schritt in die erste Gelände-Ebene.
 
+Die live Weltkarte erscheint als Karte der Welt (siehe «Live Karte und Ortschaft»).
 Offen: Städte, Strassen und Namen auf der Weltkarte; Verknüpfung mit den Orten der Welt.
 
 ## Bewusst offen

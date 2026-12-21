@@ -9,11 +9,15 @@ import ch.Elodin.RealmQuill.slices.map.usecase.DrawnMapGateway;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 @Component
 public class JpaDrawnMapGateway implements DrawnMapGateway {
+
+    /** Place id that never exists (ids start at 1). */
+    private static final long NO_PLACE = 0L;
 
     private final DrawnMapRepository maps;
 
@@ -56,6 +60,18 @@ public class JpaDrawnMapGateway implements DrawnMapGateway {
     public Optional<DrawnMap> findLiveForPlace(long ownerId, long placeId) {
         // Id first, then the map: the sort must not carry the document.
         return maps.findIdsByPlace(ownerId, placeId, MapStatus.LIVE, MapType.INTERIOR).stream().findFirst().flatMap(maps::findById);
+    }
+
+    @Override
+    public Optional<DrawnMap> findLiveForWorld(long ownerId, long worldId) {
+        return maps.findIdsByWorld(ownerId, worldId, MapStatus.LIVE, MapType.WORLD).stream().findFirst().flatMap(maps::findById);
+    }
+
+    @Override
+    public List<Long> findIdsOfWorld(long ownerId, long worldId, Collection<Long> placeIds) {
+        // "in ()" is no valid SQL: without places a place id that never exists stands in.
+        final Collection<Long> places = placeIds.isEmpty() ? List.of(NO_PLACE) : placeIds;
+        return maps.findIdsOfWorld(ownerId, worldId, places);
     }
 
     @Override

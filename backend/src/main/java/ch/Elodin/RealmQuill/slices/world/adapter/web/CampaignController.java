@@ -4,8 +4,10 @@ import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.CurrencyMode;
 import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 import ch.Elodin.RealmQuill.slices.world.usecase.CampaignInteractor;
+import ch.Elodin.RealmQuill.slices.world.usecase.WorldRemovalInteractor;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldSetupInteractor;
 import ch.Elodin.RealmQuill.slices.world.usecase.model.request.WorldSetupRequest;
+import ch.Elodin.RealmQuill.slices.world.usecase.model.response.WorldRemovalPreviewDTO;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,10 +20,13 @@ public class CampaignController {
 
     private final CampaignInteractor campaignInteractor;
     private final WorldSetupInteractor worldSetupInteractor;
+    private final WorldRemovalInteractor worldRemovalInteractor;
 
-    public CampaignController(CampaignInteractor campaignInteractor, WorldSetupInteractor worldSetupInteractor) {
+    public CampaignController(CampaignInteractor campaignInteractor, WorldSetupInteractor worldSetupInteractor,
+                              WorldRemovalInteractor worldRemovalInteractor) {
         this.campaignInteractor = campaignInteractor;
         this.worldSetupInteractor = worldSetupInteractor;
+        this.worldRemovalInteractor = worldRemovalInteractor;
     }
 
     @GetMapping
@@ -65,9 +70,16 @@ public class CampaignController {
     public record CurrencyModeRequest(CurrencyMode currencyMode) {
     }
 
+    /** What the delete of the world takes along (numbers for the question before the delete). */
+    @GetMapping("/{id}/removal-preview")
+    public WorldRemovalPreviewDTO removalPreview(@PathVariable int id) {
+        return worldRemovalInteractor.preview(id);
+    }
+
+    /** Deletes the world with everything in it (see WorldRemovalInteractor); 404 for a world of another user. */
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable int id) {
-        campaignInteractor.delete(id);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Void> delete(@PathVariable int id) {
+        worldRemovalInteractor.remove(id);
+        return ResponseEntity.noContent().build();
     }
 }

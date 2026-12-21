@@ -317,6 +317,10 @@ Details: `frontend/src/slices/support/README.md`.
 
 Markierungen und Gebiete haben das Feld `layerId` (Anfrage und Antwort). Details: `docs/KARTE.md`, Abschnitt "Ebenen".
 
+Live Karte des Map Makers als Bild einer Karte: `GET /api/maps/places/{placeId}/live` (Ortschaft),
+`GET /api/maps/worlds/{worldId}/live` (Weltkarte: Typ `WORLD` mit dieser Welt, die zuletzt veröffentlichte) und
+`GET /api/maps/shops/{shopId}/interior` (Interieur eines Shops); je `{ id, layers, grid, widthM, heightM }` oder 204.
+
 Karten der Markierungen und Gebiete: `/api/locations/{id}/markers`, `/api/worlds/{id}/markers`,
 `/api/floors/{imageId}/markers` (Stockwerk-Bild eines Shops) und `/api/drawn-floors/{mapId}/markers`
 (Karten-Stockwerk «Erdgeschoss (Karte)»: die live Interieur-Karte des Map Makers, V86); `GET` liest, `POST` legt an.
@@ -636,6 +640,10 @@ Unveraendert: `GET /api/locations` (FE), `GET /api/locations/cities` (FE), `/api
 `PUT /api/campaigns/{id}/time-of-day`: Body `{ timeOfDay }` (MORNING, NOON, EVENING, NIGHT). Antwort: Kampagne mit `timeOfDay`. `GET /api/campaigns` liefert `timeOfDay` mit.
 
 `PUT /api/campaigns/{id}/currency-mode`: Body `{ currencyMode }` (COINS: „2 GM 5 SM“, GOLD_ONLY: „2,5 GM“). Antwort: Kampagne mit `currencyMode`. Die gespeicherten Preise bleiben in Kupfer.
+
+`GET /api/campaigns/{id}/removal-preview`: was das Löschen der Welt mitnimmt, `{ worldId, worldName, places, factions, clans, npcs, shops, quests, markers }` (Anzahlen). Fremde Welt: 404.
+
+`DELETE /api/campaigns/{id}` (seit 2026-12-21, vorher Fehler 500 durch Fremdschlüssel ohne Löschregel): löscht die Welt mit Orten (Stadt, Dorf, Ort, Battlemap), Fraktionen, Clans, NPCs (mit Werten, Familie, Tagesablauf), Shops (auch Shops ohne Welt in einem Ort der Welt), Quests, Kartenmarkierungen und Gebieten, Ruf-Einträgen mit Clans, Fraktionen oder Orten der Welt, Log, Dashboard-Zählern, Siedlungsregeln, Bildern (Weltkarte, Ortskarten, Interieurs, Wappen, mit Dateien), Karten des Map Makers der Welt und ihrer Orte (mit Dateien) und den Notizen dieser Einträge. Es bleiben: Konto, eigene Notizen und Ordner (ein Fraktionsordner wird ein eigener Ordner), Spielercharaktere, Gruppen, Begegnungen (ohne Quest), Einstellungen und die gemeinsamen Kataloge. NPCs, Clans oder Shops anderer Welten verlieren nur die Verbindung in die gelöschte Welt. Eine Transaktion; Antwort 204, fremde Welt 404. Ablauf: `WorldRemovalInteractor` (SQL in `JdbcWorldRemovalStore`, danach die Listener `GalleryWorldRemoval` und `MapWorldRemoval`, dann die Notizen).
 
 ## Pruefung
 

@@ -100,3 +100,11 @@
     width: 100%;
     scroll-margin-top: 0.5rem;
 }
+
+/* Head of the clan list: title and "Neuer Clan" in one row. */
+.clan-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}

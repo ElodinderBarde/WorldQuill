@@ -6,6 +6,7 @@ import ch.Elodin.RealmQuill.slices.map.entity.MapType;
 
 import java.time.Instant;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -80,6 +81,20 @@ public class InMemoryDrawnMapGateway implements DrawnMapGateway {
         return ownMaps(ownerId).stream()
                 .filter(map -> !map.isDraft() && java.util.Objects.equals(map.getPlaceId(), placeId) && map.getType() != MapType.INTERIOR)
                 .max(java.util.Comparator.comparing(DrawnMap::getPublishedAt));
+    }
+
+    @Override
+    public Optional<DrawnMap> findLiveForWorld(long ownerId, long worldId) {
+        return ownMaps(ownerId).stream()
+                .filter(map -> !map.isDraft() && Objects.equals(map.getWorldId(), worldId) && map.getType() == MapType.WORLD)
+                .max(Comparator.comparing(DrawnMap::getPublishedAt));
+    }
+
+    @Override
+    public List<Long> findIdsOfWorld(long ownerId, long worldId, Collection<Long> placeIds) {
+        return ownMaps(ownerId).stream()
+                .filter(map -> Objects.equals(map.getWorldId(), worldId) || (map.getPlaceId() != null && placeIds.contains(map.getPlaceId())))
+                .map(DrawnMap::getId).toList();
     }
 
     @Override

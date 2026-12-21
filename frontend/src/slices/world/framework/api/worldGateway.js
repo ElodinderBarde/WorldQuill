@@ -8,6 +8,12 @@ export const getCampaigns = () => apiClient.get('/api/campaigns');
  */
 export const createWorld = (setup) => apiClient.post('/api/campaigns', setup);
 
+/** Numbers of what the delete of a world takes along: { worldName, places, factions, clans, npcs, shops, quests, markers }. */
+export const getWorldRemovalPreview = (campaignId) => apiClient.get(`/api/campaigns/${campaignId}/removal-preview`);
+
+/** Deletes the world with everything in it (places, NPCs, shops, quests, maps, notes of the entries). */
+export const deleteWorld = (campaignId) => apiClient.delete(`/api/campaigns/${campaignId}`);
+
 /** timeOfDay: MORNING, NOON, EVENING or NIGHT. */
 export const changeTimeOfDay = (campaignId, timeOfDay) => apiClient.put(`/api/campaigns/${campaignId}/time-of-day`, { timeOfDay });
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { getMapPlaces, getMapWorlds } from '../../../framework/api/mapGateway.js';
 import { batch, changeSetting } from '../../../usecase/history.js';
+import { MAP_TYPE } from '../../../usecase/mapDocument.js';
 import { MAP_TYPES, MAX_NAME_LENGTH, MAX_SIDE_METERS, MIN_SIDE_METERS } from '../../../usecase/mapWizard.js';
 import { Dialog, Field, Message, NumberInput } from '../../common/Controls.jsx';
 import PatternStyleEditor from '../../common/PatternStyleEditor.jsx';
@@ -71,7 +72,7 @@ export default function MapSettingsDialog({ editor, onClose }) {
                         {MAP_TYPES.map((type) => <option key={type.id} value={type.id}>{type.label}</option>)}
                     </select>
                 </Field>
-                <Field label="Welt">
+                <Field label="Welt" hint={basic.type === MAP_TYPE.WORLD ? 'Veröffentlicht: Weltkarte dieser Welt' : undefined}>
                     <select value={basic.worldId ?? ''} onChange={(event) => {
                         const worldId = event.target.value ? Number(event.target.value) : null;
                         const place = places.find((entry) => entry.id === basic.placeId);

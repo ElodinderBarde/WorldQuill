@@ -64,6 +64,9 @@ export const getRenderedLayer = (mapId, layerKey) =>
  */
 export const getLiveMapOfPlace = (placeId) => apiClient.get(`${MAPS_PATH}/places/${placeId}/live`);
 
+/** Live world map (type WORLD) of a world; empty answer (204) when the world has none. */
+export const getLiveMapOfWorld = (worldId) => apiClient.get(`${MAPS_PATH}/worlds/${worldId}/live`);
+
 /** Live interior map of a shop (generated from its building stamp); null when the shop has none. */
 export const getShopInterior = (shopId) => apiClient.get(`${MAPS_PATH}/shops/${shopId}/interior`);
 

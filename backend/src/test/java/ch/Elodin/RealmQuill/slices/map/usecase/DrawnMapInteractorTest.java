@@ -260,6 +260,35 @@ class DrawnMapInteractorTest {
     }
 
     @Test
+    void theLiveWorldMapOfAWorldIsItsWorldMap() {
+        final long world = 1L;
+        final DrawnMapDTO worldMap = interactor.create(new CreateMapRequest("Aurelia", MapType.WORLD, null, world, document("welt")));
+        interactor.create(new CreateMapRequest("Stadt ohne Ort", MapType.CITY, null, world, document("stadt")));
+        assertThat(interactor.liveMapOfWorld(world)).isEmpty();
+
+        final long liveId = interactor.publish(worldMap.summary().id(), worldMap.version()).summary().id();
+
+        assertThat(interactor.liveMapOfWorld(world)).hasValueSatisfying(map -> assertThat(map.id()).isEqualTo(liveId));
+        assertThat(interactor.liveMapOfWorld(2L)).isEmpty();
+        currentUser = OTHER_USER;
+        assertThat(interactor.liveMapOfWorld(world)).isEmpty();
+    }
+
+    @Test
+    void deleteAllOfWorldTakesTheMapsOfTheWorldAndOfItsPlacesWithTheirDrafts() {
+        final DrawnMapDTO town = publishedMap();
+        interactor.startEditing(town.summary().id());
+        interactor.create(new CreateMapRequest("Aurelia", MapType.WORLD, null, 1L, document("welt")));
+        final DrawnMapDTO otherWorld = interactor.create(new CreateMapRequest("Eisenfels", MapType.VILLAGE, 21L, null, document("x")));
+        final DrawnMapDTO withoutWorld = interactor.create(new CreateMapRequest("Skizze", MapType.CAVE, null, null, document("y")));
+
+        interactor.deleteAllOfWorld(1L, List.of(PLACE_KALTENBACH));
+
+        assertThat(interactor.list()).extracting(DrawnMapSummaryDTO::id)
+                .containsExactlyInAnyOrder(otherWorld.summary().id(), withoutWorld.summary().id());
+    }
+
+    @Test
     void renderBelongsToTheLiveMapOfThePlace() {
         final DrawnMapDTO draft = create("Dorf");
         assertThatThrownBy(() -> interactor.saveRender(draft.summary().id(), layers("background"), List.of(JPEG)))

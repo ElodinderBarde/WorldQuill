@@ -249,7 +249,7 @@ function MapFrame({
     const mapUpload = (label) => (source.drawnMapId != null
         ? (
             <button type="button" onClick={() => navigate(`/maps/${source.drawnMapId}`)}
-                    title="Die Karte dieser Ortschaft stammt aus dem Map Maker">Im Map Maker öffnen</button>
+                    title="Diese Karte stammt aus dem Map Maker">Im Map Maker öffnen</button>
         )
         : (
             <ImageUploadButton label={label} disabled={source.gallery.status.busy || frame == null}

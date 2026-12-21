@@ -8,6 +8,7 @@ import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryImageGateway;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryImageRemovalListener;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryInteractor;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryShopRemoval;
+import ch.Elodin.RealmQuill.slices.gallery.usecase.GalleryWorldRemoval;
 import ch.Elodin.RealmQuill.slices.gallery.usecase.ImageSubjectCheck;
 import ch.Elodin.RealmQuill.slices.sourceaccess.usecase.SourceAccessInteractor;
 
@@ -36,6 +37,11 @@ public class GalleryConfig {
     @Bean
     public GalleryClanRemoval galleryClanRemoval(GalleryInteractor gallery) {
         return new GalleryClanRemoval(gallery);
+    }
+
+    @Bean
+    public GalleryWorldRemoval galleryWorldRemoval(GalleryInteractor gallery) {
+        return new GalleryWorldRemoval(gallery);
     }
 
     @Bean

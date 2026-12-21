@@ -11,6 +11,7 @@ import { useOwnNotes } from '../usecase/useOwnNotes.js';
 import { useNotesTrash } from '../usecase/useNotesTrash.js';
 import { useWorldEntries } from '../usecase/useWorldEntries.js';
 import { useQuestLines } from '../usecase/useQuestLines.js';
+import { useWorldRemoval } from '../usecase/useWorldRemoval.js';
 import { NODE_TYPE, clansOf, indexByKey } from '../adapter/worldTreeConverter.js';
 import { NEW_SUB_PLACE, SUB_PLACE_TYPE_OPTIONS, newEntryTitle } from '../adapter/worldTreeMenu.js';
 import WorldTreePanel from './WorldTreePanel.jsx';
@@ -108,6 +109,12 @@ export default function WorldPage() {
     }), [note]);
     const entries = useWorldEntries(world, openNewEntry, entryHooks);
     const questLines = useQuestLines(world, openNode);
+    const closeRemovedWorld = useCallback(() => {
+        note.close();
+        selection.clear();
+        setFixed(null);
+    }, [note, selection]);
+    const worldRemoval = useWorldRemoval(closeRemovedWorld);
 
     const menuActions = {
         open: openNode,
@@ -122,6 +129,7 @@ export default function WorldPage() {
         createEntry: entries.createEntry,
         renameEntry: entries.startRename,
         deleteEntry: entries.remove,
+        deleteWorld: worldRemoval.removeWorld,
         newFactionFolder: ownNotes.newFactionFolder,
         mergeClan: entries.startMerge,
         releaseCoreClan: entries.releaseCore,
@@ -147,7 +155,7 @@ export default function WorldPage() {
                         selection={selection}
                         ownNotes={ownNotes}
                         entries={entries}
-                        messages={[questLines.message]}
+                        messages={[questLines.message, worldRemoval.message]}
                         openedNote={note.selection}
                         onOpen={openNode}
                         menuActions={menuActions}

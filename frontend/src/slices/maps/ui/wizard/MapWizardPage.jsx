@@ -161,7 +161,9 @@ function BindingStep({ wizard }) {
                         onKeyDown={(event) => event.key === 'Enter' && wizard.next()}
                     />
                 </Field>
-                <Field label="Welt" hint="Optional. Eine Karte kann ohne Welt existieren.">
+                <Field label="Welt" hint={choices.type === MAP_TYPE.WORLD
+                    ? 'Nach dem Veröffentlichen ist diese Karte die Weltkarte der gewählten Welt.'
+                    : 'Optional. Eine Karte kann ohne Welt existieren.'}>
                     <select value={choices.worldId ?? ''} onChange={(event) => wizard.chooseWorld(event.target.value ? Number(event.target.value) : null)}>
                         <option value="">Ohne Welt</option>
                         {wizard.worlds.map((world) => <option key={world.id} value={world.id}>{world.name}</option>)}

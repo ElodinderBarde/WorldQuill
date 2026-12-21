@@ -29,6 +29,8 @@ Hinweis: Der Slice `world` enthält auch die Karte mit Markierungen. Die Karte e
 | WORLD-17 | Als Spielleiter möchte ich alle Battlemaps in einer eigenen Gruppe sehen und eine Battlemap mit einer Ortschaft verknüpfen, damit sie sich nicht mit den Orten ohne Fraktion mischen. | umgesetzt |
 | WORLD-18 | Als Spielleiter möchte ich auf dem Karten-Stockwerk eines Shops («Erdgeschoss (Karte)», das Interieur aus dem Map Maker) Markierungen und Gebiete setzen wie auf einem hochgeladenen Stockwerk, damit ich Theke, Lager oder Personen auch dort markiere. | umgesetzt |
 | WORLD-20 | Als Spielleiter möchte ich in der Liste der grossen Karte Ebenen, Untergruppen und einzelne Markierungen oder Gebiete ausblenden, und zwar pro Karte, damit jede Karte nur zeigt, was ich dort brauche. | umgesetzt |
+| WORLD-21 | Als Spielleiter möchte ich eine ganze Welt mit allem Inhalt löschen, damit eine Testwelt oder eine beendete Kampagne verschwindet. Mein Konto und meine eigenen Notizen bleiben. | umgesetzt |
+| WORLD-22 | Als Spielleiter möchte ich eine im Map Maker gezeichnete Weltkarte als Karte meiner Welt sehen, damit ich kein Bild exportieren und hochladen muss. | umgesetzt |
 | WORLD-19 | Als Spielleiter möchte ich einen Weiler oder besonderen Ort (Einsiedelei, Mine, Wegkreuzung) als Unterortschaft einer Stadt oder eines Dorfes eintragen, auch wenn ich ihn auf deren Karte nicht einzeichnen kann, damit er unter der Ortschaft steht und ihre Fraktion übernimmt. | umgesetzt |
 
 WORLD-10 ist teilweise umgesetzt: Löschen gibt es im Baum nur für Fraktionen und Ortschaften (`isEditableEntry`). Für andere Einträge führt das Kontextmenü auf die Detailseite.
@@ -40,6 +42,7 @@ Baum (links):
 - Die Auswahl **Welt** wählt die aktive Welt für alle Seiten (`WorldsProvider`, `useWorlds()`). Die Auswahl bleibt nach dem Neuladen erhalten (`world.campaignId`).
 - **+ Neue Welt** öffnet das Intro.
 - Eine gewählte Stadt, ein Dorf oder ein anderer Ort zeigt in der Mitte unter dem Steckbrief die **Karte** des Ortes (wie auf der Startseite, mit Markierungen, Gebieten, Ebenen und „Weltkarte“). Die Karte kennt die Shops des Ortes: Eine Markierung lässt sich mit einem Shop verknüpfen, und ein Doppelklick öffnet dessen Interieur. Auf- und Zuklappen gilt für alle Orte (`world.settlementMapOpen`).
+- Bild einer Karte (`usecase/useMapSource.js`): Ortschaft = live Karte des Map Makers, sonst das hochgeladene Bild; Weltkarte = live Karte vom Typ «Weltkarte» dieser Welt (`GET /api/maps/worlds/{id}/live`), sonst das hochgeladene Bild. Mit einer Karte aus dem Map Maker heisst der Knopf «Im Map Maker öffnen» statt «hochladen».
 - Eine Fraktion oder Religion zeigt unter sich „Repräsentanten“ und „Mitglieder“ (NPCs mit Titel in Klammern). Sie sind unabhängig vom Clan: Ein NPC kann im Clan A sein und die Fraktion B vertreten. Gepflegt werden sie in der Mitte unter „Repräsentanten und Mitglieder“ (NPC suchen, Rolle wählen, Titel eintragen).
 - Ein Clan mit „Historisch = Ja“ (Steckbrief) steht in der Gruppe „Historische Clans“ am Ende der Clans.
 - **Ortschaften** zeigt je Fraktion und unter „Ohne Fraktion“ die Gruppen „Städte“, „Dörfer“, „Weiler“ und „Anderes“. Ein Weiler ist ein anderer Ort mit dem Ortstyp „Weiler“ (Häusergruppe, Zeltlager, Gehöft, abgelegenes Haus). Einsiedelei, Mine und Wegkreuzung sind Ortstypen eines anderen Ortes und stehen unter „Anderes“; der Ortstyp steht hinter dem Namen, wenn „Art des Ortes“ leer ist. Der Ortstyp ist im Steckbrief wählbar.
@@ -54,6 +57,7 @@ Intro (`WorldIntroDialog`):
 - **Weiter** im Schritt Party legt alles mit einem Request an (`POST /api/campaigns`, eine Transaktion) und macht die Welt aktiv. Die Tour lässt sich später unter ⚙ → **Tutorial wiederholen** öffnen.
 - Klick öffnet einen Eintrag. Strg+Klick (Cmd auf macOS) wählt mehrere Zeilen.
 - Rechtsklick öffnet das Kontextmenü. Je nach Eintrag: Notiz öffnen, Wiki-Link kopieren, Detailseite öffnen (NPC, Shop, Spieler), Questboard, Clan-Seite oder Spielerseite öffnen, neue Einträge anlegen, alles darunter aufklappen oder zusammenklappen, umbenennen, löschen.
+- Auf der Welt selbst (oberster Eintrag): «Welt löschen …». Die Rückfrage nennt die Anzahl Orte, Fraktionen, Clans, NPCs, Shops, Quests und Kartenmarkierungen (`GET /api/campaigns/{id}/removal-preview`) und was bleibt. Zur Bestätigung tippt der Benutzer den Namen der Welt ein (`usecase/worldRemoval.js`). Danach wird die nächste Welt aktiv, die offene Notiz schliesst sich. Was mitgeht: `docs/API.md`, Abschnitt «world».
 - Neue Einträge: Fraktion, Religion, Stadt, Dorf, Weiler, anderer Ort, Battlemap, Shop, Clan, Quest. Eine Fraktion bietet keine Battlemap mehr an: Eine Battlemap entsteht unter einer Ortschaft (gehört zu ihr) oder in der Hauptgruppe „Battlemaps“ (ohne Ortschaft); sie hat wie eine Ortschaft Shops, Bewohner, Quests und eine eigene Karte. Die Gruppe „Weiler“ legt Weiler an. Ein Dialog fragt nach dem Namen. Der neue Eintrag öffnet sich im Bearbeiten-Modus.
 - Shop und Clan: **Neuer NPC hier (zufällig)** beziehungsweise **Neues Mitglied (zufälliger NPC)** erzeugt einen NPC über den Generator und speichert ihn sofort.
 - Gruppe "NPCs": **Neuer NPC im Generator** öffnet `/generator`.
@@ -100,6 +104,8 @@ Rechte Spalte:
 | `usecase/useWorldNote.js` | UseCase | Offene Notiz, Speichern, Rückverweise, Wiki-Links |
 | `usecase/useOwnNotes.js` | UseCase | Eigene Notizen und Ordner: anlegen, umbenennen, verschieben, Papierkorb |
 | `usecase/useWorldEntries.js` | UseCase | Einträge anlegen, umbenennen, löschen, verschieben, Zufalls-NPC, Kern-Clan |
+| `usecase/useWorldRemoval.js` | UseCase | Welt löschen: Vorschau laden, Namen abfragen, löschen, Weltenliste neu laden |
+| `usecase/worldRemoval.js` | UseCase | Text der Rückfrage und Prüfung des eingetippten Namens (reine Funktionen, Test `worldRemoval.test.js`) |
 | `usecase/useQuestLines.js` | UseCase | Reihenfolge der Questreihe, Indexnotiz |
 | `usecase/useTreeSelection.js`, `usecase/useNoteSearch.js`, `usecase/useNotesTrash.js`, `usecase/useEntitySummary.js`, `usecase/useNoteKind.js` | UseCase | Mehrfachauswahl, Suche, Papierkorb, Steckbrief, Notiztyp |
 | `adapter/worldTreeConverter.js` | Adapter | Baum-ViewModel, Regeln für Verschieben (rein) |

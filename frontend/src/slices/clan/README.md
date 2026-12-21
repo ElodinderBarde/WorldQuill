@@ -15,18 +15,19 @@ Der Spielleiter wählt einen Clan aus einer Liste und sieht dessen Eckdaten, Not
 | CLAN-5 | Als Spielleiter möchte ich die Notiz eines Mitglieds direkt in der Mitgliedertabelle bearbeiten, damit ich nicht zur NPC-Seite wechseln muss. | umgesetzt |
 | CLAN-6 | Als Spielleiter möchte ich per Doppelklick auf ein Mitglied die NPC-Detailseite öffnen, damit ich alle Werte des NPC sehe. | umgesetzt |
 | CLAN-7 | Als Spielleiter möchte ich Mitglieder verwalten (aufnehmen, entfernen, Position ändern), damit der Clan aktuell bleibt. | offen |
-| CLAN-8 | Als Spielleiter möchte ich auf dieser Seite einen neuen Clan anlegen, damit ich nicht in die World-Ansicht wechseln muss. | offen |
+| CLAN-8 | Als Spielleiter möchte ich auf dieser Seite einen neuen Clan anlegen, damit ich nicht in die World-Ansicht wechseln muss. | umgesetzt |
 | CLAN-9 | Als Spielleiter möchte ich Name, Familienclan und Hauptsitz eines Clans ändern, damit die Daten aktuell bleiben. | umgesetzt |
 | CLAN-10 | Als Spielleiter möchte ich einen Clan löschen, damit nicht mehr benötigte Clans verschwinden. Die Mitglieder bleiben als NPCs erhalten. | umgesetzt |
 | CLAN-11 | Als Spielleiter möchte ich ein Wappen für den Clan hochladen, damit ich den Clan im Spiel zeigen kann. | umgesetzt |
 
 Hinweise zu den Stories:
 - CLAN-7: Der Button "Mitglieder verwalten" und der Button "✏" in der ersten Spalte der Mitgliedertabelle haben keine Funktion. Mitglieder lassen sich in der World-Ansicht per Drag and Drop einem Clan zuordnen (siehe `docs/API.md`, World-Ansicht).
-- CLAN-8: Das Backend hat `POST /api/clans`, die Seite hat kein Formular. Die World-Ansicht kann Clans anlegen.
+- CLAN-8: Die Seite legt den Clan wie der Welt-Baum an (`POST /api/world/campaigns/{worldId}/entries`, Typ CLAN, ohne Ort). So bekommt er seine Welt und seinen Platz für die Notiz. `POST /api/clans` (Entity direkt) nutzt die Seite nicht.
 
 ## Bedienung
 
 Clanliste (links):
+- «Neuer Clan» öffnet den Dialog «Neuer Clan»: Name (Pflicht, je Benutzer eindeutig), Welt (Vorgabe: aktive Welt), Familienclan. «Anlegen» lädt die Liste neu und wählt den neuen Clan. Den Hauptsitz setzt danach «Bearbeiten». Ohne Welt ist «Anlegen» gesperrt.
 - Klick wählt einen Clan. Ohne Auswahl zeigt der Detailbereich "Wähle einen Clan aus der Liste."
 
 Clandetails (oben rechts):
@@ -56,6 +57,9 @@ Tastenkürzel, Drag and Drop und Kontextmenü: keine.
 | `usecase/useClanBoard.js` | UseCase | Clans laden, Auswahl, Clan neu laden |
 | `usecase/useClanNotes.js` | UseCase | Notiz des Clans im Dialog |
 | `usecase/useClanEdit.js` | UseCase | Bearbeiten und Löschen eines Clans |
+| `usecase/useClanCreate.js` | UseCase | Dialog «Neuer Clan»: anlegen in der gewählten Welt, danach Familienclan setzen |
+| `adapter/clanCreate.js` | Adapter | Formular «Neuer Clan» und Anfrage (reine Funktionen, Test `clanCreate.test.js`) |
+| `ui/ClanCreateModal.jsx` | UI | Dialog «Neuer Clan» |
 | `usecase/useClanMembers.js` | UseCase | Mitglieder laden, Notiz eines Mitglieds bearbeiten |
 | `ui/ClanPage.jsx` | UI | Seite im GridStack-Raster |
 | `ui/ClanDetails.jsx` | UI | Eckdaten, Notiz, Notiz-Dialog |

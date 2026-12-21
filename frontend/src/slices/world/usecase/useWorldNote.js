@@ -96,6 +96,9 @@ export function useWorldNote(onEntityNoteCreated) {
     }, []);
 
     /** The open note went into the recycle bin: nothing is open any more. */
+    /** The world of the open note is gone (delete of the world). */
+    const close = useCallback(() => setSelection(EMPTY_SELECTION), []);
+
     const closeIfAmong = useCallback((noteIds) => {
         setSelection((current) => (current && noteIds.includes(current.noteId) && !current.entity ? EMPTY_SELECTION : current));
     }, []);
@@ -105,6 +108,7 @@ export function useWorldNote(onEntityNoteCreated) {
         retitle,
         retitleEntity,
         closeEntity,
+        close,
         closeIfAmong,
         content,
         setContent,

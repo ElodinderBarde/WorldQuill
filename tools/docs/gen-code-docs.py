@@ -572,6 +572,7 @@ add(K8 + 'Querschnittliche Konzepte Übersicht.md', 'Querschnittliche Konzepte �
 - [[Mandantentrennung]]
 - [[Sicherheit und Rollen]]
 - [[Persistenz und Migrationen]]
+- [[Löschen über mehrere Slices]]
 - [[Fehlerbehandlung]]
 - [[Hintergrundaufträge]]
 - [[Sicherung]]
@@ -622,6 +623,14 @@ add(K8 + '1 Backend/Persistenz und Migrationen.md', 'Persistenz und Migrationen'
 - Migrationstest: `run-migration-test.sh` startet MySQL in Docker, spielt das Schema und synthetische Daten ein und startet das Backend.
 
 Details: `docs/DATENBANK.md`.
+""", ['arc42-8', 'backend'])
+add(K8 + '1 Backend/Löschen über mehrere Slices.md', 'Löschen über mehrere Slices', """
+- Löscht ein Slice einen Eintrag, an dem Daten anderer Slices hängen, ruft er Listener auf: `ClanRemovalListener`, `ShopRemovalListener`, `GalleryImageRemovalListener`, `WorldRemovalListener`. Der löschende Slice definiert das Interface, die anderen Slices implementieren es. So entsteht keine Abhängigkeit vom löschenden Slice zu den anderen.
+- Viele Zeilen (Shops, NPCs, ganze Welt) löscht ein JDBC-Store in fester Reihenfolge (`JdbcShopRemovalStore`, `JdbcNpcRemovalStore`, `JdbcWorldRemovalStore`). Grund: JPA lädt jede Zeile mit ihren Beziehungen. Mehrere alte Fremdschlüssel aus dem Prototyp haben keine Löschregel. Die Reihenfolge darf darum nicht von den Regeln der Datenbank abhängen.
+- Gemischt JPA und JDBC in einer Transaktion: Eine geladene Entity darf nach dem SQL-Löschen nicht geändert sein, sonst schreibt Hibernate beim Commit in eine gelöschte Zeile. Darum `EntityNoteUpdater.removeNoteOnly` und beim Löschen einer Welt die Reihenfolge SQL, dann Listener, dann Notizen.
+- Welt löschen (`WorldRemovalInteractor`, `DELETE /api/campaigns/{id}`): Ids sammeln (`WorldContents`), Zeilen löschen, danach Bilder (`GalleryWorldRemoval`) und Karten des Map Makers (`MapWorldRemoval`) mit Dateien, zuletzt die Notizen der Einträge. Konto, eigene Notizen, Spielercharaktere und Kataloge bleiben.
+
+Details: `docs/API.md` (Abschnitt «world»), Ablauf in den Tests `JdbcWorldRemovalStoreTest` und `WorldRemovalInteractorTest`.
 """, ['arc42-8', 'backend'])
 add(K8 + '1 Backend/Fehlerbehandlung.md', 'Fehlerbehandlung', """
 - `GlobalExceptionHandler` übersetzt Exceptions in HTTP-Status und eine deutsche Meldung.

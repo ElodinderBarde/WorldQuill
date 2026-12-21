@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { getLiveMapOfPlace, getRenderedLayer, getShopInterior } from '../framework/api/mapGateway.js';
+import { getLiveMapOfPlace, getLiveMapOfWorld, getRenderedLayer, getShopInterior } from '../framework/api/mapGateway.js';
 import { interiorRenders } from './interiorRenderQueue.js';
 
 const NO_RENDER = { mapId: null, layers: [], grid: null, loaded: false };
@@ -68,6 +68,9 @@ function useLiveMapRender(fetchLiveMap, key) {
 
 /** Layer pictures of the live Map Maker map of a place (for the place map of the world slice). */
 export const usePlaceMapRender = (placeId) => useLiveMapRender(getLiveMapOfPlace, placeId);
+
+/** Layer pictures of the live world map (type WORLD) of a world (world map of the world slice). */
+export const useWorldMapRender = (worldId) => useLiveMapRender(getLiveMapOfWorld, worldId);
 
 /** Layer pictures of the live interior of a shop (first floor of the shop interior). */
 export const useShopInteriorRender = (shopId) => useLiveMapRender(getShopInterior, shopId);

@@ -145,6 +145,12 @@ public class DrawnMapController {
         return maps.liveMapOfPlace(placeId).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
+    /** Live world map (type WORLD) of a world; 204 when the world has none. */
+    @GetMapping("/worlds/{worldId}/live")
+    public ResponseEntity<PlaceMapDTO> liveMapOfWorld(@PathVariable long worldId) {
+        return maps.liveMapOfWorld(worldId).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
     /** Live interior map of a shop (generated from its building stamp); 204 when the shop has none. */
     @GetMapping("/shops/{shopId}/interior")
     public ResponseEntity<PlaceMapDTO> liveInteriorOfShop(@PathVariable int shopId) {

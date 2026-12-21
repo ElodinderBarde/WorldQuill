@@ -22,5 +22,11 @@ export function useClanBoard() {
         setSelectedClan(changedClan ?? null);
     }, [reload]);
 
-    return { clans: clans ?? EMPTY_LIST, selectedClan, selectClan: setSelectedClan, refreshClan, clanChanged };
+    /** After a create the list shows the new clan, and the new clan is selected. */
+    const clanCreated = useCallback(async (clanId) => {
+        reload();
+        setSelectedClan(await getClanById(clanId));
+    }, [reload]);
+
+    return { clans: clans ?? EMPTY_LIST, selectedClan, selectClan: setSelectedClan, refreshClan, clanChanged, clanCreated };
 }

@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -251,6 +253,26 @@ public class DrawnMapInteractor {
     @Transactional(readOnly = true)
     public Optional<PlaceMapDTO> liveMapOfPlace(long placeId) {
         return gateway.findLiveForPlace(ownerProvider.currentUserId(), placeId).map(this::toPlaceMap);
+    }
+
+    /** Live world map (type WORLD) of the current user for a world (world map of the world slice). */
+    @Transactional(readOnly = true)
+    public Optional<PlaceMapDTO> liveMapOfWorld(long worldId) {
+        return gateway.findLiveForWorld(ownerProvider.currentUserId(), worldId).map(this::toPlaceMap);
+    }
+
+    /**
+     * The world is deleted: every map of the current user bound to it or to one of its places goes, with preview and
+     * layer pictures. Drafts go first; the database would delete them with their live map, and the later delete of
+     * the draft would then miss its row.
+     */
+    @Transactional
+    public void deleteAllOfWorld(long worldId, Collection<Long> placeIds) {
+        final List<DrawnMap> worldMaps = gateway.findIdsOfWorld(ownerProvider.currentUserId(), worldId, placeIds).stream()
+                .map(gateway::findById).flatMap(Optional::stream)
+                .sorted(Comparator.comparing(DrawnMap::isDraft).reversed())
+                .toList();
+        worldMaps.forEach(this::deleteWithPreview);
     }
 
     @Transactional(readOnly = true)

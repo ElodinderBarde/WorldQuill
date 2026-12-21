@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import SelectList from '@/core/ui/select-list/SelectList.jsx';
 import { SINGLE_COLUMN_WIDTH, useGridStack, STATIC_GRID_OPTIONS } from '@/core/ui/layout/useGridStack.js';
 import { useClanBoard } from '../usecase/useClanBoard.js';
 import ClanDetails from './ClanDetails.jsx';
 import ClanMembersTable from './ClanMembersTable.jsx';
+import ClanCreateModal from './ClanCreateModal.jsx';
 import ImageGallery from '@/slices/gallery/ui/ImageGallery.jsx';
 import { IMAGE_SUBJECT } from '@/slices/gallery/framework/api/galleryGateway.js';
 
@@ -16,6 +17,7 @@ export default function ClanPage() {
     useGridStack(gridRef, CLAN_GRID_OPTIONS);
     const board = useClanBoard();
     const detailsRef = useRef(null);
+    const [creating, setCreating] = useState(false);
     // On a phone the details stand below the clan list: show them after a choice.
     const selectClan = (clan) => {
         board.selectClan(clan);
@@ -23,10 +25,20 @@ export default function ClanPage() {
         if (window.matchMedia(PHONE_QUERY).matches) requestAnimationFrame(() => detailsRef.current?.scrollIntoView({ block: 'start' }));
     };
 
+    const created = async (clanId) => {
+        setCreating(false);
+        await board.clanCreated(clanId);
+    };
+
     return (
+        <>
+        {creating && <ClanCreateModal onCreated={created} onClose={() => setCreating(false)} />}
         <div className="grid-stack" ref={gridRef}>
             <GridItem x="0" y="0" w="2" h="12" contentStyle={{ padding: '1rem' }}>
-                <h3>Clans</h3>
+                <div className="clan-list-head">
+                    <h3>Clans</h3>
+                    <button type="button" onClick={() => setCreating(true)}>Neuer Clan</button>
+                </div>
                 <SelectList
                     items={board.clans}
                     activeId={board.selectedClan?.id}
@@ -51,5 +63,6 @@ export default function ClanPage() {
                 <ClanMembersTable clan={board.selectedClan} />
             </GridItem>
         </div>
+        </>
     );
 }

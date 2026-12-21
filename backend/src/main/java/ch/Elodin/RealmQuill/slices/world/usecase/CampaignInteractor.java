@@ -45,8 +45,4 @@ public class CampaignInteractor {
         }
         return campaignGateway.modify(id, campaign -> campaign.setCurrencyMode(currencyMode));
     }
-
-    public void delete(int id) {
-        campaignGateway.deleteById(id);
-    }
 }

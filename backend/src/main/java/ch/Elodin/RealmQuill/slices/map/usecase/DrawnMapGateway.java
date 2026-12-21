@@ -6,6 +6,7 @@ import ch.Elodin.RealmQuill.slices.map.entity.MapType;
 
 import java.time.Instant;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,6 +37,15 @@ public interface DrawnMapGateway {
      * of their town but are never the map of the place.
      */
     Optional<DrawnMap> findLiveForPlace(long ownerId, long placeId);
+
+    /** The live world map (type WORLD) of the owner for a world; the last published one when there are several. */
+    Optional<DrawnMap> findLiveForWorld(long ownerId, long worldId);
+
+    /**
+     * Ids of all maps of the owner that belong to the world: bound to the world or to one of the places (drafts and
+     * generated interiors included).
+     */
+    List<Long> findIdsOfWorld(long ownerId, long worldId, Collection<Long> placeIds);
 
     /** The live map generated from one stamp (sourceElementId) of the map sourceMapId, e.g. the interior of a building. */
     Optional<DrawnMap> findLiveBySource(long ownerId, long sourceMapId, String sourceElementId);

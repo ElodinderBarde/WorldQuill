@@ -175,6 +175,9 @@ function singleItems(node, actions) {
             { id: 'deleteEntry', label: 'Löschen', danger: true, onSelect: () => actions.deleteEntry(node) },
         );
     }
+    if (node.type === NODE_TYPE.CAMPAIGN) {
+        items.push(SEPARATOR, { id: 'deleteWorld', label: 'Welt löschen …', danger: true, onSelect: () => actions.deleteWorld(node) });
+    }
     if (isOwnItem(node) && !node.isRoot) {
         items.push(
             SEPARATOR,
