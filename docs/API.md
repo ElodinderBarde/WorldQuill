@@ -190,6 +190,7 @@ Umgebungsvariable `OFFICIAL_RULES_DIRECTORY`).
 | `GET /api/rules/feats` | Talente mit Text (`category` ORIGIN, GENERAL, FIGHTING_STYLE, EPIC_BOON) |
 | `GET /api/rules/class-features` | Klassen- und Unterklassenmerkmale mit Text, sortiert nach Klasse, Unterklasse und Stufe |
 | `GET /api/rules/origins` | Spezies und Hintergründe (`kind` SPECIES, BACKGROUND) mit Text |
+| `GET /api/rules/abilities?q=&exact=` | Zauber, Klassenmerkmale und Talente als Fähigkeiten eines Charakters: `[{ ref, kind, nameDe, nameEn, subtitle, text, page }]`, `ref` = `spell:12`, `feature:5` oder `feat:3`, `kind` SPELL oder FEATURE. `exact=false` (Standard): Name (deutsch oder englisch) enthält `q` (ab 2 Zeichen), Namen mit diesem Anfang zuerst; `exact=true`: gleicher Name. Höchstens 30 Treffer |
 | `GET /api/monsters/{id}/stat-block` | Werteblock: eigener oder der des offiziellen Zwillings (`official_ref_id`). `sourceMonsterId` nennt das Monster des Werteblocks. `actions` in der Reihenfolge des Buchs; leerer `name` = Einleitung des Abschnitts. Kein Werteblock: 404 |
 
 Monsterlisten: Ein offizielles Monster verschwindet, wenn der Benutzer ein Buchmonster sieht, das darauf zeigt
@@ -246,6 +247,13 @@ Verwandte uebernehmen Volk und Nachname; ihr Alter folgt der Rolle (`RelativeAge
 | `POST /api/player-characters/{id}/refresh` | Charakter erneut ueber den gespeicherten Link laden (nur D&D Beyond) |
 | `PUT /api/player-characters/{id}/hit-points` | Body `{ current, temporary }`: Trefferpunkte durch den DM |
 | `DELETE /api/player-characters/{id}` | Charakter entfernen |
+| `POST /api/player-characters` | Charakter von Hand anlegen (`importSource` MANUAL). Body `CharacterSheetRequest`: `characterName` (Pflicht), `playerName`, `ruleSystem` (leer = D&D 5e, max. 60), `raceName`, `className`, `subclassName`, `genderName`, `backgroundName`, `level`, `age`, `abilities` (null = alle 10), `maxHitPoints`, `armorClass`, `speedFeet`, `initiativeBonus`, `proficiencyBonus`, `passivePerception`, `avatarUrl` (nur MANUAL), `sheetFields` `[{ section, name, value }]` (max. 200, Name eindeutig ohne Gross/klein, Wert mit `=` = Formel, der Browser rechnet) |
+| `PUT /api/player-characters/{id}/sheet` | Bogen ändern, gleicher Body. Aktuelle TP bleiben, höchstens das neue Maximum. Ein D&D-Beyond-Update überschreibt die D&D-Werte wieder; `ruleSystem`, `sheetFields` und eigene Fähigkeiten bleiben |
+| `POST /api/player-characters/{id}/abilities` | Eigene Fähigkeit: Body `{ kind, name, description, ruleRef, attackBonus, damageDice, damageType }`; `kind` ATTACK, ACTION, BONUS_ACTION, REACTION, SPELL, FEATURE, OTHER (leer = OTHER); `ruleRef` `spell|feature|feat:<id>`. Antwort: Charakter |
+| `PUT /api/player-characters/{id}/abilities/{abilityId}` | Gleicher Body. Eigene Fähigkeit: alles; importierte: nur `description` |
+| `DELETE /api/player-characters/{id}/abilities/{abilityId}` | Fähigkeit entfernen; Antwort: Charakter |
+
+Antwort `PlayerCharacterDTO` zusätzlich: `ruleSystem`, `sheetFields`, `notes` (Notiz der World-Ansicht), Aktionen mit `id`, `description`, `custom`, `ruleRef`. Ein neuer Import ersetzt nur die importierten Aktionen; eigene bleiben, Beschreibungen importierter Aktionen bleiben bei gleicher Art und gleichem Namen.
 
 Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemeinsamen Nachschlagetabellen;
 `character-name-aliases.properties` uebersetzt englische Namen, ein unbekannter Name erweitert die Tabelle.
@@ -639,7 +647,7 @@ Unveraendert: `GET /api/locations` (FE), `GET /api/locations/cities` (FE), `/api
 
 `PUT /api/campaigns/{id}/time-of-day`: Body `{ timeOfDay }` (MORNING, NOON, EVENING, NIGHT). Antwort: Kampagne mit `timeOfDay`. `GET /api/campaigns` liefert `timeOfDay` mit.
 
-`PUT /api/campaigns/{id}/currency-mode`: Body `{ currencyMode }` (COINS: „2 GM 5 SM“, GOLD_ONLY: „2,5 GM“). Antwort: Kampagne mit `currencyMode`. Die gespeicherten Preise bleiben in Kupfer.
+`PUT /api/campaigns/{id}/currency-mode`: Body `{ currencyMode, units }` (COINS: „2 GM 5 SM“, GOLD_ONLY: „2,5 GM“, CUSTOM: eigene Einheiten „2 KR 5 HE“). `units` `[{ code, name, copper }]`: weglassen = unverändert; CUSTOM braucht mindestens eine Einheit. Regeln (`CurrencyUnits`): 1 bis 8 Einheiten, Kürzel 1 bis 6 Buchstaben, Name 1 bis 40 Zeichen, Wert ab 1 KM, kein Kürzel und kein Wert doppelt; gespeichert vom grössten Wert abwärts. Antwort: Kampagne mit `currencyMode` und `currencyUnits`. Die gespeicherten Preise bleiben in Kupfer; die Einheiten bleiben beim Wechsel zurück zu COINS. Geldbörsen (`PurseDTO`) haben dazu `custom` `{ Kürzel: Anzahl }`.
 
 `GET /api/campaigns/{id}/removal-preview`: was das Löschen der Welt mitnimmt, `{ worldId, worldName, places, factions, clans, npcs, shops, quests, markers }` (Anzahlen). Fremde Welt: 404.
 

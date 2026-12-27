@@ -7,7 +7,7 @@ Auf der Seite "Players" öffnet der "+" Button die Importoptionen. Dort fügst d
 
 **Der Link funktioniert nur, wenn der Charakter auf D&D Beyond öffentlich ist. Ein zweiter Import desselben Charakters aktualisiert ihn.**
 
-Ohne öffentlichen Charakter geht es auch mit dem Charakterbogen als PDF: Button "PDF importieren".
+Ohne öffentlichen Charakter geht es auch mit dem Charakterbogen als PDF: Button "PDF auswählen …". Für andere Regelwerke oder ohne D&D Beyond: Button "Charakter anlegen …".
 
 
 Detaillierte Erklärung: [[Überblick Players]]

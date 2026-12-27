@@ -3,6 +3,7 @@ import FolderNode from './FolderNode.jsx';
 import OperatorTextEntries from './OperatorTextEntries.jsx';
 import GuideTreeEntries from '@/slices/guide/ui/GuideTreeEntries.jsx';
 import './FolderTree.css';
+import RightClickHint from '@/core/ui/menu/RightClickHint.jsx';
 
 function ContextMenu({ menu, onAction, onClose }) {
     return (
@@ -27,6 +28,7 @@ export default function FolderTree({ onSelectFolder, onSelectNote, selectedNoteI
             <div className="folder-tree-header">Folders</div>
             <button type="button" onClick={folderTree.collapseAll}>Alles einklappen</button>
 
+            <RightClickHint />
             <div className="folder-tree-scroll">
                 {operatorTexts && <OperatorTextEntries selectedKey={operatorTexts.selectedKey} onSelect={operatorTexts.onSelect} />}
                 {guide && !guide.guide.hidden && (

@@ -53,4 +53,16 @@ public class PlayerCharacterAction {
     @Enumerated(EnumType.STRING)
     @Column(name = "damage_type")
     private DamageType damageType;
+
+    /** Own text of the game master; without it the page looks the name up in the official rules. */
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    /** true: added on the page; a new import keeps the entry. */
+    @Column(name = "custom", nullable = false)
+    private boolean custom;
+
+    /** Entry of the official rules ("spell:12", "feature:5", "feat:3"); null = none. */
+    @Column(name = "rule_ref")
+    private String ruleRef;
 }

@@ -1,4 +1,6 @@
 import { Fragment, useState } from 'react';
+import MenuButton from '@/core/ui/menu/MenuButton.jsx';
+import '@/core/ui/menu/ContextMenu.css';
 import { keysUpToDepth } from './treeKeys.js';
 
 const INDENT_REM = 1;
@@ -62,6 +64,7 @@ function TreeItem({ node, depth, tree }) {
                 >
                     {tree.renderLabel(node)}
                 </span>
+                {tree.onContextMenu && <MenuButton onOpen={(event) => tree.onContextMenu(node, event)} />}
             </div>
             {hasChildren && isOpen && (
                 <ul className="tree-children" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -79,7 +82,7 @@ function TreeItem({ node, depth, tree }) {
  * initiallyExpandedDepth: levels that are open at the start (0 = everything closed)
  * selectedKey / selectedKeys: one selected row, or a Set of selected rows (multiple selection)
  * onSelect(node, event): click on the label (event for Ctrl+click)
- * onContextMenu(node, event): right click on the row
+ * onContextMenu(node, event): right click on the row, or the ⋯ button of the row (MenuButton)
  * rowClassName(node): additional CSS class of the row
  * expanded + onExpandedChange: optional; without them the tree keeps the open rows itself
  * dragAndDrop: optional { canDrag(node), onDragStart(node, event), canDropOn(node, event), onDrop(node, event) }

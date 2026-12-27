@@ -1,4 +1,6 @@
 import {useEffect, useState} from "react";
+import MenuButton from '@/core/ui/menu/MenuButton.jsx';
+import '@/core/ui/menu/ContextMenu.css';
 
 export default function FolderNode({
                                        node,
@@ -79,6 +81,7 @@ export default function FolderNode({
                 {/* Icon + Name */}
                 <span className="folder-icon">📁</span>
                 <span className="folder-name">{node.name}</span>
+                <MenuButton onOpen={(event) => onContextMenu(event, "folder", node.id)} />
             </div>
 
             {/* CHILDREN + NOTES */}
@@ -104,6 +107,7 @@ export default function FolderNode({
                         >
                             <span className="note-icon">📄</span>
                             <span className="note-title">{note.title}</span>
+                            <MenuButton onOpen={(event) => onContextMenu(event, "note", note.id)} />
                         </div>
                     ))}
 

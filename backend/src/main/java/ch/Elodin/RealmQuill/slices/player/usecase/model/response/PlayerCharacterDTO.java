@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.player.usecase.model.response;
 
+import ch.Elodin.RealmQuill.slices.player.entity.SheetField;
 import ch.Elodin.RealmQuill.slices.player.usecase.model.PurseDTO;
 
 import java.time.Instant;
@@ -34,12 +35,19 @@ public record PlayerCharacterDTO(
         boolean refreshable,
         String avatarUrl,
         Instant importedAt,
+        String ruleSystem,
+        List<SheetField> sheetFields,
+        String notes,
         List<ActionDTO> actions) {
 
     public record AbilitiesDTO(int strength, int dexterity, int constitution, int intelligence, int wisdom, int charisma) {
     }
 
-    /** kind: ActionKind; damageType: DamageType code, the frontend shows the German name. */
-    public record ActionDTO(String kind, String name, Integer attackBonus, String damageDice, String damageType) {
+    /**
+     * kind: ActionKind; damageType: DamageType code, the frontend shows the German name.
+     * custom: added on the page; ruleRef: entry of the official rules ("spell:12").
+     */
+    public record ActionDTO(Long id, String kind, String name, Integer attackBonus, String damageDice, String damageType,
+                            String description, boolean custom, String ruleRef) {
     }
 }

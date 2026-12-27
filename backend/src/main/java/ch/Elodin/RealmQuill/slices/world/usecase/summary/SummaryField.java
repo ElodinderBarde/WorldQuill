@@ -17,6 +17,11 @@ public record SummaryField(String key, String label, FieldKind kind, String valu
         return new SummaryField(key, label, FieldKind.NUMBER, value == null ? "" : value.toString(), List.of());
     }
 
+    /** Price in copper pieces; the client shows and reads it in the currency of the world. */
+    public static SummaryField price(String key, String label, Integer copper) {
+        return new SummaryField(key, label, FieldKind.PRICE, copper == null ? "" : copper.toString(), List.of());
+    }
+
     public static SummaryField select(String key, String label, String value, List<SummaryOption> options) {
         return new SummaryField(key, label, FieldKind.SELECT, value, options);
     }

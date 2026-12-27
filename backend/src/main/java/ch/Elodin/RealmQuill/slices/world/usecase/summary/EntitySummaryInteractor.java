@@ -7,6 +7,7 @@ import ch.Elodin.RealmQuill.slices.clan.entity.Familienclan;
 import ch.Elodin.RealmQuill.slices.npc.entity.Npc;
 import ch.Elodin.RealmQuill.slices.quest.entity.EnumQuest;
 import ch.Elodin.RealmQuill.slices.quest.entity.Quest;
+import ch.Elodin.RealmQuill.slices.quest.usecase.QuestReward;
 import ch.Elodin.RealmQuill.slices.shop.entity.Shop;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopRelations;
 import ch.Elodin.RealmQuill.slices.shop.entity.ShopType;
@@ -202,8 +203,10 @@ public class EntitySummaryInteractor {
                 SummaryField.select("active", "Aktiv", String.valueOf(quest.isActive()), YES_NO),
                 SummaryField.select("mainQuest", "Hauptquest", String.valueOf(quest.isMainQuest()), YES_NO),
                 SummaryField.select("place", "Ort", SettlementLocator.keyOf(quest.getQuestlocation()), settlementOptions(campaignId)),
-                SummaryField.number("rewardGold", "Belohnung (Gold)", quest.getPrice_gold()),
-                SummaryField.text("rewardItem", "Belohnung (Gegenstand)", Objects.toString(quest.getPrice_item(), NONE)),
+                SummaryField.price("rewardCopper", "Belohnung (Geld)", quest.getRewardCopper()),
+                SummaryField.readOnly("rewardItem", "Belohnung (Item)",
+                        quest.getRewardItem() == null ? NONE : quest.getRewardItem().getItemName()),
+                SummaryField.text("rewardText", "Belohnung (weitere)", Objects.toString(quest.getRewardText(), NONE)),
                 SummaryField.select("previousQuest", "Vorherige Quest (Questreihe)",
                         quest.getPreviousQuest() == null ? NONE : String.valueOf(quest.getPreviousQuest().getQuestID()), previous));
     }
@@ -214,8 +217,8 @@ public class EntitySummaryInteractor {
             case "active" -> quest.setActive(Boolean.parseBoolean(value));
             case "mainQuest" -> quest.setMainQuest(Boolean.parseBoolean(value));
             case "place" -> quest.setQuestlocation(settlementLocator.locate(campaignId, value));
-            case "rewardGold" -> quest.setPrice_gold(number(value));
-            case "rewardItem" -> quest.setPrice_item(isEmpty(value) ? null : value.trim());
+            case "rewardCopper" -> quest.setRewardCopper(QuestReward.copper(number(value)));
+            case "rewardText" -> quest.setRewardText(isEmpty(value) ? null : value.trim());
             case "previousQuest" -> quest.setPreviousQuest(isEmpty(value) ? null : previousQuestFor(quest, Integer.parseInt(value)));
             default -> throw new IllegalArgumentException("Feld nicht aenderbar: " + key);
         }

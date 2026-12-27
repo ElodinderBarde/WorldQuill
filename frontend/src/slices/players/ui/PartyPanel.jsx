@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import { formatPurse } from '../usecase/purse.js';
 import PurseEditor from './PurseEditor.jsx';
 import InventoryPanel from './InventoryPanel.jsx';
@@ -14,6 +15,7 @@ function PartyCard({ party, parties }) {
     const [editingName, setEditingName] = useState(false);
     const [open, setOpen] = useState(false);
     const results = parties.refreshResults?.partyId === party.id ? parties.refreshResults.results : null;
+    const currency = useCurrency();
 
     return (
         <article className="party-card">
@@ -26,7 +28,7 @@ function PartyCard({ party, parties }) {
                     <h3 onDoubleClick={() => setEditingName(true)} title="Doppelklick: umbenennen">{party.name}</h3>
                 )}
                 {party.active && <span className="party-card__active" title="Home und Kampf zeigen nur diese Party">Aktiv</span>}
-                <span className="players-panel__hint">{party.members.length} Mitglieder · Kasse {formatPurse(party.purse)}</span>
+                <span className="players-panel__hint">{party.members.length} Mitglieder · Kasse {formatPurse(party.purse, currency)}</span>
             </header>
             {party.members.length ? (
                 <ul className="party-card__members">

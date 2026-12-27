@@ -42,12 +42,12 @@ Um Mehrere Spieler innerhalb dieser Welt übersichtlich zu halten gibt es hier d
 **Diese werte wurden entweder von DnD-Beyond oder aus der importierten PDF geladen und hier geänderte Daten verändern die Ursprungsdaten nicht!**
 
 ## + Button 
- - öffnet die Importoptionen
+ - öffnet die drei Wege zu einem neuen Charakter (ohne Spieler sind sie immer offen)
 
-## Importoptionen
-- Eingabefeld: Erlaubt das Importieren über DnD Beyond link 
-- Button "Von D&D Beyond laden": überprüft und importiert den eingetragenen Link
-- Button "PDF Importieren": Öffnet das Browserimportfenster. hier kann im Explorer ein PDF gewählt werden, welches importiert werden soll. 
+## Neuer Charakter
+- 1. D&D Beyond: Eingabefeld für den Link, Button "Von D&D Beyond laden" überprüft und importiert den Link
+- 2. Charakterbogen als PDF: Button "PDF auswählen …" öffnet das Browserimportfenster. Hier kann im Explorer ein PDF gewählt werden, welches importiert werden soll.
+- 3. Von Hand anlegen: Button "Charakter anlegen …" öffnet den Bogen. Für jedes Regelwerk (DSA, Vampire, Mass Effect …): Regelwerk eintragen, freie Felder mit Wert oder Formel (z. B. `= abrunden((Mut - 10) / 2)`), Vorlagen für DSA 5 und Vampire V5. Ohne Regelwerk gilt D&D 5e mit den bekannten Werten.
 
 **PDF's dürfen keine Bilder oder Scans sein und sind nur mit den DnD Beyond Charactersheets getestet**
 
@@ -68,3 +68,14 @@ Um Mehrere Spieler innerhalb dieser Welt übersichtlich zu halten gibt es hier d
 - Button "Kasse/Invbentar öffnen/schliessen" : erlaubt es das Gruppeninventar anzupassen
 - Button "Aktiv/nicht mehr aktiv" : Setzt die Spielergruppe als Aktiv / inaktiv und bildet sie auf der Home seite ab
 - Button "Auflösen" Löscht die Party
+
+---
+## Detailseite eines Charakters
+Doppelklick auf eine Spielerkachel öffnet die Detailseite.
+
+- "Angriffe und Fähigkeiten": Klick auf einen Namen zeigt die Beschreibung. Ohne eigene Beschreibung sucht die Seite den Text in den offiziellen Regeln (SRD 5.2.1), auch für englische Namen von D&D Beyond.
+- Button "Fähigkeit hinzufügen": Zauber, Klassenmerkmale und Talente aus den Regeln suchen und hinzufügen, oder eine eigene Fähigkeit mit freiem Text anlegen. Eigene Fähigkeiten bleiben beim nächsten Import.
+- "Charakterbogen": die freien Felder mit den Ergebnissen der Formeln. Button "Bogen bearbeiten" ändert Name, Regelwerk, Werte und Felder.
+- "Notizen": eigene Notizen zum Charakter, dieselben wie in der Welt-Ansicht.
+- "Geldbörse": die Münzen der Weltwährung.
+

@@ -17,9 +17,12 @@ export const deleteWorld = (campaignId) => apiClient.delete(`/api/campaigns/${ca
 /** timeOfDay: MORNING, NOON, EVENING or NIGHT. */
 export const changeTimeOfDay = (campaignId, timeOfDay) => apiClient.put(`/api/campaigns/${campaignId}/time-of-day`, { timeOfDay });
 
-/** currencyMode: COINS or GOLD_ONLY (how the world shows prices). */
-export const changeCurrencyMode = (campaignId, currencyMode) =>
-    apiClient.put(`/api/campaigns/${campaignId}/currency-mode`, { currencyMode });
+/**
+ * currencyMode: COINS, GOLD_ONLY or CUSTOM (how the world shows prices).
+ * units: own units [{ code, name, copper }]; leave out to keep them.
+ */
+export const changeCurrencyMode = (campaignId, currencyMode, units) =>
+    apiClient.put(`/api/campaigns/${campaignId}/currency-mode`, units === undefined ? { currencyMode } : { currencyMode, units });
 
 /** Tree of one campaign: nodes { type, id, name, noteId, children }. */
 export const getWorldTree = (campaignId) => apiClient.get(`/api/world/campaigns/${campaignId}/tree`);
@@ -56,7 +59,7 @@ export const releaseCoreClan = (campaignId, factionId) =>
 export const moveWorldEntry = (campaignId, type, id, parentType, parentId) =>
     apiClient.put(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/parent`, { parentType, parentId });
 
-/** Summary above the note: { type, id, fields: [{ key, label, kind: TEXT|NUMBER|SELECT|READONLY, value, options }] }. */
+/** Summary above the note: { type, id, fields: [{ key, label, kind: TEXT|NUMBER|PRICE|SELECT|READONLY, value, options }] }. */
 export const getEntitySummary = (campaignId, type, id) =>
     apiClient.get(`/api/world/campaigns/${campaignId}/entries/${type.toLowerCase()}/${id}/summary`);
 

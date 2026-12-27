@@ -89,20 +89,23 @@
     font-size: 1.2rem;
 }
 
-.players-import__row {
+.players-import__ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+}
+
+.players-import__way {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--rq-border-color);
+    border-radius: 6px;
 }
 
-.players-import__row input[type="url"] {
-    flex: 1;
-    min-width: 260px;
-}
-
-.players-import__or {
-    color: var(--rq-text-muted-color);
+.players-import__way h4 {
+    margin: 0;
 }
 
 .players-grid {
@@ -484,4 +487,216 @@
     background: var(--rq-accent-color);
     color: var(--rq-accent-text-color);
     font-size: 0.8rem;
+}
+
+/* Title with a button on the right (sheet, abilities, source) */
+.players-panel__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* Sheet dialog (CharacterSheetDialog) */
+.character-sheet-dialog {
+    width: min(900px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.character-sheet {
+    display: grid;
+    gap: 12px;
+}
+
+.character-sheet h3 {
+    margin: 0;
+}
+
+.character-sheet__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+}
+
+.character-sheet__grid--abilities {
+    grid-template-columns: repeat(6, minmax(60px, 1fr));
+}
+
+.character-sheet__field {
+    display: grid;
+    gap: 2px;
+}
+
+.character-sheet__field input {
+    width: 100%;
+}
+
+.character-sheet__group {
+    display: grid;
+    gap: 8px;
+}
+
+.character-sheet__actions,
+.sheet-fields__actions,
+.character-notes__actions,
+.ability-details__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.character-sheet__actions {
+    justify-content: flex-end;
+}
+
+/* Free fields (SheetFieldsEditor, SheetPanel) */
+.sheet-fields {
+    display: grid;
+    gap: 6px;
+}
+
+.sheet-fields h4 {
+    margin: 0;
+}
+
+.sheet-fields__table input {
+    width: 100%;
+}
+
+.sheet-fields__result {
+    color: var(--rq-text-muted-color);
+    font-size: 0.85em;
+}
+
+.sheet-fields__error {
+    color: var(--rq-danger-color);
+    font-size: 0.85em;
+}
+
+.sheet-panel__section h4 {
+    margin: 4px 0;
+}
+
+.sheet-panel__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 4px 12px;
+    margin: 0;
+}
+
+.sheet-panel__fields div {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sheet-panel__fields dt {
+    color: var(--rq-text-muted-color);
+}
+
+.sheet-panel__fields dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Notes (CharacterNotesPanel) */
+.character-notes__text {
+    flex: 1;
+    min-height: 120px;
+    width: 100%;
+    resize: vertical;
+}
+
+/* Abilities (AbilitiesPanel, AbilityPickerDialog) */
+.ability-list {
+    display: grid;
+    gap: 2px;
+}
+
+.ability-list__name {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline dotted;
+    cursor: pointer;
+}
+
+.ability-details {
+    margin: 4px 0 8px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--rq-border-color);
+}
+
+.ability-details textarea {
+    width: 100%;
+}
+
+.ability-text {
+    font-size: 0.92em;
+}
+
+.ability-picker {
+    width: min(720px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.ability-picker h3 {
+    margin: 0 0 8px;
+}
+
+.ability-picker__tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.ability-picker__tabs .is-selected {
+    font-weight: 700;
+}
+
+.ability-picker__search,
+.ability-picker__own {
+    display: grid;
+    gap: 8px;
+}
+
+.ability-picker__own label {
+    display: grid;
+    gap: 2px;
+}
+
+.ability-picker__results {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ability-picker__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ability-picker__name {
+    display: grid;
+    flex: 1;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ability-picker__name small {
+    color: var(--rq-text-muted-color);
 }

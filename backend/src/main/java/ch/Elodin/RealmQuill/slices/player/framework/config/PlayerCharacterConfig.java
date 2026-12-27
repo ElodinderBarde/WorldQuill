@@ -18,6 +18,7 @@ import ch.Elodin.RealmQuill.slices.player.usecase.LookupNameResolver;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterGateway;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterImportInteractor;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterInteractor;
+import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterSheetInteractor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
@@ -81,6 +82,12 @@ public class PlayerCharacterConfig {
             PlayerCharacterGateway gateway, CharacterSheetPdfReader pdfReader, DndBeyondCharacterSource dndBeyondSource,
             LookupNameResolver nameResolver) {
         return new PlayerCharacterImportInteractor(gateway, pdfReader, dndBeyondSource, nameResolver, Clock.systemUTC());
+    }
+
+    @Bean
+    public PlayerCharacterSheetInteractor playerCharacterSheetInteractor(PlayerCharacterGateway gateway,
+                                                                         LookupNameResolver nameResolver) {
+        return new PlayerCharacterSheetInteractor(gateway, nameResolver, Clock.systemUTC());
     }
 
     @Bean

@@ -6,6 +6,8 @@ import org.hibernate.annotations.TenantId;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 /** World of a user (campaign): all factions, settlements, clans and quests belong to one world. */
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name = "campaign")
@@ -34,6 +36,11 @@ public class Campaign implements NoteOwner {
     @Enumerated(EnumType.STRING)
     @Column(name = "currency_mode", nullable = false, length = 10)
     private CurrencyMode currencyMode = CurrencyMode.COINS;
+
+    // Own units (mode CUSTOM), ordered from the largest value down; stays when the mode changes back.
+    @Convert(converter = CurrencyUnitsConverter.class)
+    @Column(name = "currency_units")
+    private List<CurrencyUnit> currencyUnits = List.of();
 
     // Text of the note (worldnotes_note). Read only: EntityNoteUpdater writes it.
     @Formula("(SELECT w.content FROM worldnotes_note w WHERE w.id = note_id)")

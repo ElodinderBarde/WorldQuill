@@ -157,6 +157,7 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md), Architektur: [ARC
 - Einträge: `shop`, `npc_clan`, `quest`, `npc` mit `note_id` (V4), `npc.location_id` (V21), `quest.is_main_quest` (V15).
 - Spieler im Baum: `party.note_id`, `player_character.note_id`, `player_character.backstory_note_id` (V18).
 - Notizen: `worldnotes_note` (V4 `kind` FREE oder ENTITY), `worldnotes_folder` (V19 `faction_id`), `worldnotes_category`, `notes_trash_item` (V10).
+- Währung: `campaign.currency_mode` (V49; V94 zusätzlich CUSTOM), `campaign.currency_units` (V94, eigene Einheiten mit Wert in Kupfer).
 - Karte: `map_marker` (V16, V17, V20), `map_zone` (V30), `map_filter_group` (V31), `map_layer` (V41, Ebenen; `layer_id` in Markierung und Gebiet).
 
 Übersicht der Migrationen: [DATENBANK.md](../../../../docs/DATENBANK.md).
@@ -195,3 +196,15 @@ Pfadkonvention und Details: [API.md](../../../../docs/API.md), Architektur: [ARC
 - Der Steckbrief gruppiert die Ortsauswahl im Backend gleich (`PlaceGroups`, `SummaryOption.group`); das Frontend zeigt `group` als `optgroup`.
 - Unterortschaften: In jeder Ortsauswahl steht eine Unterortschaft in der Gruppe ihrer Stadt oder ihres Dorfes direkt danach, mit Pfad („Hafenstadt › Mine“, `PATH_SEPARATOR`). Frontend: `groupPlaces` mit `parentId` (aus `/api/maps/places` oder `toGroupablePlace`), `toLocationGroups` (Startseite, `locationLabelOf`), `settlementOptions` („Notiz hinzufügen“); Backend: `PlaceGroups.pathOf`/`rootOf`. Offen: Der Testlauf der Siedlungsregeln (`PlaceOptionDTO` ohne Eltern) zeigt Unterortschaften noch ohne Pfad unter ihrer Art.
 - Kartensymbole für Weiler, Einsiedelei, Mine und Wegkreuzung: `public/Flags/Map/*.svg` (`MAP_BUILDINGS`).
+
+## Eigene Währung
+
+Feedback 2026-12-24: Eine Welt ohne D&D-Münzen braucht eigene Münzen.
+
+- Auswahl „Preise“ über dem Weltbaum: Münzen, Nur Gold, Eigene Währung. Ohne Einheiten öffnet „Eigene Währung“ zuerst den Dialog; die Art wechselt erst mit „Speichern“.
+- Dialog (`CurrencyUnitsDialog`): je Einheit Kürzel (1 bis 6 Buchstaben), Name, Wert in Kupfermünzen (1 GM = 100 KM). Startwerte Krone (100 KM) und Heller (1 KM). Das Beispiel zeigt den Preis eines Langschwerts (15 GM) in der neuen Währung.
+- Alle Preise bleiben in Kupfer: Katalog, Shops, Quest-Belohnungen und Preise des Benutzers gelten weiter und erscheinen in den eigenen Münzen. Ein Rest unter der kleinsten Einheit erscheint als Dezimalzahl („0,05 KR“).
+- Eingabe eines Preises: „2 KR 5 HE“, Gross/klein egal; eine Zahl ohne Kürzel zählt in der grössten Einheit.
+- Geldbörsen von Charakteren und Partys zeigen die eigenen Münzen (`purse.custom`); D&D-Münzen aus der Zeit davor bleiben gespeichert, ein Hinweis nennt sie.
+- Code: `core/usecase/coins.js` (`formatCopper`, `parseCopper`, `inputUnits` mit Einheiten), `usecase/currencyMode.js` (`currencyOfWorld`, `validateUnits`, gleiche Regeln wie `CurrencyUnits` im Backend), `useCurrency` (liefert `units`). Tests: `coins.test.js`, `currencyMode.test.js`, Backend `CurrencyUnitsTest`, `CampaignInteractorTest`.
+

@@ -14,6 +14,7 @@ import ch.Elodin.RealmQuill.slices.rules.framework.persistence.SrdSpellRepositor
 import ch.Elodin.RealmQuill.slices.rules.usecase.OfficialRuleGateway;
 import ch.Elodin.RealmQuill.slices.rules.usecase.OfficialRulesInteractor;
 import ch.Elodin.RealmQuill.slices.rules.usecase.OfficialRulesSeeder;
+import ch.Elodin.RealmQuill.slices.rules.usecase.RuleAbilitySearch;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -62,5 +63,10 @@ public class RulesConfig {
                                                            OfficialRuleGateway<SrdClassFeature> classFeatures,
                                                            OfficialRuleGateway<SrdOrigin> origins) {
         return new OfficialRulesInteractor(spells, feats, classFeatures, origins);
+    }
+
+    @Bean
+    public RuleAbilitySearch ruleAbilitySearch(OfficialRulesInteractor rules) {
+        return new RuleAbilitySearch(rules);
     }
 }

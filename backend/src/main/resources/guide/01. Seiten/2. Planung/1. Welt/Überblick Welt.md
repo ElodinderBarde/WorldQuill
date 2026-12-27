@@ -36,7 +36,8 @@ Oben im Panel wählst du die Welt und stellst die Preise ein.
 
 - Auswahlfeld "Welt": wechselt die aktive Welt
 - Button "+ Neue Welt": öffnet das Intro für eine neue Welt (siehe unten)
-- Auswahlfeld "Preise": zeigt die Preise der Welt in "Münzen" (z. B. 2 GM 5 SM) oder "Nur Gold" (z. B. 2,5 GM)
+- Auswahlfeld "Preise": zeigt die Preise der Welt in "Münzen" (z. B. 2 GM 5 SM), "Nur Gold" (z. B. 2,5 GM) oder "Eigene Währung" (z. B. 2 KR 5 HE)
+- "Eigene Währung": Im Fenster legst du deine Münzen an: Kürzel, Name und Wert in Kupfermünzen (1 GM = 100 KM). Alle Preise aus Katalog, Shops und Quests werden in deine Münzen umgerechnet. Button "… bearbeiten" neben der Auswahl ändert die Münzen später.
 - Buttons "Alle aufklappen" und "Alle zuklappen": öffnen oder schliessen alle Ordner des Baums
 - Überschriften "Welt" und "Eigene Notizen": trennen die Einträge der Welt von deinen eigenen Ordnern, auch im zugeklappten Baum
 
@@ -63,7 +64,7 @@ Der Baum zeigt die Welt in Gruppen, zum Beispiel "Ortschaften", "Städte", "Dör
 
 - Klick: öffnet die Notiz des Eintrags in der Mitte
 - Strg + Klick: wählt mehrere Einträge
-- Rechtsklick: öffnet das Kontextmenü mit allen Aktionen
+- Rechtsklick oder Knopf "⋯" am Eintrag: öffnet das Kontextmenü mit allen Aktionen
 - F2: benennt den gewählten Eintrag um
 - Entf: verschiebt gewählte eigene Notizen und Ordner in den Papierkorb
 - Esc: hebt die Auswahl auf

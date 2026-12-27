@@ -10,8 +10,13 @@ public class QuestDto {
     private String description;
     private EnumQuest status;
     private String group;
-    private Integer priceGold;
-    private String priceItem;
+    /** Reward in copper pieces; null = none. */
+    private Integer rewardCopper;
+    /** Item of the catalog as reward; null = none. */
+    private Integer rewardItemId;
+    private String rewardItemName;
+    /** Further reward as free text. */
+    private String rewardText;
     private String locationName;
     private String notes;
     private boolean active;

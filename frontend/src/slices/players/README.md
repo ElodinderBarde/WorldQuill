@@ -25,13 +25,17 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 | PLAYER-10 | Als Spielleiter möchte ich die Charaktere nach Name, Spieler, Party, Klasse und aktiver Party filtern, damit ich bei vielen Spielern schnell den richtigen finde. | umgesetzt |
 | PLAYER-15 | Als Spielleiter möchte ich Beute aus dem Gruppeninventar auf einen Spieler ziehen und einen Stapel teilen, damit ich Beute schnell verteile. | umgesetzt |
 | PLAYER-16 | Als Spielleiter möchte ich mehrere Katalog-Items auf einmal ins Inventar legen, mit demselben Dialog wie im Shop, damit ich grosse Beute schnell erfasse. | umgesetzt |
+| PLAYER-17 | Als Spielleiter möchte ich einen Charakter von Hand anlegen, auch für ein anderes Regelwerk (DSA, Vampire, Mass Effect), damit ich nicht von D&D Beyond abhänge. | umgesetzt (Feedback 2026-12-24) |
+| PLAYER-18 | Als Spielleiter möchte ich die drei Wege zu einem neuen Charakter nebeneinander sehen, damit ich den PDF-Import nicht übersehe. | umgesetzt |
+| PLAYER-19 | Als Spielleiter möchte ich, dass die Geldbörse die Münzen der eigenen Währung der Welt zeigt, damit Belohnungen und Einkäufe zur Welt passen. | umgesetzt |
 
 ### Bedienung
 
 - Filter (über den Karten, erst ab einem Charakter): Suchfeld für Charakter- oder Spielername, Party (alle, ohne Party, eine Party), Klasse, „Nur aktive Party“ (gesperrt ohne aktive Party). „x von y“ zeigt die Treffer. Der Filter bleibt nach dem Neuladen (`players.filter`); „Filter löschen“ setzt ihn zurück.
-- Import (oben):
-  - Feld für den D&D-Beyond-Link und Schaltfläche "Von D&D Beyond laden". Der Link funktioniert nur für öffentliche Charaktere.
-  - Schaltfläche "PDF importieren" öffnet die Dateiauswahl (nur PDF).
+- Neuer Charakter (Fuss der Liste, mit "+" geöffnet; ohne Charaktere immer offen): drei Wege nebeneinander.
+  - 1. D&D Beyond: Feld für den Link und "Von D&D Beyond laden". Nur öffentliche Charaktere.
+  - 2. PDF: "PDF auswählen …" öffnet die Dateiauswahl (ausfüllbarer Bogen von D&D Beyond).
+  - 3. Von Hand: "Charakter anlegen …" öffnet den Bogen-Dialog (siehe Detailseite, "Bogen bearbeiten").
   - Ein zweiter Import desselben Charakters aktualisiert ihn (gleicher Link, beim PDF gleicher Name).
   - Statuszeile mit "Lade…", Erfolg oder Fehler.
 - Spielerkarten (Mitte), eine Karte je Charakter:
@@ -47,7 +51,7 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
   - Feld "Name der neuen Party" und Schaltfläche "Party anlegen".
   - Je Party: Name (Doppelklick zum Umbenennen, Enter speichert, Escape bricht ab), Anzahl Mitglieder, Gruppenkasse, Mitglieder als Marken (Ablageziel für Beute).
   - "Gruppe aktualisieren": lädt alle Mitglieder mit D&D-Beyond-Link neu. Die Seite zeigt das Ergebnis je Mitglied.
-  - "Kasse und Inventar": öffnet Gruppenkasse (fünf Münzarten, "Speichern") und Gruppeninventar.
+  - "Kasse und Inventar": öffnet Gruppenkasse (Münzen der Weltwährung, "Speichern") und Gruppeninventar.
   - "Als aktive Party" / "Nicht mehr aktiv": Home (Party-Übersicht) und Kampf zeigen nur die Mitglieder der aktiven Party. Die aktive Party trägt die Marke "Aktiv". Es gibt höchstens eine aktive Party; ohne aktive Party erscheinen alle Spieler. Das Auswahlfeld auf Home setzt dieselbe aktive Party. Die Wahl liegt in der DB (vorher nur im Browser).
   - "Auflösen" (mit Rückfrage): die Spieler bleiben, das Gruppeninventar wird gelöscht.
 - Inventar (Gruppe):
@@ -62,20 +66,20 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 | Datei | Schicht | Aufgabe |
 |---|---|---|
 | `ui/PlayersPage.jsx` | UI | Seite, Raster mit Import, Karten und Partys |
-| `ui/CharacterImportPanel.jsx` | UI | Import über Link oder PDF |
+| `ui/CharacterImportPanel.jsx` | UI | Drei Wege: Link, PDF, von Hand (öffnet `CharacterSheetDialog`) |
 | `ui/CharacterCard.jsx` | UI | Karte eines Charakters mit Trefferpunkt-Steuerung |
 | `ui/HitPointBar.jsx` | UI | Trefferpunkt-Balken |
 | `ui/PartyPanel.jsx` | UI | Partys anlegen, umbenennen, aktualisieren, auflösen |
-| `ui/PurseEditor.jsx` | UI | Münzen bearbeiten |
+| `ui/PurseEditor.jsx` | UI | Münzen in der Währung der aktiven Welt bearbeiten (`useCurrency`) |
 | `ui/InventoryPanel.jsx` | UI | Inventar eines Charakters oder einer Party, Katalog-Dialog aus dem Item-Slice |
 | `ui/InventoryDragProvider.jsx`, `ui/inventoryDragContext.js`, `ui/useInventoryDrag.js` | UI | Ziehen von Einträgen auf Spielerkarten und Mitglieder (nur auf `/players`) |
 | `ui/useGiveRequest.jsx`, `ui/GiveQuantityDialog.jsx` | UI | Fragt beim Weitergeben eines Stapels nach der Menge |
 | `usecase/inventoryTransfer.js` | Use Case | Regeln für die Menge beim Weitergeben (rein) |
-| `usecase/usePlayerCharacters.js` | Use Case | Liste, Import, Aktualisieren, Trefferpunkte, Entfernen, Spielername |
+| `usecase/usePlayerCharacters.js` | Use Case | Liste, Import, angelegter Charakter (`added`), Aktualisieren, Trefferpunkte, Entfernen, Spielername |
 | `usecase/useParties.js` | Use Case | Partys und Zuordnung |
 | `usecase/useInventory.js` | Use Case | Inventar und Item-Katalog |
 | `usecase/hitPoints.js` | Use Case | Trefferpunkt-Regeln (rein) |
-| `usecase/purse.js` | Use Case | Münzarten, Gesamtwert (rein) |
+| `usecase/purse.js` | Use Case | Münzen der Weltwährung (D&D oder eigene Einheiten in `purse.custom`), Gesamtwert (rein) |
 | `adapter/playerCharacterView.js` | Adapter | Texte für Aktionen, Schadensarten, Boni, Bewegung |
 | `framework/api/playerCharacterGateway.js` | Framework | `/api/player-characters` |
 | `framework/api/partyGateway.js` | Framework | `/api/parties`, `/api/inventory-items`, Party und Geldbörse eines Charakters |
@@ -85,6 +89,7 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 | Methode | Pfad | Zweck |
 |---|---|---|
 | GET | `/api/player-characters` | Alle Charaktere des Benutzers |
+| POST | `/api/player-characters` | Charakter von Hand anlegen (`CharacterSheetRequest`, Quelle MANUAL) |
 | POST | `/api/player-characters/imports/pdf` | Import aus PDF (Multipart-Feld `file`, höchstens 10 MB) |
 | POST | `/api/player-characters/imports/dndbeyond` | Import über Link. 502, wenn D&D Beyond nicht antwortet |
 | POST | `/api/player-characters/{id}/refresh` | Erneut laden über den gespeicherten Link |
@@ -111,18 +116,21 @@ Backend-Slice: `slices/player`. Controller: `PlayerCharacterController`, `PartyC
 - V12: `party` (Name je Benutzer eindeutig, Gruppenkasse), `player_character.party_id`, Geldbörse je Charakter, `player_name_custom`, `inventory_item` (gehört genau einem Charakter oder einer Party).
 - V18: `party.note_id`, `player_character.note_id`, `player_character.backstory_note_id` (Notizen der World-Ansicht).
 - V23: `party.active` (aktive Party, höchstens eine je Benutzer; die Regel hält `PartyInteractor.activate`).
+- V94: `player_character.custom_coins`, `party.custom_coins` (JSON `{ Kürzel: Anzahl }`, Münzen der eigenen Währung; die D&D-Münzen bleiben in ihren Spalten).
+- V96: `player_character.rule_system` (NULL = D&D 5e), `player_character.sheet_fields` (JSON, freier Bogen); `player_character_action.description`, `custom`, `rule_ref`.
 - Nachschlagetabellen von NPCs (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) sind gemeinsam.
 
 ### Tests
 
-- Backend Unit-Tests: `PlayerCharacterImportInteractorTest` (4), `PartyAndInventoryTest` (7), `DndBeyondJsonParserTest` (2), `PdfSheetFieldParserTest` (5), `PdfBoxCharacterSheetReaderTest` (3), `DndBeyondLinkTest` (3).
+- Backend Unit-Tests: `PlayerCharacterImportInteractorTest` (4), `PlayerCharacterSheetInteractorTest` (6), `PlayerCharacterActionsTest` (2), `PurseTest` (4), `PartyAndInventoryTest` (7), `DndBeyondJsonParserTest` (2), `PdfSheetFieldParserTest` (5), `PdfBoxCharacterSheetReaderTest` (3), `DndBeyondLinkTest` (3); Slice `rules`: `RuleAbilitySearchTest` (3).
 - Integrationstest: `backend/database/migration-test/run-player-test.sh <pdf> [link]` (nach `run-migration-test.sh`).
-- Frontend: keine.
+- Frontend (`npm test`): `purse.test.js`, `sheetFormula.test.js`, `characterSheetForm.test.js`.
 
 ### Offene Punkte
 
-- Lange englische Texte des Bogens (Merkmale, Zauber, Persönlichkeit) speichert der Import nicht, nur Namen und Zahlen.
-- Notiz und Backstory eines Charakters (V18) zeigt diese Seite nicht. Sie erscheinen nur in der World-Ansicht.
+- Lange englische Texte des Bogens (Merkmale, Zauber, Persönlichkeit) speichert der Import nicht, nur Namen und Zahlen. Die Detailseite sucht zu jedem Namen den deutschen Regeltext im SRD 5.2.1.
+- Die Backstory eines Charakters (V18) zeigt die Detailseite nicht, nur die World-Ansicht. Die Notiz zeigt sie seit Schritt 241.
+- Vorlagen des freien Bogens: nur Felder, deren Namen sicher sind (DSA 5 Eigenschaften, Vampire V5 Attribute auf Englisch). Weitere Vorlagen nach Rückmeldung der Spieler.
 - Die Party-Zuordnung über das Auswahlfeld lädt die Partyliste neu, die Spielerliste ebenfalls (`onMembersChanged`).
 - `usePlayerCharacters` liefert `savePurse`, die Übersicht nutzt es nicht. Die Geldbörse eines Charakters ändert der Benutzer nur auf der Detailseite.
 
@@ -130,7 +138,7 @@ Backend-Slice: `slices/player`. Controller: `PlayerCharacterController`, `PartyC
 
 ### Zweck
 
-Die Detailseite zeigt einen Spielercharakter im Aufbau der NPC-Seite. Der Spielleiter sieht Kampfwerte, Attributwerte, Angriffe und die Quelle des Imports. Er pflegt hier die Geldbörse und das Inventar des Charakters.
+Die Detailseite zeigt einen Spielercharakter im Aufbau der NPC-Seite. Der Spielleiter sieht Kampfwerte, Attributwerte, Angriffe und Fähigkeiten mit Regeltext, den freien Bogen und die Quelle. Er pflegt hier den Bogen, die Fähigkeiten, die Notizen, die Geldbörse und das Inventar des Charakters. Für ein anderes Regelwerk als D&D 5e zeigt die Seite statt der D&D-Werte den freien Bogen und die Notizen.
 
 ### User Stories
 
@@ -142,6 +150,11 @@ Die Detailseite zeigt einen Spielercharakter im Aufbau der NPC-Seite. Der Spiell
 | PLAYER-12 | Als Spielleiter möchte ich das Inventar des Charakters pflegen und Gegenstände an die Gruppe geben, damit ich Beute verteile. | umgesetzt |
 | PLAYER-13 | Als Spielleiter möchte ich die Quelle und den Stand des Imports sehen, damit ich weiss, ob die Daten aktuell sind. | umgesetzt |
 | PLAYER-14 | Als Spielleiter möchte ich die Trefferpunkte auch auf der Detailseite ändern, damit ich die Seite nicht wechseln muss. | offen |
+| PLAYER-20 | Als Spielleiter möchte ich zu jedem Fähigkeitsnamen die Beschreibung sehen, damit ich Klassen, die ich nicht kenne, verstehe. | umgesetzt (Feedback 2026-12-24) |
+| PLAYER-21 | Als Spielleiter möchte ich Zauber, Klassenmerkmale und Talente aus den Regeln nachschlagen und dem Charakter hinzufügen, damit die Übersicht vollständig ist. | umgesetzt |
+| PLAYER-22 | Als Spielleiter möchte ich eigene Fähigkeiten mit freiem Text anlegen, damit auch andere Regelwerke Platz haben. | umgesetzt |
+| PLAYER-23 | Als Spielleiter möchte ich einen freien Bogen mit Feldern und Formeln führen, damit ich jedes Regelwerk abbilde. | umgesetzt |
+| PLAYER-24 | Als Spielleiter möchte ich Notizen zum Charakter auf der Detailseite schreiben, damit ich Ziele und Geheimnisse festhalte. | umgesetzt |
 
 ### Bedienung
 
@@ -149,19 +162,31 @@ Die Detailseite zeigt einen Spielercharakter im Aufbau der NPC-Seite. Der Spiell
 - Kampfwerte (oben Mitte): Trefferpunkt-Balken, RK, Initiative, Übungsbonus, passive Wahrnehmung, Bewegung. Nur Anzeige.
 - Bild (oben rechts): Avatar oder Platzhalter. Doppelklick öffnet das Bild gross.
 - Attributwerte (Mitte links): Raster aus dem Slice `npc` (`NpcStatsGrid`).
-- Angriffe und Aktionen (Mitte): nach Art gruppiert.
-- Quelle (rechts): "PDF-Import" oder "D&D Beyond", Link "Charakterseite öffnen", Zeitpunkt des Imports.
-- Geldbörse (rechts): fünf Münzarten mit Gesamtwert. "Speichern" ist nur nach einer Änderung aktiv.
+- Angriffe und Fähigkeiten (Mitte): nach Art gruppiert (Angriffe, Aktionen, Bonusaktionen, Reaktionen, Zauber, Merkmale und Talente, Weitere).
+  - Klick auf einen Namen klappt die Beschreibung auf: eigene Beschreibung, sonst der Regeltext aus dem SRD 5.2.1 (Suche über den deutschen oder englischen Namen, darum passen die englischen Namen von D&D Beyond).
+  - "Eigene Beschreibung" / "Beschreibung bearbeiten": Markdown; leer = wieder der Regeltext. Ein Import behält die Beschreibung (gleiche Art und gleicher Name).
+  - "Fähigkeit hinzufügen": Dialog mit "Aus den Regeln" (Suche ab 2 Zeichen, Text aufklappbar, "Hinzufügen") und "Eigene" (Name, Art, bei Angriffen Bonus und Schaden, Beschreibung). Hinzugefügte Fähigkeiten tragen "(eigene)", bleiben beim Import und lassen sich entfernen.
+- Quelle (rechts): "PDF-Import", "D&D Beyond" oder "Von Hand angelegt", Link "Charakterseite öffnen", Zeitpunkt. "Bogen bearbeiten" öffnet den Bogen-Dialog.
+- Bogen-Dialog: Name, Spieler, Regelwerk (leer = D&D 5e, Vorschläge), Stufe, Alter, bei "von Hand" ein Bild-Link. D&D-Werte (Volk, Klasse, Attribute, Kampfwerte) nur für D&D 5e oder ein 5e-Regelwerk. Freie Felder: Abschnitt, Name, Wert oder Formel (`= abrunden((Mut - 10) / 2)`; Rechenzeichen + − * / ( ), Funktionen abrunden, aufrunden, runden, min, max; Namen mit Leerzeichen in `[ ]`). Das Ergebnis oder der Fehler steht neben der Formel. "Vorlage einfügen": Blanko, DSA 5, Vampire V5. Bei D&D-Beyond-Charakteren überschreibt ein Update die D&D-Werte wieder.
+- Charakterbogen: freie Felder mit berechneten Formeln, nach Abschnitt.
+- Notizen: Textfeld, "Speichern". Dieselbe Notiz wie in der World-Ansicht.
+- Geldbörse (rechts): Münzen der Weltwährung mit Gesamtwert (D&D oder eigene Einheiten). "Speichern" ist nur nach einer Änderung aktiv.
 - Inventar (unten): wie das Gruppeninventar. "geben …" bietet das Gruppeninventar der Party an, wenn der Charakter in einer Party ist.
-- Das Raster ist statisch. Tastenkürzel, Drag and Drop und Kontextmenüs gibt es nicht.
+- Das Raster ist statisch. Wechselt das Regelwerk zwischen D&D und einem anderen, baut die Seite das Raster neu auf (GridStack platziert die Felder nur einmal).
 
 ### Aufbau im Frontend
 
 | Datei | Schicht | Aufgabe |
 |---|---|---|
-| `ui/PlayerCharacterDetailPage.jsx` | UI | Seite mit Identität, Kampfwerten, Aktionen, Quelle, Geldbörse, Inventar |
+| `ui/PlayerCharacterDetailPage.jsx` | UI | Seite; `CharacterGrid` je Modus (D&D oder freier Bogen) |
+| `ui/AbilitiesPanel.jsx`, `ui/AbilityPickerDialog.jsx` | UI | Fähigkeiten mit Regeltext, hinzufügen aus den Regeln oder eigene |
+| `ui/CharacterSheetDialog.jsx`, `ui/SheetFieldsEditor.jsx`, `ui/SheetPanel.jsx` | UI | Bogen anlegen und bearbeiten, freie Felder, Anzeige |
+| `ui/CharacterNotesPanel.jsx` | UI | Notiz des Charakters (`saveEntityNote('player')`) |
+| `usecase/sheetFormula.js` | Use Case | Formeln des freien Bogens: eigener Parser, Kreise und Fehler je Feld (rein) |
+| `usecase/characterSheetForm.js` | Use Case | Formular, Request, Vorlagen, `usesDndValues` (rein) |
+| `usecase/useRuleLookup.js` | Use Case | Regeltext je Name (Cache für den Besuch), Suche mit Verzögerung |
 | `ui/HitPointBar.jsx`, `ui/PurseEditor.jsx`, `ui/InventoryPanel.jsx` | UI | Gemeinsam mit der Übersicht |
-| `usecase/usePlayerCharacter.js` | Use Case | Einen Charakter laden, Geldbörse speichern |
+| `usecase/usePlayerCharacter.js` | Use Case | Einen Charakter laden, Geldbörse speichern, Fähigkeiten hinzufügen, beschreiben, entfernen |
 | `usecase/useInventory.js` | Use Case | Inventar des Charakters |
 | `adapter/playerCharacterView.js` | Adapter | `toNpcLikeView` für `NpcStatsGrid`, Texte |
 
@@ -170,7 +195,12 @@ Die Detailseite zeigt einen Spielercharakter im Aufbau der NPC-Seite. Der Spiell
 | Methode | Pfad | Zweck |
 |---|---|---|
 | GET | `/api/player-characters/{id}` | Einen Charakter laden |
-| PUT | `/api/player-characters/{id}/purse` | Geldbörse speichern |
+| PUT | `/api/player-characters/{id}/purse` | Geldbörse speichern (`custom` = Münzen der eigenen Währung) |
+| PUT | `/api/player-characters/{id}/sheet` | Bogen ändern (`CharacterSheetRequest`) |
+| POST | `/api/player-characters/{id}/abilities` | Eigene Fähigkeit oder Fähigkeit aus den Regeln (`ruleRef`) |
+| PUT, DELETE | `/api/player-characters/{id}/abilities/{abilityId}` | Beschreibung ändern (eigene: alles), entfernen |
+| GET | `/api/rules/abilities?q=&exact=` | Zauber, Klassenmerkmale, Talente nach Namen (Slice `rules`) |
+| PUT | `/api/world/player/{id}/note` | Notiz speichern |
 | GET | `/api/inventory-items?playerCharacterId=` | Inventar des Charakters |
 | POST | `/api/inventory-items` | Eintrag hinzufügen |
 | PUT | `/api/inventory-items/{id}/quantity`, `/api/inventory-items/{id}/holder` | Menge ändern, an die Party geben |

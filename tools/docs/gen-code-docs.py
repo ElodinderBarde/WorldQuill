@@ -80,7 +80,7 @@ Das Projekt entstand aus dem PHP-Prototyp „DnD-WebUI“. Heute besteht es aus 
 | NPCs und Generator | Liste, Detailseite, zufällige NPCs mit Familie und Stammbaum |
 | Shops und Items | Shops pro Ortschaft mit Warenbestand, Personal und Innenansicht; Item-Katalog |
 | Map Maker | Karten zeichnen und erzeugen (Siedlungen, Innenräume), Veröffentlichung als Hintergrundauftrag |
-| Spieler | Import von Charakterbögen (PDF, D&D Beyond), Partys, Geldbörse, Inventar |
+| Spieler | Import von Charakterbögen (PDF, D&D Beyond) oder Bogen von Hand (jedes Regelwerk, freie Felder mit Formeln), Fähigkeiten mit Regeltext, Notizen, Partys, Geldbörse, Inventar |
 | Ruf | Ruf bei Clans und Fraktionen mit Ausbreitung über Beziehungen |
 | Chat | Spieler treten mit dem Handy über einen Code bei, ohne Konto |
 | Betrieb | Admin-Seite, Feature-Flags, Sicherung als ZIP, Guide, Info-Seite mit Patchnotes |
@@ -377,16 +377,16 @@ SLICES = {
  'monster': ('Spiel', 'Monsterliste mit Suche, Werten, Bildern und Seiten der Quellbücher.'),
  'notes': ('Planung', 'Eigene Notizen in Ordnern, Suche, Rückverweise, Papierkorb.'),
  'npc': ('Planung', 'NPC-Liste, Detailseite, Anlegen; Symbole (Flaggen); Aktionen „NPC erstellen“ und „Generator“.'),
- 'player / players': ('Spiel', 'Spielercharaktere: Import aus PDF oder D&D Beyond, Partys, Geldbörse, Inventar.'),
- 'quest': ('Planung', 'Questboard, Questreihen, Detailseite im Raster, aktive Quests für die Startseite.'),
+ 'player / players': ('Spiel', 'Spielercharaktere: Import aus PDF oder D&D Beyond oder Bogen von Hand (Regelwerk frei, freie Felder mit Formeln, im Browser berechnet), Fähigkeiten mit Regeltext aus dem SRD und eigene Fähigkeiten, Notizen, Partys, Geldbörse in der Weltwährung, Inventar.'),
+ 'quest': ('Planung', 'Questboard, Questreihen, Detailseite im Raster, aktive Quests für die Startseite. Belohnung in Kupfer (Anzeige in der Weltwährung), Katalog-Item und Freitext.'),
  'reputation': ('Spiel', 'Ruf bei Clans, Fraktionen und Religionen; Vorschau, Ausbreitung, Verlauf.'),
- 'rules': ('Kataloge', 'Offizielle Grundregeln (SRD 5.2.1) als Daten (nur Backend).'),
+ 'rules': ('Kataloge', 'Offizielle Grundregeln (SRD 5.2.1) als Daten (nur Backend). Suche von Zaubern, Klassenmerkmalen und Talenten nach deutschem oder englischem Namen für die Fähigkeiten der Spieler (`RuleAbilitySearch`).'),
  'settlement': ('Planung', 'Siedlungen: Bevölkerung, Haushalte, Personal der Shops beim Veröffentlichen einer Karte.'),
  'shop': ('Planung', 'Shops pro Ortschaft: Warenbestand, Personal, Kunden, Innenansicht.'),
  'sourceaccess': ('Kataloge', 'Freigabe der Quellbücher pro Benutzer (`source-access.json`, nur Backend).'),
  'support': ('Betrieb', 'Unterhaltung zwischen Benutzer und Betreiber.'),
  'theme': ('Betrieb', 'Eigene Themes pro Benutzer und Standard-Themes aus `resources/themes`. Siehe [[Theme-System]].'),
- 'world': ('Planung', 'Welt-Ansicht: Baum der Kampagne, Notizen, Steckbrief, grosse Karte mit Markierungen und Etagen.'),
+ 'world': ('Planung', 'Welt-Ansicht: Baum der Kampagne, Notizen, Steckbrief, grosse Karte mit Markierungen und Etagen. Währung der Welt: Münzen, nur Gold oder eigene Einheiten mit Wert in Kupfer (`CurrencyUnits`).'),
 }
 rows = '\n'.join(f'| [[Slice {k.split(" ")[0]}\\|{k}]] | {v[0]} | {v[1]} |' for k, v in SLICES.items())
 add(K5 + '3 Slices/Slice-Katalog.md', 'Slice-Katalog', f"""

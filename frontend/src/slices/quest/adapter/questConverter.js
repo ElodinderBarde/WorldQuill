@@ -11,9 +11,15 @@ export const getQuestDisplayName = (quest) => quest.questName || '-';
 
 export const isQuestCompleted = (quest) => (quest.status || '').toLowerCase() === QUEST_STATUS.COMPLETED;
 
-export const questGold = (quest) => quest.priceGold ?? 0;
+/** Parts of the reward: money (in the currency of the world, formatPrice), item, free text. Empty list = none. */
+export const questRewardParts = (quest, formatPrice) => [
+    quest.rewardCopper > 0 ? formatPrice(quest.rewardCopper) : null,
+    quest.rewardItemName || null,
+    quest.rewardText || null,
+].filter(Boolean);
 
-export const questItem = (quest) => quest.priceItem || '-';
+/** "2 GM 5 SM, Seil, Gunst des Grafen"; fallback without reward. */
+export const questRewardText = (quest, formatPrice, fallback = '–') => questRewardParts(quest, formatPrice).join(', ') || fallback;
 
 const isFilledText = (value) => typeof value === 'string' && value.trim() !== '';
 

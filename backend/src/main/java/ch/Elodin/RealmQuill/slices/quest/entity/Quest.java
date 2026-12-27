@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.quest.entity;
 
+import ch.Elodin.RealmQuill.slices.item.entity.Item;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.TenantId;
 
@@ -54,14 +55,18 @@ public class Quest implements NoteOwner {
 	@Column(name = "gruppe")
 	private String group;
 
-	@Column(name = "price_gold")
-	private Integer price_gold;
+	// Reward in copper pieces (null = none); the world shows it in its currency.
+	@Column(name = "reward_copper")
+	private Integer rewardCopper;
 
-	
-	
-	//evtl umstellen auf Item price_item, damit items erstellt und gegeben werden kÃ¶nnen
+	// Item of the catalog as reward; loaded with the quest (the item table has no relations).
+	@ManyToOne
+	@JoinColumn(name = "reward_item_id")
+	private Item rewardItem;
+
+	// Further reward as free text.
 	@Column(name = "price_item")
-	private String price_item;
+	private String rewardText;
 
 	
 	@ManyToOne

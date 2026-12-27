@@ -1,9 +1,12 @@
 import './ActiveQuestPanel.css';
+import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
+import { questRewardText } from '../adapter/questConverter.js';
 
 const FIRST_QUEST_LETTER_CODE = 'A'.charCodeAt(0);
 
 /** Switch between the active quests and show the selected one (home page). */
 export default function ActiveQuestPanel({ quests, activeQuest, onSelectQuest }) {
+    const currency = useCurrency();
     if (!activeQuest) return <div>Keine aktive Quest</div>;
 
     return (
@@ -28,7 +31,7 @@ export default function ActiveQuestPanel({ quests, activeQuest, onSelectQuest })
                 <div className="quest-meta">
                     <div>Ort: {activeQuest.locationName}</div>
                     <div>Gruppe: {activeQuest.group ?? '–'}</div>
-                    <div>Gegenstände: {activeQuest.priceItem ?? '–'}</div>
+                    <div>Belohnung: {questRewardText(activeQuest, currency.format)}</div>
                 </div>
             </div>
         </div>

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
+import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import EntityList from '@/core/ui/list/EntityList.jsx';
-import { getQuestDisplayName, getQuestLocation, isQuestCompleted, questGold, questItem } from '../adapter/questConverter.js';
+import { getQuestDisplayName, getQuestLocation, isQuestCompleted, questRewardText } from '../adapter/questConverter.js';
 import { canActivateQuest, isInSeries } from '../usecase/questFilter.js';
 
 // The board table has a fixed layout (equal columns): the button columns get the width of their button.
@@ -26,6 +27,7 @@ const ROW_CONTROLS = 'button, input, select, textarea, a, [data-row-action]';
 
 /** Board of the quests. As in the NPC list, a double click on a row opens the detail page. */
 export default function QuestList({ quests, onToggleActive, onComplete, onReopen, onOpenNotes, onEdit, onRemove }) {
+    const currency = useCurrency();
     const navigate = useNavigate();
     const openDetail = (quest, event) => {
         if (event?.target instanceof Element && event.target.closest(ROW_CONTROLS)) return;
@@ -63,8 +65,7 @@ export default function QuestList({ quests, onToggleActive, onComplete, onReopen
         { key: 'name', label: 'Questname', render: getQuestDisplayName },
         { key: 'series', label: 'Reihe', render: (quest) => (isInSeries(quest) ? `#${quest.previousQuestId}` : '-') },
         { key: 'group', label: 'Gruppe', render: (quest) => quest.group || '-' },
-        { key: 'gold', label: 'Gold', render: (quest) => `${questGold(quest)}g` },
-        { key: 'item', label: 'Item', render: questItem },
+        { key: 'reward', label: 'Belohnung', render: (quest) => questRewardText(quest, currency.format, '-') },
         { key: 'description', label: 'Beschreibung', render: (quest) => <QuestDescription quest={quest} /> },
         {
             key: 'notes',

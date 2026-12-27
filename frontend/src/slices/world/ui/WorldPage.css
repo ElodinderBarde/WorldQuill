@@ -433,3 +433,24 @@
     gap: 0.25rem;
     margin-top: 0.25rem;
 }
+
+/* Own currency (CurrencyUnitsDialog) */
+.currency-units {
+    display: grid;
+    gap: 10px;
+    min-width: min(520px, 90vw);
+}
+
+.currency-units h3 {
+    margin: 0;
+}
+
+.currency-units input {
+    width: 100%;
+}
+
+.currency-units__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}

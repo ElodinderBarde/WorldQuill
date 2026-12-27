@@ -1,12 +1,10 @@
 package ch.Elodin.RealmQuill.slices.player.usecase;
 
 import ch.Elodin.RealmQuill.core.usecase.exception.NotFoundException;
-import ch.Elodin.RealmQuill.slices.npc.entity.attribute.NpcClass;
 import ch.Elodin.RealmQuill.slices.player.entity.DndBeyondLink;
 import ch.Elodin.RealmQuill.slices.player.entity.ImportSource;
 import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacter;
 import ch.Elodin.RealmQuill.slices.player.entity.PlayerCharacterAction;
-import ch.Elodin.RealmQuill.slices.player.usecase.model.AbilityScores;
 import ch.Elodin.RealmQuill.slices.player.usecase.model.ImportedAction;
 import ch.Elodin.RealmQuill.slices.player.usecase.model.ImportedCharacter;
 
@@ -25,7 +23,7 @@ public class PlayerCharacterImportInteractor {
     private final PlayerCharacterGateway characterGateway;
     private final CharacterSheetPdfReader pdfReader;
     private final DndBeyondCharacterSource dndBeyondSource;
-    private final LookupNameResolver nameResolver;
+    private final CharacterSheetApplier sheetApplier;
     private final Clock clock;
 
     public PlayerCharacterImportInteractor(PlayerCharacterGateway characterGateway, CharacterSheetPdfReader pdfReader,
@@ -34,7 +32,7 @@ public class PlayerCharacterImportInteractor {
         this.characterGateway = characterGateway;
         this.pdfReader = pdfReader;
         this.dndBeyondSource = dndBeyondSource;
-        this.nameResolver = nameResolver;
+        this.sheetApplier = new CharacterSheetApplier(nameResolver);
         this.clock = clock;
     }
 
@@ -76,52 +74,11 @@ public class PlayerCharacterImportInteractor {
     }
 
     private PlayerCharacter save(PlayerCharacter character, ImportedCharacter imported) {
-        applyIdentity(character, imported);
-        applyNumbers(character, imported);
-        character.replaceActions(imported.actions().stream().map(this::toAction).toList());
+        sheetApplier.apply(character, imported);
+        character.replaceImportedActions(imported.actions().stream().map(this::toAction).toList());
         character.setAvatarUrl(imported.avatarUrl());
         character.setImportedAt(Instant.now(clock));
         return characterGateway.save(character);
-    }
-
-    private void applyIdentity(PlayerCharacter character, ImportedCharacter imported) {
-        character.setCharacterName(imported.characterName().trim());
-        if (!character.isPlayerNameCustom()) {
-            character.setPlayerName(imported.playerName());
-        }
-        character.setRace(nameResolver.race(imported.raceName()));
-        final NpcClass npcClass = nameResolver.npcClass(imported.className());
-        character.setNpcClass(npcClass);
-        character.setSubclass(nameResolver.subclass(imported.subclassName(), npcClass));
-        character.setGender(nameResolver.gender(imported.genderName()));
-        character.setBackground(nameResolver.background(imported.backgroundName()));
-        character.setLevel(Math.max(1, imported.level()));
-        character.setAge(imported.age());
-    }
-
-    private void applyNumbers(PlayerCharacter character, ImportedCharacter imported) {
-        final AbilityScores abilities = imported.abilities();
-        character.setStrength(abilities.strength());
-        character.setDexterity(abilities.dexterity());
-        character.setConstitution(abilities.constitution());
-        character.setIntelligence(abilities.intelligence());
-        character.setWisdom(abilities.wisdom());
-        character.setCharisma(abilities.charisma());
-        character.setMaxHitPoints(imported.maxHitPoints());
-        // A PDF has no current hit points: a new character starts unhurt, an update keeps the value of the DM.
-        if (imported.currentHitPoints() != null) {
-            character.setCurrentHitPoints(imported.currentHitPoints());
-        } else if (character.getCurrentHitPoints() == null) {
-            character.setCurrentHitPoints(imported.maxHitPoints());
-        }
-        if (imported.temporaryHitPoints() != null) {
-            character.setTemporaryHitPoints(imported.temporaryHitPoints());
-        }
-        character.setArmorClass(imported.armorClass());
-        character.setSpeedFeet(imported.speedFeet());
-        character.setInitiativeBonus(imported.initiativeBonus());
-        character.setProficiencyBonus(imported.proficiencyBonus());
-        character.setPassivePerception(imported.passivePerception());
     }
 
     private PlayerCharacterAction toAction(ImportedAction imported) {

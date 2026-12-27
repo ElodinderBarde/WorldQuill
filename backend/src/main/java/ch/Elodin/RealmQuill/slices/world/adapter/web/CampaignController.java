@@ -2,6 +2,7 @@ package ch.Elodin.RealmQuill.slices.world.adapter.web;
 
 import ch.Elodin.RealmQuill.slices.world.entity.Campaign;
 import ch.Elodin.RealmQuill.slices.world.entity.CurrencyMode;
+import ch.Elodin.RealmQuill.slices.world.entity.CurrencyUnit;
 import ch.Elodin.RealmQuill.slices.world.entity.TimeOfDay;
 import ch.Elodin.RealmQuill.slices.world.usecase.CampaignInteractor;
 import ch.Elodin.RealmQuill.slices.world.usecase.WorldRemovalInteractor;
@@ -60,14 +61,14 @@ public class CampaignController {
     public record TimeOfDayRequest(TimeOfDay timeOfDay) {
     }
 
-    /** Body {"currencyMode": "COINS" | "GOLD_ONLY"}. */
+    /** Body {"currencyMode": "COINS" | "GOLD_ONLY" | "CUSTOM", "units": [{"code", "name", "copper"}]}; units optional. */
     @PutMapping("/{id}/currency-mode")
     public ResponseEntity<Campaign> changeCurrencyMode(@PathVariable int id, @RequestBody CurrencyModeRequest request) {
-        return ResponseEntity.ok(campaignInteractor.changeCurrencyMode(id, request.currencyMode()));
+        return ResponseEntity.ok(campaignInteractor.changeCurrency(id, request.currencyMode(), request.units()));
     }
 
     /** Body of PUT /{id}/currency-mode. */
-    public record CurrencyModeRequest(CurrencyMode currencyMode) {
+    public record CurrencyModeRequest(CurrencyMode currencyMode, List<CurrencyUnit> units) {
     }
 
     /** What the delete of the world takes along (numbers for the question before the delete). */

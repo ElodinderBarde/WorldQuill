@@ -52,6 +52,9 @@ public class PlayerCharacterMapper {
                 character.getImportSource() == ImportSource.DNDBEYOND,
                 character.getAvatarUrl(),
                 character.getImportedAt(),
+                character.getRuleSystem(),
+                character.getSheetFields(),
+                character.getNotes(),
                 character.getActions().stream().map(this::toDTO).toList());
     }
 
@@ -60,8 +63,9 @@ public class PlayerCharacterMapper {
     }
 
     private ActionDTO toDTO(PlayerCharacterAction action) {
-        return new ActionDTO(action.getKind().name(), action.getName(), action.getAttackBonus(), action.getDamageDice(),
-                action.getDamageType() == null ? null : action.getDamageType().name());
+        return new ActionDTO(action.getId(), action.getKind().name(), action.getName(), action.getAttackBonus(),
+                action.getDamageDice(), action.getDamageType() == null ? null : action.getDamageType().name(),
+                action.getDescription(), action.isCustom(), action.getRuleRef());
     }
 
     private <T> String nameOf(T entry, Function<T, String> name) {

@@ -9,6 +9,9 @@ import ch.Elodin.RealmQuill.slices.player.adapter.mapper.PlayerCharacterMapper;
 import ch.Elodin.RealmQuill.slices.player.usecase.CharacterSourceUnavailableException;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterImportInteractor;
 import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterInteractor;
+import ch.Elodin.RealmQuill.slices.player.usecase.PlayerCharacterSheetInteractor;
+import ch.Elodin.RealmQuill.slices.player.usecase.model.request.AbilityRequest;
+import ch.Elodin.RealmQuill.slices.player.usecase.model.request.CharacterSheetRequest;
 import ch.Elodin.RealmQuill.slices.player.usecase.model.request.DndBeyondImportRequest;
 import ch.Elodin.RealmQuill.slices.player.usecase.model.request.HitPointsRequest;
 import ch.Elodin.RealmQuill.slices.player.usecase.model.response.PlayerCharacterDTO;
@@ -35,7 +38,7 @@ import java.util.List;
 
 /**
  * Player characters of the DM. Import from a character sheet PDF (multipart field "file") or from a
- * public D&D Beyond link; a second import of the same character updates it.
+ * public D&D Beyond link (a second import of the same character updates it), or a sheet filled in on the page.
  */
 @RestController
 @RequestMapping("/api/player-characters")
@@ -47,14 +50,45 @@ public class PlayerCharacterController {
     private final PlayerCharacterImportInteractor importInteractor;
     private final PlayerCharacterMapper mapper;
     private final PartyInteractor partyInteractor;
+    private final PlayerCharacterSheetInteractor sheetInteractor;
 
     public PlayerCharacterController(PlayerCharacterInteractor characterInteractor,
                                      PlayerCharacterImportInteractor importInteractor, PlayerCharacterMapper mapper,
-                                     PartyInteractor partyInteractor) {
+                                     PartyInteractor partyInteractor, PlayerCharacterSheetInteractor sheetInteractor) {
         this.characterInteractor = characterInteractor;
         this.importInteractor = importInteractor;
         this.mapper = mapper;
         this.partyInteractor = partyInteractor;
+        this.sheetInteractor = sheetInteractor;
+    }
+
+    /** New character without import (any rule system). */
+    @PostMapping
+    public PlayerCharacterDTO create(@RequestBody CharacterSheetRequest request) {
+        return mapper.toDTO(sheetInteractor.create(request));
+    }
+
+    /** Changes the sheet; an update from D&D Beyond overwrites the sheet values again. */
+    @PutMapping("/{id}/sheet")
+    public PlayerCharacterDTO updateSheet(@PathVariable long id, @RequestBody CharacterSheetRequest request) {
+        return mapper.toDTO(sheetInteractor.updateSheet(id, request));
+    }
+
+    /** Own ability (or one of the official rules); a new import keeps it. */
+    @PostMapping("/{id}/abilities")
+    public PlayerCharacterDTO addAbility(@PathVariable long id, @RequestBody AbilityRequest request) {
+        return mapper.toDTO(sheetInteractor.addAbility(id, request));
+    }
+
+    @PutMapping("/{id}/abilities/{abilityId}")
+    public PlayerCharacterDTO updateAbility(@PathVariable long id, @PathVariable long abilityId,
+                                            @RequestBody AbilityRequest request) {
+        return mapper.toDTO(sheetInteractor.updateAbility(id, abilityId, request));
+    }
+
+    @DeleteMapping("/{id}/abilities/{abilityId}")
+    public PlayerCharacterDTO removeAbility(@PathVariable long id, @PathVariable long abilityId) {
+        return mapper.toDTO(sheetInteractor.removeAbility(id, abilityId));
     }
 
     @GetMapping

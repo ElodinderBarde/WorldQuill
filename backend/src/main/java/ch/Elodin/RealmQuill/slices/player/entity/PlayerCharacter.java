@@ -9,6 +9,7 @@ import ch.Elodin.RealmQuill.slices.npc.entity.attribute.Subclass;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Embedded;
@@ -31,7 +32,9 @@ import org.hibernate.annotations.TenantId;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Character of a player, imported from a character sheet. Each DM (user) sees only his own characters. */
 @Getter @Setter @NoArgsConstructor
@@ -129,6 +132,15 @@ public class PlayerCharacter implements NoteOwner {
     @Column(name = "imported_at", nullable = false)
     private Instant importedAt;
 
+    /** Rule system ("DSA 5"); null = D&D 5e. */
+    @Column(name = "rule_system")
+    private String ruleSystem;
+
+    /** Free character sheet (any rule system); see SheetField. */
+    @Convert(converter = SheetFieldsConverter.class)
+    @Column(name = "sheet_fields")
+    private List<SheetField> sheetFields = List.of();
+
     /** Notes of the DM about the character (World view). */
     @Column(name = "note_id")
     private Long noteId;
@@ -157,13 +169,32 @@ public class PlayerCharacter implements NoteOwner {
         return characterName != null ? characterName : "Spieler " + id;
     }
 
-    /** Replaces the action overview; the list instance stays, because Hibernate tracks it (orphan removal). */
-    public void replaceActions(List<PlayerCharacterAction> newActions) {
+    /**
+     * Replaces the imported entries of the action overview. Own entries (custom) stay after them; an imported entry
+     * with the same kind and name as before keeps its description. The list instance stays, because Hibernate
+     * tracks it (orphan removal).
+     */
+    public void replaceImportedActions(List<PlayerCharacterAction> imported) {
+        final Map<String, String> descriptions = new HashMap<>();
+        actions.stream().filter(action -> !action.isCustom() && action.getDescription() != null)
+                .forEach(action -> descriptions.put(actionKey(action), action.getDescription()));
+        final List<PlayerCharacterAction> own = actions.stream().filter(PlayerCharacterAction::isCustom).toList();
         actions.clear();
-        newActions.forEach(action -> {
-            action.setCharacter(this);
-            action.setPosition(actions.size());
-            actions.add(action);
+        imported.forEach(action -> {
+            action.setDescription(descriptions.get(actionKey(action)));
+            addAction(action);
         });
+        own.forEach(this::addAction);
+    }
+
+    /** Adds an entry at the end of the overview. */
+    public void addAction(PlayerCharacterAction action) {
+        action.setCharacter(this);
+        action.setPosition(actions.size());
+        actions.add(action);
+    }
+
+    private static String actionKey(PlayerCharacterAction action) {
+        return action.getKind() + ":" + action.getName();
     }
 }

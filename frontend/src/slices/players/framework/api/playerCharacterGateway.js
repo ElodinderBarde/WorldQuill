@@ -24,3 +24,22 @@ export const updateHitPoints = (characterId, current, temporary) =>
     apiClient.put(`${CHARACTERS_PATH}/${characterId}/hit-points`, { current, temporary });
 
 export const deletePlayerCharacter = (characterId) => apiClient.delete(`${CHARACTERS_PATH}/${characterId}`);
+
+/** New character without import (CharacterSheetRequest). */
+export const createPlayerCharacter = (sheet) => apiClient.post(CHARACTERS_PATH, sheet);
+
+/** Changes the sheet; an update from D&D Beyond overwrites the sheet values again. */
+export const updateCharacterSheet = (characterId, sheet) => apiClient.put(`${CHARACTERS_PATH}/${characterId}/sheet`, sheet);
+
+/** ability: { kind, name, description, ruleRef, attackBonus, damageDice, damageType }. Answer: the character. */
+export const addCharacterAbility = (characterId, ability) => apiClient.post(`${CHARACTERS_PATH}/${characterId}/abilities`, ability);
+
+export const updateCharacterAbility = (characterId, abilityId, ability) =>
+    apiClient.put(`${CHARACTERS_PATH}/${characterId}/abilities/${abilityId}`, ability);
+
+export const removeCharacterAbility = (characterId, abilityId) =>
+    apiClient.delete(`${CHARACTERS_PATH}/${characterId}/abilities/${abilityId}`);
+
+/** Spells, class features and feats of the official rules by name; exact: only equal names. */
+export const searchRuleAbilities = (query, exact = false) =>
+    apiClient.get(`/api/rules/abilities?q=${encodeURIComponent(query)}&exact=${exact}`);

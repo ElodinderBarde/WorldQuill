@@ -86,5 +86,11 @@ export function usePlayerCharacters() {
         () => `Geldbörse von ${character.characterName} gespeichert.`
     ), [run, store]);
 
-    return { characters, status, importPdf, importLink, refresh, changeHitPoints, remove, changePlayerName, savePurse, reload };
+    /** A character created on the page (CharacterSheetDialog). */
+    const added = useCallback((character) => {
+        store(character);
+        setStatus({ busy: false, message: `${character.characterName} angelegt.`, error: false });
+    }, [store]);
+
+    return { characters, status, added, importPdf, importLink, refresh, changeHitPoints, remove, changePlayerName, savePurse, reload };
 }

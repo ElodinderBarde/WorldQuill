@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import { Link, useParams } from 'react-router-dom';
 import GridItem from '@/core/ui/layout/GridItem.jsx';
 import { useGridStack, STATIC_GRID_OPTIONS } from '@/core/ui/layout/useGridStack.js';
@@ -6,7 +7,7 @@ import NotesModal from '@/core/ui/notes/NotesModal.jsx';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
 import QuestCreateForm from './QuestCreateForm.jsx';
-import { getQuestDisplayName, isQuestCompleted } from '../adapter/questConverter.js';
+import { getQuestDisplayName, isQuestCompleted, questRewardText } from '../adapter/questConverter.js';
 import { useQuestDetail } from '../usecase/useQuestDetail.js';
 import { useQuestBoardNotes } from '../usecase/useQuestNotes.js';
 import './QuestBoard.css';
@@ -100,6 +101,7 @@ function QuestDetailGrid({ quest, line, detail, rows, onEditQuest, onEditNotes }
 export default function QuestDetailPage() {
     const questId = Number(useParams().questId);
     const detail = useQuestDetail(questId);
+    const currency = useCurrency();
     const [editingNotes, setEditingNotes] = useState(false);
     const [editingQuest, setEditingQuest] = useState(false);
     const { quest, line } = detail;
@@ -114,7 +116,7 @@ export default function QuestDetailPage() {
         );
     }
 
-    const reward = [quest.priceGold > 0 ? `${quest.priceGold} Gold` : null, quest.priceItem || null].filter(Boolean).join(', ');
+    const reward = questRewardText(quest, currency.format, '');
     const rows = [
         ['Status', isQuestCompleted(quest) ? 'Abgeschlossen' : 'Offen'],
         ['Aktiv (Startseite)', quest.active ? 'ja' : 'nein'],

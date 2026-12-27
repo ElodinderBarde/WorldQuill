@@ -64,3 +64,41 @@
     margin: 4px 0;
     background: var(--rq-border-color);
 }
+
+/* "⋯" button of a row (MenuButton): left-click alternative to the right click. Visible on hover, focus and touch. */
+.rq-menu-button {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0 6px;
+    border: none;
+    background: none;
+    color: inherit;
+    line-height: 1;
+    opacity: 0;
+    cursor: pointer;
+}
+
+:hover > .rq-menu-button,
+.rq-menu-button:focus-visible,
+.is-selected > .rq-menu-button {
+    opacity: 0.8;
+}
+
+@media (hover: none) {
+    .rq-menu-button {
+        opacity: 0.8;
+    }
+}
+
+/* One-time hint (RightClickHint) */
+.rq-right-click-hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0;
+    padding: 4px 8px;
+    border: 1px dashed var(--rq-border-color);
+    border-radius: var(--rq-radius);
+    font-size: 0.85em;
+}

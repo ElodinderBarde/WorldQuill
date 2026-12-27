@@ -21,6 +21,8 @@ export const ACTION_KIND = {
     ACTION: 'ACTION',
     BONUS_ACTION: 'BONUS_ACTION',
     REACTION: 'REACTION',
+    SPELL: 'SPELL',
+    FEATURE: 'FEATURE',
     OTHER: 'OTHER',
 };
 
@@ -29,10 +31,16 @@ const ACTION_KIND_LABELS = {
     ACTION: 'Aktionen',
     BONUS_ACTION: 'Bonusaktionen',
     REACTION: 'Reaktionen',
+    SPELL: 'Zauber',
+    FEATURE: 'Merkmale und Talente',
     OTHER: 'Weitere',
 };
 
-const ACTION_KIND_ORDER = [ACTION_KIND.ATTACK, ACTION_KIND.ACTION, ACTION_KIND.BONUS_ACTION, ACTION_KIND.REACTION, ACTION_KIND.OTHER];
+const ACTION_KIND_ORDER = [ACTION_KIND.ATTACK, ACTION_KIND.ACTION, ACTION_KIND.BONUS_ACTION, ACTION_KIND.REACTION,
+    ACTION_KIND.SPELL, ACTION_KIND.FEATURE, ACTION_KIND.OTHER];
+
+/** Kinds for the select of an own ability: [{ value, label }]. */
+export const ACTION_KIND_OPTIONS = ACTION_KIND_ORDER.map((kind) => ({ value: kind, label: ACTION_KIND_LABELS[kind] }));
 
 // 5 feet are one square of 1.5 m.
 const METERS_PER_FOOT = 0.3;

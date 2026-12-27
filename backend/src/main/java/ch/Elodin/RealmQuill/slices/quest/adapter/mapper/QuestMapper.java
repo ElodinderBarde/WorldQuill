@@ -18,8 +18,10 @@ public class QuestMapper {
         dto.setDescription(quest.getDescription());
         dto.setStatus(quest.getStatus());
         dto.setGroup(quest.getGroup());
-        dto.setPriceGold(quest.getPrice_gold());
-        dto.setPriceItem(quest.getPrice_item());
+        dto.setRewardCopper(quest.getRewardCopper());
+        dto.setRewardItemId(quest.getRewardItem() == null ? null : quest.getRewardItem().getId());
+        dto.setRewardItemName(quest.getRewardItem() == null ? null : quest.getRewardItem().getItemName());
+        dto.setRewardText(quest.getRewardText());
         dto.setNotes(quest.getNotes());
         dto.setActive(quest.isActive());
         dto.setPreviousQuestId(quest.getPreviousQuest() != null ? quest.getPreviousQuest().getQuestID() : 0);

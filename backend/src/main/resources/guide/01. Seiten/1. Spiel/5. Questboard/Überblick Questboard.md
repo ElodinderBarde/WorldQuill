@@ -34,8 +34,9 @@ Mit diesem Formular legst du eine neue Quest an.
 - Eingabefeld "Startbedingung": wann die Quest beginnt
 - Eingabefeld "Endbedingung": wann die Quest erfüllt ist
 - Auswahlfeld "Status": Offen oder Abgeschlossen
-- Eingabefeld "Item": Belohnung als Gegenstand
-- Eingabefeld "Gold": Belohnung in Gold
+- Belohnung "Geld": in der Währung der Welt, z. B. 2 GM 5 SM oder 2,5 (eine Zahl ohne Münze ist Gold, bei eigener Währung die grösste Münze)
+- Belohnung "Item aus dem Katalog": Name eintippen und einen Vorschlag wählen
+- Belohnung "Weitere Belohnung": freier Text, z. B. Gunst des Grafen
 - Checkbox "Aktiv": zeigt die Quest auf der Startseite
 - Eingabefeld "Notizen": deine Notizen zur Quest
 - Button "Speichern": legt die Quest an
@@ -54,7 +55,7 @@ Mit dem Filter findest du Quests schnell wieder.
 ### ④ Questliste
 Die Liste zeigt alle Quests, die zum Filter passen.
 
-| Status | Aktiv | Questname | Reihe | Gruppe | Gold | Item | Beschreibung | Notizen | Ort |
+| Status | Aktiv | Questname | Reihe | Gruppe | Belohnung | Beschreibung | Notizen | Ort |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Wert | Wert | Wert | Wert | Wert | Wert | Wert | Wert | Wert | Wert |
 

@@ -43,7 +43,7 @@ merken, danach neu laden.
 ## 5. Altnamen im NPC-Modell (niedrig, aber gross)
 
 `Npc` und `Quest` haben Feldnamen aus der Zeit vor dem Refactoring (`shop_relations_ID`, `npc_age`,
-`clan_position`, `QuestName`, `price_gold`). Das betrifft 20 Getter-Aufrufe im neuen Code und das JSON des Frontends.
+`clan_position`, `QuestName`; `price_gold` ist seit V95 `rewardCopper`). Das betrifft 20 Getter-Aufrufe im neuen Code und das JSON des Frontends.
 
 - **Vorschlag:** In Java sprechende Namen (`shopRelation`, `age`, `clanPosition`) mit `@Column(name = ...)`. Die
   Spaltennamen bleiben, sodass keine Migration nötig ist. Das JSON bleibt über die DTOs gleich.

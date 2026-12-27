@@ -155,7 +155,7 @@ export default function WorldTreePanel({ world, selection, ownNotes, entries, me
                 <button type="button" className="btn-small" onClick={world.expandTree}>Alle aufklappen</button>
                 <button type="button" className="btn-small" onClick={world.collapseTree}>Alle zuklappen</button>
             </div>
-            <p className="world-hint">Strg+Klick: mehrere wählen. Rechtsklick: Aktionen.</p>
+            <p className="world-hint">Strg+Klick: mehrere wählen. Rechtsklick oder ⋯ am Eintrag: Aktionen.</p>
             {[ownNotes.message, entries.message, ...messages].filter(Boolean).map((message) => (
                 <p key={message} className="world-message world-message--error">{message}</p>
             ))}

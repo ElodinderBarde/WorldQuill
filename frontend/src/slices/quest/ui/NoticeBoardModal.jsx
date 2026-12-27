@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useCurrency } from '@/slices/world/usecase/useCurrency.js';
 import Modal from '@/core/ui/modal/Modal.jsx';
 import { CLOSE_ON } from '@/core/ui/modal/closeOn.js';
+import { questRewardParts, questRewardText } from '../adapter/questConverter.js';
 import { PLACE_KIND_OPTIONS } from '../usecase/noticeBoard.js';
 import { useNoticeBoard } from '../usecase/useNoticeBoard.js';
 import './NoticeBoard.css';
@@ -31,6 +33,7 @@ export default function NoticeBoardModal({ location, title, onClose }) {
 }
 
 function Parchments({ board }) {
+    const currency = useCurrency();
     if (board.parchments.length === 0 && board.nonsense.length === 0) {
         return <p className="notice-board__hint">Das Brett ist leer. Unter «Verwaltung» hängst du Quests aus.</p>;
     }
@@ -40,10 +43,8 @@ function Parchments({ board }) {
                 <article key={`quest-${quest.questID}`} className="notice-parchment notice-parchment--quest">
                     <h3>{quest.questName}</h3>
                     {quest.description && <p>{quest.description}</p>}
-                    {(quest.priceGold > 0 || quest.priceItem) && (
-                        <p className="notice-parchment__reward">
-                            Belohnung: {[quest.priceGold > 0 ? `${quest.priceGold} Gold` : null, quest.priceItem || null].filter(Boolean).join(', ')}
-                        </p>
+                    {questRewardParts(quest, currency.format).length > 0 && (
+                        <p className="notice-parchment__reward">Belohnung: {questRewardText(quest, currency.format)}</p>
                     )}
                 </article>
             ))}

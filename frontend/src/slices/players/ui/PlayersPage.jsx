@@ -27,6 +27,8 @@ export default function PlayersPage() {
     const filter = { ...NO_FILTER, ...storedFilter };
     const activeParty = parties.parties.find((party) => party.active) ?? null;
     const classes = useMemo(() => classesOf(players.characters), [players.characters]);
+    // Without characters the three ways to add one are shown at once.
+    const noCharacters = players.characters.length === 0 && !players.status.busy;
     const shown = filterCharacters(players.characters, filter, activeParty?.id ?? null);
 
     return (
@@ -44,7 +46,7 @@ export default function PlayersPage() {
                         )}
                         <div className="players-characters__list">
                             {players.characters.length === 0 && !players.status.busy
-                                ? <p className="players-panel__hint">Noch keine Spieler. Mit + einen Charakter importieren.</p>
+                                ? <p className="players-panel__hint">Noch keine Spieler. Unten einen Charakter von D&D Beyond laden, ein PDF importieren oder von Hand anlegen.</p>
                                 : (
                                     <div className="players-grid">
                                         {shown.map((character) => (
@@ -65,9 +67,9 @@ export default function PlayersPage() {
                                 )}
                         </div>
                         <div className="players-characters__footer">
-                            {importOpen && <CharacterImportPanel players={players} />}
+                            {(importOpen || noCharacters) && <CharacterImportPanel players={players} />}
                             <button type="button" className="players-characters__toggle" aria-expanded={importOpen}
-                                title={importOpen ? 'Import schliessen' : 'Charakter importieren'}
+                                title={importOpen ? 'Schliessen' : 'Charakter hinzufügen: D&D Beyond, PDF oder von Hand'}
                                 onClick={() => setImportOpen((open) => !open)}>
                                 {importOpen ? '−' : '+'}
                             </button>

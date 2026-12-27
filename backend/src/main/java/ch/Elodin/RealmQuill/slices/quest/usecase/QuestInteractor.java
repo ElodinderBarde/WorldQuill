@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.quest.usecase;
 
+import ch.Elodin.RealmQuill.slices.item.entity.Item;
 import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLog;
 import ch.Elodin.RealmQuill.core.usecase.gamelog.GameLogKind;
 
@@ -76,8 +77,10 @@ public class QuestInteractor {
         quest.setQuestName(request.getQuestname());
         quest.setDescription(request.getDescription());
         quest.setGroup(request.getGroup());
-        quest.setPrice_gold(request.getPriceGold());
-        quest.setPrice_item(request.getPriceItem());
+        quest.setRewardCopper(QuestReward.copper(request.getRewardCopper()));
+        quest.setRewardItem(request.getRewardItemId() != null
+                ? gatewayCatalog.findById(Item.class, request.getRewardItemId()).orElse(null) : null);
+        quest.setRewardText(blankToNull(request.getRewardText()));
         quest.setStartCondition(blankToNull(request.getStartCondition()));
         quest.setEndCondition(blankToNull(request.getEndCondition()));
         quest.setQuestlocation(request.getQuestlocationId() > 0

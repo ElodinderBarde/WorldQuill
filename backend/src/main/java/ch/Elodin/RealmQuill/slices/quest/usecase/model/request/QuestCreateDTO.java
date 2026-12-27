@@ -10,8 +10,11 @@ public class QuestCreateDTO {
     private String questname;
     private String description;
     private String group;
-    private String priceItem;
-    private int priceGold;
+    private String rewardText;
+    /** Reward in copper pieces; null = none. */
+    private Integer rewardCopper;
+    /** Item of the catalog; null = none. */
+    private Integer rewardItemId;
     private boolean isActive;
     private String status;
     private int questlocationId;

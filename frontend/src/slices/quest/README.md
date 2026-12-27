@@ -31,7 +31,8 @@ Hinweise zu den Stories:
 ## Bedienung
 
 Formular "Neue Quest erstellen" (links):
-- Felder: Questname, Vorherige Quest (Auswahl), Questgruppe, Beschreibung, Ortschaft (Städte, Trennlinie, Dörfer), Status (Offen/Abgeschlossen), Item, Gold, Aktiv, Notizen.
+- Felder: Questname, Vorherige Quest (Auswahl), Questgruppe, Beschreibung, Ortschaft (Städte, Trennlinie, Dörfer), Status (Offen/Abgeschlossen), Belohnung, Aktiv, Notizen.
+- Belohnung (Feedback 2026-12-24): "Geld" in der Währung der Welt (z. B. „2 GM 5 SM“, „2,5“ = Gold, eigene Währung „2 KR 5 HE“; gespeichert in Kupfer), "Item aus dem Katalog" (Name eintippen, Vorschlag wählen; ein Name ausserhalb des Katalogs ergibt einen Hinweis), "Weitere Belohnung" als Freitext. Tabelle, Detailseite, aktive Quest und Anschlagsbrett zeigen alle drei Teile, z. B. „2 GM 5 SM, Seil (15 m), Gunst des Grafen“.
 - "Speichern" legt die Quest an. Eine Meldung bestätigt das Ergebnis. Danach ist das Formular leer.
 - Das Formular prüft keine Pflichtfelder.
 
@@ -109,6 +110,7 @@ Siehe [API.md](../../../../docs/API.md), Abschnitt "Quests".
 - V7: `quest_npc.owner_id`.
 - V15: `quest.is_main_quest` (im Questboard ungenutzt).
 - `quest.previous_quest_id` bildet die Questreihe (siehe World-Ansicht in API.md).
+- V95: `quest.reward_copper` (Belohnung in Kupfer, ersetzt `price_gold`), `quest.reward_item_id` (Katalog-Item). `price_item` = weitere Belohnung als Freitext. QuestDto: `rewardCopper`, `rewardItemId`, `rewardItemName`, `rewardText`; Request: `rewardCopper`, `rewardItemId`, `rewardText`. Steckbrief der Welt: Feld „Belohnung (Geld)“ (Art PRICE), „Belohnung (Item)“ (lesen), „Belohnung (weitere)“.
 
 Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 
@@ -126,7 +128,7 @@ Siehe [DATENBANK.md](../../../../docs/DATENBANK.md).
 - Die Spalte "Reihe" zeigt die Id der vorherigen Quest, nicht ihren Namen.
 - Ein Ändern der Questdaten (ausser Notiz, Status, Aktiv) ist auf dieser Seite nicht möglich. Die World-Ansicht bietet dafür den Steckbrief.
 - `QuestCreateDTO` enthält ungenutzte Felder (`questLocation`, `campaign` als Entity). Ein leerer Ort kommt als `""` an das Feld `int questlocationId`; das Verhalten hängt von der Jackson-Konfiguration ab und ist ungeprüft.
-- Altnamen im Modell (`QuestName`, `price_gold`), siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 5.
+- Altnamen im Modell (`QuestName`), siehe [REFACTORING.md](../../../../docs/REFACTORING.md), Punkt 5.
 - Meldungen verwenden `alert` und `confirm` (REFACTORING.md, Punkt 4).
 
 ## Anschlagsbrett

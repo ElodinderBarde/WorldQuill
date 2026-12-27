@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { typeLabel } from '../adapter/worldTreeConverter.js';
 import { optionGroups } from '@/core/ui/filter/optionGroups.js';
+import { useCurrency } from '../usecase/useCurrency.js';
 
-const KIND = { TEXT: 'TEXT', NUMBER: 'NUMBER', SELECT: 'SELECT', READONLY: 'READONLY' };
+const KIND = { TEXT: 'TEXT', NUMBER: 'NUMBER', PRICE: 'PRICE', SELECT: 'SELECT', READONLY: 'READONLY' };
 
 /** Text or number: saved on Enter or when the field loses the focus, only when the value changed. */
 function TypedInput({ field, onChange }) {
@@ -16,6 +17,27 @@ function TypedInput({ field, onChange }) {
             onBlur={commit}
             onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
         />
+    );
+}
+
+/** Price in copper: shown and typed in the currency of the world, sent as copper ("" = none). */
+function PriceInput({ field, onChange }) {
+    const currency = useCurrency();
+    const shown = field.value === '' ? '' : currency.format(Number(field.value));
+    const [draft, setDraft] = useState(shown);
+    const [error, setError] = useState('');
+    const commit = () => {
+        if (draft.trim() === shown) return;
+        const parsed = draft.trim() ? currency.parse(draft) : { copper: '' };
+        setError(parsed.error ?? '');
+        if (!parsed.error) onChange(field.key, String(parsed.copper));
+    };
+    return (
+        <>
+            <input value={draft} placeholder={currency.example} onChange={(event) => setDraft(event.target.value)} onBlur={commit}
+                onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+            {error && <span className="world-message world-message--error"> {error}</span>}
+        </>
     );
 }
 
@@ -37,6 +59,7 @@ function FieldControl({ field, onChange }) {
             </select>
         );
     }
+    if (field.kind === KIND.PRICE) return <PriceInput key={`${field.key}:${field.value}`} field={field} onChange={onChange} />;
     // The key with the value starts the input again when the backend answers with another value.
     return <TypedInput key={`${field.key}:${field.value}`} field={field} onChange={onChange} />;
 }

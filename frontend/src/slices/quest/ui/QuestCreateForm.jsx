@@ -4,12 +4,31 @@ import { useQuestCreate } from '../usecase/useQuestCreate.js';
 import { sortedByLabel } from '@/core/usecase/sorting.js';
 import LocationOptions from '@/slices/world/ui/LocationOptions.jsx';
 
-function TextField({ label, name, quest, onChange, type = 'text' }) {
+function TextField({ label, name, quest, onChange, type = 'text', placeholder, list }) {
     return (
         <div className="form-group">
             <label>{label}</label>
-            <input type={type} name={name} value={quest[name]} onChange={onChange} />
+            <input type={type} name={name} value={quest[name]} onChange={onChange} placeholder={placeholder} list={list} />
         </div>
+    );
+}
+
+const REWARD_ITEMS_LIST = 'quest-reward-items';
+
+/** Reward: money in the currency of the world, an item of the catalog (suggestions while typing), free text. */
+function RewardFields({ quest, onChange, items, moneyExample }) {
+    return (
+        <fieldset className="quest-reward">
+            <legend>Belohnung</legend>
+            <TextField label="Geld:" name="rewardMoney" quest={quest} onChange={onChange} placeholder={moneyExample} />
+            <TextField label="Item aus dem Katalog:" name="rewardItemName" quest={quest} onChange={onChange}
+                placeholder="Name eintippen und Vorschlag wählen" list={REWARD_ITEMS_LIST} />
+            <datalist id={REWARD_ITEMS_LIST}>
+                {items.map((item) => <option key={item.id} value={item.name} />)}
+            </datalist>
+            <TextField label="Weitere Belohnung:" name="rewardText" quest={quest} onChange={onChange}
+                placeholder="z. B. Gunst des Grafen, Karte zur Mine" />
+        </fieldset>
     );
 }
 
@@ -24,7 +43,7 @@ function ConditionField({ label, name, quest, onChange, placeholder }) {
 
 /** Creates a quest, or edits editedQuest (QuestDto) when it is set. */
 export default function QuestCreateForm({ editedQuest = null, onSaved, onCancel }) {
-    const { quest, editing, previousQuests, handleChange, save, cancel } = useQuestCreate({ editedQuest, onSaved, onCancel });
+    const { quest, editing, previousQuests, items, moneyExample, handleChange, save, cancel } = useQuestCreate({ editedQuest, onSaved, onCancel });
     const { cities, villages } = useLocations();
 
     return (
@@ -70,8 +89,7 @@ export default function QuestCreateForm({ editedQuest = null, onSaved, onCancel 
 
             )}
 
-            <TextField label="Item:" name="priceItem" quest={quest} onChange={handleChange} />
-            <TextField label="Gold:" name="priceGold" quest={quest} onChange={handleChange} type="number" />
+            <RewardFields quest={quest} onChange={handleChange} items={items} moneyExample={moneyExample} />
 
             {!editing && (
                 <>
