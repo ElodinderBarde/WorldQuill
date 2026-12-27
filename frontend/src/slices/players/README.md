@@ -32,10 +32,10 @@ Die Seite ist die zentrale Stelle des Spielleiters für die Charaktere seiner Sp
 ### Bedienung
 
 - Filter (über den Karten, erst ab einem Charakter): Suchfeld für Charakter- oder Spielername, Party (alle, ohne Party, eine Party), Klasse, „Nur aktive Party“ (gesperrt ohne aktive Party). „x von y“ zeigt die Treffer. Der Filter bleibt nach dem Neuladen (`players.filter`); „Filter löschen“ setzt ihn zurück.
-- Neuer Charakter (Fuss der Liste, mit "+" geöffnet; ohne Charaktere immer offen): drei Wege nebeneinander.
-  - 1. D&D Beyond: Feld für den Link und "Von D&D Beyond laden". Nur öffentliche Charaktere.
-  - 2. PDF: "PDF auswählen …" öffnet die Dateiauswahl (ausfüllbarer Bogen von D&D Beyond).
-  - 3. Von Hand: "Charakter anlegen …" öffnet den Bogen-Dialog (siehe Detailseite, "Bogen bearbeiten").
+- Neuer Charakter (Fuss der Liste, mit "+" geöffnet; ohne Charaktere immer offen): drei Karten nebeneinander, die Knöpfe unten auf gleicher Höhe.
+  - D&D Beyond: Feld für den Link und "Von D&D Beyond laden". Nur öffentliche Charaktere.
+  - PDF: "PDF auswählen …" öffnet die Dateiauswahl (ausfüllbarer Bogen von D&D Beyond).
+  - Von Hand: "Charakter anlegen …" öffnet den Bogen-Dialog (siehe Detailseite, "Bogen bearbeiten").
   - Ein zweiter Import desselben Charakters aktualisiert ihn (gleicher Link, beim PDF gleicher Name).
   - Statuszeile mit "Lade…", Erfolg oder Fehler.
 - Spielerkarten (Mitte), eine Karte je Charakter:

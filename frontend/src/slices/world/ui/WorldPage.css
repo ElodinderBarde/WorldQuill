@@ -435,22 +435,83 @@
 }
 
 /* Own currency (CurrencyUnitsDialog) */
+/* Own width: the default .modal-content is 350px, the table needs more (the background was smaller than the form). */
+.currency-units-dialog {
+    width: min(620px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
 .currency-units {
     display: grid;
-    gap: 10px;
-    min-width: min(520px, 90vw);
+    gap: 12px;
 }
 
 .currency-units h3 {
     margin: 0;
+    padding-right: 2rem;
 }
 
-.currency-units input {
+.currency-units .rq-hint {
+    margin: 0;
+}
+
+.currency-units__table {
     width: 100%;
+    table-layout: fixed;
+}
+
+.currency-units__col-code {
+    width: 6.5rem;
+}
+
+.currency-units__col-value {
+    width: 8.5rem;
+}
+
+.currency-units__col-remove {
+    width: 2.75rem;
+}
+
+.currency-units__table td {
+    vertical-align: middle;
+}
+
+.currency-units__table input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.currency-units__remove {
+    width: var(--rq-control-height);
+    padding: 0;
+}
+
+.currency-units__add {
+    justify-self: start;
+}
+
+.currency-units__example {
+    margin: 0;
+    padding: 8px 10px;
+    border-left: 3px solid var(--rq-accent-color);
+    background: var(--rq-row-hover-bg-color);
+    border-radius: 4px;
+}
+
+.currency-units__error {
+    margin: 0;
+    color: var(--rq-danger-color);
 }
 
 .currency-units__actions {
     display: flex;
     justify-content: flex-end;
     gap: 6px;
+}
+
+/* The global modal rule makes every submit button full width; here it stands next to "Abbrechen". */
+.currency-units__actions button[type="submit"] {
+    width: auto;
+    margin-top: 0;
 }

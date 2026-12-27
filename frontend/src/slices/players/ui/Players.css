@@ -95,17 +95,36 @@
     gap: 12px;
 }
 
+/* Same card as a character: surface, border, radius; the control row sits at the bottom of every card. */
 .players-import__way {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 8px 10px;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--rq-surface-color);
+    color: var(--rq-surface-text-color);
     border: 1px solid var(--rq-border-color);
-    border-radius: 6px;
+    border-radius: var(--rq-radius);
 }
 
 .players-import__way h4 {
     margin: 0;
+}
+
+.players-import__way .players-panel__hint {
+    margin: 0;
+}
+
+.players-import__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.players-import__controls input {
+    flex: 1 1 12rem;
+    min-width: 0;
 }
 
 .players-grid {
@@ -699,4 +718,15 @@
 
 .ability-picker__name small {
     color: var(--rq-text-muted-color);
+}
+
+/* The global modal rule makes every submit button full width; in these dialogs it stands in a button row. */
+.character-sheet__actions button[type="submit"],
+.ability-picker button[type="submit"] {
+    width: auto;
+    margin-top: 0;
+}
+
+.ability-picker__own button[type="submit"] {
+    justify-self: end;
 }

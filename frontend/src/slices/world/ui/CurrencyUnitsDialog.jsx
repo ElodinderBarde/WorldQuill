@@ -31,32 +31,38 @@ export default function CurrencyUnitsDialog({ units, onSave, onCancel, busy }) {
     const preview = validateUnits(draft).units;
 
     return (
-        <Modal onClose={onCancel} closeOn={CLOSE_ON.OVERLAY} showCloseButton>
+        <Modal onClose={onCancel} closeOn={CLOSE_ON.OVERLAY} showCloseButton contentClassName="modal-content currency-units-dialog">
             <form className="currency-units" onSubmit={submit}>
                 <h3>Eigene Währung</h3>
                 <p className="rq-hint">
                     Jede Münze hat einen Wert in Kupfermünzen (1 GM = 100 KM). So bleiben die Preise aus dem Katalog,
                     den Shops und den Quests gültig und werden in deine Münzen umgerechnet.
                 </p>
-                <table className="rq-table">
+                <table className="rq-table currency-units__table">
+                    <colgroup>
+                        <col className="currency-units__col-code" />
+                        <col />
+                        <col className="currency-units__col-value" />
+                        <col className="currency-units__col-remove" />
+                    </colgroup>
                     <thead><tr><th>Kürzel</th><th>Name</th><th>Wert in KM</th><th aria-label="Entfernen" /></tr></thead>
                     <tbody>
                         {draft.map((unit, index) => (
                             // Rows have no id while they are edited; the order changes only by removing a row.
                             <tr key={index}>
-                                <td><input value={unit.code} maxLength={6} size={6} aria-label="Kürzel" onChange={(event) => change(index, 'code', event.target.value)} /></td>
+                                <td><input value={unit.code} maxLength={6} aria-label="Kürzel" onChange={(event) => change(index, 'code', event.target.value)} /></td>
                                 <td><input value={unit.name} maxLength={40} aria-label="Name" onChange={(event) => change(index, 'name', event.target.value)} /></td>
                                 <td><input type="number" min={1} step={1} value={unit.copper} aria-label="Wert in Kupfermünzen" onChange={(event) => change(index, 'copper', event.target.value)} /></td>
-                                <td><button type="button" title="Einheit entfernen" onClick={() => remove(index)}>✕</button></td>
+                                <td><button type="button" className="currency-units__remove" title="Einheit entfernen" aria-label="Einheit entfernen" disabled={draft.length <= 1} onClick={() => remove(index)}>✕</button></td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
-                <button type="button" disabled={draft.length >= MAX_UNITS} onClick={() => setDraft((current) => [...current, { ...EMPTY_UNIT }])}>
-                    Einheit hinzufügen
+                <button type="button" className="currency-units__add" disabled={draft.length >= MAX_UNITS} onClick={() => setDraft((current) => [...current, { ...EMPTY_UNIT }])}>
+                    + Einheit hinzufügen
                 </button>
-                {preview && <p className="rq-hint">Beispiel: ein Langschwert (15 GM) kostet {formatCopper(1500, 'CUSTOM', preview)}.</p>}
-                {error && <p role="alert" style={{ color: 'var(--rq-danger-color)' }}>{error}</p>}
+                {preview && <p className="currency-units__example">Beispiel: ein Langschwert (15 GM) kostet {formatCopper(1500, 'CUSTOM', preview)}.</p>}
+                {error && <p role="alert" className="currency-units__error">{error}</p>}
                 <div className="currency-units__actions">
                     <button type="button" onClick={onCancel}>Abbrechen</button>
                     <button type="submit" disabled={busy}>Speichern</button>

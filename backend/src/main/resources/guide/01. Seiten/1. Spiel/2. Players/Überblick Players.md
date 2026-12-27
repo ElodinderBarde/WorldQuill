@@ -45,9 +45,9 @@ Um Mehrere Spieler innerhalb dieser Welt übersichtlich zu halten gibt es hier d
  - öffnet die drei Wege zu einem neuen Charakter (ohne Spieler sind sie immer offen)
 
 ## Neuer Charakter
-- 1. D&D Beyond: Eingabefeld für den Link, Button "Von D&D Beyond laden" überprüft und importiert den Link
-- 2. Charakterbogen als PDF: Button "PDF auswählen …" öffnet das Browserimportfenster. Hier kann im Explorer ein PDF gewählt werden, welches importiert werden soll.
-- 3. Von Hand anlegen: Button "Charakter anlegen …" öffnet den Bogen. Für jedes Regelwerk (DSA, Vampire, Mass Effect …): Regelwerk eintragen, freie Felder mit Wert oder Formel (z. B. `= abrunden((Mut - 10) / 2)`), Vorlagen für DSA 5 und Vampire V5. Ohne Regelwerk gilt D&D 5e mit den bekannten Werten.
+- D&D Beyond: Eingabefeld für den Link, Button "Von D&D Beyond laden" überprüft und importiert den Link
+- Charakterbogen als PDF: Button "PDF auswählen …" öffnet das Browserimportfenster. Hier kann im Explorer ein PDF gewählt werden, welches importiert werden soll.
+- Von Hand anlegen: Button "Charakter anlegen …" öffnet den Bogen. Für jedes Regelwerk (DSA, Vampire, Mass Effect …): Regelwerk eintragen, freie Felder mit Wert oder Formel (z. B. `= abrunden((Mut - 10) / 2)`), Vorlagen für DSA 5 und Vampire V5. Ohne Regelwerk gilt D&D 5e mit den bekannten Werten.
 
 **PDF's dürfen keine Bilder oder Scans sein und sind nur mit den DnD Beyond Charactersheets getestet**
 
