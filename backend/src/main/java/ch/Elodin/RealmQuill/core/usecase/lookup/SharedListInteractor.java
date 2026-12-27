@@ -42,8 +42,24 @@ public class SharedListInteractor<T extends SharedListEntry> extends LookupInter
         return randomSelector.pickOne(getAll());
     }
 
+    /**
+     * Hand-typed entries: an entry with the same key (case and spaces ignored) is returned instead of a second one,
+     * also when the admin hides it. Synchronized: one interactor per list, and two NPCs saved at the same time with
+     * the same new name must not both create it.
+     */
     @Override
-    public T create(T entity) {
+    public synchronized T create(T entity) {
+        writePolicy.requireMayAdd();
+        final String key = entity.listEntryKey();
+        if (key == null || key.isEmpty()) {
+            throw new IllegalArgumentException("Ein Listeneintrag braucht einen Text.");
+        }
+        final Optional<T> existing = gateway.findAll().stream()
+                .filter(entry -> key.equals(entry.listEntryKey()))
+                .min(Comparator.comparingInt(SharedListEntry::getId));
+        if (existing.isPresent()) {
+            return existing.get();
+        }
         final T saved = super.create(entity);
         visibility.recordCreated(listKey, saved.getId());
         return saved;

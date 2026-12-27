@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -33,6 +35,31 @@ class PlayerCharacterActionsTest {
         assertEquals("Merkt sich der SL", character.getActions().get(0).getDescription());
         assertNull(character.getActions().get(1).getDescription());
         assertEquals(2, character.getActions().get(2).getPosition());
+    }
+
+    @Test
+    void replaceImportedActions_keepsEveryNameOnce() {
+        final PlayerCharacter character = new PlayerCharacter();
+        character.addAction(action(ActionKind.FEATURE, "Bardische Inspiration", true, "Eigene Notiz"));
+
+        character.replaceImportedActions(List.of(action(ActionKind.BONUS_ACTION, "Bardische Inspiration", false, null),
+                action(ActionKind.FEATURE, "Expertise", false, null),
+                action(ActionKind.FEATURE, "expertise ", false, null)));
+
+        assertEquals(List.of("Bardische Inspiration", "Expertise"),
+                character.getActions().stream().map(PlayerCharacterAction::getName).toList());
+        assertFalse(character.getActions().get(0).isCustom());
+        assertEquals("Eigene Notiz", character.getActions().get(0).getDescription(), "the description of the own entry stays");
+    }
+
+    @Test
+    void hasOtherActionNamed_ignoresCaseSpacesAndTheEntryItself() {
+        final PlayerCharacter character = new PlayerCharacter();
+        final PlayerCharacterAction rage = action(ActionKind.BONUS_ACTION, "Kampfrausch", false, null);
+        character.addAction(rage);
+
+        assertTrue(character.hasOtherActionNamed("  kampfRAUSCH ", null));
+        assertFalse(character.hasOtherActionNamed("Kampfrausch", rage));
     }
 
     @Test

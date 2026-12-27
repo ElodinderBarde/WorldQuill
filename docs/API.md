@@ -253,7 +253,7 @@ Verwandte uebernehmen Volk und Nachname; ihr Alter folgt der Rolle (`RelativeAge
 | `PUT /api/player-characters/{id}/abilities/{abilityId}` | Gleicher Body. Eigene Fähigkeit: alles; importierte: nur `description` |
 | `DELETE /api/player-characters/{id}/abilities/{abilityId}` | Fähigkeit entfernen; Antwort: Charakter |
 
-Antwort `PlayerCharacterDTO` zusätzlich: `ruleSystem`, `sheetFields`, `notes` (Notiz der World-Ansicht), Aktionen mit `id`, `description`, `custom`, `ruleRef`. Ein neuer Import ersetzt nur die importierten Aktionen; eigene bleiben, Beschreibungen importierter Aktionen bleiben bei gleicher Art und gleichem Namen.
+Antwort `PlayerCharacterDTO` zusätzlich: `ruleSystem`, `sheetFields`, `notes` (Notiz der World-Ansicht), Aktionen mit `id`, `description`, `custom`, `ruleRef`. Ein neuer Import ersetzt nur die importierten Aktionen; eigene bleiben, Beschreibungen bleiben bei gleichem Namen. Der Import liest auch Zauber, Merkmale (bis zur Stufe), Volksmerkmale und Talente und übersetzt die Namen mit dem SRD 5.2.1 und dem offiziellen Itemkatalog (`ImportedActionTranslator`, setzt `ruleRef` bei genau einem Treffer). Jeder Name nur einmal: eine eigene Fähigkeit mit dem Namen einer importierten fällt weg (Beschreibung geht über); `POST`/`PUT .../abilities` mit einem vorhandenen Namen ergibt 400.
 
 Namen (Volk, Klasse, Subklasse, Geschlecht, Hintergrund) verweisen auf die gemeinsamen Nachschlagetabellen;
 `character-name-aliases.properties` uebersetzt englische Namen, ein unbekannter Name erweitert die Tabelle.

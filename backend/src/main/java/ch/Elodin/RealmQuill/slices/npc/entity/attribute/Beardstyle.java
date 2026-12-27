@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.entity.attribute;
 
+import ch.Elodin.RealmQuill.core.entity.ListEntryKey;
 import ch.Elodin.RealmQuill.core.entity.SharedListEntry;import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,4 +12,9 @@ public class Beardstyle implements SharedListEntry {
     private int id;
     @Column(name = "name", unique = true)
     private String name;
+
+    @Override
+    public String listEntryKey() {
+        return ListEntryKey.of(name);
+    }
 }

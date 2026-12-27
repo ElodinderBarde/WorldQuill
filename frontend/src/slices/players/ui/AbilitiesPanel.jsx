@@ -4,15 +4,19 @@ import { formatAttack, groupActions } from '../adapter/playerCharacterView.js';
 import { useRuleLookup } from '../usecase/useRuleLookup.js';
 import AbilityPickerDialog from './AbilityPickerDialog.jsx';
 
-/** Text of the official rules for the name; shown when there is no own description. */
-function RuleText({ name }) {
+/**
+ * Text of the official rules for the name; shown when there is no own description.
+ * With a rule reference (set by the import or the picker) only that entry, not every class feature of the same name.
+ */
+function RuleText({ name, ruleRef }) {
     const lookup = useRuleLookup(name, true);
     if (lookup.loading) return <p className="players-panel__hint">Suche Regeltext …</p>;
     if (lookup.error) return <p className="players-panel__status players-panel__status--error">{lookup.error}</p>;
     if (lookup.entries.length === 0) {
         return <p className="players-panel__hint">Kein Regeltext zu diesem Namen gefunden. Eine eigene Beschreibung hilft weiter.</p>;
     }
-    return lookup.entries.map((entry) => (
+    const referenced = lookup.entries.filter((entry) => entry.ref === ruleRef);
+    return (referenced.length > 0 ? referenced : lookup.entries).map((entry) => (
         <div key={entry.ref} className="ability-text">
             <p className="players-panel__hint">{entry.nameDe}{entry.nameEn ? ` (${entry.nameEn})` : ''} · {entry.subtitle} · SRD 5.2.1 S. {entry.page}</p>
             <MarkdownView value={entry.text ?? ''} collapsibleHeadings={false} />
@@ -38,7 +42,7 @@ function AbilityDetails({ ability, abilities }) {
                 </>
             ) : (
                 <>
-                    {ability.description ? <MarkdownView value={ability.description} collapsibleHeadings={false} /> : <RuleText name={ability.name} />}
+                    {ability.description ? <MarkdownView value={ability.description} collapsibleHeadings={false} /> : <RuleText name={ability.name} ruleRef={ability.ruleRef} />}
                     <div className="ability-details__actions">
                         <button type="button" onClick={() => setEditing(true)}>{ability.description ? 'Beschreibung bearbeiten' : 'Eigene Beschreibung'}</button>
                         {ability.custom && <button type="button" disabled={abilities.busy} onClick={() => abilities.remove(ability)}>Entfernen</button>}

@@ -129,6 +129,8 @@ Backend-Slice: `slices/player`. Controller: `PlayerCharacterController`, `PartyC
 ### Offene Punkte
 
 - Lange englische Texte des Bogens (Merkmale, Zauber, Persönlichkeit) speichert der Import nicht, nur Namen und Zahlen. Die Detailseite sucht zu jedem Namen den deutschen Regeltext im SRD 5.2.1.
+- Namen ausserhalb des SRD 5.2.1 bleiben englisch (zum Beispiel Song of Rest, Blade Ward, Grappling Pin, Magical Inspiration). Die Auswahl der Unterklasse (zum Beispiel "Bard College") erscheint als Merkmal.
+- Beschreibungen, die vor der Übersetzung an einem englischen Namen hingen, findet der erste Import danach nicht mehr (der Name ist jetzt deutsch).
 - Die Backstory eines Charakters (V18) zeigt die Detailseite nicht, nur die World-Ansicht. Die Notiz zeigt sie seit Schritt 241.
 - Vorlagen des freien Bogens: nur Felder, deren Namen sicher sind (DSA 5 Eigenschaften, Vampire V5 Attribute auf Englisch). Weitere Vorlagen nach Rückmeldung der Spieler.
 - Die Party-Zuordnung über das Auswahlfeld lädt die Partyliste neu, die Spielerliste ebenfalls (`onMembersChanged`).
@@ -163,8 +165,11 @@ Die Detailseite zeigt einen Spielercharakter im Aufbau der NPC-Seite. Der Spiell
 - Bild (oben rechts): Avatar oder Platzhalter. Doppelklick öffnet das Bild gross.
 - Attributwerte (Mitte links): Raster aus dem Slice `npc` (`NpcStatsGrid`).
 - Angriffe und Fähigkeiten (Mitte): nach Art gruppiert (Angriffe, Aktionen, Bonusaktionen, Reaktionen, Zauber, Merkmale und Talente, Weitere).
-  - Klick auf einen Namen klappt die Beschreibung auf: eigene Beschreibung, sonst der Regeltext aus dem SRD 5.2.1 (Suche über den deutschen oder englischen Namen, darum passen die englischen Namen von D&D Beyond).
-  - "Eigene Beschreibung" / "Beschreibung bearbeiten": Markdown; leer = wieder der Regeltext. Ein Import behält die Beschreibung (gleiche Art und gleicher Name).
+  - Der Import von D&D Beyond (Link oder PDF) liest Angriffe, Aktionen, Zauber (`classSpells`, `spells`), Klassen- und Unterklassenmerkmale bis zur Stufe des Charakters, Volksmerkmale und Talente. Einträge zum Aufbau (Hit Points, Proficiencies, Equipment, Ability Score Improvement, Languages …) fehlen absichtlich.
+  - Der Import übersetzt die englischen Namen: gleicher englischer Name im SRD 5.2.1 (Zauber nur mit Zaubern, sonst Klassenmerkmale und Talente) oder im offiziellen Itemkatalog (Waffen) ergibt den deutschen Namen und den Verweis `ruleRef` auf den Regeltext. Mehrere Treffer mit demselben deutschen Namen (zum Beispiel "Zauberwirken" jeder Klasse) ergeben den Namen ohne Verweis.
+  - Jeder Name steht einmal auf dem Bogen (Gross/klein und Leerzeichen egal). Eine eigene Fähigkeit mit dem Namen einer importierten weicht dieser; ihre Beschreibung geht auf die importierte über. "Fähigkeit hinzufügen" mit einem vorhandenen Namen meldet „steht schon auf dem Bogen“.
+  - Klick auf einen Namen klappt die Beschreibung auf: eigene Beschreibung, sonst der Regeltext aus dem SRD 5.2.1 (Suche über den deutschen oder englischen Namen; mit `ruleRef` nur dieser Eintrag).
+  - "Eigene Beschreibung" / "Beschreibung bearbeiten": Markdown; leer = wieder der Regeltext. Ein Import behält die Beschreibung (gleicher Name).
   - "Fähigkeit hinzufügen": Dialog mit "Aus den Regeln" (Suche ab 2 Zeichen, Text aufklappbar, "Hinzufügen") und "Eigene" (Name, Art, bei Angriffen Bonus und Schaden, Beschreibung). Hinzugefügte Fähigkeiten tragen "(eigene)", bleiben beim Import und lassen sich entfernen.
 - Quelle (rechts): "PDF-Import", "D&D Beyond" oder "Von Hand angelegt", Link "Charakterseite öffnen", Zeitpunkt. "Bogen bearbeiten" öffnet den Bogen-Dialog.
 - Bogen-Dialog: Name, Spieler, Regelwerk (leer = D&D 5e, Vorschläge), Stufe, Alter, bei "von Hand" ein Bild-Link. D&D-Werte (Volk, Klasse, Attribute, Kampfwerte) nur für D&D 5e oder ein 5e-Regelwerk. Freie Felder: Abschnitt, Name, Wert oder Formel (`= abrunden((Mut - 10) / 2)`; Rechenzeichen + − * / ( ), Funktionen abrunden, aufrunden, runden, min, max; Namen mit Leerzeichen in `[ ]`). Das Ergebnis oder der Fehler steht neben der Formel. "Vorlage einfügen": Blanko, DSA 5, Vampire V5. Bei D&D-Beyond-Charakteren überschreibt ein Update die D&D-Werte wieder.

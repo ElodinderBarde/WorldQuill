@@ -130,6 +130,16 @@ class PlayerCharacterSheetInteractorTest {
     }
 
     @Test
+    void addAbility_refusesANameThatIsAlreadyOnTheSheet() {
+        final PlayerCharacter character = interactor.create(sheet(null, null, List.of()));
+        interactor.addAbility(character.getId(), new AbilityRequest(null, "Kampfrausch", null, null, null, null, null));
+
+        assertThrows(IllegalArgumentException.class, () -> interactor.addAbility(character.getId(),
+                new AbilityRequest("feature", " kampfrausch ", null, null, null, null, null)));
+        assertEquals(1, character.getActions().size());
+    }
+
+    @Test
     void updateAbility_changesOnlyTheDescriptionOfAnImportedEntry() {
         final PlayerCharacter character = interactor.create(sheet(null, null, List.of()));
         final PlayerCharacterAction imported = new PlayerCharacterAction();

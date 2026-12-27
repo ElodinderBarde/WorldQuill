@@ -4,4 +4,10 @@ package ch.Elodin.RealmQuill.core.entity;
 public interface SharedListEntry {
 
     int getId();
+
+    /**
+     * Comparison key (see ListEntryKey): a new entry with the key of an existing one is not created again.
+     * Empty when the entry has no text.
+     */
+    String listEntryKey();
 }

@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.core.usecase.lookup;
 
+import ch.Elodin.RealmQuill.core.entity.ListEntryKey;
 import ch.Elodin.RealmQuill.core.entity.SharedListEntry;
 import ch.Elodin.RealmQuill.core.usecase.exception.ForbiddenException;
 import ch.Elodin.RealmQuill.core.usecase.gateway.EntityGateway;
@@ -84,6 +85,32 @@ class SharedListInteractorTest {
     }
 
     @Test
+    void sameTextReturnsTheExistingEntryIgnoringCaseAndSpaces() {
+        visibility.currentUser = CREATOR;
+        final Hairstyle first = interactor.create(new Hairstyle(0, "Langer Zopf"));
+
+        final Hairstyle again = interactor.create(new Hairstyle(0, "  langer   ZOPF "));
+
+        assertEquals(first.getId(), again.getId());
+        assertEquals(1, interactor.adminEntries().size());
+    }
+
+    @Test
+    void hiddenEntryIsReusedInsteadOfASecondOne() {
+        visibility.currentUser = CREATOR;
+        final Hairstyle hidden = interactor.create(new Hairstyle(0, "Irokese"));
+        interactor.setHidden(hidden.getId(), true);
+        visibility.currentUser = OTHER_USER;
+
+        assertEquals(hidden.getId(), interactor.create(new Hairstyle(0, "irokese")).getId());
+    }
+
+    @Test
+    void entryWithoutTextIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> interactor.create(new Hairstyle(0, "   ")));
+    }
+
+    @Test
     void onlyAnAdminSeesTheCreatorsAndHides() {
         visibility.currentUser = CREATOR;
         final Hairstyle own = interactor.create(new Hairstyle(0, "Irokese"));
@@ -108,6 +135,11 @@ class SharedListInteractorTest {
         @Override
         public int getId() {
             return id;
+        }
+
+        @Override
+        public String listEntryKey() {
+            return ListEntryKey.of(name);
         }
     }
 

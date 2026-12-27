@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.entity.attribute;
 
+import ch.Elodin.RealmQuill.core.entity.ListEntryKey;
 import ch.Elodin.RealmQuill.core.entity.SharedListEntry;import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,4 +14,9 @@ public class Betonung implements SharedListEntry {
     private String name;
     // Kompatibilität mit NpcMapper.getBetonung()
     public String getBetonung() { return name; }
+
+    @Override
+    public String listEntryKey() {
+        return ListEntryKey.of(name);
+    }
 }

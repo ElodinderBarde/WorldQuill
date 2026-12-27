@@ -377,7 +377,7 @@ SLICES = {
  'monster': ('Spiel', 'Monsterliste mit Suche, Werten, Bildern und Seiten der Quellbücher.'),
  'notes': ('Planung', 'Eigene Notizen in Ordnern, Suche, Rückverweise, Papierkorb.'),
  'npc': ('Planung', 'NPC-Liste, Detailseite, Anlegen; Symbole (Flaggen); Aktionen „NPC erstellen“ und „Generator“.'),
- 'player / players': ('Spiel', 'Spielercharaktere: Import aus PDF oder D&D Beyond oder Bogen von Hand (Regelwerk frei, freie Felder mit Formeln, im Browser berechnet), Fähigkeiten mit Regeltext aus dem SRD und eigene Fähigkeiten, Notizen, Partys, Geldbörse in der Weltwährung, Inventar.'),
+ 'player / players': ('Spiel', 'Spielercharaktere: Import aus PDF oder D&D Beyond oder Bogen von Hand (Regelwerk frei, freie Felder mit Formeln, im Browser berechnet), Fähigkeiten mit Regeltext aus dem SRD und eigene Fähigkeiten (Import liest Zauber, Merkmale und Talente und übersetzt die Namen über den englischen Namen im SRD und im Itemkatalog; jeder Name einmal), Notizen, Partys, Geldbörse in der Weltwährung, Inventar.'),
  'quest': ('Planung', 'Questboard, Questreihen, Detailseite im Raster, aktive Quests für die Startseite. Belohnung in Kupfer (Anzeige in der Weltwährung), Katalog-Item und Freitext.'),
  'reputation': ('Spiel', 'Ruf bei Clans, Fraktionen und Religionen; Vorschau, Ausbreitung, Verlauf.'),
  'rules': ('Kataloge', 'Offizielle Grundregeln (SRD 5.2.1) als Daten (nur Backend). Suche von Zaubern, Klassenmerkmalen und Talenten nach deutschem oder englischem Namen für die Fähigkeiten der Spieler (`RuleAbilitySearch`).'),

@@ -84,6 +84,7 @@ class PlayerCharacterImportInteractorTest {
                 return nextImport;
             },
             new LookupNameResolver(catalog, new CharacterNameAliases(Map.of("race.variant-human", "Mensch"))),
+            actions -> actions,
             Clock.fixed(NOW, ZoneOffset.UTC));
 
     @Test

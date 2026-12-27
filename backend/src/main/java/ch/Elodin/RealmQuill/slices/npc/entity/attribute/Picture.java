@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.entity.attribute;
 
+import ch.Elodin.RealmQuill.core.entity.ListEntryKey;
 import ch.Elodin.RealmQuill.core.entity.SharedListEntry;import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,4 +12,9 @@ public class Picture implements SharedListEntry {
     private int id;
     @Column(name = "picture")
     private String picture;
+
+    @Override
+    public String listEntryKey() {
+        return ListEntryKey.of(picture);
+    }
 }

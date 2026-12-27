@@ -9,9 +9,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -19,6 +22,8 @@ import java.util.stream.StreamSupport;
  * Computes the sheet values from the character JSON of D&D Beyond ("data" of character-service v5).
  * The site sends base values and modifiers, not the results; this class applies the common rules.
  * Simplified: magic items, "set" modifiers and special armor class rules (unarmored defense) are not applied.
+ * Abilities: attacks, actions, spells (cantrips first), class and subclass features up to the class level,
+ * racial traits and feats; every name once, the first entry wins (an action before the same feature).
  */
 public class DndBeyondJsonParser {
 
@@ -44,6 +49,10 @@ public class DndBeyondJsonParser {
             1, ActionKind.ACTION, 3, ActionKind.BONUS_ACTION, 4, ActionKind.REACTION);
     // Modifiers of items are left out: they apply only to equipped or attuned items.
     private static final List<String> CHARACTER_MODIFIER_SOURCES = List.of("race", "class", "background", "feat");
+    // Entries of the sheet that describe the build (hit points, proficiencies, choices), not an ability of the character.
+    private static final Set<String> BUILD_ENTRIES = Set.of("hit points", "proficiencies", "equipment",
+            "ability score improvement", "ability score increase", "ability score increases", "languages", "skills",
+            "feat", "age", "size", "speed", "alignment", "creature type", "subclass feature");
 
     public ImportedCharacter parse(JsonNode character) {
         final List<JsonNode> modifiers = characterModifiers(character);
@@ -71,7 +80,7 @@ public class DndBeyondJsonParser {
                 AbilityScores.modifierOf(abilities.dexterity()) + checkBonus(modifiers, "initiative", proficiency),
                 proficiency,
                 PASSIVE_BASE + AbilityScores.modifierOf(abilities.wisdom()) + checkBonus(modifiers, "perception", proficiency),
-                Stream.concat(attacks(character, abilities, proficiency).stream(), actions(character).stream()).toList(),
+                abilities(character, abilities, proficiency),
                 text(character.path("decorations").path("avatarUrl")));
     }
 
@@ -168,6 +177,53 @@ public class DndBeyondJsonParser {
             return flatBonus + proficiency / 2;
         }
         return flatBonus;
+    }
+
+    private List<ImportedAction> abilities(JsonNode character, AbilityScores abilities, int proficiency) {
+        final Map<String, ImportedAction> byName = new LinkedHashMap<>();
+        Stream.of(attacks(character, abilities, proficiency), actions(character), spells(character), features(character))
+                .flatMap(List::stream)
+                .forEach(ability -> byName.putIfAbsent(ability.name().toLowerCase(Locale.ROOT), ability));
+        return List.copyOf(byName.values());
+    }
+
+    private List<ImportedAction> spells(JsonNode character) {
+        final Stream<JsonNode> classSpells = stream(character.path("classSpells")).flatMap(entry -> stream(entry.path("spells")));
+        final Stream<JsonNode> otherSpells = StreamSupport.stream(character.path("spells").spliterator(), false).flatMap(this::stream);
+        return Stream.concat(classSpells, otherSpells)
+                .map(spell -> spell.path("definition"))
+                .filter(definition -> text(definition.path("name")) != null)
+                .sorted(Comparator.comparingInt((JsonNode definition) -> definition.path("level").asInt())
+                        .thenComparing(definition -> text(definition.path("name"))))
+                .map(definition -> ImportedAction.of(ActionKind.SPELL, text(definition.path("name"))))
+                .toList();
+    }
+
+    private List<ImportedAction> features(JsonNode character) {
+        final Stream<JsonNode> classFeatures = stream(character.path("classes")).flatMap(this::featuresUpToLevel);
+        final Stream<JsonNode> racialTraits = stream(character.path("race").path("racialTraits")).map(this::definitionOf);
+        final Stream<JsonNode> feats = stream(character.path("feats")).map(this::definitionOf);
+        return Stream.of(classFeatures, racialTraits, feats).flatMap(features -> features)
+                .filter(definition -> !definition.path("hideInSheet").asBoolean())
+                .map(definition -> text(definition.path("name")))
+                .filter(name -> name != null && !BUILD_ENTRIES.contains(name.toLowerCase(Locale.ROOT)))
+                .map(name -> ImportedAction.of(ActionKind.FEATURE, name))
+                .toList();
+    }
+
+    // The list holds the features of all levels; the sheet shows those the character has reached.
+    private Stream<JsonNode> featuresUpToLevel(JsonNode characterClass) {
+        final int level = characterClass.path("level").asInt();
+        return Stream.concat(stream(characterClass.path("classFeatures")),
+                        stream(characterClass.path("subclassDefinition").path("classFeatures")))
+                .map(this::definitionOf)
+                .filter(definition -> definition.path("requiredLevel").asInt() <= level)
+                .sorted(Comparator.comparingInt(definition -> definition.path("requiredLevel").asInt()));
+    }
+
+    // Class features of the class and feats wrap the definition; subclass features are the definition itself.
+    private JsonNode definitionOf(JsonNode entry) {
+        return entry.has("definition") ? entry.path("definition") : entry;
     }
 
     private List<ImportedAction> attacks(JsonNode character, AbilityScores abilities, int proficiency) {

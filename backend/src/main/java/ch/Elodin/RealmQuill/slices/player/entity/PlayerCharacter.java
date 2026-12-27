@@ -32,9 +32,13 @@ import org.hibernate.annotations.TenantId;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** Character of a player, imported from a character sheet. Each DM (user) sees only his own characters. */
 @Getter @Setter @NoArgsConstructor
@@ -175,16 +179,30 @@ public class PlayerCharacter implements NoteOwner {
      * tracks it (orphan removal).
      */
     public void replaceImportedActions(List<PlayerCharacterAction> imported) {
+        // Every name once on the sheet: an own entry with the name of an imported one gives way, its description stays.
         final Map<String, String> descriptions = new HashMap<>();
-        actions.stream().filter(action -> !action.isCustom() && action.getDescription() != null)
-                .forEach(action -> descriptions.put(actionKey(action), action.getDescription()));
-        final List<PlayerCharacterAction> own = actions.stream().filter(PlayerCharacterAction::isCustom).toList();
+        actions.stream().sorted(Comparator.comparing(PlayerCharacterAction::isCustom))
+                .filter(action -> action.getDescription() != null)
+                .forEach(action -> descriptions.putIfAbsent(nameKey(action.getName()), action.getDescription()));
+        final Set<String> importedNames = new HashSet<>();
+        final List<PlayerCharacterAction> distinctImported = imported.stream()
+                .filter(action -> importedNames.add(nameKey(action.getName())))
+                .toList();
+        final List<PlayerCharacterAction> own = actions.stream()
+                .filter(action -> action.isCustom() && !importedNames.contains(nameKey(action.getName())))
+                .toList();
         actions.clear();
-        imported.forEach(action -> {
-            action.setDescription(descriptions.get(actionKey(action)));
+        distinctImported.forEach(action -> {
+            action.setDescription(descriptions.get(nameKey(action.getName())));
             addAction(action);
         });
         own.forEach(this::addAction);
+    }
+
+    /** True when another entry of the sheet has this name (case and spaces ignored). */
+    public boolean hasOtherActionNamed(String name, PlayerCharacterAction except) {
+        final String key = nameKey(name);
+        return actions.stream().anyMatch(action -> action != except && nameKey(action.getName()).equals(key));
     }
 
     /** Adds an entry at the end of the overview. */
@@ -194,7 +212,7 @@ public class PlayerCharacter implements NoteOwner {
         actions.add(action);
     }
 
-    private static String actionKey(PlayerCharacterAction action) {
-        return action.getKind() + ":" + action.getName();
+    private static String nameKey(String name) {
+        return name == null ? "" : name.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 }

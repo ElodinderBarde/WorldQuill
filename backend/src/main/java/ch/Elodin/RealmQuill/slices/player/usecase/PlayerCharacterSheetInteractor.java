@@ -61,7 +61,7 @@ public class PlayerCharacterSheetInteractor {
         return characterGateway.modify(characterId, character -> {
             final PlayerCharacterAction action = new PlayerCharacterAction();
             action.setCustom(true);
-            applyAbility(action, request);
+            applyAbility(character, action, request);
             character.addAction(action);
         });
     }
@@ -72,7 +72,7 @@ public class PlayerCharacterSheetInteractor {
         return characterGateway.modify(characterId, character -> {
             final PlayerCharacterAction action = abilityOf(character, abilityId);
             if (action.isCustom()) {
-                applyAbility(action, request);
+                applyAbility(character, action, request);
             } else {
                 action.setDescription(description(request.description()));
             }
@@ -118,11 +118,14 @@ public class PlayerCharacterSheetInteractor {
         return Integer.valueOf(Math.min(current, max));
     }
 
-    private void applyAbility(PlayerCharacterAction action, AbilityRequest request) {
+    private void applyAbility(PlayerCharacter character, PlayerCharacterAction action, AbilityRequest request) {
         final ImportedAction cleaned = new ImportedAction(kind(request.kind()), request.name(), request.attackBonus(),
                 request.damageDice(), damageType(request.damageType()));
         if (cleaned.name() == null || cleaned.name().isEmpty()) {
             throw new IllegalArgumentException("Die Fähigkeit braucht einen Namen.");
+        }
+        if (character.hasOtherActionNamed(cleaned.name(), action)) {
+            throw new IllegalArgumentException("„" + cleaned.name() + "“ steht schon auf dem Bogen.");
         }
         action.setKind(cleaned.kind());
         action.setName(cleaned.name());

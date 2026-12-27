@@ -24,15 +24,17 @@ public class PlayerCharacterImportInteractor {
     private final CharacterSheetPdfReader pdfReader;
     private final DndBeyondCharacterSource dndBeyondSource;
     private final CharacterSheetApplier sheetApplier;
+    private final ImportedActionTranslator actionTranslator;
     private final Clock clock;
 
     public PlayerCharacterImportInteractor(PlayerCharacterGateway characterGateway, CharacterSheetPdfReader pdfReader,
                                            DndBeyondCharacterSource dndBeyondSource, LookupNameResolver nameResolver,
-                                           Clock clock) {
+                                           ImportedActionTranslator actionTranslator, Clock clock) {
         this.characterGateway = characterGateway;
         this.pdfReader = pdfReader;
         this.dndBeyondSource = dndBeyondSource;
         this.sheetApplier = new CharacterSheetApplier(nameResolver);
+        this.actionTranslator = actionTranslator;
         this.clock = clock;
     }
 
@@ -75,7 +77,7 @@ public class PlayerCharacterImportInteractor {
 
     private PlayerCharacter save(PlayerCharacter character, ImportedCharacter imported) {
         sheetApplier.apply(character, imported);
-        character.replaceImportedActions(imported.actions().stream().map(this::toAction).toList());
+        character.replaceImportedActions(actionTranslator.translate(imported.actions()).stream().map(this::toAction).toList());
         character.setAvatarUrl(imported.avatarUrl());
         character.setImportedAt(Instant.now(clock));
         return characterGateway.save(character);
@@ -88,6 +90,7 @@ public class PlayerCharacterImportInteractor {
         action.setAttackBonus(imported.attackBonus());
         action.setDamageDice(imported.damageDice());
         action.setDamageType(imported.damageType());
+        action.setRuleRef(imported.ruleRef());
         return action;
     }
 }

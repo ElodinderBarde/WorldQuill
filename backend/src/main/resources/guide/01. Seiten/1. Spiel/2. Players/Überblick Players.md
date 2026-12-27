@@ -73,7 +73,7 @@ Um Mehrere Spieler innerhalb dieser Welt übersichtlich zu halten gibt es hier d
 ## Detailseite eines Charakters
 Doppelklick auf eine Spielerkachel öffnet die Detailseite.
 
-- "Angriffe und Fähigkeiten": Klick auf einen Namen zeigt die Beschreibung. Ohne eigene Beschreibung sucht die Seite den Text in den offiziellen Regeln (SRD 5.2.1), auch für englische Namen von D&D Beyond.
+- "Angriffe und Fähigkeiten": Angriffe, Aktionen, Zauber, Merkmale und Talente des Charakters. Der Import übersetzt die englischen Namen von D&D Beyond ins Deutsche, wenn die offiziellen Regeln (SRD 5.2.1) oder der Itemkatalog den Namen kennen; sonst bleibt der englische Name. Klick auf einen Namen zeigt die Beschreibung, ohne eigene Beschreibung den Text aus den Regeln.
 - Button "Fähigkeit hinzufügen": Zauber, Klassenmerkmale und Talente aus den Regeln suchen und hinzufügen, oder eine eigene Fähigkeit mit freiem Text anlegen. Eigene Fähigkeiten bleiben beim nächsten Import.
 - "Charakterbogen": die freien Felder mit den Ergebnissen der Formeln. Button "Bogen bearbeiten" ändert Name, Regelwerk, Werte und Felder.
 - "Notizen": eigene Notizen zum Charakter, dieselben wie in der Welt-Ansicht.

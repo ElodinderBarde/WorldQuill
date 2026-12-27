@@ -42,13 +42,14 @@ export async function resolveOrCreateId(
 
     // With a context (names: race and gender) an entry of another context does not fit: the NPC save refuses it.
     // A new entry with the chosen race follows instead (V92 allows the same text per race).
+    // The backend returns an existing entry with the same text instead of a second one (also a hidden one).
     const fallbackId = contextFilter ? null : extractId(sameName[0], idKey);
     if (fallbackId != null) {
         console.warn(`Eintrag fuer ${resource} mit gleichem Namen existiert bereits; verwende vorhandene ID ${fallbackId}.`);
         return fallbackId;
     }
 
-    const created = await createEntry(resource, { ...newEntryFields, [matchField]: value });
+    const created = await createEntry(resource, { ...newEntryFields, [matchField]: value.trim() });
     const createdId = extractId(created, idKey);
     if (createdId == null) {
         throw new Error(`API ${resource} returned no ${idKey}. Response: ${JSON.stringify(created)}`);

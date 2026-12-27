@@ -51,6 +51,11 @@ public class RuleAbilitySearch {
                 .toList();
     }
 
+    /** Every spell, class feature and feat, for a translation of many names in one pass. */
+    public List<RuleAbility> allAbilities() {
+        return all().toList();
+    }
+
     private Stream<RuleAbility> all() {
         return Stream.of(
                 rules.spells().stream().map(this::ofSpell),

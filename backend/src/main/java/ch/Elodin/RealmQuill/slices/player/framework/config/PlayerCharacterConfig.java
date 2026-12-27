@@ -1,5 +1,9 @@
 package ch.Elodin.RealmQuill.slices.player.framework.config;
 
+import ch.Elodin.RealmQuill.slices.item.usecase.ItemGateway;
+import ch.Elodin.RealmQuill.slices.player.adapter.rules.OfficialImportedActionTranslator;
+import ch.Elodin.RealmQuill.slices.player.usecase.ImportedActionTranslator;
+import ch.Elodin.RealmQuill.slices.rules.usecase.RuleAbilitySearch;
 import ch.Elodin.RealmQuill.core.usecase.notes.EntityNoteUpdater;
 import ch.Elodin.RealmQuill.slices.player.usecase.InventoryInteractor;
 import ch.Elodin.RealmQuill.slices.player.usecase.InventoryItemGateway;
@@ -78,10 +82,16 @@ public class PlayerCharacterConfig {
     }
 
     @Bean
+    public ImportedActionTranslator importedActionTranslator(RuleAbilitySearch ruleAbilitySearch, ItemGateway itemGateway) {
+        return new OfficialImportedActionTranslator(ruleAbilitySearch, itemGateway);
+    }
+
+    @Bean
     public PlayerCharacterImportInteractor playerCharacterImportInteractor(
             PlayerCharacterGateway gateway, CharacterSheetPdfReader pdfReader, DndBeyondCharacterSource dndBeyondSource,
-            LookupNameResolver nameResolver) {
-        return new PlayerCharacterImportInteractor(gateway, pdfReader, dndBeyondSource, nameResolver, Clock.systemUTC());
+            LookupNameResolver nameResolver, ImportedActionTranslator actionTranslator) {
+        return new PlayerCharacterImportInteractor(gateway, pdfReader, dndBeyondSource, nameResolver, actionTranslator,
+                Clock.systemUTC());
     }
 
     @Bean

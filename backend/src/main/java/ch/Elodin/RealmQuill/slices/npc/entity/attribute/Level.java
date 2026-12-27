@@ -1,5 +1,6 @@
 package ch.Elodin.RealmQuill.slices.npc.entity.attribute;
 
+import ch.Elodin.RealmQuill.core.entity.ListEntryKey;
 import ch.Elodin.RealmQuill.core.entity.SharedListEntry;import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,4 +14,9 @@ public class Level implements SharedListEntry {
     private Integer lvl;
     // Kompatibilität mit NpcMapper Level::getLvl
     public Integer getLvl() { return lvl; }
+
+    @Override
+    public String listEntryKey() {
+        return ListEntryKey.of(lvl);
+    }
 }

@@ -26,10 +26,20 @@ class DndBeyondJsonParserTest {
                              {"id":4,"value":null},{"id":5,"value":null},{"id":6,"value":null}],
               "overrideStats": [{"id":1,"value":null},{"id":2,"value":null},{"id":3,"value":null},
                                 {"id":4,"value":null},{"id":5,"value":null},{"id":6,"value":null}],
-              "race": {"fullName": "Variant Human", "baseName": "Human", "weightSpeeds": {"normal": {"walk": 30}}},
+              "race": {"fullName": "Variant Human", "baseName": "Human", "weightSpeeds": {"normal": {"walk": 30}},
+                       "racialTraits": [{"definition": {"name": "Languages"}}, {"definition": {"name": "Darkvision"}}]},
               "background": {"definition": {"name": "Entertainer"}},
               "classes": [{"level": 5, "isStartingClass": true, "definition": {"name": "Bard"},
-                           "subclassDefinition": {"name": "College of Lore"}}],
+                           "classFeatures": [
+                             {"definition": {"name": "Bardic Inspiration", "requiredLevel": 1}},
+                             {"definition": {"name": "Hit Points", "requiredLevel": 1}},
+                             {"definition": {"name": "Font of Inspiration", "requiredLevel": 5}},
+                             {"definition": {"name": "Countercharm", "requiredLevel": 6}},
+                             {"definition": {"name": "Equipment", "requiredLevel": 1, "hideInSheet": true}}],
+                           "subclassDefinition": {"name": "College of Lore",
+                             "classFeatures": [{"name": "Cutting Words", "requiredLevel": 3},
+                                               {"name": "Peerless Skill", "requiredLevel": 14}]}}],
+              "feats": [{"definition": {"name": "Grappler"}}],
               "decorations": {"avatarUrl": "https://example.invalid/avatar.png"},
               "modifiers": {
                 "race": [{"type":"bonus","subType":"charisma-score","value":1},
@@ -51,7 +61,10 @@ class DndBeyondJsonParserTest {
                 "class": [{"name": "Bardic Inspiration", "activation": {"activationType": 3}},
                           {"name": "Cutting Words", "activation": {"activationType": 4}}],
                 "feat": [{"name": "Grappling Pin", "activation": {"activationType": 1}}]
-              }
+              },
+              "classSpells": [{"spells": [{"definition": {"name": "Healing Word", "level": 1}},
+                                          {"definition": {"name": "Vicious Mockery", "level": 0}}]}],
+              "spells": {"race": [], "feat": [{"definition": {"name": "Charm Person", "level": 1}}], "item": null}
             }
             """;
 
@@ -86,7 +99,7 @@ class DndBeyondJsonParserTest {
     }
 
     @Test
-    void equippedWeaponsUnarmedStrikeAndActions() throws Exception {
+    void equippedWeaponsUnarmedStrikeActionsSpellsAndFeatures() throws Exception {
         final List<ImportedAction> actions = parser.parse(new ObjectMapper().readTree(CHARACTER)).actions();
 
         assertEquals(List.of(
@@ -94,6 +107,13 @@ class DndBeyondJsonParserTest {
                 new ImportedAction(ActionKind.ATTACK, "Unarmed Strike", 3, "1", DamageType.BLUDGEONING),
                 ImportedAction.of(ActionKind.BONUS_ACTION, "Bardic Inspiration"),
                 ImportedAction.of(ActionKind.REACTION, "Cutting Words"),
-                ImportedAction.of(ActionKind.ACTION, "Grappling Pin")), actions);
+                ImportedAction.of(ActionKind.ACTION, "Grappling Pin"),
+                ImportedAction.of(ActionKind.SPELL, "Vicious Mockery"),
+                ImportedAction.of(ActionKind.SPELL, "Charm Person"),
+                ImportedAction.of(ActionKind.SPELL, "Healing Word"),
+                // Bardic Inspiration and Cutting Words stay actions; Hit Points, hidden and higher-level entries are left out.
+                ImportedAction.of(ActionKind.FEATURE, "Font of Inspiration"),
+                ImportedAction.of(ActionKind.FEATURE, "Darkvision"),
+                ImportedAction.of(ActionKind.FEATURE, "Grappler")), actions);
     }
 }
